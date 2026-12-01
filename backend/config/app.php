@@ -68,6 +68,9 @@ return [
     // Load balancer / proxy / CDN addresses whose X-Forwarded-For can be trusted: "*" or a comma list. Empty = none.
     'trusted_proxies' => env('TRUSTED_PROXIES'),
 
+    // Secret the uptime monitor sends as X-Health-Token to see each check at /api/v1/health. Empty = status only.
+    'health_token' => env('HEALTH_TOKEN'),
+
     'timezone' => env('APP_TIMEZONE', 'Asia/Kuala_Lumpur'),
 
     /*

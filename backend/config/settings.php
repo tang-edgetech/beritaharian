@@ -33,11 +33,11 @@ return [
     ],
     // Printed on every invoice, receipt, credit note and report.
     'company' => [
-        'business_name' => ['default' => 'Cendol Satay', 'rules' => 'required|string|max:190', 'public' => false],
-        'registration_no' => ['default' => null, 'rules' => 'nullable|string|max:60', 'public' => false],
+        'business_name' => ['default' => 'Cendol Satay', 'rules' => 'required|string|max:190', 'public' => true],
+        'registration_no' => ['default' => null, 'rules' => 'nullable|string|max:60', 'public' => true],
         'tax_id' => ['default' => null, 'rules' => 'nullable|string|max:40', 'public' => false],
         'sst_no' => ['default' => null, 'rules' => 'nullable|string|max:40', 'public' => false],
-        'address' => ['default' => 'Melaka, Malaysia', 'rules' => 'nullable|string|max:500', 'public' => false],
+        'address' => ['default' => 'Melaka, Malaysia', 'rules' => 'nullable|string|max:500', 'public' => true],
         'email' => ['default' => null, 'rules' => 'nullable|email|max:190', 'public' => false],
         'phone' => ['default' => null, 'rules' => 'nullable|string|max:30', 'public' => false],
         'website' => ['default' => null, 'rules' => 'nullable|string|max:190', 'public' => false],

@@ -8,12 +8,18 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { BackButton } from "@/components/back-button";
+import { AppError } from "@/components/app-error";
 import { PushIntro } from "@/components/push-intro";
+import { installCrashReporter } from "@/lib/error-report";
 import { initPush, listenForTaps } from "@/lib/push";
 import { session, useSession } from "@/lib/session";
 import { fonts, useColors, useIsDark } from "@/lib/theme";
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+installCrashReporter();
+
+/** Expo Router shows this when a screen crashes. */
+export { AppError as ErrorBoundary };
 
 export default function RootLayout() {
   const isDark = useIsDark();

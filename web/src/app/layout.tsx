@@ -1,5 +1,6 @@
 import { BottomTabBar } from "@/components/site/site-client";
 import { SiteFooter, SiteHeader } from "@/components/site/site-chrome";
+import { ALLOW_INDEXING, jsonLd, SITE_URL } from "@/lib/site-info";
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import "./globals.css";
@@ -12,7 +13,40 @@ export const metadata: Metadata = {
   },
   description: "Checked news, places to go and community reports for Melaka.",
   icons: { icon: "/brand/cendol-satay-pin-icon.png", apple: "/brand/cendol-satay-pin-icon.png" },
-  openGraph: { siteName: "Cendol Satay", locale: "en_MY", type: "website" },
+  openGraph: {
+    siteName: "Cendol Satay",
+    locale: "en_MY",
+    type: "website",
+    images: [{ url: "/brand/cendol-satay-pin.png", alt: "Cendol Satay" }],
+  },
+  twitter: { card: "summary_large_image" },
+  // Staging and local copies stay out of search engines; see robots.ts.
+  robots: ALLOW_INDEXING ? undefined : { index: false, follow: false },
+};
+
+/** Tells search engines who publishes the site and how to search it. */
+const organization = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "NewsMediaOrganization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Cendol Satay",
+      url: SITE_URL,
+      logo: `${SITE_URL}/brand/cendol-satay-pin-icon.png`,
+      areaServed: "Melaka, Malaysia",
+      publishingPrinciples: `${SITE_URL}/standards`,
+      correctionsPolicy: `${SITE_URL}/standards#corrections`,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "Cendol Satay",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      potentialAction: { "@type": "SearchAction", target: `${SITE_URL}/search?q={query}`, "query-input": "required name=query" },
+    },
+  ],
 };
 
 export const viewport: Viewport = {
@@ -26,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="site-body flex min-h-dvh flex-col">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(organization) }} />
         <a href="#main" className="skip-link sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-gula-900 focus:px-4 focus:py-2 focus:text-coconut">
           Skip to the news
         </a>

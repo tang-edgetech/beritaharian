@@ -3,6 +3,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { AppText, Button, Card, FormMessage, LinkRow, Loading, Screen, TextField } from "@/components/ui";
+import { PolicyLinks } from "@/components/policy-links";
 import { api, errorMessage } from "@/lib/api";
 import { confirmAction } from "@/lib/dialogs";
 import { session, useSession } from "@/lib/session";
@@ -24,6 +25,7 @@ export default function AccountScreen() {
           <Button label="Create an account" tone="secondary" onPress={() => router.push("/register")} />
         </Card>
         <LinkRow icon="notifications-outline" label="Notifications" detail="Breaking news and report updates" onPress={() => router.push("/notifications")} />
+        <PolicyLinks />
       </Screen>
     );
   }
@@ -75,6 +77,7 @@ function SignedIn({ firstName }: { firstName: string | null }) {
         <LinkRow icon="shield-checkmark-outline" label="Privacy and your data" detail="Download your data or delete your account" onPress={() => router.push("/account-privacy")} />
       </View>
       <Button label="Sign out" icon="log-out-outline" tone="danger" onPress={() => void signOut()} />
+      <PolicyLinks />
     </Screen>
   );
 }

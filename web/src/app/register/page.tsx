@@ -108,7 +108,7 @@ export default function RegisterPage() {
           <label htmlFor="register-terms" className="flex items-start gap-2.5 text-sm">
             <input id="register-terms" type="checkbox" checked={values.accept_terms} onChange={(e) => set("accept_terms", e.target.checked)} className="mt-1 size-4 accent-pandan-600" />
             <span>
-              I agree to how Cendol Satay uses my details, as explained in the <TextLink href="/privacy">privacy notice</TextLink>.
+              I agree to the <TextLink href="/terms">terms of use</TextLink> and how Cendol Satay uses my details, as explained in the <TextLink href="/privacy">privacy notice</TextLink>.
             </span>
           </label>
           {errors.accept_terms ? <p className="text-sm text-red-700 dark:text-red-400">{errors.accept_terms}</p> : null}

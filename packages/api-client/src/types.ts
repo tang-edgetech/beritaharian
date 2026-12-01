@@ -143,6 +143,35 @@ export interface CaptchaConfig {
  */
 export type PublicSettings = { captcha?: CaptchaConfig | null } & Partial<Record<SettingsGroup, SettingsValues>>;
 
+/** GET public/sitemap: every page readers can see, for the site's sitemap.xml. Links are built by the site. */
+export interface SitemapData {
+  articles: { slug: string; category: string | null; updated_at: string | null }[];
+  places: { slug: string; sector: string | null; updated_at: string | null }[];
+  alerts: { ref: string; updated_at: string | null }[];
+  categories: string[];
+  sectors: string[];
+  areas: string[];
+  tags: string[];
+}
+
+/** GET public/sitemap/news: stories from the last two days, for the Google News sitemap. */
+export interface NewsSitemapItem {
+  slug: string;
+  category: string | null;
+  title: string;
+  published_at: string;
+}
+
+/** POST client-errors: a crash in the website, admin or app. Never include personal details. */
+export interface ClientErrorInput {
+  source: "web" | "admin" | "mobile";
+  message: string;
+  stack?: string | null;
+  path?: string | null;
+  digest?: string | null;
+  release?: string | null;
+}
+
 /** DELETE account: closes the reader's own account for good. The sign-in token stops working afterwards. */
 export interface CloseAccountInput {
   password: string;

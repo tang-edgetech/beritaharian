@@ -19,3 +19,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Passenger restart flag (cPanel Node apps)
+web/tmp/
+admin/tmp/

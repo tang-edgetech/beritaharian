@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Exceptions\MissingAbilityException;
 use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+use Sentry\Laravel\Integration;
 use Spatie\Permission\Exceptions\UnauthorizedException as PermissionDenied;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
@@ -56,6 +57,9 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->dontReport([FriendlyException::class]);
+
+        // Sends unexpected errors to Sentry when SENTRY_LARAVEL_DSN is set; does nothing otherwise.
+        Integration::handles($exceptions);
 
         $exceptions->render(function (Throwable $e, Request $request) use ($friendly) {
             if (! $request->is('api/*')) {

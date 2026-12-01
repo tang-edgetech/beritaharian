@@ -1,3 +1,4 @@
+import { LEGAL_LINKS } from "@/lib/legal-links";
 import { getCategories } from "@/lib/news";
 import { Search, Siren } from "lucide-react";
 import Image from "next/image";
@@ -99,6 +100,16 @@ export function SiteFooter() {
           <Link href="/areas/jasin" className="text-santan-600 hover:underline dark:text-santan-400">Jasin</Link>
           <Link href="/alerts" className="text-santan-600 hover:underline dark:text-santan-400">Alerts</Link>
           <Link href="/report" className="text-santan-600 hover:underline dark:text-santan-400">Report something</Link>
+        </nav>
+      </div>
+      <div className="site-footer-legal border-t border-santan-200 dark:border-santan-800">
+        <nav aria-label="About and policies" className="site-container flex flex-wrap items-center gap-x-5 gap-y-2 py-4 text-sm text-santan-600 dark:text-santan-400">
+          <span className="site-footer-copyright">© Cendol Satay</span>
+          {LEGAL_LINKS.map((link) => (
+            <Link key={link.href} href={link.href} className="hover:underline">
+              {link.label}
+            </Link>
+          ))}
         </nav>
       </div>
     </footer>

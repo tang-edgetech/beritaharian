@@ -65,6 +65,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Errors readers hit in the website, admin and app, sent to POST /api/v1/client-errors.
+        'client' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/client-errors.log'),
+            'level' => 'debug',
+            'days' => 14,
+            'replace_placeholders' => true,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

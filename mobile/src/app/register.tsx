@@ -21,6 +21,7 @@ export default function RegisterScreen() {
   const captcha = useCaptcha("register");
   const set = (key: keyof typeof values, value: string | boolean) => setValues((v) => ({ ...v, [key]: value }));
   const privacy = siteLink("/privacy");
+  const terms = siteLink("/terms");
 
   async function submit() {
     const local: Record<string, string> = {};
@@ -72,7 +73,8 @@ export default function RegisterScreen() {
       </View>
       <TextField label="Password" value={values.password} onChangeText={(v) => set("password", v)} secureTextEntry autoComplete="new-password" textContentType="newPassword" error={errors.password} hint="At least 10 characters. A short sentence is easy to remember." />
       <TextField label="Type the password again" value={values.password_confirmation} onChangeText={(v) => set("password_confirmation", v)} secureTextEntry autoComplete="new-password" error={errors.password_confirmation} />
-      <SwitchRow label="I agree to how Cendol Satay uses my details, as explained in the privacy notice." value={values.accept_terms} onChange={(v) => set("accept_terms", v)} error={errors.accept_terms} />
+      <SwitchRow label="I agree to the terms of use and how Cendol Satay uses my details, as explained in the privacy notice." value={values.accept_terms} onChange={(v) => set("accept_terms", v)} error={errors.accept_terms} />
+      {terms ? <TextLink label="Read the terms of use" onPress={() => void openLink(terms)} /> : null}
       {privacy ? <TextLink label="Read the privacy notice" onPress={() => void openLink(privacy)} /> : null}
       {captcha.widget}
       <Button label="Create account" busy={busy} onPress={() => void submit()} />

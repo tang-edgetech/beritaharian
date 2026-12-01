@@ -1,0 +1,35 @@
+import type { MetadataRoute } from "next";
+import { alertHref } from "@/lib/alert-links";
+import { placeHref } from "@/lib/place-links";
+import { getSitemapData, SITE_URL } from "@/lib/site-info";
+
+/** /sitemap.xml: every public page, so search engines find new stories, places and alerts quickly. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const data = await getSitemapData();
+  const url = (path: string) => `${SITE_URL}${path}`;
+  const date = (value: string | null | undefined) => (value ? new Date(value) : undefined);
+
+  const fixed: MetadataRoute.Sitemap = [
+    { url: url("/"), changeFrequency: "hourly", priority: 1 },
+    { url: url("/news"), changeFrequency: "hourly", priority: 0.9 },
+    { url: url("/places"), changeFrequency: "daily", priority: 0.8 },
+    { url: url("/map"), changeFrequency: "daily", priority: 0.5 },
+    { url: url("/alerts"), changeFrequency: "hourly", priority: 0.7 },
+    { url: url("/about"), changeFrequency: "monthly", priority: 0.3 },
+    { url: url("/standards"), changeFrequency: "monthly", priority: 0.3 },
+    { url: url("/privacy"), changeFrequency: "yearly", priority: 0.2 },
+    { url: url("/terms"), changeFrequency: "yearly", priority: 0.2 },
+  ];
+  if (!data) return fixed;
+
+  return [
+    ...fixed,
+    ...data.categories.map((slug) => ({ url: url(`/news/${slug}`), changeFrequency: "hourly" as const, priority: 0.7 })),
+    ...data.sectors.map((slug) => ({ url: url(`/places/${slug}`), changeFrequency: "daily" as const, priority: 0.6 })),
+    ...data.areas.map((slug) => ({ url: url(`/areas/${slug}`), changeFrequency: "daily" as const, priority: 0.5 })),
+    ...data.tags.map((slug) => ({ url: url(`/topics/${slug}`), changeFrequency: "weekly" as const, priority: 0.3 })),
+    ...data.articles.map((a) => ({ url: url(`/news/${a.category ?? "local"}/${a.slug}`), lastModified: date(a.updated_at), priority: 0.8 })),
+    ...data.places.map((p) => ({ url: url(placeHref(p.sector, p.slug)), lastModified: date(p.updated_at), priority: 0.6 })),
+    ...data.alerts.map((a) => ({ url: url(alertHref(a.ref)), lastModified: date(a.updated_at), priority: 0.5 })),
+  ];
+}

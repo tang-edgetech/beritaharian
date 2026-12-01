@@ -155,6 +155,46 @@ See [`mobile/README.md`](mobile/README.md). The app uses the same API. Push noti
 
 ## Going live on cPanel
 
-- **API:** upload `backend/`, point a subdomain (e.g. `api.yourdomain.my`) at `backend/public`, set `.env` (`APP_ENV=production`, `APP_DEBUG=false`, database, `CORS_ALLOWED_ORIGINS`, mail), run `composer install --no-dev`, `php artisan migrate --force`, `php artisan config:cache route:cache`.
-- **Cron (every minute):** `php /home/USER/backend/artisan schedule:run >> /dev/null 2>&1` (runs queued emails and clean-ups).
-- **Public site and admin:** each runs as its own app under *Setup Node.js App* (`npm run build`, then start `next start`). The admin has per-person pages like `/users/{id}/profile`, so it needs a Node app too rather than plain static files.
+Three apps, each on its own subdomain with HTTPS (cPanel › SSL/TLS Status › Run AutoSSL):
+
+| Address | App | cPanel set-up |
+| --- | --- | --- |
+| `api.yourdomain.my` | `backend/` | Subdomain whose document root is `backend/public` |
+| `yourdomain.my` | `web/` | Setup Node.js App: application root `web`, startup file `server.js` |
+| `admin.yourdomain.my` | `admin/` | Setup Node.js App: application root `admin`, startup file `server.js` |
+
+**First time**
+
+1. Clone the repo into your home folder (cPanel › Git Version Control, or `git clone` over SSH).
+2. **API:** copy `backend/.env.example` to `backend/.env` and fill it in. `php artisan app:launch-check` lists everything still missing. Then:
+   ```bash
+   cd backend && composer install --no-dev -o && php artisan key:generate && php artisan migrate --force && php artisan db:seed --force
+   ```
+3. **Cron** (cPanel › Cron Jobs, every minute): `cd /home/USER/beritaharian/backend && php artisan schedule:run >> /dev/null 2>&1`. It sends emails, publishes scheduled stories, makes the nightly backup and tidies old files.
+4. **Site and admin:** copy each `.env.example` to `.env.local` and set the live addresses. On the live site only, set `NEXT_PUBLIC_ALLOW_INDEXING=true`. Create the two Node apps above (Node 22), then run `bash scripts/deploy/deploy-frontends.sh`.
+5. Sign in to the admin, turn on two-step sign-in, and fill in **Settings › Company** and **Settings › General** (contact email and phone show on the About and Privacy pages).
+
+**Each update**
+
+```bash
+bash scripts/deploy/deploy-api.sh
+bash scripts/deploy/deploy-frontends.sh
+```
+
+The API script pauses the API for a few seconds, installs packages, runs migrations, rebuilds caches, restarts the job runner and ends with the launch check.
+
+## Launch checklist
+
+`php artisan app:launch-check` checks the server settings, protection, backups, monitoring, company details and leftover sample data. Lines marked **fix** must be sorted first.
+
+- **Backups:** every night at 02:00 the database and uploaded files go into one zip, encrypted with `BACKUP_ARCHIVE_PASSWORD`. Keep that password somewhere off the server, because without it the backups can't be opened. For a copy away from the server, create a bucket on Backblaze B2, Wasabi or Cloudflare R2, set `BACKUP_S3_*`, and set `BACKUP_DISKS=backups,offsite`. Backups are kept for about six months. Make one by hand with `php artisan backup:run`.
+- **Restoring:** unzip with the password, import `db-dumps/*.sql.gz` into MySQL, put `storage/app/private` and `public/media` back, then run `php artisan optimize:clear`. Try it once on a spare database before launch.
+- **Uptime:** point a free monitor (UptimeRobot, Better Stack) at `https://api.yourdomain.my/api/v1/health` and at the site's home page. Health answers `ok`, `warn` (the cron job, job queue or backups need a look) or `fail` (HTTP 503). With the `X-Health-Token: <HEALTH_TOKEN>` header it lists each check.
+- **Errors:** crashes in the API, site, admin and app are written to `backend/storage/logs/` (`laravel-*.log` and `client-errors-*.log`). Set `SENTRY_LARAVEL_DSN` (free Sentry plan) to get them by email with details. Personal details and address query strings are never sent.
+- **Search engines:** `/sitemap.xml`, `/news-sitemap.xml` (stories from the last two days, for Google News) and `/robots.txt` are made automatically. Add the site in Google Search Console and Bing Webmaster Tools and submit both sitemaps. Stories, places and the site itself carry schema.org data. Account and form pages are kept out of search.
+- **Policies:** `/about`, `/standards`, `/privacy` and `/terms` are linked from the footer, the sign-up forms and the app's Account tab. Before launch:
+  - have a lawyer review them;
+  - add a Bahasa Melayu version of the privacy notice, which the PDPA requires;
+  - check the promises in them still match how you work (a reply to corrections within two working days, how anonymous sources are handled).
+- **Email:** set up SPF, DKIM and DMARC for the sending domain (cPanel › Email Deliverability), then send yourself a sign-up code to check.
+- **App stores:** use `https://yourdomain.my/privacy` as the privacy policy link. The app's Account tab also offers "close my account", which Apple requires.

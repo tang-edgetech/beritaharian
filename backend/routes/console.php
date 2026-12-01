@@ -2,6 +2,13 @@
 
 use App\Models\News\Article;
 use App\Models\OtpCode;
+use App\Models\User;
+use App\Services\Billing\InvoiceReminders;
+use App\Services\Billing\SubscriptionService;
+use App\Services\Civic\IncidentService;
+use App\Services\Directory\ReviewService;
+use App\Services\HealthCheck;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 // cPanel cron, every minute:  php /home/USER/backend/artisan schedule:run >> /dev/null 2>&1
@@ -14,11 +21,19 @@ Schedule::call(fn () => Article::where('status', Article::SCHEDULED)->where('pub
     ->everyMinute()->name('publish-scheduled-articles');
 
 // Receipt photos from reviews are deleted 90 days after a moderator checked them.
-Schedule::call(fn () => app(\App\Services\Directory\ReviewService::class)->purgeReceipts())->dailyAt('03:30')->name('purge-review-receipts');
+Schedule::call(fn () => app(ReviewService::class)->purgeReceipts())->dailyAt('03:30')->name('purge-review-receipts');
 
 // Files from rejected and withdrawn civic reports are deleted after the retention period in Settings › Reports.
-Schedule::call(fn () => app(\App\Services\Civic\IncidentService::class)->purgeExpiredEvidence())->dailyAt('03:45')->name('purge-incident-evidence');
+Schedule::call(fn () => app(IncidentService::class)->purgeExpiredEvidence())->dailyAt('03:45')->name('purge-incident-evidence');
 
 // Plans: renewal invoices, ended periods and stale orders; then reminders for overdue invoices.
-Schedule::call(fn () => app(\App\Services\Billing\SubscriptionService::class)->daily(\App\Models\User::role('super-admin')->orderBy('id')->first()))->dailyAt('06:00')->name('subscriptions-daily');
-Schedule::call(fn () => app(\App\Services\Billing\InvoiceReminders::class)->send())->dailyAt('09:00')->name('invoice-reminders');
+Schedule::call(fn () => app(SubscriptionService::class)->daily(User::role('super-admin')->orderBy('id')->first()))->dailyAt('06:00')->name('subscriptions-daily');
+Schedule::call(fn () => app(InvoiceReminders::class)->send())->dailyAt('09:00')->name('invoice-reminders');
+
+// Heartbeat for /api/v1/health, so the uptime monitor notices when the cron job stops.
+Schedule::call(fn () => Cache::forever(HealthCheck::HEARTBEAT, now()->timestamp))->everyMinute()->name('health-heartbeat');
+
+// Nightly backup of the database and uploaded files (config/backup.php), old ones tidied, and a daily check that it worked.
+Schedule::command('backup:clean')->dailyAt('01:30')->withoutOverlapping();
+Schedule::command('backup:run')->dailyAt('02:00')->withoutOverlapping();
+Schedule::command('backup:monitor')->dailyAt('07:00');

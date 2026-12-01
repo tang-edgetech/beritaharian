@@ -7,6 +7,7 @@ import { TruthBadge } from "@/components/news/truth-badge";
 import { ViewCounter } from "@/components/news/view-counter";
 import { formatDateTime, formatLongDate } from "@/lib/format";
 import { articleHref, getArticle } from "@/lib/news";
+import { SITE_URL } from "@/lib/site-info";
 import type { RouteParams } from "@/types/routes";
 import { ExternalLink, PencilLine } from "lucide-react";
 import type { Metadata } from "next";
@@ -71,7 +72,10 @@ async function ArticleContent({ params }: Props) {
     dateModified: article.updated_at ?? article.published_at,
     author: [{ "@type": "Person", name: article.author.name }],
     image: article.cover?.large ? [article.cover.large] : undefined,
-    publisher: { "@type": "Organization", name: "Cendol Satay" },
+    description: article.excerpt ?? undefined,
+    articleSection: article.category?.name,
+    mainEntityOfPage: `${SITE_URL}${articleHref(article)}`,
+    publisher: { "@type": "NewsMediaOrganization", name: "Cendol Satay", url: SITE_URL, logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/cendol-satay-pin-icon.png` } },
   };
 
   return (

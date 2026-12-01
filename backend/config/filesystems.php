@@ -57,6 +57,28 @@ return [
             'report' => false,
         ],
 
+        // Nightly backup zips on this server (see config/backup.php). Outside app/private so a backup never contains older backups.
+        'backups' => [
+            'driver' => 'local',
+            'root' => storage_path('app/backups'),
+            'throw' => true,
+            'report' => false,
+        ],
+
+        // Off-site copy of the backups: any S3-compatible storage (Backblaze B2, Wasabi, Cloudflare R2, AWS S3).
+        // Add "offsite" to BACKUP_DISKS once these are set. Give the key access to this bucket only.
+        'offsite' => [
+            'driver' => 's3',
+            'key' => env('BACKUP_S3_KEY'),
+            'secret' => env('BACKUP_S3_SECRET'),
+            'region' => env('BACKUP_S3_REGION', 'us-east-1'),
+            'bucket' => env('BACKUP_S3_BUCKET'),
+            'endpoint' => env('BACKUP_S3_ENDPOINT'),
+            'use_path_style_endpoint' => (bool) env('BACKUP_S3_PATH_STYLE', false),
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

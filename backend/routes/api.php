@@ -24,10 +24,13 @@ use App\Http\Controllers\Api\Admin\SettingController;
 use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BusinessSalesController;
+use App\Http\Controllers\Api\ClientErrorController;
+use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\PlaceAccountController;
 use App\Http\Controllers\Api\Public\AlertController;
 use App\Http\Controllers\Api\Public\NewsController;
 use App\Http\Controllers\Api\Public\PlaceController;
+use App\Http\Controllers\Api\Public\SitemapController;
 use App\Http\Controllers\Api\Public\SponsoredController;
 use App\Http\Controllers\Api\PushDeviceController;
 use App\Http\Controllers\Api\ReportAccountController;
@@ -41,6 +44,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('settings/public', [SettingController::class, 'public']);
+Route::get('health', HealthController::class)->middleware('throttle:30,1,health');
+Route::post('client-errors', ClientErrorController::class)->middleware('throttle:20,1,client-errors');
 
 // Public news for the website and the mobile app: no sign-in, read-only.
 Route::prefix('public')->middleware('throttle:public')->group(function () {
@@ -66,6 +71,9 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     Route::get('alerts/{ref}', [AlertController::class, 'show']);
 
     // Paid promotions (always labelled Sponsored) and counters for owners' stats
+    Route::get('sitemap', [SitemapController::class, 'index']);
+    Route::get('sitemap/news', [SitemapController::class, 'news']);
+
     Route::get('sponsored', [SponsoredController::class, 'index']);
     Route::post('sponsored/{placement}/click', [SponsoredController::class, 'click'])->middleware('throttle:views');
     Route::post('places/{slug}/view', [SponsoredController::class, 'view'])->middleware('throttle:views');
