@@ -44,7 +44,7 @@ class IncidentUpdateNotification extends Notification
         }
 
         return $mail
-            ->action(__('Open your report'), rtrim((string) config('services.web.url'), '/').(app()->getLocale() === 'ms' ? '/ms' : '')."/account/reports/{$ref}")
+            ->action(__('Open your report'), rtrim((string) config('services.web.url'), '/').(app()->getLocale() === 'en' ? '' : '/'.app()->getLocale())."/account/reports/{$ref}")
             ->line(__('Thank you for helping keep Melaka safe.'));
     }
 

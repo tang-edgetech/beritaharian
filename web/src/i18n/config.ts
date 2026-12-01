@@ -4,11 +4,17 @@
   Every text is written in English first; ms/ holds the Bahasa Melayu for each English sentence.
 */
 
-export const LOCALES = ["en", "ms"] as const;
+export const LOCALES = ["en", "ms", "zh"] as const;
 export type Lang = (typeof LOCALES)[number];
 export const DEFAULT_LANG: Lang = "en";
 
-export const LANGUAGE_NAMES: Record<Lang, string> = { en: "English", ms: "Bahasa Melayu" };
+export const LANGUAGE_NAMES: Record<Lang, string> = { en: "English", ms: "Bahasa Melayu", zh: "中文" };
+
+/** Short label on the language button. */
+export const LANGUAGE_SHORT: Record<Lang, string> = { en: "EN", ms: "BM", zh: "中文" };
+
+/** <html lang> and hreflang code. */
+export const HTML_LANG: Record<Lang, string> = { en: "en", ms: "ms", zh: "zh-Hans" };
 
 export function isLang(value: unknown): value is Lang {
   return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
@@ -27,9 +33,9 @@ export function localePath(lang: Lang, path: string): string {
   return bare === "/" ? `/${lang}` : `/${lang}${bare}`;
 }
 
-/** Splits "/ms/news" into { lang: "ms", path: "/news" }. Paths without a language are English. */
+/** Splits "/ms/news" into { lang: "ms", path: "/news" } (and "/zh/..." likewise). Paths without a language are English. */
 export function splitLocale(path: string): { lang: Lang; path: string } {
-  const match = /^\/(en|ms)(?=\/|$|\?|#)/.exec(path);
+  const match = /^\/(en|ms|zh)(?=\/|$|\?|#)/.exec(path);
   if (!match) return { lang: DEFAULT_LANG, path };
   const rest = path.slice(match[0].length);
   return { lang: match[1] as Lang, path: rest === "" || rest.startsWith("?") || rest.startsWith("#") ? `/${rest}` : rest };
@@ -37,7 +43,7 @@ export function splitLocale(path: string): { lang: Lang; path: string } {
 
 /** Locale for dates and numbers (Intl). */
 export function intlLocale(lang: Lang): string {
-  return lang === "ms" ? "ms-MY" : "en-MY";
+  return { en: "en-MY", ms: "ms-MY", zh: "zh-Hans-MY" }[lang];
 }
 
 /**
@@ -49,6 +55,6 @@ export function alternatesFor(lang: Lang, path: string, options: { onlyEnglish?:
   if (options.onlyEnglish) return { canonical: english };
   return {
     canonical: localePath(lang, path),
-    languages: { en: english, ms: localePath("ms", path), "x-default": english },
+    languages: { en: english, ms: localePath("ms", path), "zh-Hans": localePath("zh", path), "x-default": english },
   };
 }

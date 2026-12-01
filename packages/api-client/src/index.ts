@@ -37,7 +37,7 @@ export interface ApiClientOptions {
   getToken: () => string | null;
   /** Called when the server says the sign-in is no longer valid. */
   onUnauthenticated?: () => void;
-  /** The reader's language ("en" or "ms"), sent as X-Locale so names, stories and messages come back in it. */
+  /** The reader's language ("en", "ms" or "zh"), sent as X-Locale so names, stories and messages come back in it. */
   getLocale?: () => string | null;
   /** Translates the client's own messages (no connection, server error) into the reader's language. */
   translate?: (english: string) => string;

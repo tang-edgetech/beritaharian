@@ -83,7 +83,7 @@ class DetailSchema
             $value = $values[$field['key']];
             $display = match ($field['type']) {
                 'boolean' => $value ? __('Yes') : __('No'),
-                'multiselect' => implode(', ', (array) $value),
+                'multiselect' => implode(app()->getLocale() === 'zh' ? '、' : ', ', (array) $value),
                 'number' => trim($value.' '.($field['unit'] ?? '')),
                 default => (string) $value,
             };

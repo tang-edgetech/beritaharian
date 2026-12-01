@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
 import { notify } from "@/lib/notify";
 import { CATEGORY_COLORS } from "@/lib/news";
-import { TranslationFields, malayFrom, malayPayload } from "@/components/translation-fields";
+import { TranslationFields, translationsFrom, translationsPayload } from "@/components/translation-fields";
 import { ApiError, type AdminNewsCategory, type CategoryColor, type NewsCategoryInput } from "@cendol/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -32,7 +32,7 @@ export function CategoryForm({ category, onSaved }: { category?: AdminNewsCatego
     color: (category?.color ?? "pandan") as CategoryColor,
     is_active: category?.is_active ?? true,
   });
-  const [malay, setMalay] = useState(() => malayFrom(category?.translations));
+  const [translated, setTranslated] = useState(() => translationsFrom(category?.translations));
   const [slugTouched, setSlugTouched] = useState(Boolean(category));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -46,7 +46,7 @@ export function CategoryForm({ category, onSaved }: { category?: AdminNewsCatego
     setBusy(true);
     setErrors({});
     try {
-      const payload: NewsCategoryInput = { ...values, translations: malayPayload(malay) };
+      const payload: NewsCategoryInput = { ...values, translations: translationsPayload(translated) };
       const result = category
         ? await api.put<{ message: string; data: AdminNewsCategory }>(`admin/news/categories/${category.slug}`, payload)
         : await api.post<{ message: string; data: AdminNewsCategory }>("admin/news/categories", payload);
@@ -115,8 +115,8 @@ export function CategoryForm({ category, onSaved }: { category?: AdminNewsCatego
       </section>
       <TranslationFields
         idPrefix="category"
-        value={malay}
-        onChange={setMalay}
+        value={translated}
+        onChange={setTranslated}
         english={{ name: values.name, description: values.description }}
         errors={errors}
         descriptionMax={300}

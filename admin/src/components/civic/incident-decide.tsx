@@ -16,7 +16,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { IncidentStatusBadge } from "./incident-badges";
-import { AlertMalayFields } from "./alert-malay-fields";
+import { AlertTranslationFields, alertTextsFrom, alertTextsPayload } from "./alert-translation-fields";
 import { useIncidentMutation } from "./use-incident-action";
 
 type Outcome = "verify" | "unconfirm" | "reject";
@@ -39,8 +39,7 @@ export function IncidentDecide({ incident: i }: { incident: AdminIncidentDetail 
   const [publish, setPublish] = useState(false);
   const [title, setTitle] = useState(i.alert.title ?? "");
   const [summary, setSummary] = useState(i.alert.summary ?? "");
-  const [titleMs, setTitleMs] = useState(i.alert.translations?.ms.public_title ?? "");
-  const [summaryMs, setSummaryMs] = useState(i.alert.translations?.ms.public_summary ?? "");
+  const [translated, setTranslated] = useState(() => alertTextsFrom(i.alert.translations));
   const [place, setPlace] = useState(i.alert.place ?? i.address ?? "");
   const [note, setNote] = useState("");
   const [reason, setReason] = useState("");
@@ -84,7 +83,7 @@ export function IncidentDecide({ incident: i }: { incident: AdminIncidentDetail 
     const input: IncidentActionInput =
       outcome === "verify"
         ? { action: "verify", severity, checklist, note: note.trim() || undefined, publish_alert: publish, public_title: title.trim(), public_summary: summary.trim(), public_address: place.trim(),
-            ...(publish ? { translations: { ms: { public_title: titleMs.trim() || null, public_summary: summaryMs.trim() || null } } } : {}) }
+            ...(publish ? { translations: alertTextsPayload(translated) } : {}) }
         : outcome === "unconfirm"
           ? { action: "unconfirm", message: reason.trim(), checklist }
           : { action: "reject", message: reason.trim(), duplicate_of: duplicateOf.trim().toUpperCase() || undefined };
@@ -200,7 +199,7 @@ export function IncidentDecide({ incident: i }: { incident: AdminIncidentDetail 
                       setErrors((e) => ({ ...e, public_summary: "" }));
                     }} aria-invalid={Boolean(errors.public_summary)} />
                 </FormField>
-                <AlertMalayFields idPrefix="alert" title={titleMs} summary={summaryMs} onTitle={setTitleMs} onSummary={setSummaryMs} errors={errors} />
+                <AlertTranslationFields idPrefix="alert" value={translated} onChange={setTranslated} errors={errors} />
                 <FormField id="alert-place" label="Place name (optional)" error={errors.public_address} hint="A street or landmark, e.g. “Jalan Hang Jebat”. Not a house number.">
                   <Input id="alert-place" value={place} maxLength={200} onChange={(e) => setPlace(e.target.value)} />
                 </FormField>

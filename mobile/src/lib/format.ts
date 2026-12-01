@@ -25,7 +25,7 @@ const STYLES: Record<DateStyle, Intl.DateTimeFormatOptions> = {
 };
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
-/** A date in the app's language (ms-MY for Bahasa Melayu), or in the language given. */
+/** A date in the app's language (ms-MY for Bahasa Melayu, zh-Hans-MY for Chinese), or in the language given. */
 function formatIn(style: DateStyle, value: string | null | undefined, lang: Lang = currentLang()): string {
   if (!value) return "";
   const key = `${lang}|${style}`;

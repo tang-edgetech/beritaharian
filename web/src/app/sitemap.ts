@@ -7,11 +7,14 @@ import { getSitemapData, SITE_URL } from "@/lib/site-info";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const data = await getSitemapData();
   const url = (path: string) => `${SITE_URL}${path}`;
-  // each English page lists its Bahasa Melayu copy at /ms/... (hreflang), so search engines index both
-  const withMs = (entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap =>
+  // each English page lists its Bahasa Melayu (/ms/...) and Chinese (/zh/...) copies (hreflang), so search engines index all three
+  const withTranslations = (entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap =>
     entries.map((entry) => {
       const path = entry.url.slice(SITE_URL.length) || "/";
-      return { ...entry, alternates: { languages: { en: entry.url, ms: url(path === "/" ? "/ms" : `/ms${path}`) } } };
+      return {
+        ...entry,
+        alternates: { languages: { en: entry.url, ms: url(path === "/" ? "/ms" : `/ms${path}`), "zh-Hans": url(path === "/" ? "/zh" : `/zh${path}`) } },
+      };
     });
   const date = (value: string | null | undefined) => (value ? new Date(value) : undefined);
 
@@ -26,9 +29,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/privacy"), changeFrequency: "yearly", priority: 0.2 },
     { url: url("/terms"), changeFrequency: "yearly", priority: 0.2 },
   ];
-  if (!data) return withMs(fixed);
+  if (!data) return withTranslations(fixed);
 
-  return withMs([
+  return withTranslations([
     ...fixed,
     ...data.categories.map((slug) => ({ url: url(`/news/${slug}`), changeFrequency: "hourly" as const, priority: 0.7 })),
     ...data.sectors.map((slug) => ({ url: url(`/places/${slug}`), changeFrequency: "daily" as const, priority: 0.6 })),

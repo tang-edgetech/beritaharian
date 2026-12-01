@@ -1,7 +1,7 @@
 import { BottomTabBar } from "@/components/site/site-client";
 import { SiteFooter, SiteHeader } from "@/components/site/site-chrome";
 import { ALLOW_INDEXING, jsonLd, SITE_URL } from "@/lib/site-info";
-import { LOCALES, type Lang } from "@/i18n/config";
+import { HTML_LANG, LOCALES, type Lang } from "@/i18n/config";
 import { LangProvider } from "@/i18n/client";
 import { getLang, getServerT } from "@/i18n/server";
 import type { Metadata, Viewport } from "next";
@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     openGraph: {
       siteName: "Cendol Satay",
-      locale: lang === "ms" ? "ms_MY" : "en_MY",
+      locale: { en: "en_MY", ms: "ms_MY", zh: "zh_MY" }[lang],
       type: "website",
       images: [{ url: "/brand/cendol-satay-pin.png", alt: "Cendol Satay" }],
     },
@@ -79,7 +79,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = await getLang();
   const t = await getServerT();
   return (
-    <html lang={lang}>
+    <html lang={HTML_LANG[lang]}>
       <body className="site-body flex min-h-dvh flex-col">
         <LangProvider lang={lang}>
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(organization) }} />

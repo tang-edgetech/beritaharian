@@ -83,7 +83,7 @@ class IncidentTypeController extends Controller
         ]);
     }
 
-    /** Bahasa Melayu name and description; blank keeps the English. */
+    /** Bahasa Melayu and Chinese name and description; blank keeps the English. */
     private function translate(IncidentType $type, array $data): void
     {
         Translations::apply($type, $data, ['name', 'description']);

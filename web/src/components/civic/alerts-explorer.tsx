@@ -5,7 +5,7 @@ import { MapView, type MapPin as MapPinData, type MapPoint } from "@cendol/map";
 import { ChevronLeft, ChevronRight, Loader2, LocateFixed, Plus, X } from "lucide-react";
 import Link from "@/components/site/link";
 import { useRouter } from "@/i18n/navigation";
-import { useT } from "@/i18n/client";
+import { useLang, useT } from "@/i18n/client";
 import { plural } from "@/i18n/translate";
 import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import { alertHref, alertQuery, alertsAddress, type AlertFilters, type AlertStateFilter } from "@/lib/alert-links";
@@ -30,6 +30,7 @@ interface ExplorerProps {
 export function AlertsExplorer({ types, areas, filters: serverFilters, page, pins }: ExplorerProps) {
   const router = useRouter();
   const t = useT();
+  const lang = useLang();
   const [pending, startTransition] = useTransition();
   const [filters, setOptimisticFilters] = useOptimistic(serverFilters);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -45,14 +46,14 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
   useEffect(() => {
     if (!nearKey) return;
     const controller = new AbortController();
-    fetch(`${API}/public/alerts?${nearKey}`, { headers: { Accept: "application/json", "X-Locale": document.documentElement.lang || "en" }, signal: controller.signal })
+    fetch(`${API}/public/alerts?${nearKey}`, { headers: { Accept: "application/json", "X-Locale": lang }, signal: controller.signal })
       .then((r) => (r.ok ? (r.json() as Promise<SimplePage<AlertCard>>) : null))
       .then((data) => setNear({ key: nearKey, data }))
       .catch(() => {
         if (!controller.signal.aborted) setNear({ key: nearKey, data: null });
       });
     return () => controller.abort();
-  }, [nearKey]);
+  }, [nearKey, lang]);
 
   const nearLoading = nearKey !== null && near?.key !== nearKey;
   const list = me ? (near?.data ?? null) : page;

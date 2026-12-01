@@ -5,7 +5,7 @@ import { AppText } from "@/components/ui";
 import { useLang, useT } from "@/i18n";
 import { API_URL, SITE_URL } from "@/lib/config";
 import { useColors, useIsDark } from "@/lib/theme";
-import { TURNSTILE_SCRIPT, type TurnstileProps } from "./turnstile-types";
+import { TURNSTILE_SCRIPT, turnstileLanguage, type TurnstileProps } from "./turnstile-types";
 
 // react-native-webview's class typing collapses its props to `never` with current TypeScript; same component, typed plainly
 interface WebViewHandle {
@@ -45,7 +45,7 @@ export function Turnstile({ siteKey, action, onToken, resetSignal = 0 }: Turnsti
   const lang = useLang();
   // the same object between renders, so the WebView doesn't reload the page (and lose the token)
   const source = useMemo(
-    () => ({ html: turnstileHtml(siteKey, action, isDark ? "dark" : "light", colors.surface, lang), baseUrl: SITE_URL || API_URL }),
+    () => ({ html: turnstileHtml(siteKey, action, isDark ? "dark" : "light", colors.surface, turnstileLanguage(lang)), baseUrl: SITE_URL || API_URL }),
     [siteKey, action, isDark, colors.surface, lang],
   );
 

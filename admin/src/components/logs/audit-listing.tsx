@@ -4,6 +4,7 @@ import { DataListing, type ListingColumn, type ListingFilter } from "@/component
 import { StatusBadge } from "@/components/status-badge";
 import { formatMoney } from "@/lib/billing";
 import { formatDateTime } from "@/lib/format";
+import { LANGUAGE_SHORT } from "@/lib/languages";
 import type { AuditEntry, Query } from "@cendol/api-client";
 import { useMemo } from "react";
 
@@ -60,10 +61,14 @@ function show(value: unknown, key = ""): string {
   if (Array.isArray(value)) return value.length ? value.join(", ") : "none";
   if (typeof value === "boolean") return value ? "on" : "off";
   if (typeof value === "object") {
-    // translated text, e.g. { en: "Flood", ms: "Banjir" }
+    // translated text, e.g. { en: "Flood", ms: "Banjir", zh: "水灾" }
     const entries = Object.entries(value as Record<string, unknown>);
-    if (entries.length && entries.every(([k, v]) => (k === "en" || k === "ms") && (typeof v === "string" || v === null))) {
-      return entries.map(([k, v]) => `${k === "ms" ? "BM" : "EN"}: ${v || "empty"}`).join(" · ");
+    if (entries.length && entries.every(([k, v]) => Object.hasOwn(LANGUAGE_SHORT, k) && (typeof v === "string" || v === null))) {
+      const order = Object.keys(LANGUAGE_SHORT);
+      return entries
+        .sort(([x], [y]) => order.indexOf(x) - order.indexOf(y))
+        .map(([k, v]) => `${LANGUAGE_SHORT[k]}: ${v || "empty"}`)
+        .join(" · ");
     }
     return JSON.stringify(value);
   }

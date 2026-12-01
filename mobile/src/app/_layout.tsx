@@ -89,7 +89,7 @@ export default function RootLayout() {
         <Stack.Screen name="reset-password" options={{ title: t("New password") }} />
         <Stack.Screen name="notifications" options={{ title: t("Notifications") }} />
         <Stack.Screen name="account-privacy" options={{ title: t("Privacy and your data") }} />
-        <Stack.Screen name="language" options={{ title: "Language / Bahasa" }} />
+        <Stack.Screen name="language" options={{ title: "Language / Bahasa / 语言" }} />
         <Stack.Screen name="+not-found" options={{ title: t("Not found") }} />
       </Stack>
       <PushIntro />

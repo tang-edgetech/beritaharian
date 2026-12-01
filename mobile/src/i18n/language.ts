@@ -6,7 +6,8 @@ import { getT, translate, type Translate, type Vars } from "./translate";
 
 /*
   Which language the app shows. By default it follows the phone (Bahasa Melayu when the phone is set to Malay,
-  otherwise English); the reader can pick one in Account → Language / Bahasa. The choice is kept on the phone.
+  Simplified Chinese when it is set to any Chinese, Traditional included, otherwise English); the reader can pick one
+  in Account → Language / Bahasa / 语言. The choice is kept on the phone.
   Screens read it with useT() / useLang() and re-render straight away when it changes.
 */
 
@@ -22,8 +23,14 @@ export interface LanguageState {
   lang: Lang;
 }
 
-/** Bahasa Melayu when the phone's first language is Malay, otherwise English. */
-const fromPhone = (languageCode: string | null | undefined): Lang => (languageCode === "ms" ? "ms" : DEFAULT_LANG);
+/**
+ * The phone's first language when the app has it (Malay or Chinese), otherwise English. languageCode carries no script
+ * or region, so Traditional Chinese (zh-Hant, zh-TW, zh-HK) also comes as "zh" and gets Simplified Chinese for now.
+ */
+const fromPhone = (languageCode: string | null | undefined): Lang => {
+  const code = languageCode?.toLowerCase();
+  return code === "ms" || code === "zh" ? code : DEFAULT_LANG;
+};
 
 function readPhone(): Lang {
   try {

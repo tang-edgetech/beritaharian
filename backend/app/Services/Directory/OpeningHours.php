@@ -74,6 +74,7 @@ class OpeningHours
     /**
      * Short line for cards: "Open until 10:00 pm", "Closed · opens 8:00 am Tue", "Open 24 hours".
      * In Bahasa Melayu: "Buka hingga 22:00", "Tutup · buka 08:00 hari Selasa", "Buka 24 jam".
+     * In Chinese: "营业至22:00", "休息中 · 周二08:00开始营业", "24小时营业" (lang/zh.json puts the day first).
      * Returns null open/label when no hours were entered.
      *
      * @return array{open: bool|null, label: string|null}
@@ -136,14 +137,14 @@ class OpeningHours
         ])->all();
     }
 
-    /** "5:30 pm" in English; Malaysian Malay uses the 24-hour clock, "17:30" ("24:00" is "tengah malam"). */
+    /** "5:30 pm" in English; Malay and Chinese use the 24-hour clock, "17:30" ("24:00" is "tengah malam" / "午夜"). */
     public static function clock(string $time): string
     {
         if ($time === '24:00') {
             return __('midnight');
         }
 
-        return Carbon::createFromFormat('H:i', $time)->format(app()->getLocale() === 'ms' ? 'H:i' : 'g:i a');
+        return Carbon::createFromFormat('H:i', $time)->format(app()->getLocale() === 'en' ? 'g:i a' : 'H:i');
     }
 
     /** Great-circle distance in metres. */

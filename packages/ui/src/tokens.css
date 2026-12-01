@@ -72,8 +72,8 @@
   --color-info-500: #2f6fb5;
 
   /* type */
-  --font-display: "Nunito Variable", "Segoe UI", system-ui, sans-serif;
-  --font-sans: "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Nunito Variable", "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-sans: "Figtree Variable", "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
 
   /* shape */
   --radius-card: 1rem;

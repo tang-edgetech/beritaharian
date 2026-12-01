@@ -5,7 +5,7 @@ import { RichText } from "@/components/news/rich-text";
 import { ShareButtons } from "@/components/news/share-buttons";
 import { TruthBadge } from "@/components/news/truth-badge";
 import { ViewCounter } from "@/components/news/view-counter";
-import { alternatesFor, localePath } from "@/i18n/config";
+import { alternatesFor, intlLocale, localePath } from "@/i18n/config";
 import { getLang, getServerT } from "@/i18n/server";
 import { msg } from "@/i18n/translate";
 import { formatDateTime, formatLongDate } from "@/lib/format";
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: article.title,
     description: article.excerpt ?? undefined,
     // a story not yet translated points search engines to the English page
-    alternates: alternatesFor(lang, articleHref(article), { onlyEnglish: lang === "ms" && article.lang === "en" }),
+    alternates: alternatesFor(lang, articleHref(article), { onlyEnglish: lang !== "en" && article.lang === "en" }),
     openGraph: {
       type: "article",
       title: article.title,
@@ -80,14 +80,14 @@ async function ArticleContent({ params }: Props) {
   if (article.category && article.category.slug !== category) permanentRedirect(localePath(lang, articleHref(article)));
 
   const tone = toneFor(article.category?.color);
-  // on a Bahasa Melayu page, a story with no translation yet is shown in English with a short note
-  const onlyEnglish = lang === "ms" && article.lang === "en";
+  // on a Bahasa Melayu or Chinese page, a story with no translation yet is shown in English with a short note
+  const onlyEnglish = lang !== "en" && article.lang === "en";
   const storyLang = onlyEnglish ? "en" : undefined;
   const structured = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     headline: article.title,
-    inLanguage: article.lang === "ms" ? "ms-MY" : "en-MY",
+    inLanguage: intlLocale(article.lang),
     datePublished: article.published_at,
     dateModified: article.updated_at ?? article.published_at,
     author: [{ "@type": "Person", name: article.author.name }],

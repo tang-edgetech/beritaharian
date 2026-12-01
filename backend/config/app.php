@@ -89,7 +89,7 @@ return [
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     // Languages readers can choose. English is the source language every text is written in first.
-    'locales' => ['en', 'ms'],
+    'locales' => ['en', 'ms', 'zh'],
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 

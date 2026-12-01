@@ -12,7 +12,7 @@ import { api } from "@/lib/api";
 import { INCIDENT_ICON_SUGGESTIONS, SEVERITIES, SEVERITY } from "@/lib/civic";
 import { CATEGORY_COLORS } from "@/lib/news";
 import { notify } from "@/lib/notify";
-import { TranslationFields, malayFrom, malayPayload } from "@/components/translation-fields";
+import { TranslationFields, translationsFrom, translationsPayload } from "@/components/translation-fields";
 import { ApiError, type AdminIncidentType, type CategoryColor, type IncidentSeverity, type IncidentTypeInput } from "@cendol/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -38,7 +38,7 @@ export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; 
     default_severity: (type?.default_severity ?? "medium") as IncidentSeverity,
     is_active: type?.is_active ?? true,
   });
-  const [malay, setMalay] = useState(() => malayFrom(type?.translations));
+  const [translated, setTranslated] = useState(() => translationsFrom(type?.translations));
   const [slugTouched, setSlugTouched] = useState(Boolean(type));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -51,7 +51,7 @@ export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; 
     }
     setBusy(true);
     setErrors({});
-    const payload: IncidentTypeInput = { ...values, description: values.description.trim() || undefined, slug: values.slug || undefined, translations: malayPayload(malay) };
+    const payload: IncidentTypeInput = { ...values, description: values.description.trim() || undefined, slug: values.slug || undefined, translations: translationsPayload(translated) };
     try {
       const result = type
         ? await api.put<{ message: string; data: AdminIncidentType }>(`admin/incident-types/${type.slug}`, payload)
@@ -174,8 +174,8 @@ export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; 
 
       <TranslationFields
         idPrefix="incident-type"
-        value={malay}
-        onChange={setMalay}
+        value={translated}
+        onChange={setTranslated}
         english={{ name: values.name, description: values.description }}
         errors={errors}
         descriptionMax={300}

@@ -10,7 +10,7 @@ import { api } from "@/lib/api";
 import { formatMoney, senToInput, toSen } from "@/lib/billing";
 import { notify } from "@/lib/notify";
 import { SLOT_KINDS, SLOT_SCOPES } from "@/lib/sales";
-import { TranslationFields, malayFrom, malayPayload } from "@/components/translation-fields";
+import { TranslationFields, translationsFrom, translationsPayload } from "@/components/translation-fields";
 import { ApiError, type AdminAdSlot, type AdSlotInput, type SlotKind, type SlotScope } from "@cendol/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -89,7 +89,7 @@ export function SlotForm({ slot, onSaved }: { slot?: AdminAdSlot; onSaved: (slot
     max_days: String(slot?.max_days ?? 30),
     is_active: slot?.is_active ?? true,
   });
-  const [malay, setMalay] = useState(() => malayFrom(slot?.translations));
+  const [translated, setTranslated] = useState(() => translationsFrom(slot?.translations));
   const [slugTouched, setSlugTouched] = useState(Boolean(slot));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -122,7 +122,7 @@ export function SlotForm({ slot, onSaved }: { slot?: AdminAdSlot; onSaved: (slot
       min_days: minDays,
       max_days: maxDays,
       is_active: values.is_active,
-      translations: malayPayload(malay),
+      translations: translationsPayload(translated),
     };
     try {
       const result = slot
@@ -171,8 +171,8 @@ export function SlotForm({ slot, onSaved }: { slot?: AdminAdSlot; onSaved: (slot
 
       <TranslationFields
         idPrefix="slot"
-        value={malay}
-        onChange={setMalay}
+        value={translated}
+        onChange={setTranslated}
         english={{ name: values.name, description: values.description }}
         errors={errors}
         descriptionMax={300}

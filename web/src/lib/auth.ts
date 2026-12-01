@@ -77,8 +77,8 @@ export const session = {
 
 const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
-/** The page's language, from <html lang> (set by app/[lang]/layout.tsx). Usable outside components. */
-export const pageLang = () => toLang(typeof document === "undefined" ? null : document.documentElement.lang);
+/** The page's language, from <html lang> (set by app/[lang]/layout.tsx; "zh-Hans" on Chinese pages). Usable outside components. */
+export const pageLang = () => toLang(typeof document === "undefined" ? null : document.documentElement.lang.split("-")[0]);
 
 /** Calls the API as the reader (or with the half-finished sign-in token while a code is pending). */
 export const readerApi = createApiClient({
@@ -145,12 +145,12 @@ export function nextStepAfter(result: AuthResult): string {
 }
 
 /**
- * After signing up (or confirming the email) on a Bahasa Melayu page, save Bahasa Melayu as the account's language,
+ * After signing up (or confirming the email) on a Bahasa Melayu or Chinese page, save that language for the account,
  * so emails and the app speak it too. Call it right after nextStepAfter(); does nothing on English pages.
  */
 export function saveSignUpLanguage(result: AuthResult) {
-  if (result.status !== "authenticated" || pageLang() !== "ms" || result.user.profile?.preferred_locale === "ms") return;
-  readerApi.put("account/language", { locale: "ms" }).catch(() => {
-    /* not worth stopping the reader for: they can still read the site in Bahasa Melayu */
+  if (result.status !== "authenticated" || pageLang() === "en" || result.user.profile?.preferred_locale === pageLang()) return;
+  readerApi.put("account/language", { locale: pageLang() }).catch(() => {
+    /* not worth stopping the reader for: they can still read the site in their language */
   });
 }

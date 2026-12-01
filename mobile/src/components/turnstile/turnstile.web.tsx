@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { AppText } from "@/components/ui";
 import { useLang, useT } from "@/i18n";
 import { useColors, useIsDark } from "@/lib/theme";
-import { TURNSTILE_SCRIPT, type TurnstileProps } from "./turnstile-types";
+import { TURNSTILE_SCRIPT, turnstileLanguage, type TurnstileProps } from "./turnstile-types";
 
 /*
   The "are you a person" check in a web browser: Cloudflare's script is loaded once into the page and the
@@ -64,7 +64,7 @@ export function Turnstile({ siteKey, action, onToken, resetSignal = 0 }: Turnsti
             action,
             theme,
             size: "flexible",
-            language: lang,
+            language: turnstileLanguage(lang),
             callback: (token: string) => onTokenRef.current(token),
             "expired-callback": () => onTokenRef.current(null),
             "timeout-callback": () => onTokenRef.current(null),

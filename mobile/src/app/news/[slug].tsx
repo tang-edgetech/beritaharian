@@ -85,7 +85,7 @@ export default function ArticleScreen() {
         }}
       />
       <Screen refreshControl={<RefreshControl refreshing={page.refreshing} onRefresh={() => void page.refresh()} tintColor={colors.accent} />}>
-        {lang === "ms" && article.lang === "en" ? (
+        {lang !== "en" && article.lang === "en" ? (
           <View style={[styles.onlyEnglish, { backgroundColor: colors.surfaceMuted }]} accessibilityRole="summary">
             <Ionicons name="language-outline" size={16} color={colors.textMuted} />
             <AppText variant="small" muted style={{ flex: 1 }}>

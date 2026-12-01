@@ -57,7 +57,7 @@ class Incident extends Model
         'faces_blurred' => 'Faces and number plates are blurred in public photos',
     ];
 
-    /** The public alert, in English and optionally Bahasa Melayu. Readers get their language, or the English. */
+    /** The public alert, in English and optionally Bahasa Melayu and Chinese. Readers get their language, or the English. */
     public array $translatable = ['public_title', 'public_summary'];
 
     protected $fillable = [

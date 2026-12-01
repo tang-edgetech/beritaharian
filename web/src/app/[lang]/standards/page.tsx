@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/* The page text comes in two versions, English and Bahasa Melayu. Change both together, and keep the section ids the same (other pages link to them). */
+/* The page text comes in three versions: English, Bahasa Melayu and Chinese. Change them all together, and keep the section ids the same (other pages link to them). */
 export default async function StandardsPage() {
   const lang = await getLang();
   const t = await getServerT();
@@ -24,7 +24,7 @@ export default async function StandardsPage() {
       updated={t("1 December 2026")}
       current="/standards"
     >
-      {lang === "ms" ? <StandardsMs /> : <StandardsEn />}
+      {lang === "ms" ? <StandardsMs /> : lang === "zh" ? <StandardsZh /> : <StandardsEn />}
     </LegalPage>
   );
 }
@@ -135,6 +135,53 @@ function StandardsMs() {
       <p>
         Ulasan hanya dikira jika ada bukti lawatan: daftar masuk di lokasi atau foto resit yang diperiksa oleh pasukan kami. Pemilik boleh membalas ulasan
         tetapi tidak boleh memadamnya. Kami membuang ulasan yang palsu, kesat atau tidak berkaitan.
+      </p>
+    </>
+  );
+}
+
+function StandardsZh() {
+  return (
+    <>
+      <h2 id="checking">每则新闻都由第二个人核实</h2>
+      <p>记者撰写新闻并列出消息来源。另一个人，也就是我们的核实人员，会在编辑发布之前核查事实。没有人核实自己写的新闻。</p>
+
+      <h2 id="labels">标签的意思</h2>
+      <ul>
+        <li>
+          <strong>已核实：</strong>事实在发布前已经核查。
+        </li>
+        <li>
+          <strong>持续更新中：</strong>紧急新闻，因为大家需要马上知道，所以我们先发布。我们仍在核实，新闻内容会有所更改。
+        </li>
+        <li>
+          <strong>已更正：</strong>我们在发布后更改了某项事实。文末的说明会写明更改了什么以及何时更改。
+        </li>
+      </ul>
+
+      <h2 id="sources">消息来源</h2>
+      <p>
+        我们尽可能列明消息来源，并附上官方声明和文件的链接。如果有人只能以匿名方式向我们透露消息，编辑必须知道对方的身份，并同意确有匿名的必要。
+      </p>
+
+      <h2 id="corrections">更正</h2>
+      <p>
+        如果我们弄错了事实，我们会更正，并在新闻下方说明。我们不会悄悄修改事实。错别字等小修改不会另加说明。如要报告错误，请电邮给我们，附上链接并说明哪里出错；我们会在两个工作日内回复。
+      </p>
+
+      <h2 id="reports">社区报告和警示</h2>
+      <p>
+        读者的报告绝不会原封不动地发布。我们的核实人员会逐一核实，公众警示则以我们自己的文字撰写，人脸和车牌都会打码。我们绝不公开报告是谁提交的。
+      </p>
+
+      <h2 id="independence">赞助商与新闻</h2>
+      <p>
+        商家可以付费购买赞助版位，这些版位一律标明「赞助内容」。赞助商不会在新闻发布前看到内容，也不能要求我们修改或删除任何新闻。付费配套绝不会改变商家或评价的排列顺序。
+      </p>
+
+      <h2 id="reviews">商家评价</h2>
+      <p>
+        评价必须附有到访证明才算数：在该商家到店打卡，或上传由我们团队查看的收据照片。业者可以回复评价，但不能删除评价。我们会撤下虚假、辱骂或离题的评价。
       </p>
     </>
   );

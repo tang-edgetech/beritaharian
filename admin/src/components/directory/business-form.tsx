@@ -13,7 +13,7 @@ import { useConfirm } from "@/components/confirm-dialog";
 import { api } from "@/lib/api";
 import { CONTACT_FIELDS, useSectors } from "@/lib/directory";
 import { notify } from "@/lib/notify";
-import { TranslationFields } from "@/components/translation-fields";
+import { TranslationFields, translationsFrom, translationsPayload, type TranslatedTexts } from "@/components/translation-fields";
 import { ApiError, type AdminBusinessFull, type BusinessInput, type ContactKey, type DetailValue, type SectorField } from "@cendol/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
@@ -33,8 +33,8 @@ interface Values {
   name: string;
   slug: string;
   description: string;
-  /** staff-written Bahasa Melayu description; owners only edit the English */
-  description_ms: string;
+  /** staff-written Bahasa Melayu and Chinese descriptions; owners only edit the English */
+  translations: TranslatedTexts;
   ssm_number: string;
   details: Record<string, DetailValue>;
   contacts: Partial<Record<ContactKey, string>>;
@@ -47,7 +47,7 @@ function fromBusiness(b?: AdminBusinessFull): Values {
     name: b?.name ?? "",
     slug: b?.slug ?? "",
     description: b?.description ?? "",
-    description_ms: b?.translations?.ms.description ?? "",
+    translations: translationsFrom(b?.translations),
     ssm_number: b?.ssm_number ?? "",
     details: { ...(b?.details ?? {}) },
     contacts: { ...(b?.contacts ?? {}) },
@@ -229,7 +229,7 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
         is_primary: l.is_primary,
         hours: l.hours,
       })),
-      translations: { ms: { description: values.description_ms.trim() || null } },
+      translations: translationsPayload(values.translations, ["description"]),
       ...(business ? {} : { status: goLive ? "active" : "pending" }),
     };
 
@@ -318,8 +318,8 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
       <TranslationFields
         idPrefix="business"
         fields={["description"]}
-        value={{ name: "", description: values.description_ms }}
-        onChange={(v) => set({ description_ms: v.description })}
+        value={values.translations}
+        onChange={(translations) => set({ translations })}
         english={{ description: values.description }}
         errors={errors}
         descriptionRows={4}

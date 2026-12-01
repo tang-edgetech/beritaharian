@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\App;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Answers in the reader's language: names, stories and messages in Bahasa Melayu when the
- * site or app asks for "ms", English otherwise (and wherever a text has no translation yet).
+ * Answers in the reader's language: names, stories and messages in Bahasa Melayu ("ms") or
+ * Simplified Chinese ("zh") when the site or app asks for it, English otherwise (and wherever a text has no translation yet).
  *
  * The front ends send X-Locale (or ?lang=). The browser's own Accept-Language is ignored on purpose,
  * so staff using the admin always see English whatever their computer's language.

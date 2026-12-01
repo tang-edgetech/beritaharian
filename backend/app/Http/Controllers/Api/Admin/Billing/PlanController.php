@@ -236,7 +236,7 @@ class PlanController extends Controller
         ];
     }
 
-    /** Bahasa Melayu name and description; blank keeps the English. */
+    /** Bahasa Melayu and Chinese name and description; blank keeps the English. */
     private function translate(Plan|AdSlot $item, array $data): void
     {
         Translations::apply($item, $data, ['name', 'description']);

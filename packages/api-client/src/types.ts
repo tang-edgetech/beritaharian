@@ -1,5 +1,11 @@
 /* Shapes returned by the Laravel API. Keep in sync with app/Http/Resources and controllers. */
 
+/** Languages readers can choose: English (source), Bahasa Melayu, Simplified Chinese. */
+export type Locale = "en" | "ms" | "zh";
+
+/** Languages staff translate content into. English is the source and is saved separately. */
+export type TranslatedLocale = Exclude<Locale, "en">;
+
 export interface ApiErrorBody {
   message: string;
   code: string;
@@ -427,13 +433,13 @@ export interface NewsCategory extends CategoryRef {
 }
 
 /**
- * Staff-written Bahasa Melayu versions, as the admin endpoints return them.
+ * Staff-written Bahasa Melayu and Chinese versions, as the admin endpoints return them.
  * null means not translated: readers get the English.
  */
-export type AdminTranslations<K extends string> = { ms: Record<K, string | null> };
+export type AdminTranslations<K extends string> = Record<TranslatedLocale, Record<K, string | null>>;
 
-/** What admin forms send. A field left out is kept; a blank one removes the translation. */
-export type TranslationsInput<K extends string> = { ms?: Partial<Record<K, string | null>> };
+/** What admin forms send. A language or field left out is kept; a blank one removes the translation. */
+export type TranslationsInput<K extends string> = Partial<Record<TranslatedLocale, Partial<Record<K, string | null>>>>;
 
 /** A category as the admin edits it, with its Bahasa Melayu name and description. */
 export interface AdminNewsCategory extends NewsCategory {
@@ -495,22 +501,22 @@ export interface AdminArticle {
   corrected_at: string | null;
   created_at: string;
   updated_at: string;
-  /** languages readers can read it in; "ms" once the Bahasa Melayu title and story are written */
-  languages: ("en" | "ms")[];
+  /** languages readers can read it in; "ms" / "zh" once that language's title and story are written */
+  languages: Locale[];
   body?: RichTextNode | null;
-  /** full view only: the Bahasa Melayu version */
-  translations?: { ms: ArticleTranslation };
+  /** full view only: the Bahasa Melayu and Chinese versions */
+  translations?: Record<TranslatedLocale, ArticleTranslation>;
   tags?: string[];
   sources?: ArticleSourceItem[];
   actions?: ArticleAction[];
 }
 
 /**
- * PUT /admin/news/articles/{id} from the Bahasa Melayu tab: only the translation (plus the change note
- * for a live story). The English is kept as it is. Send everything blank to remove the translation.
+ * PUT /admin/news/articles/{id} from the Bahasa Melayu or Chinese tab: only that translation (plus the
+ * change note for a live story). The English and the other language are kept. Send everything blank to remove it.
  */
 export interface ArticleTranslationInput {
-  translations: { ms: ArticleTranslation };
+  translations: Partial<Record<TranslatedLocale, ArticleTranslation>>;
   change_note?: string | null;
   is_correction?: boolean;
 }
@@ -527,8 +533,8 @@ export interface ArticleRevision {
     category: string | null;
     area: string | null;
     tags: string[];
-    /** older versions saved before translations were added don't have it */
-    translations?: { ms: ArticleTranslation };
+    /** older versions saved before translations (or before Chinese) were added don't have them */
+    translations?: Partial<Record<TranslatedLocale, ArticleTranslation>>;
   };
   created_at: string;
 }
@@ -545,9 +551,9 @@ export interface NewsSummary {
 export interface PublicArticle {
   slug: string;
   /** Language the title, excerpt and body are in: the reader's when translated, otherwise "en". */
-  lang: "en" | "ms";
+  lang: Locale;
   /** Languages the story can be read in (always includes "en"). */
-  languages: ("en" | "ms")[];
+  languages: Locale[];
   title: string;
   excerpt: string | null;
   truth_label: TruthLabel | null;

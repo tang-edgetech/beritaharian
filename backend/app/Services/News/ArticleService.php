@@ -12,6 +12,7 @@ use App\Models\Tag;
 use App\Models\User;
 use App\Services\MediaService;
 use App\Support\RichText;
+use App\Support\Translations;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -96,7 +97,7 @@ class ArticleService
             throw new FriendlyException('This story is live. Please write a short note saying what you changed.', 'VALIDATION_FAILED');
         }
 
-        // a save from the Bahasa Melayu tab sends only the translation and leaves the English as it is
+        // a save from the Bahasa Melayu or Chinese tab sends only the translation and leaves the English as it is
         $english = ! $article || array_key_exists('title', $data);
 
         return DB::transaction(function () use ($article, $data, $user, $live, $english) {
@@ -158,12 +159,12 @@ class ArticleService
     }
 
     /**
-     * Translations sent as { ms: { title, excerpt, body } }. Languages left out are kept as they are;
+     * Translations sent as { ms: { title, excerpt, body }, zh: { … } }. Languages left out are kept as they are;
      * a language sent with everything blank removes that translation, so readers get the English.
      */
     private function applyTranslations(Article $article, ?array $translations): void
     {
-        foreach (array_diff(config('app.locales'), ['en']) as $locale) {
+        foreach (Translations::locales() as $locale) {
             if (! is_array($translations[$locale] ?? null)) {
                 continue;
             }
@@ -174,7 +175,8 @@ class ArticleService
             $hasBody = $body && trim(RichText::toText($body)) !== '';
 
             if ($hasBody && $title === '') {
-                throw new FriendlyException('Please write the Bahasa Melayu headline, or clear the Bahasa Melayu story.', 'VALIDATION_FAILED');
+                $language = Translations::label($locale);
+                throw new FriendlyException("Please write the {$language} headline, or clear the {$language} story.", 'VALIDATION_FAILED');
             }
 
             foreach (['title' => $title, 'excerpt' => $excerpt, 'body' => $hasBody ? $body : null] as $field => $value) {
@@ -252,7 +254,7 @@ class ArticleService
             'tags' => $article->tags->pluck('name')->all(),
             'sources' => $article->sources->map->only(['kind', 'label', 'url'])->all(),
             'is_breaking' => $article->is_breaking,
-            'translations' => collect(array_diff(config('app.locales'), ['en']))->mapWithKeys(fn ($locale) => [$locale => [
+            'translations' => collect(Translations::locales())->mapWithKeys(fn ($locale) => [$locale => [
                 'title' => $article->getTranslation('title', $locale, false) ?: null,
                 'excerpt' => $article->getTranslation('excerpt', $locale, false) ?: null,
                 'body' => $article->getTranslation('body', $locale, false) ?: null,

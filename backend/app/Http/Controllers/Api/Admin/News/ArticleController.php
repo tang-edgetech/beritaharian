@@ -211,7 +211,13 @@ class ArticleController extends Controller
     private function validated(Request $request, ?Article $article = null): array
     {
         $translations = ['translations' => ['sometimes', 'nullable', 'array']];
+        $messages = [];
         foreach (Translations::locales() as $locale) {
+            $language = Translations::label($locale);
+            $messages += [
+                "translations.{$locale}.title.max" => "Keep the {$language} headline under 190 characters.",
+                "translations.{$locale}.excerpt.max" => "Keep the {$language} summary under 300 characters.",
+            ];
             $translations += [
                 "translations.{$locale}" => ['sometimes', 'nullable', 'array'],
                 "translations.{$locale}.title" => ['nullable', 'string', 'max:190'],
@@ -221,7 +227,7 @@ class ArticleController extends Controller
         }
 
         return $request->validate([
-            // a save from the Bahasa Melayu tab sends only `translations`; the English is then kept as it is
+            // a save from the Bahasa Melayu or Chinese tab sends only `translations`; the English is then kept as it is
             'title' => [$article ? 'required_without:translations' : 'required', 'string', 'max:190'],
             'excerpt' => ['nullable', 'string', 'max:300'],
             'body' => ['nullable', 'array'],
@@ -247,8 +253,7 @@ class ArticleController extends Controller
             'excerpt.max' => 'Keep the summary under 300 characters.',
             'sources.*.label.required' => 'Each source needs a name, e.g. "JKR Melaka statement".',
             'sources.*.url.url' => 'Source links must start with http:// or https://.',
-            'translations.*.title.max' => 'Keep the Bahasa Melayu headline under 190 characters.',
-            'translations.*.excerpt.max' => 'Keep the Bahasa Melayu summary under 300 characters.',
+            ...$messages,
         ]);
     }
 }

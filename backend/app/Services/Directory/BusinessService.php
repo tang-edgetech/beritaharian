@@ -35,7 +35,7 @@ class BusinessService
             $business->sector_id = $sector->id;
             $business->setTranslation('name', 'en', $data['name']);
             $business->setTranslation('description', 'en', $data['description'] ?? '');
-            // staff may add a Bahasa Melayu description; left out, the saved one is kept
+            // staff may add Bahasa Melayu and Chinese descriptions; left out, the saved one is kept
             Translations::apply($business, $data, ['description']);
             $business->slug = $this->uniqueSlug($data['slug'] ?? null ?: $data['name'], $business);
             $business->ssm_number = $data['ssm_number'] ?? null;
@@ -250,8 +250,7 @@ class BusinessService
         $text = collect([
             $business->displayName(),
             $business->sector?->getTranslation('name', 'en'),
-            strip_tags((string) $business->getTranslation('description', 'en', false)),
-            strip_tags((string) $business->getTranslation('description', 'ms', false)),
+            ...collect(config('app.locales'))->map(fn (string $locale) => strip_tags((string) $business->getTranslation('description', $locale, false))),
             ...$business->locations->flatMap(fn (BusinessLocation $l) => [$l->label, $l->address, $l->area?->getTranslation('name', 'en')]),
             ...collect($business->details ?? [])->flatten()->filter(fn ($v) => is_string($v)),
         ])->filter()->implode(' ');

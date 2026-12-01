@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Jobs\SendPush;
+use App\Models\Area;
 use App\Models\Directory\Sector;
 use App\Models\News\Category;
 use App\Models\Push\PushDevice;
@@ -11,6 +12,7 @@ use App\Notifications\OtpCodeNotification;
 use App\Services\Directory\DetailSchema;
 use App\Services\Directory\OpeningHours;
 use App\Services\Push\ExpoPush;
+use Database\Seeders\ChineseNamesSeeder;
 use Database\Seeders\DirectorySeeder;
 use Database\Seeders\MalayNamesSeeder;
 use Database\Seeders\NewsSeeder;
@@ -21,7 +23,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
-/** Bahasa Melayu for readers: names, API messages, validation and emails. English stays the default. */
+/** Bahasa Melayu and Chinese for readers: names, API messages, validation and emails. English stays the default. */
 class LanguageTest extends TestCase
 {
     use RefreshDatabase;
@@ -29,7 +31,7 @@ class LanguageTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed([RolesAndPermissionsSeeder::class, NewsSeeder::class, MalayNamesSeeder::class]);
+        $this->seed([RolesAndPermissionsSeeder::class, NewsSeeder::class, MalayNamesSeeder::class, ChineseNamesSeeder::class]);
     }
 
     public function test_categories_come_in_malay_with_x_locale_ms_and_english_without_it(): void
@@ -183,6 +185,105 @@ class LanguageTest extends TestCase
             $this->assertSame('Tutup · buka 18:00', OpeningHours::status([['day' => 3, 'opens' => '18:00', 'closes' => '24:00']], $wednesday)['label']);
             $this->assertSame('Buka hingga tengah malam', OpeningHours::status([['day' => 3, 'opens' => '08:00', 'closes' => '24:00']], $wednesday)['label']);
             $this->assertSame('Tidak', DetailSchema::present($sector, [$halal => false])[0]['display']);
+        });
+    }
+
+    public function test_categories_and_areas_come_in_chinese_with_x_locale_zh(): void
+    {
+        $this->getJson('/api/v1/public/categories', ['X-Locale' => 'zh'])
+            ->assertOk()
+            ->assertHeader('Content-Language', 'zh')
+            ->assertJsonFragment(['slug' => 'traffic', 'name' => '交通与道路']);
+
+        $this->assertSame('鸡场街', Area::where('slug', 'jonker-street')->first()->getTranslation('name', 'zh'));
+    }
+
+    public function test_chinese_names_seeder_keeps_existing_translations_english_and_malay(): void
+    {
+        $category = Category::where('slug', 'food')->first();
+        $category->setTranslation('name', 'zh', '吃喝')->save();
+
+        $this->seed(ChineseNamesSeeder::class);
+
+        $category->refresh();
+        $this->assertSame('吃喝', $category->getTranslation('name', 'zh'));
+        $this->assertSame('Food', $category->getTranslation('name', 'en'));
+        $this->assertSame('Makanan', $category->getTranslation('name', 'ms'));
+    }
+
+    public function test_friendly_and_validation_errors_are_in_chinese(): void
+    {
+        $this->postJson('/api/v1/auth/login', ['login' => 'nobody@example.com', 'password' => 'not-the-password'], ['X-Locale' => 'zh'])
+            ->assertStatus(422)
+            ->assertJsonPath('code', 'INVALID_CREDENTIALS')
+            ->assertJsonPath('message', '电邮或电话与密码不相符，请再试一次。');
+
+        $this->postJson('/api/v1/auth/login', [], ['X-Locale' => 'zh'])
+            ->assertStatus(422)
+            ->assertJsonPath('message', '请检查标示的栏位。')
+            ->assertJsonPath('errors.password.0', '请填写密码。');
+
+        $this->postJson('/api/v1/auth/register', ['name' => 'Mei Ling', 'email' => 'meiling@example.com', 'password' => 'cendol-2026-x', 'password_confirmation' => 'cendol-2026-x'], ['X-Locale' => 'zh'])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.accept_terms.0', '请同意使用条款和隐私声明再继续。');
+
+        $this->getJson('/api/v1/public/articles/no-such-story', ['X-Locale' => 'zh'])
+            ->assertNotFound()
+            ->assertJsonPath('message', '找不到这则新闻，可能已被移动或撤下。');
+    }
+
+    public function test_otp_email_is_in_chinese_for_a_reader_who_prefers_chinese(): void
+    {
+        Notification::fake();
+        $reader = User::factory()->create(['email' => 'meiling@example.com']);
+        $reader->profile()->update(['preferred_locale' => 'zh']);
+
+        // asked from the English site: the saved choice still wins
+        $this->postJson('/api/v1/auth/password/forgot', ['login' => 'meiling@example.com'])->assertOk();
+
+        Notification::assertSentOnDemand(OtpCodeNotification::class, function (OtpCodeNotification $notification) {
+            $this->assertSame('zh', $notification->locale);
+
+            $mail = $this->inLocale($notification->locale, fn () => $notification->toMail(new \stdClass));
+            $this->assertSame("您的Cendol Satay验证码：{$notification->code}", str_replace(config('app.name'), 'Cendol Satay', $mail->subject));
+            $this->assertContains('请用这个验证码重设您的密码：', $mail->introLines);
+            $this->assertStringContainsString('此致，', (string) $this->inLocale('zh', fn () => $mail->render()));
+
+            return true;
+        });
+    }
+
+    public function test_breaking_news_push_goes_out_in_chinese_for_chinese_readers(): void
+    {
+        config(['services.expo.push_enabled' => true]);
+        $chinese = User::factory()->create();
+        $chinese->profile()->update(['preferred_locale' => 'zh']);
+        PushDevice::create(['user_id' => $chinese->id, 'token' => 'ExponentPushToken[zh]', 'platform' => 'ios']);
+        Http::fake([ExpoPush::URL => Http::response(['data' => [['status' => 'ok', 'id' => 'a']]])]);
+
+        $title = SendPush::perLocale(fn (string $locale) => __('Breaking: :title', ['title' => $locale === 'zh' ? '火灾' : 'Fire'], $locale));
+        (new SendPush('breaking_news', $title, 'Developing story. Tap to read.', ['type' => 'article', 'slug' => 'fire']))->handle(app(ExpoPush::class));
+
+        Http::assertSent(fn ($request) => $request[0]['to'] === 'ExponentPushToken[zh]' && $request[0]['title'] === '突发：火灾' && $request[0]['body'] === '新闻持续更新中，点击阅读。');
+    }
+
+    public function test_opening_hours_and_place_details_in_chinese(): void
+    {
+        $this->seed(DirectorySeeder::class);
+        $hours = [['day' => 1, 'opens' => '07:00', 'closes' => '15:00'], ['day' => 5, 'opens' => '18:00', 'closes' => '02:00']];
+        $wednesday = Carbon::parse('2026-11-25 10:00');
+        $sector = Sector::where('slug', 'food-drink')->first();
+        $halal = collect($sector->fields())->firstWhere('type', 'boolean')['key'];
+
+        $this->inLocale('zh', function () use ($hours, $wednesday, $sector, $halal) {
+            $this->assertSame('营业至02:00', OpeningHours::status($hours, Carbon::parse('2026-11-27 23:00'))['label']);
+            $this->assertSame('休息中 · 周五18:00开始营业', OpeningHours::status($hours, $wednesday)['label']);
+            $this->assertSame('休息中 · 明天18:00开始营业', OpeningHours::status($hours, Carbon::parse('2026-11-26 10:00'))['label']);
+            $this->assertSame(['星期一', '07:00 – 15:00'], [OpeningHours::week($hours)[0]['name'], OpeningHours::week($hours)[0]['periods'][0]['label']]);
+            $this->assertSame('24小时营业', OpeningHours::status([['day' => 3, 'opens' => '00:00', 'closes' => '24:00']], $wednesday)['label']);
+            $this->assertSame('营业至午夜', OpeningHours::status([['day' => 3, 'opens' => '08:00', 'closes' => '24:00']], $wednesday)['label']);
+            $this->assertSame('否', DetailSchema::present($sector, [$halal => false])[0]['display']);
+            $this->assertSame('是', DetailSchema::present($sector, [$halal => true])[0]['display']);
         });
     }
 

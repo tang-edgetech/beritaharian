@@ -15,7 +15,7 @@ import { ApiError, type AdminIncidentDetail, type AlertInput, type IncidentSever
 import { ExternalLink, EyeOff, ImagePlus, Loader2, MapPin, Radio, Save, ShieldAlert, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { AlertMalayFields } from "./alert-malay-fields";
+import { AlertTranslationFields, alertTextsFrom, alertTextsPayload } from "./alert-translation-fields";
 import { IncidentTypeIcon, LiveAlertBadge, SeverityBadge } from "./incident-badges";
 import { useIncidentMutation } from "./use-incident-action";
 
@@ -27,8 +27,7 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
   const { run, busy } = useIncidentMutation(i.ref);
   const [title, setTitle] = useState(i.alert.title ?? "");
   const [summary, setSummary] = useState(i.alert.summary ?? "");
-  const [titleMs, setTitleMs] = useState(i.alert.translations?.ms.public_title ?? "");
-  const [summaryMs, setSummaryMs] = useState(i.alert.translations?.ms.public_summary ?? "");
+  const [translated, setTranslated] = useState(() => alertTextsFrom(i.alert.translations));
   const [place, setPlace] = useState(i.alert.place ?? "");
   const [severity, setSeverity] = useState<IncidentSeverity>(i.severity);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -68,7 +67,7 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
     public_summary: summary.trim() || null,
     public_address: place.trim() || null,
     severity,
-    translations: { ms: { public_title: titleMs.trim() || null, public_summary: summaryMs.trim() || null } },
+    translations: alertTextsPayload(translated),
   });
 
   async function submit(event: FormEvent) {
@@ -153,7 +152,7 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
                       setErrors((e) => ({ ...e, public_summary: "" }));
                     }} aria-invalid={Boolean(errors.public_summary)} />
           </FormField>
-          <AlertMalayFields idPrefix="alert-edit" title={titleMs} summary={summaryMs} onTitle={setTitleMs} onSummary={setSummaryMs} errors={errors} />
+          <AlertTranslationFields idPrefix="alert-edit" value={translated} onChange={setTranslated} errors={errors} />
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField id="alert-edit-place" label="Place name" error={errors.public_address} hint="A street or landmark, not a house number.">
               <Input id="alert-edit-place" value={place} maxLength={200} onChange={(e) => setPlace(e.target.value)} />

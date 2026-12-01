@@ -38,7 +38,7 @@ class InvoiceIssuedNotification extends Notification
         $invoice = $this->invoice->loadMissing(['lines', 'customer']);
         $company = $invoice->seller['name'] ?? config('app.name');
         $balance = Money::format($invoice->balanceSen());
-        $due = $invoice->due_date?->translatedFormat('j M Y');
+        $due = $invoice->due_date?->translatedFormat(app()->getLocale() === 'zh' ? 'Y年n月j日' : 'j M Y'); // Chinese dates read 2026年12月5日
         $pdf = app(DocumentService::class)->invoice($invoice)->output();
         $number = $invoice->number;
 
@@ -55,7 +55,7 @@ class InvoiceIssuedNotification extends Notification
             $mail->line($line);
         }
         if ($invoice->customer?->business_id) {
-            $base = rtrim((string) config('services.web.url'), '/').(app()->getLocale() === 'ms' ? '/ms' : '');
+            $base = rtrim((string) config('services.web.url'), '/').(app()->getLocale() === 'en' ? '' : '/'.app()->getLocale());
             $mail->action(__('Pay or upload your bank slip'), $base."/business/{$invoice->customer->business?->ulid}/invoices/{$number}");
         }
 

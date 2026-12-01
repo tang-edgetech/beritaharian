@@ -1,5 +1,6 @@
 import { DEFAULT_LANG, type Lang } from "./config";
 import { ms } from "./ms";
+import { zh } from "./zh";
 
 /*
   Gettext-style translation: the English sentence is the key.
@@ -12,7 +13,7 @@ import { ms } from "./ms";
 export type Vars = Record<string, string | number>;
 export type Translate = (english: string, vars?: Vars) => string;
 
-const dictionaries: Record<Lang, Record<string, string>> = { en: {}, ms };
+const dictionaries: Record<Lang, Record<string, string>> = { en: {}, ms, zh };
 
 function fill(text: string, vars?: Vars): string {
   if (!vars) return text;

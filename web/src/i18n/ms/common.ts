@@ -54,4 +54,5 @@ export const common: Record<string, string> = {
   "Loading the check…": "Memuatkan semakan…",
   "The check didn't load. Please check your connection, then refresh the page.": "Semakan tidak dapat dimuatkan. Sila semak sambungan internet anda, kemudian muat semula halaman.",
   "Please wait for the “I am human” check to finish (or tick it), then try again.": "Sila tunggu semakan “Saya manusia” selesai (atau tandakannya), kemudian cuba lagi.",
+  "Language": "Bahasa",
 };

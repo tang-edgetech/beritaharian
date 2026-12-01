@@ -117,12 +117,12 @@ function ProfileForm({ user }: { user: User }) {
   );
 }
 
-/** Opens Language / Bahasa. The label is in both languages so anyone can find it. */
+/** Opens Language / Bahasa. The label is in all three languages so anyone can find it. */
 function LanguageRow() {
   const t = useT();
   const { choice } = useLanguage();
-  const chosen: Record<LanguageChoice, string> = { system: t("Following your phone"), en: LANGUAGE_NAMES.en, ms: LANGUAGE_NAMES.ms };
-  return <LinkRow icon="language-outline" label="Language / Bahasa" detail={chosen[choice]} onPress={() => router.push("/language")} />;
+  const chosen: Record<LanguageChoice, string> = { system: t("Following your phone"), en: LANGUAGE_NAMES.en, ms: LANGUAGE_NAMES.ms, zh: LANGUAGE_NAMES.zh };
+  return <LinkRow icon="language-outline" label="Language / Bahasa / 语言" detail={chosen[choice]} onPress={() => router.push("/language")} />;
 }
 
 const styles = StyleSheet.create({

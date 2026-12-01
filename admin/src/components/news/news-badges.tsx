@@ -1,5 +1,6 @@
 import { StatusBadge } from "@/components/status-badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { TRANSLATION_LANGUAGES } from "@/lib/languages";
 import { ARTICLE_STATUS, TRUTH_LABEL } from "@/lib/news";
 import type { AdminArticle } from "@cendol/api-client";
 import { Zap } from "lucide-react";
@@ -20,19 +21,21 @@ export function ArticleBadges({ article }: { article: Pick<AdminArticle, "status
         <StatusBadge tone={TRUTH_LABEL[article.truth_label].tone}>{TRUTH_LABEL[article.truth_label].label}</StatusBadge>
       ) : null}
       {article.is_featured ? <StatusBadge tone="good">Lead story</StatusBadge> : null}
-      {article.languages?.includes("ms") ? (
-        <Tooltip>
+      {TRANSLATION_LANGUAGES.filter((l) => article.languages?.includes(l.code)).map((l) => (
+        <Tooltip key={l.code}>
           <TooltipTrigger asChild>
-            <span className="article-badge-ms inline-flex" tabIndex={0}>
+            <span className={`article-badge-language article-badge-${l.code} inline-flex`} tabIndex={0}>
               <StatusBadge tone="neutral">
-                <span aria-hidden>BM</span>
-                <span className="sr-only">Has a Bahasa Melayu version</span>
+                <span aria-hidden lang={l.htmlLang}>
+                  {l.short}
+                </span>
+                <span className="sr-only">Has a {l.name} version</span>
               </StatusBadge>
             </span>
           </TooltipTrigger>
-          <TooltipContent>Has a Bahasa Melayu version</TooltipContent>
+          <TooltipContent>Has a {l.name} version</TooltipContent>
         </Tooltip>
-      ) : null}
+      ))}
     </span>
   );
 }

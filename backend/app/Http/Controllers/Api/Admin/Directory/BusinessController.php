@@ -207,7 +207,7 @@ class BusinessController extends Controller
         return null;
     }
 
-    /** The editable listing plus the staff-written Bahasa Melayu description. */
+    /** The editable listing plus the staff-written Bahasa Melayu and Chinese descriptions. */
     private function present(Business $business): array
     {
         return Present::business($business, true) + ['translations' => Translations::present($business, ['description'])];

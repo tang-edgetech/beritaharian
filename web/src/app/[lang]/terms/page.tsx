@@ -14,8 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /*
-  Plain-language terms, in English and Bahasa Melayu. The two versions must say the same things: change both together.
-  Have BOTH language versions reviewed by a lawyer before launch.
+  Plain-language terms, in English, Bahasa Melayu and Chinese. The three versions must say the same things: change them all together.
+  Have ALL language versions reviewed by a lawyer before launch.
 */
 export default async function TermsPage() {
   const lang = await getLang();
@@ -28,7 +28,7 @@ export default async function TermsPage() {
       updated={t("1 December 2026")}
       current="/terms"
     >
-      {lang === "ms" ? <TermsMs /> : <TermsEn />}
+      {lang === "ms" ? <TermsMs /> : lang === "zh" ? <TermsZh /> : <TermsEn />}
     </LegalPage>
   );
 }
@@ -152,6 +152,54 @@ function TermsMs() {
         Kami mungkin mengemas kini terma ini; tarikh di bahagian atas menunjukkan versi terkini, dan kami akan menghantar e-mel kepada anda tentang
         perubahan penting. Terma ini tertakluk kepada undang-undang Malaysia.
       </p>
+    </>
+  );
+}
+
+function TermsZh() {
+  return (
+    <>
+      <p>使用本网站或 Cendol Satay 应用程序，即表示您同意这些条款。如果您不同意，请不要使用它们。</p>
+
+      <h2 id="accounts">您的账户</h2>
+      <ul>
+        <li>每人只限一个账户，须使用您的真实姓名和您常用的电邮。您必须年满13岁。</li>
+        <li>请保管好您的密码。您须为您账户上的一切行为负责。</li>
+        <li>我们可能会暂停违反这些条款的账户，并会告诉您原因。</li>
+      </ul>
+
+      <h2 id="posting">您发给我们的内容</h2>
+      <ul>
+        <li>评价必须基于真实的到访和您本人的体验。不得发布虚假评价、收费评价，或评价您自己的商家或竞争对手。</li>
+        <li>就您所知，报告内容必须属实。请不要发送您明知是虚假的内容；向警方作虚假报案是违法的。</li>
+        <li>不得辱骂、散播仇恨、威胁、公开他人的个人资料，或发布任何违法内容。</li>
+        <li>
+          只上传您自己拍摄或有权分享的照片和文件。您保留拥有权；您允许我们在 Cendol Satay 上展示评价和照片，并按照我们的
+          <Link href="/standards#reports">编辑准则</Link>所述使用报告。
+        </li>
+        <li>对于违反这些规则的任何内容，我们可以暂扣、删去其中的个人资料，或将其撤下。</li>
+      </ul>
+
+      <h2 id="businesses">商家</h2>
+      <ul>
+        <li>只可认领您拥有或管理的商家。我们会审核认领申请，并可能要求提供 SSM 证书。</li>
+        <li>业者可以回复评价，但不能删除评价。回复时请保持礼貌。</li>
+        <li>配套和赞助版位以发票收费，在确认付款后开始生效。未付款的续订会保留额外功能7天，之后商家资料会恢复为免费配套。</li>
+        <li>赞助版位一律标明为赞助内容。我们可以拒绝任何预订。</li>
+      </ul>
+
+      <h2 id="content">我们的新闻和图片</h2>
+      <p>
+        新闻、照片和网站设计属于 Cendol Satay 或授权给我们的人。欢迎自由分享链接；未经询问，请不要复制整篇新闻或照片。地图资料 © OpenStreetMap 贡献者。
+      </p>
+
+      <h2 id="limits">责任限制</h2>
+      <p>
+        我们尽力做到准确，但新闻会有变化，商家也会更改营业时间。警示仅供参考：<strong>遇到紧急情况，请拨打999</strong>。在法律允许的范围内，我们不为因依赖本网站而造成的损失负责。
+      </p>
+
+      <h2 id="changes">更改与法律</h2>
+      <p>我们可能会更新这些条款；页面顶部的日期显示最新版本，若有重要更改，我们会电邮通知您。这些条款受马来西亚法律管辖。</p>
     </>
   );
 }

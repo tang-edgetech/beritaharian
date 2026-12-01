@@ -1,5 +1,5 @@
 /*
-  Lists English sentences used with t("...") (or plural(t, n, "...", "...")) that have no Bahasa Melayu yet,
+  Lists English sentences used with t("...") (or plural(t, n, "...", "...")) that have no Bahasa Melayu or Chinese yet,
   and dictionary entries no longer used. Run (in mobile/): npm run i18n:check
   Only plain string literals are found; build sentences with {placeholders}, never by joining strings.
 */
@@ -31,21 +31,27 @@ for (const file of files) {
   }
 }
 
-const dictionary = new Map();
 const entry = new RegExp(String.raw`^\s*` + literal + String.raw`\s*:\s*` + literal, "gm");
-const msDir = join(root, "i18n", "ms");
-for (const name of readdirSync(msDir)) {
-  const text = readFileSync(join(msDir, name), "utf8");
-  for (const m of text.matchAll(entry)) {
-    const key = JSON.parse(`"${m[1]}"`);
-    if (dictionary.has(key)) console.log(`Listed twice (${name} and ${dictionary.get(key)}): ${key}`);
-    dictionary.set(key, name);
+const NAMES = { ms: "Bahasa Melayu", zh: "Chinese" };
+let missingTotal = 0;
+const summary = [];
+for (const locale of Object.keys(NAMES)) {
+  const dictionary = new Map();
+  const dir = join(root, "i18n", locale);
+  for (const name of readdirSync(dir)) {
+    const text = readFileSync(join(dir, name), "utf8");
+    for (const m of text.matchAll(entry)) {
+      const key = JSON.parse(`"${m[1]}"`);
+      if (dictionary.has(key)) console.log(`[${locale}] Listed twice (${name} and ${dictionary.get(key)}): ${key}`);
+      dictionary.set(key, name);
+    }
   }
+  const missing = [...used].filter((key) => !dictionary.has(key)).sort();
+  const unused = [...dictionary.keys()].filter((key) => !used.has(key)).sort();
+  for (const key of missing) console.log(`[${locale}] No ${NAMES[locale]} yet: ${key}`);
+  for (const key of unused) console.log(`[${locale}] Not used any more (${dictionary.get(key)}): ${key}`);
+  missingTotal += missing.length;
+  summary.push(`${NAMES[locale]}: ${missing.length} missing, ${unused.length} unused`);
 }
-
-const missing = [...used].filter((key) => !dictionary.has(key)).sort();
-const unused = [...dictionary.keys()].filter((key) => !used.has(key)).sort();
-for (const key of missing) console.log(`No Bahasa Melayu yet: ${key}`);
-for (const key of unused) console.log(`Not used any more (${dictionary.get(key)}): ${key}`);
-console.log(`\n${used.size} sentences, ${missing.length} without Bahasa Melayu, ${unused.length} unused.`);
-process.exitCode = missing.length > 0 ? 1 : 0;
+console.log(`\n${used.size} sentences. ${summary.join("; ")}.`);
+process.exitCode = missingTotal > 0 ? 1 : 0;

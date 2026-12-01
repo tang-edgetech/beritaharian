@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Staff-written translations of names and short texts, sent by the admin as
- * `translations: { ms: { name, description } }` and returned the same way.
+ * `translations: { ms: { name, description }, zh: { … } }` and returned the same way.
  * English is the source language and is saved separately; a blank translation means
  * "no translation", so readers get the English.
  */
@@ -16,6 +16,16 @@ class Translations
     public static function locales(): array
     {
         return array_values(array_diff(config('app.locales', ['en']), ['en']));
+    }
+
+    /** The language's name as staff see it in the (English) admin, for messages. */
+    public static function label(string $locale): string
+    {
+        return match ($locale) {
+            'ms' => 'Bahasa Melayu',
+            'zh' => 'Chinese',
+            default => strtoupper($locale),
+        };
     }
 
     /**
@@ -66,7 +76,7 @@ class Translations
     }
 
     /**
-     * The saved translations, for the admin forms: { ms: { name: "…" | null, … } }.
+     * The saved translations, for the admin forms: { ms: { name: "…" | null, … }, zh: { … } }.
      *
      * @param  list<string>  $fields
      */

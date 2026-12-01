@@ -14,7 +14,7 @@ import { api } from "@/lib/api";
 import { FIELD_TYPES, SECTOR_ICON_SUGGESTIONS } from "@/lib/directory";
 import { CATEGORY_COLORS } from "@/lib/news";
 import { notify } from "@/lib/notify";
-import { TranslationFields, malayFrom, malayPayload } from "@/components/translation-fields";
+import { TranslationFields, translationsFrom, translationsPayload } from "@/components/translation-fields";
 import { ApiError, type AdminSector, type CategoryColor, type SectorFieldType } from "@cendol/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, Trash2 } from "lucide-react";
@@ -64,7 +64,7 @@ export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved:
         filterable: Boolean(f.filterable),
       })) ?? [],
   );
-  const [malay, setMalay] = useState(() => malayFrom(sector?.translations));
+  const [translated, setTranslated] = useState(() => translationsFrom(sector?.translations));
   const [slugTouched, setSlugTouched] = useState(Boolean(sector));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -89,7 +89,7 @@ export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved:
         unit: f.type === "number" ? f.unit : undefined,
         filterable: f.filterable,
       })),
-      translations: malayPayload(malay),
+      translations: translationsPayload(translated),
     };
     try {
       const result = sector
@@ -181,8 +181,8 @@ export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved:
 
       <TranslationFields
         idPrefix="sector"
-        value={malay}
-        onChange={setMalay}
+        value={translated}
+        onChange={setTranslated}
         english={{ name: values.name, description: values.description }}
         errors={errors}
         descriptionMax={300}

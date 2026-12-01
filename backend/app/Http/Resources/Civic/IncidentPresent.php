@@ -238,7 +238,7 @@ class IncidentPresent
             'submitted_ip' => $i->submitted_ip,
             'consented_at' => $i->consented_at?->toIso8601String(),
             'alert' => [
-                // staff edit the English here and the Bahasa Melayu in translations.ms
+                // staff edit the English here and the Bahasa Melayu / Chinese in translations.ms / .zh
                 'title' => $i->getTranslation('public_title', 'en', false) ?: null,
                 'summary' => $i->getTranslation('public_summary', 'en', false) ?: null,
                 'translations' => Translations::present($i, ['public_title', 'public_summary']),

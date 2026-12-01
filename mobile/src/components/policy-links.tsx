@@ -14,7 +14,7 @@ const PAGES = [
 
 /** About and policy pages on the website, opened in the browser. Hidden when the site address isn't set. */
 export function PolicyLinks() {
-  const t = useT(); // also re-reads the links (/ms/... pages) when the language changes
+  const t = useT(); // also re-reads the links (/ms/... or /zh/... pages) when the language changes
   const pages = PAGES.map((page) => ({ ...page, url: siteLink(page.path) })).filter((page) => page.url);
   if (pages.length === 0) return null;
   return (

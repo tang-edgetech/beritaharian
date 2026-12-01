@@ -298,7 +298,7 @@ class IncidentService
 
     /**
      * The alert title and summary: English from public_title / public_summary (when sent; blank clears it),
-     * Bahasa Melayu from translations.ms.public_title / public_summary (blank means readers get the English).
+     * Bahasa Melayu and Chinese from translations.{ms,zh}.public_title / public_summary (blank means readers get the English).
      */
     private function fillAlertText(Incident $incident, array $data): void
     {

@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/* The page text comes in two versions, English and Bahasa Melayu. Change both together. */
+/* The page text comes in three versions: English, Bahasa Melayu and Chinese. Change them all together. */
 export default async function AboutPage() {
   const lang = await getLang();
   const t = await getServerT();
@@ -25,7 +25,7 @@ export default async function AboutPage() {
       updated={t("1 December 2026")}
       current="/about"
     >
-      {lang === "ms" ? <AboutMs /> : <AboutEn />}
+      {lang === "ms" ? <AboutMs /> : lang === "zh" ? <AboutZh /> : <AboutEn />}
     </LegalPage>
   );
 }
@@ -93,6 +93,36 @@ function AboutMs() {
       <p>
         Nampak kesilapan? E-mel kami bersama pautan dan apa yang salah. Ada sesuatu berlaku berhampiran anda? <Link href="/report">Hantar laporan</Link>.
         Ada perniagaan sendiri? Cari di <Link href="/places">Peta Melaka</Link> dan tuntut tempat anda.
+      </p>
+    </>
+  );
+}
+
+function AboutZh() {
+  return (
+    <>
+      <h2>我们做什么</h2>
+      <ul>
+        <li>
+          <strong>新闻。</strong>本地新闻在发布前都由第二个人核实。请看<Link href="/standards">我们如何核实新闻</Link>。
+        </li>
+        <li>
+          <strong>Peta Melaka（马六甲地图）。</strong>马六甲各地吃喝、购物和游玩的去处。写评价的人必须证明自己确实去过，评价才算数。
+        </li>
+        <li>
+          <strong>社区报告。</strong>读者向我们报告水灾、道路损坏、诈骗等事情。我们的团队会先核实每一份报告，才会把任何内容作为公众警示发出。
+        </li>
+      </ul>
+
+      <h2>网站如何维持运作</h2>
+      <p>
+        商家可以选择付费配套，以获得更多照片和浏览数据，或预订赞助版位。付费版位一律标明「赞助内容」。付费绝不会让商家在一般列表中排得更前，绝不会隐藏任何评价，也绝不会改变我们新闻编辑部所写的内容。
+      </p>
+
+      <h2>告诉我们</h2>
+      <p>
+        发现错误？请电邮给我们，附上链接并说明哪里出错。附近发生了什么事？<Link href="/report">提交报告</Link>。您是商家业者？在
+        <Link href="/places">Peta Melaka</Link>上找到您的商家并认领它。
       </p>
     </>
   );

@@ -37,10 +37,12 @@ interface RichTextEditorProps {
   placeholder?: string;
   invalid?: boolean;
   disabled?: boolean;
+  /** HTML lang of the text, e.g. "ms" or "zh-Hans" for a translation */
+  lang?: string;
 }
 
 /** Story editor. Saves a structured document (not HTML), limited to what the public site can show. */
-export function RichTextEditor({ id, value, onChange, placeholder = "Write the story…", invalid, disabled }: RichTextEditorProps) {
+export function RichTextEditor({ id, value, onChange, placeholder = "Write the story…", invalid, disabled, lang }: RichTextEditorProps) {
   const editor = useEditor({
     immediatelyRender: false,
     editable: !disabled,
@@ -59,6 +61,7 @@ export function RichTextEditor({ id, value, onChange, placeholder = "Write the s
     editorProps: {
       attributes: {
         id,
+        ...(lang ? { lang } : {}),
         class: "rich-text-content min-h-80 px-4 py-3 focus:outline-none",
         "aria-label": "Story text",
         role: "textbox",

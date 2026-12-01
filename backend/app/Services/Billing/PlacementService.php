@@ -56,7 +56,7 @@ class PlacementService
         $full = $message ? [] : $this->fullDays($slot, $start, $end, $sector, $area, $ignore);
         if (! $message && $full) {
             $message = count($full) === 1
-                ? __('This slot is fully booked on :date. Please choose other dates.', ['date' => Carbon::parse($full[0])->translatedFormat('j M')])
+                ? __('This slot is fully booked on :date. Please choose other dates.', ['date' => Carbon::parse($full[0])->translatedFormat(app()->getLocale() === 'zh' ? 'n月j日' : 'j M')])
                 : __('This slot is fully booked on :count of those days. Please choose other dates.', ['count' => count($full)]);
         }
 

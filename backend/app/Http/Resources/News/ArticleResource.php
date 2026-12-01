@@ -33,7 +33,7 @@ class ArticleResource extends JsonResource
             'title' => $this->getTranslation('title', 'en', false),
             'slug' => $this->slug,
             'excerpt' => $this->getTranslation('excerpt', 'en', false) ?: null,
-            // languages readers can read it in: Bahasa Melayu once its headline and story are written
+            // languages readers can read it in: Bahasa Melayu / Chinese once that headline and story are written
             'languages' => $this->availableLanguages(),
             'status' => $this->status,
             'is_live' => $this->isLive(),

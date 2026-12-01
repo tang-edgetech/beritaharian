@@ -12,13 +12,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
+import { TRANSLATION_LANGUAGES } from "@/lib/languages";
 import type { AdminArticle, ArticleRevision } from "@cendol/api-client";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
 import { useState } from "react";
 
-const TABS = ["edit", "bahasa-melayu", "history", "activity"] as const;
+const TABS = ["edit", ...TRANSLATION_LANGUAGES.map((l) => l.tab), "history", "activity"];
 
 function HistoryTab({ id }: { id: string }) {
   const query = useQuery({
@@ -40,11 +41,14 @@ function HistoryTab({ id }: { id: string }) {
           </div>
           {revision.change_note ? <p className="text-sm">{revision.change_note}</p> : null}
           <p className="revision-headline font-heading font-bold">{revision.snapshot.title}</p>
-          {revision.snapshot.translations?.ms.title ? (
-            <p className="revision-headline-ms font-heading text-sm font-semibold text-muted-foreground" lang="ms">
-              BM: {revision.snapshot.translations.ms.title}
-            </p>
-          ) : null}
+          {TRANSLATION_LANGUAGES.map((l) => {
+            const headline = revision.snapshot.translations?.[l.code]?.title;
+            return headline ? (
+              <p key={l.code} className={`revision-headline-translated revision-headline-${l.code} font-heading text-sm font-semibold text-muted-foreground`}>
+                {l.short}: <span lang={l.htmlLang}>{headline}</span>
+              </p>
+            ) : null;
+          })}
           <p className="text-xs text-muted-foreground">
             {[revision.snapshot.category, revision.snapshot.area, revision.snapshot.tags.join(", ")].filter(Boolean).join(" · ")}
           </p>
@@ -54,7 +58,7 @@ function HistoryTab({ id }: { id: string }) {
   );
 }
 
-/** The English version beside the Bahasa Melayu form, so translators can read what they are translating. */
+/** The English version beside the Bahasa Melayu or Chinese form, so translators can read what they are translating. */
 function EnglishReference({ article }: { article: AdminArticle }) {
   return (
     <aside className="article-english-reference panel-card flex flex-col gap-3 lg:sticky lg:top-4" aria-labelledby="english-reference-title">
@@ -81,12 +85,13 @@ export default function ArticleDetailPage() {
     queryFn: () => api.get<{ data: AdminArticle }>(`admin/news/articles/${id}`).then((r) => r.data),
   });
 
-  if (!TABS.includes(tab as (typeof TABS)[number])) notFound();
+  if (!TABS.includes(tab)) notFound();
+  const translation = TRANSLATION_LANGUAGES.find((l) => l.tab === tab);
 
   const article = query.data;
   const tabs = [
     { href: `/news/${id}/edit`, label: article?.actions?.includes("edit") === false ? "Story" : "Edit" },
-    { href: `/news/${id}/bahasa-melayu`, label: "Bahasa Melayu" },
+    ...TRANSLATION_LANGUAGES.map((l) => ({ href: `/news/${id}/${l.tab}`, label: l.tabLabel })),
     { href: `/news/${id}/history`, label: "Versions" },
     ...(can("audit.view") ? [{ href: `/news/${id}/activity`, label: "Activity" }] : []),
   ];
@@ -117,9 +122,14 @@ export default function ArticleDetailPage() {
               <WorkflowPanel article={article} dirty={dirty} />
             </div>
           ) : null}
-          {tab === "bahasa-melayu" ? (
+          {translation ? (
             <div className="article-detail grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-              <ArticleTranslationForm key={`${article.id}-ms-${article.updated_at}`} article={article} onDirtyChange={setDirty} />
+              <ArticleTranslationForm
+                key={`${article.id}-${translation.code}-${article.updated_at}`}
+                article={article}
+                language={translation.code}
+                onDirtyChange={setDirty}
+              />
               <EnglishReference article={article} />
             </div>
           ) : null}

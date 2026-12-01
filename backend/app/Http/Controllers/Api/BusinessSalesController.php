@@ -75,7 +75,7 @@ class BusinessSalesController extends Controller
         $subscription->refresh()->load(['plan', 'invoice']);
 
         return response()->json([
-            'message' => $wasPending ? __('Order cancelled. Its invoice is cancelled too.') : __('Your plan will stop on :date. Until then you keep its perks.', ['date' => $subscription->current_period_end?->translatedFormat('j M Y')]),
+            'message' => $wasPending ? __('Order cancelled. Its invoice is cancelled too.') : __('Your plan will stop on :date. Until then you keep its perks.', ['date' => $subscription->current_period_end?->translatedFormat(app()->getLocale() === 'zh' ? 'Y年n月j日' : 'j M Y')]),
             'data' => SalesPresent::subscription($subscription),
         ]);
     }

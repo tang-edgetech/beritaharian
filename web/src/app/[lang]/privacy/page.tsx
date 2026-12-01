@@ -16,8 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /*
   Privacy notice under Malaysia's Personal Data Protection Act 2010.
   Keep it true to what the code does (retention periods, providers). The Act asks for the notice in
-  Bahasa Melayu as well as English, so there are two versions below that must say the same things:
-  change both together. Have BOTH language versions reviewed by a lawyer before launch.
+  Bahasa Melayu as well as English, so there are versions below in English, Bahasa Melayu and Chinese that must say the same things:
+  change them all together. Have ALL language versions reviewed by a lawyer before launch.
 */
 export default async function PrivacyPage() {
   const lang = await getLang();
@@ -30,7 +30,7 @@ export default async function PrivacyPage() {
       updated={t("1 December 2026")}
       current="/privacy"
     >
-      {lang === "ms" ? <PrivacyMs /> : <PrivacyEn />}
+      {lang === "ms" ? <PrivacyMs /> : lang === "zh" ? <PrivacyZh /> : <PrivacyEn />}
     </LegalPage>
   );
 }
@@ -261,6 +261,105 @@ function PrivacyMs() {
 
       <h2 id="changes">Perubahan</h2>
       <p>Jika kami mengubah notis ini, kami akan mengemas kini tarikh di bahagian atas, dan memberitahu anda melalui e-mel apabila perubahan itu penting.</p>
+    </>
+  );
+}
+
+/* 中文隐私声明。内容必须与上面的英文版本一致。 */
+function PrivacyZh() {
+  return (
+    <>
+      <p>
+        本声明根据马来西亚2010年个人资料保护法令（PDPA）发出，适用于本网站和 Cendol Satay 应用程序。「联系我们」一栏所列的公司负责管理您的个人资料。
+      </p>
+
+      <h2 id="what">我们收集什么</h2>
+      <ul>
+        <li>
+          <strong>您的账户：</strong>姓名、电邮，以及您选择添加的电话号码；您的密码（以加密方式保存，任何人都无法读取）；双重验证登录的设置。
+        </li>
+        <li>
+          <strong>登录记录：</strong>日期、您的网络（IP）地址，以及浏览器或手机类型，以便我们发现不是您本人的登录。
+        </li>
+        <li>
+          <strong>评价：</strong>您写的内容、您的照片，以及到店打卡记录（您当时的位置）或收据照片。
+        </li>
+        <li id="reports">
+          <strong>社区报告：</strong>地图标记、时间、您写的内容、您上传的文件（包括文件内的相机资料）、您的 IP 地址，以及您与我们核实人员之间的讯息。
+        </li>
+        <li>
+          <strong>商家：</strong>认领商家所需的文件（例如 SSM 证书）、您在商家资料中添加的内容、发票和转账凭证。
+        </li>
+        <li>
+          <strong>应用程序：</strong>您手机的通知令牌，以及您订阅了哪些警示。
+        </li>
+      </ul>
+      <p>「附近」功能只在您的浏览器或手机里使用您的位置来排列列表。您的位置不会被保存，也绝不会放进任何链接。</p>
+
+      <h2 id="why">我们为什么使用这些资料</h2>
+      <ul>
+        <li>为了运作和保护您的账户，并发送您需要的验证码和电邮。</li>
+        <li>为了在显示任何内容之前核实评价、报告和认领申请。</li>
+        <li>为了向商家收取配套和赞助版位的费用，并保存法律规定的记录。</li>
+        <li>为了发现和修复网站问题，并防止滥用。</li>
+      </ul>
+      <p>我们不会出售您的资料，也不使用广告或追踪 cookie。</p>
+
+      <h2 id="public">其他人可以看到什么</h2>
+      <p>
+        您的评价会连同您的名字一起显示。提交社区报告时，您可以选择不向公众显示您的名字。公众警示使用我们自己的文字和打码照片，绝不使用您的原话、文件或联系资料。我们的核实人员始终可以看到报告是谁提交的，以便向您询问详情。
+      </p>
+
+      <h2 id="sharing">还有谁会看到</h2>
+      <ul>
+        <li>
+          <strong>警方和有关当局</strong>：在报告有需要且法律允许的情况下。每一次移交都会记录警员的姓名和警方报案编号。
+        </li>
+        <li>
+          <strong>为我们运作网站的服务商：</strong>我们的网站主机、电邮服务商、Cloudflare（「我是真人」验证）、Expo（应用程序通知）、我们的错误报告服务（不含您名字的崩溃资料），以及地图图块供应商（OpenStreetMap），后者会在地图加载时看到您的 IP 地址。其中一些服务商会把资料储存在马来西亚境外。
+        </li>
+      </ul>
+
+      <h2 id="how-long">我们保存多久</h2>
+      <ul>
+        <li>评价的收据照片：核实后90天删除。</li>
+        <li>被拒绝或撤回的报告中的文件：180天后删除，除非已移交警方。</li>
+        <li>发票和付款记录：按马来西亚税务法律规定保存7年。</li>
+        <li>其他一切资料：在您的账户有效期间保存。您注销账户后，您的资料会立即被清除。</li>
+        <li>加密备份：随着旧备份被删除，已清除的资料会在大约六个月内从备份中消失。</li>
+      </ul>
+
+      <h2 id="rights">您的选择</h2>
+      <ul>
+        <li>
+          <strong>查看您的资料：</strong>随时在<Link href="/account/privacy">账户 › 隐私与您的资料</Link>下载一份副本。
+        </li>
+        <li>
+          <strong>更正资料：</strong>在<Link href="/account">账户</Link>更改您的姓名、电邮和电话。
+        </li>
+        <li>
+          <strong>注销您的账户：</strong>同样在「账户 › 隐私」。您的资料会被清除，您的评价也会被撤下。我们团队已在处理的报告会继续保留，但不会附上您的名字。
+        </li>
+        <li>
+          <strong>停止通知：</strong>在应用程序的「账户」页，或在您的手机设置中。
+        </li>
+      </ul>
+      <p>
+        您必须提供姓名和电邮才能拥有账户；没有这些资料，我们就无法核实您的身份或维护网站安全。如果您对我们处理您资料的方式不满意，请先联系我们。您也可以向个人资料保护专员（Jabatan Perlindungan Data Peribadi）投诉。
+      </p>
+
+      <h2 id="security">保障资料安全</h2>
+      <p>
+        所有资料都以加密方式传输（HTTPS）。报告文件以私密方式保存，职员每次打开都会被记录。职员必须使用双重验证登录，备份也经过加密。
+      </p>
+
+      <h2 id="storage">Cookie 和储存</h2>
+      <p>
+        我们把您的登录状态保存在浏览器的储存空间里，让您保持登录。Cloudflare 的「我是真人」验证可能会设置一个 cookie，用来分辨真人和机器人。我们没有任何广告或追踪 cookie。
+      </p>
+
+      <h2 id="changes">更改</h2>
+      <p>如果我们更改本声明，会更新页面顶部的日期；若更改内容重要，我们也会通过电邮通知您。</p>
     </>
   );
 }

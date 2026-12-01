@@ -6,7 +6,7 @@ import { useSession } from "@/lib/session";
 import { radius, space, useColors } from "@/lib/theme";
 
 /**
- * Language / Bahasa: follow the phone, or always English or Bahasa Melayu.
+ * Language / Bahasa / 语言: follow the phone, or always English, Bahasa Melayu or Chinese.
  * The app switches straight away; for a signed-in reader the root layout also saves it on their account,
  * so emails and notifications follow.
  */
@@ -17,17 +17,18 @@ export default function LanguageScreen() {
   const { token } = useSession();
 
   const options: { value: LanguageChoice; label: string; detail?: string }[] = [
-    { value: "system", label: t("Follow my phone"), detail: t("Bahasa Melayu when your phone is set to Malay, otherwise English.") },
+    { value: "system", label: t("Follow my phone"), detail: t("Bahasa Melayu or Chinese when your phone is set to one of them, otherwise English.") },
     { value: "en", label: LANGUAGE_NAMES.en },
     { value: "ms", label: LANGUAGE_NAMES.ms },
+    { value: "zh", label: LANGUAGE_NAMES.zh },
   ];
 
   return (
     <Screen>
       <AppText variant="title" accessibilityRole="header">
-        Language / Bahasa
+        Language / Bahasa / 语言
       </AppText>
-      <AppText muted>{t("Choose the language for the app. Stories not yet written in Bahasa Melayu stay in English.")}</AppText>
+      <AppText muted>{t("Choose the language for the app. Stories not yet written in your language stay in English.")}</AppText>
       <Card padded={false}>
         <View accessibilityRole="radiogroup">
           {options.map((option, i) => {
