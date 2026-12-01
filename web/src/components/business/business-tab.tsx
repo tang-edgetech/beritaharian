@@ -4,18 +4,26 @@ import { errorMessage, FormMessage } from "@/components/account/auth-ui";
 import { ListingForm } from "./listing-form";
 import { PhotosPanel } from "./photos-panel";
 import { ReviewsPanel } from "./reviews-panel";
+import { InvoicesPanel } from "./invoices-panel";
+import { PlanPanel } from "./plan-panel";
+import { PromotePanel } from "./promote-panel";
+import { StatsPanel } from "./stats-panel";
 import { readerApi, requireReader } from "@/lib/auth";
 import { placeHref } from "@/lib/place-links";
 import type { BusinessFull } from "@cendol/api-client";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { notFound, useParams, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const TABS = [
   { key: "listing", label: "Details & hours" },
   { key: "photos", label: "Photos" },
   { key: "reviews", label: "Reviews" },
+  { key: "plan", label: "Plan" },
+  { key: "promote", label: "Promote" },
+  { key: "invoices", label: "Invoices" },
+  { key: "stats", label: "Stats" },
 ] as const;
 
 /** The owner's tools for one place. Each tab is its own address (see app/business/[id]/[tab]). */
@@ -25,6 +33,7 @@ export function BusinessTab() {
   const [place, setPlace] = useState<BusinessFull | null>(null);
   const [error, setError] = useState<string | null>(null);
   const current = TABS.find((t) => t.key === tab);
+  const tabsRef = useRef<HTMLElement>(null);
 
   const load = useCallback(() => {
     readerApi
@@ -37,6 +46,11 @@ export function BusinessTab() {
     if (requireReader(router, `/business/${id}/${tab}`)) return;
     load();
   }, [router, id, tab, load]);
+
+  // on a phone the tab row scrolls sideways: keep the open tab in view
+  useEffect(() => {
+    tabsRef.current?.querySelector("[aria-current=page]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [tab, place]);
 
   if (!current) notFound();
 
@@ -63,7 +77,7 @@ export function BusinessTab() {
               </p>
             )}
           </header>
-          <nav className="route-tabs flex gap-1 overflow-x-auto border-b border-santan-200 dark:border-santan-800" aria-label="Manage this place">
+          <nav ref={tabsRef} className="route-tabs flex gap-1 overflow-x-auto border-b border-santan-200 dark:border-santan-800" aria-label="Manage this place">
             {TABS.map((t) => (
               <Link
                 key={t.key}
@@ -75,7 +89,21 @@ export function BusinessTab() {
               </Link>
             ))}
           </nav>
-          {tab === "listing" ? <ListingForm key={place.id} place={place} onSaved={load} /> : tab === "photos" ? <PhotosPanel place={place} onChanged={load} /> : <ReviewsPanel placeId={place.id} />}
+          {tab === "listing" ? (
+            <ListingForm key={place.id} place={place} onSaved={load} />
+          ) : tab === "photos" ? (
+            <PhotosPanel place={place} onChanged={load} />
+          ) : tab === "plan" ? (
+            <PlanPanel placeId={place.id} />
+          ) : tab === "promote" ? (
+            <PromotePanel place={place} />
+          ) : tab === "invoices" ? (
+            <InvoicesPanel placeId={place.id} />
+          ) : tab === "stats" ? (
+            <StatsPanel placeId={place.id} />
+          ) : (
+            <ReviewsPanel placeId={place.id} />
+          )}
         </>
       ) : null}
     </div>

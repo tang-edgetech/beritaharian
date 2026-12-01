@@ -178,6 +178,7 @@ class PlaceAccountController extends Controller
         return response()->json(['data' => [
             'places' => $businesses->map(fn (Business $b) => Present::business($b) + [
                 'open_reviews' => $b->reviews()->visible()->whereDoesntHave('reply')->count(),
+                'plan' => ($plan = $b->currentPlan()) ? ['slug' => $plan->slug, 'name' => $plan->getTranslation('name', 'en'), 'is_free' => $plan->isFree()] : null,
             ]),
             'claims' => $claims->map(fn (BusinessClaim $c) => Present::claim($c)),
         ]]);
@@ -217,6 +218,10 @@ class PlaceAccountController extends Controller
     {
         $this->ensureManager($request, $business);
         $data = $request->validate(['photo' => ['required', 'image', 'max:8192'], 'collection' => ['required', Rule::in(['gallery', 'logo'])], 'alt' => ['nullable', 'string', 'max:200']]);
+        $limit = (int) ($business->currentPlan()?->feature('max_photos') ?? 5);
+        if ($data['collection'] === 'gallery' && $business->photos()->count() >= $limit) {
+            throw new FriendlyException("Your plan allows {$limit} photos. Remove one, or choose a bigger plan under Plan.", 'PLAN_PHOTO_LIMIT');
+        }
         $media = $this->businesses->addPhoto($business, $request->file('photo'), $data['collection'], $request->user(), $data['alt'] ?? null);
 
         return response()->json(['message' => $data['collection'] === 'logo' ? 'Logo updated.' : 'Photo added.', 'data' => $media->toPublic()], 201);

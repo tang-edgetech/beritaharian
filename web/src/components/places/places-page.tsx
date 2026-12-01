@@ -5,6 +5,8 @@ import type { SearchParams } from "@/types/routes";
 import { notFound } from "next/navigation";
 import { PlacesExplorer } from "./places-explorer";
 import { FlashMessage } from "../site/flash-message";
+import { SponsoredSlotBlock } from "../sponsored/sponsored-bits";
+import { Suspense } from "react";
 
 /** The Peta Melaka list page, shared by /places and /places/[sector]. The first page is rendered here for search engines. */
 export async function PlacesPageBody({ sectorSlug, searchParams }: { sectorSlug: string | null; searchParams: SearchParams }) {
@@ -24,7 +26,25 @@ export async function PlacesPageBody({ sectorSlug, searchParams }: { sectorSlug:
           {sector?.description ?? "Hawker stalls, cafés, stays and services across Melaka. Reviews come only from people who really visited."}
         </p>
       </header>
-      <PlacesExplorer sectors={sectors} areas={areas} sector={sector} filters={filters} page={page} pins={pins} />
+      <PlacesExplorer
+        sectors={sectors}
+        areas={areas}
+        sector={sector}
+        filters={filters}
+        page={page}
+        pins={pins}
+        sponsored={
+          // paid spots sit in their own labelled boxes above the list; the list and map pins stay in their normal order
+          <Suspense fallback={null}>
+            {sector ? (
+              <SponsoredSlotBlock slot="sector_top" sector={sector.slug} label={`Sponsored: ${sector.name}`} />
+            ) : (
+              <SponsoredSlotBlock slot="shoutout_strip" />
+            )}
+            {filters.area ? <SponsoredSlotBlock slot="area_top" area={filters.area} label="Sponsored places in this area" /> : null}
+          </Suspense>
+        }
+      />
     </div>
   );
 }

@@ -6,6 +6,7 @@
 export * from "./types";
 export * from "./directory";
 export * from "./civic";
+export * from "./sales";
 import type { ApiErrorBody } from "./types";
 
 export class ApiError extends Error {

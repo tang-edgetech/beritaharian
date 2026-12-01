@@ -121,6 +121,21 @@ In the admin under **Finance**. Fill in **Settings › Company** (name, SSM numb
 - Expense bills are stored privately in `backend/storage/app/private/billing/`. Back this folder up with the database.
 - The **Finance** role prepares and prints. Confirming payments, voiding and credit notes need the `billing.approve` permission.
 
+## Plans and promotions
+
+- **Plans** (Admin › Finance › Plans): Free, Basic, Pro, Premium. Perks are more photos, a "Supporting business" badge, page-view and contact-tap stats, and a discount on promotions. Perks never change the order of places or reviews.
+- **Promotion slots** (Admin › Finance › Promotion slots): a sponsored place on the home page, at the top of a Places section or an area, and one-line shout-outs. Each has a price per day and a number of bookings that can share a day. Everything paid shows with a "Sponsored" label.
+- **The prices are placeholders.** Set real ones before taking orders. A new price applies to new orders and the next renewal.
+- **How an order works:** the owner chooses a plan or books dates under `/business/{id}`. Bookings are checked by staff first (Admin › Finance › Promotions). An invoice is issued and emailed, the owner pays by bank transfer and uploads the slip, and Finance confirms the payment. The plan or booking then switches on by itself.
+- **Renewals:** an invoice goes out 7 days before a plan ends. An unpaid renewal keeps the perks for 7 more days, then the listing goes back to Free. Overdue invoices get a reminder email. All of these are set in Settings › Billing.
+- **Payment methods** go through one driver interface (`backend/app/Services/Billing/Drivers`). Bank transfer is the first; FPX, cards and e-wallets are added later as more drivers.
+- **Roles:** `billing.plans` sets plans and prices. `placements.manage` checks and orders bookings; Finance and Moderator have it.
+- **Sample plans and promotions for local testing** (never in production; needs the sample places first):
+
+```powershell
+php artisan db:seed --class=DemoSalesSeeder
+```
+
 ## Going live on cPanel
 
 - **API:** upload `backend/`, point a subdomain (e.g. `api.yourdomain.my`) at `backend/public`, set `.env` (`APP_ENV=production`, `APP_DEBUG=false`, database, `CORS_ALLOWED_ORIGINS`, mail), run `composer install --no-dev`, `php artisan migrate --force`, `php artisan config:cache route:cache`.

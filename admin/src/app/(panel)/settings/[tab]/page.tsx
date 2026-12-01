@@ -199,6 +199,17 @@ const BILLING: SettingSection[] = [
     ],
   },
   {
+    title: "Emails, reminders & renewals",
+    description: "For invoices sent to business owners, including plan renewals and promotion bookings.",
+    fields: [
+      { key: "email_invoices", label: "Email invoices to customers when issued", type: "switch", hint: "The PDF goes to the customer's billing email. You can always send one again from the invoice page." },
+      { key: "send_reminders", label: "Remind customers about overdue invoices", type: "switch", hint: "One friendly email per overdue invoice." },
+      { key: "reminder_days", label: "Send the reminder this many days after the due date", type: "number", hint: "Between 1 and 60." },
+      { key: "renewal_notice_days", label: "Send renewal invoices this many days before a plan ends", type: "number", hint: "Gives owners time to pay before the plan runs out. Between 1 and 30." },
+      { key: "grace_days", label: "Keep plan perks this many days after an unpaid renewal", type: "number", hint: "After this, the listing goes back to the free plan until the owner pays." },
+    ],
+  },
+  {
     title: "Wording on invoices",
     fields: [
       { key: "invoice_notes", label: "Standard note to customers", type: "textarea" },

@@ -137,8 +137,8 @@ class BusinessService
     {
         if ($collection === 'logo') {
             $business->logo?->delete();
-        } elseif ($business->photos()->count() >= 20) {
-            throw new FriendlyException('A place can have up to 20 photos. Remove one to add another.', 'TOO_MANY_PHOTOS');
+        } elseif ($business->photos()->count() >= 50) {
+            throw new FriendlyException('A place can have up to 50 photos. Remove one to add another.', 'TOO_MANY_PHOTOS');
         }
         $media = $this->media->storeImage($file, $collection, $actor, ['alt' => $alt ?: $business->displayName()]);
         $media->forceFill([

@@ -60,6 +60,7 @@ export default function BusinessHomePage() {
                         <span className="font-display text-lg font-black text-gula-900 dark:text-coconut">{place.name}</span>
                         <span className="flex flex-wrap items-center gap-2 text-sm text-santan-500">
                           <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${status?.tone ?? ""}`}>{status?.label ?? place.status}</span>
+                          {place.plan ? <span className={`business-row-plan inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${place.plan.is_free ? "bg-santan-100 text-santan-700 dark:bg-santan-800 dark:text-santan-200" : "bg-marigold-100 text-gula-900 dark:bg-marigold-900 dark:text-marigold-100"}`}>{place.plan.name} plan</span> : null}
                           {place.rating_count ? <Stars value={place.rating_avg} /> : null}
                           {place.open_reviews ? <span className="font-semibold text-satay-700 dark:text-satay-400">{place.open_reviews} reviews waiting for a reply</span> : null}
                         </span>

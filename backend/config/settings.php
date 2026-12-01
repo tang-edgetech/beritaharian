@@ -57,6 +57,11 @@ return [
         'default_tax_rate' => ['default' => 8, 'rules' => 'required|numeric|min:0|max:100', 'public' => false],
         'invoice_notes' => ['default' => 'Thank you for supporting Cendol Satay.', 'rules' => 'nullable|string|max:1000', 'public' => false],
         'invoice_terms' => ['default' => "Please quote the invoice number as your payment reference.\nThis is a computer-generated document; no signature is required.", 'rules' => 'nullable|string|max:2000', 'public' => false],
+        'email_invoices' => ['default' => true, 'rules' => 'boolean', 'public' => false],
+        'send_reminders' => ['default' => true, 'rules' => 'boolean', 'public' => false],
+        'reminder_days' => ['default' => 3, 'rules' => 'required|integer|min:1|max:60', 'public' => false],
+        'renewal_notice_days' => ['default' => 7, 'rules' => 'required|integer|min:1|max:30', 'public' => false],
+        'grace_days' => ['default' => 7, 'rules' => 'required|integer|min:0|max:30', 'public' => false],
         'expense_categories' => [
             'default' => ['Hosting & software', 'Marketing', 'Printing & stationery', 'Transport', 'Equipment', 'Bank charges', 'Professional fees', 'Other'],
             'rules' => 'required|array|min:1',

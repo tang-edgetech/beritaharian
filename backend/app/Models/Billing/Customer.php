@@ -18,7 +18,7 @@ class Customer extends Model
 
     protected $table = 'billing_customers';
 
-    protected $fillable = ['name', 'registration_no', 'tax_id', 'sst_no', 'contact_person', 'email', 'phone', 'address', 'notes', 'user_id', 'created_by'];
+    protected $fillable = ['name', 'registration_no', 'tax_id', 'sst_no', 'contact_person', 'email', 'phone', 'address', 'notes', 'user_id', 'business_id', 'created_by'];
 
     protected function casts(): array
     {
@@ -48,6 +48,11 @@ class Customer extends Model
     public function creditNotes(): HasMany
     {
         return $this->hasMany(CreditNote::class);
+    }
+
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Directory\Business::class)->withTrashed();
     }
 
     public function user(): BelongsTo

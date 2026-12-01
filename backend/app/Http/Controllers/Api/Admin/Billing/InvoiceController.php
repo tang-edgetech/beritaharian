@@ -164,6 +164,20 @@ class InvoiceController extends Controller
         return $documents->invoice($invoice)->download($documents->filename($name, 'pdf'));
     }
 
+    /** POST /admin/billing/invoices/{id}/email: send the PDF to the customer again. */
+    public function email(Invoice $invoice, \App\Services\Billing\OrderBilling $orders): JsonResponse
+    {
+        if ($invoice->isDraft() || $invoice->status === Invoice::VOID) {
+            throw new \App\Exceptions\FriendlyException('Only issued invoices can be emailed.', 'INVOICE_NOT_OPEN');
+        }
+        if (! $invoice->customer?->email) {
+            throw new \App\Exceptions\FriendlyException('This customer has no email address. Add one on the customer page first.', 'NO_EMAIL');
+        }
+        $orders->email($invoice, true);
+
+        return response()->json(['message' => "Invoice sent to {$invoice->customer->email}."]);
+    }
+
     /** POST /admin/billing/invoices/{id}/payments: record money received or a refund paid. */
     public function recordPayment(Request $request, Invoice $invoice): JsonResponse
     {

@@ -6,6 +6,10 @@ use App\Http\Controllers\Api\Admin\Billing\CustomerController;
 use App\Http\Controllers\Api\Admin\Billing\ExpenseController;
 use App\Http\Controllers\Api\Admin\Billing\InvoiceController;
 use App\Http\Controllers\Api\Admin\Billing\PaymentController;
+use App\Http\Controllers\Api\Admin\Billing\PlanController;
+use App\Http\Controllers\Api\Admin\Billing\SalesController;
+use App\Http\Controllers\Api\BusinessSalesController;
+use App\Http\Controllers\Api\Public\SponsoredController;
 use App\Http\Controllers\Api\Admin\Billing\ReportController;
 use App\Http\Controllers\Api\Admin\LogController;
 use App\Http\Controllers\Api\Admin\News\ArticleController;
@@ -59,6 +63,12 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     Route::get('alerts', [AlertController::class, 'index']);
     Route::get('alerts/pins', [AlertController::class, 'pins']);
     Route::get('alerts/{ref}', [AlertController::class, 'show']);
+
+    // Paid promotions (always labelled Sponsored) and counters for owners' stats
+    Route::get('sponsored', [SponsoredController::class, 'index']);
+    Route::post('sponsored/{placement}/click', [SponsoredController::class, 'click'])->middleware('throttle:views');
+    Route::post('places/{slug}/view', [SponsoredController::class, 'view'])->middleware('throttle:views');
+    Route::post('places/{slug}/contact', [SponsoredController::class, 'contact'])->middleware('throttle:views');
 });
 
 Route::prefix('auth')->middleware('throttle:auth')->group(function () {
@@ -111,6 +121,22 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
         Route::post('businesses/{business}/photos', [PlaceAccountController::class, 'addPhoto'])->middleware('throttle:30,1,owner-photos');
         Route::put('businesses/{business}/photos/order', [PlaceAccountController::class, 'reorderPhotos']);
         Route::delete('businesses/{business}/photos/{media}', [PlaceAccountController::class, 'removePhoto']);
+
+        // Owners: plan, promotion bookings, invoices with slip upload, page stats
+        Route::get('businesses/{business}/plan', [BusinessSalesController::class, 'plan']);
+        Route::post('businesses/{business}/plan', [BusinessSalesController::class, 'orderPlan'])->middleware('throttle:10,1,order-plan');
+        Route::post('businesses/{business}/plan/{subscription}/cancel', [BusinessSalesController::class, 'cancelPlan']);
+        Route::post('businesses/{business}/plan/{subscription}/resume', [BusinessSalesController::class, 'resumePlan']);
+        Route::get('businesses/{business}/promotions', [BusinessSalesController::class, 'promotions']);
+        Route::post('businesses/{business}/promotions/quote', [BusinessSalesController::class, 'quote']);
+        Route::post('businesses/{business}/promotions', [BusinessSalesController::class, 'book'])->middleware('throttle:10,1,book-promotion');
+        Route::post('businesses/{business}/promotions/{placement}/cancel', [BusinessSalesController::class, 'cancelBooking']);
+        Route::get('businesses/{business}/invoices', [BusinessSalesController::class, 'invoices']);
+        Route::get('businesses/{business}/invoices/{number}', [BusinessSalesController::class, 'invoice']);
+        Route::get('businesses/{business}/invoices/{number}/pdf', [BusinessSalesController::class, 'invoicePdf']);
+        Route::post('businesses/{business}/invoices/{number}/payments', [BusinessSalesController::class, 'pay'])->middleware('throttle:10,1,upload-slip');
+        Route::get('businesses/{business}/receipts/{payment}/pdf', [BusinessSalesController::class, 'receiptPdf']);
+        Route::get('businesses/{business}/stats', [BusinessSalesController::class, 'stats']);
 
         // Civic reports the reader sent
         Route::get('reports', [ReportAccountController::class, 'index']);
@@ -233,6 +259,40 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
                 Route::post('payments/bulk', [PaymentController::class, 'bulk']);
                 Route::post('payments/{payment}/confirm', [PaymentController::class, 'confirm']);
                 Route::post('payments/{payment}/reject', [PaymentController::class, 'reject']);
+            });
+
+            Route::post('invoices/{invoice}/email', [InvoiceController::class, 'email'])->middleware(['permission:billing.manage', 'throttle:20,1']);
+
+            // Plans and promotion slots for sale (billing.plans); subscriptions; promotion bookings (placements.manage)
+            Route::get('sales-summary', [PlanController::class, 'summary'])->middleware('permission:billing.view|billing.plans|placements.manage');
+            Route::middleware('permission:billing.view|billing.plans')->group(function () {
+                Route::get('plans', [PlanController::class, 'plans']);
+                Route::get('plans/{plan}', [PlanController::class, 'showPlan']);
+                Route::get('slots', [PlanController::class, 'slots']);
+                Route::get('slots/{slot}', [PlanController::class, 'showSlot']);
+                Route::get('subscriptions', [SalesController::class, 'subscriptions']);
+                Route::get('subscriptions/{subscription}', [SalesController::class, 'subscription']);
+            });
+            Route::middleware('permission:billing.plans')->group(function () {
+                Route::post('plans', [PlanController::class, 'storePlan']);
+                Route::put('plans/order', [PlanController::class, 'reorderPlans']);
+                Route::put('plans/{plan}', [PlanController::class, 'updatePlan']);
+                Route::delete('plans/{plan}', [PlanController::class, 'destroyPlan']);
+                Route::post('slots', [PlanController::class, 'storeSlot']);
+                Route::put('slots/order', [PlanController::class, 'reorderSlots']);
+                Route::put('slots/{slot}', [PlanController::class, 'updateSlot']);
+                Route::delete('slots/{slot}', [PlanController::class, 'destroySlot']);
+                Route::post('subscriptions/{subscription}/cancel', [SalesController::class, 'cancelSubscription']);
+            });
+            Route::middleware('permission:billing.view|placements.manage')->group(function () {
+                Route::get('placements', [SalesController::class, 'placements']);
+                Route::get('placements/{placement}', [SalesController::class, 'placement']);
+            });
+            Route::middleware('permission:placements.manage')->group(function () {
+                Route::post('placements/bulk', [SalesController::class, 'bulk']);
+                Route::put('placements/order', [SalesController::class, 'reorder']);
+                Route::put('placements/{placement}', [SalesController::class, 'updatePlacement']);
+                Route::post('placements/{placement}/decide', [SalesController::class, 'decide']);
             });
 
             Route::middleware('permission:billing.reports')->group(function () {

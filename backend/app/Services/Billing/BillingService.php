@@ -314,6 +314,7 @@ class BillingService
     public function refreshTotals(Invoice $invoice): Invoice
     {
         $confirmed = $invoice->payments()->where('status', Payment::CONFIRMED);
+        $before = $invoice->status;
         $invoice->paid_sen = (int) (clone $confirmed)->where('kind', Payment::KIND_PAYMENT)->sum('amount_sen');
         $invoice->refunded_sen = (int) (clone $confirmed)->where('kind', Payment::KIND_REFUND)->sum('amount_sen');
         $invoice->credited_sen = (int) $invoice->creditNotes()->sum('total_sen');
@@ -328,6 +329,11 @@ class BillingService
             };
         }
         $invoice->save();
+
+        // a plan or promotion on this invoice switches on once it is fully paid
+        if ($invoice->status === Invoice::PAID && $before !== Invoice::PAID) {
+            event(new \App\Events\InvoicePaid($invoice));
+        }
 
         return $invoice;
     }

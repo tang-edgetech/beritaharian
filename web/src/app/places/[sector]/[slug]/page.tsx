@@ -1,6 +1,7 @@
 import { toneFor } from "@/components/news/category-tone";
 import { ImagePlaceholder, MediaImage } from "@/components/news/media-image";
-import { OpenNowLine, SectorChip, Stars } from "@/components/places/place-bits";
+import { OpenNowLine, SectorChip, Stars, SupporterBadge } from "@/components/places/place-bits";
+import { ContactLink, PlaceViewCounter } from "@/components/places/place-tracker";
 import { PlaceActions } from "@/components/places/place-actions";
 import { ReviewItem } from "@/components/places/review-item";
 import { FlashMessage } from "@/components/site/flash-message";
@@ -74,6 +75,7 @@ async function PlaceContent({ params }: Props) {
   return (
     <article className="place-page flex flex-col gap-8 pt-4 pb-4">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
+      <PlaceViewCounter slug={place.slug} />
 
       <div className="site-container flex flex-col gap-4">
         <Link href={place.sector ? `/places/${place.sector.slug}` : "/places"} className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
@@ -90,6 +92,7 @@ async function PlaceContent({ params }: Props) {
             <div className="flex items-center gap-3">
               {place.logo ? <MediaImage media={place.logo} sizes="64px" className="size-14 shrink-0 rounded-xl border border-santan-200 object-cover dark:border-santan-800" /> : null}
               <SectorChip sector={place.sector} />
+              {place.is_supporter ? <SupporterBadge /> : null}
             </div>
             <h1 className="place-title font-display text-3xl leading-tight font-black text-balance text-gula-900 sm:text-4xl dark:text-coconut">{place.name}</h1>
             <a href="#reviews" className="place-rating-line inline-flex flex-wrap items-center gap-2 self-start hover:underline">
@@ -121,7 +124,7 @@ async function PlaceContent({ params }: Props) {
               {place.locations.length > 1 ? `${place.locations.length} branches` : "Where & when"}
             </h2>
             {place.locations.map((location) => (
-              <Branch key={location.id} location={location} name={place.name} tone={place.sector?.color} />
+              <Branch key={location.id} location={location} name={place.name} slug={place.slug} tone={place.sector?.color} />
             ))}
           </section>
 
@@ -182,7 +185,7 @@ function PhotoStrip({ place }: { place: PlaceDetail }) {
   );
 }
 
-function Branch({ location, name, tone }: { location: PlaceLocation; name: string; tone?: CategoryColor }) {
+function Branch({ location, name, slug, tone }: { location: PlaceLocation; name: string; slug: string; tone?: CategoryColor }) {
   const openDays = location.week.filter((d) => d.periods.length);
   return (
     <div className="place-branch grid gap-4 rounded-card border border-santan-200 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] dark:border-santan-800">
@@ -204,18 +207,18 @@ function Branch({ location, name, tone }: { location: PlaceLocation; name: strin
           </span>
         </p>
         <div className="flex flex-wrap gap-2">
-          <a href={directionsUrl(location.latitude, location.longitude)} target="_blank" rel="noreferrer" className="branch-directions inline-flex h-9 items-center gap-1.5 rounded-full bg-pandan-700 px-4 text-sm font-bold text-white hover:bg-pandan-800">
+          <ContactLink slug={slug} href={directionsUrl(location.latitude, location.longitude)} target="_blank" rel="noreferrer" className="branch-directions inline-flex h-9 items-center gap-1.5 rounded-full bg-pandan-700 px-4 text-sm font-bold text-white hover:bg-pandan-800">
             <Navigation className="size-4" aria-hidden />
             Directions
-          </a>
+          </ContactLink>
           <a href={osmUrl(location.latitude, location.longitude)} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-full border border-santan-300 px-3 text-sm font-semibold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
             Bigger map
           </a>
           {location.phone ? (
-            <a href={telUrl(location.phone)} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-santan-300 px-3 text-sm font-semibold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
+            <ContactLink slug={slug} href={telUrl(location.phone)} className="branch-phone inline-flex h-9 items-center gap-1.5 rounded-full border border-santan-300 px-3 text-sm font-semibold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
               <Phone className="size-4" aria-hidden />
               {location.phone}
-            </a>
+            </ContactLink>
           ) : null}
         </div>
         <div className="branch-hours flex flex-col gap-2">
@@ -309,7 +312,8 @@ function Contacts({ place }: { place: PlaceDetail }) {
       <ul className="flex flex-col gap-2">
         {items.map((item) => (
           <li key={item.key}>
-            <a
+            <ContactLink
+              slug={place.slug}
               href={item.href}
               target={item.href.startsWith("http") ? "_blank" : undefined}
               rel={item.href.startsWith("http") ? "noreferrer" : undefined}
@@ -320,7 +324,7 @@ function Contacts({ place }: { place: PlaceDetail }) {
             >
               {item.icon}
               <span className="truncate">{item.label}</span>
-            </a>
+            </ContactLink>
           </li>
         ))}
       </ul>

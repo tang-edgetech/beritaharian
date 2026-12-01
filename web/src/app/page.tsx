@@ -1,4 +1,5 @@
 import { LiveAlertsStrip } from "@/components/civic/live-alerts-strip";
+import { SponsoredSlotBlock } from "@/components/sponsored/sponsored-bits";
 import { LeadStory, RankedList, StoryCard } from "@/components/news/article-cards";
 import { toneFor } from "@/components/news/category-tone";
 import { getAreas, getHome } from "@/lib/news";
@@ -64,6 +65,14 @@ export default async function HomePage() {
         <LeadStory article={home.lead} />
         {home.today.length ? <RankedList articles={home.today} /> : null}
       </section>
+
+      {/* paid spots, always labelled Sponsored, in their own row between the top stories and the sections; hidden when nothing is running */}
+      <div className="board-sponsored site-container hidden flex-col gap-3 has-[section]:flex">
+        <Suspense fallback={null}>
+          <SponsoredSlotBlock slot="home_top" label="Sponsored place" />
+          <SponsoredSlotBlock slot="shoutout_strip" />
+        </Suspense>
+      </div>
 
       {/* busy sections get a full row; quieter ones share a grid so no row sits half empty */}
       {home.sections

@@ -45,6 +45,8 @@ class Invoice extends Model
             'buyer' => 'array',
             'einvoice' => 'array',
             'issued_at' => 'datetime',
+            'emailed_at' => 'datetime',
+            'reminded_at' => 'datetime',
             'voided_at' => 'datetime',
             'subtotal_sen' => 'integer',
             'discount_sen' => 'integer',

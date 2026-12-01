@@ -9,8 +9,9 @@ import { IconAction } from "@/components/icon-action";
 import { useAuth } from "@/lib/auth";
 import { useIncidentSummary } from "@/lib/civic";
 import { useDirectorySummary } from "@/lib/directory";
+import { PROMOTIONS_VIEW, SALES_VIEW, useSalesSummary } from "@/lib/sales";
 import { initials } from "@/lib/format";
-import type { DirectorySummary, IncidentSummary } from "@cendol/api-client";
+import type { DirectorySummary, IncidentSummary, SalesSummary } from "@cendol/api-client";
 import {
   Banknote,
   Inbox,
@@ -37,6 +38,10 @@ import {
   Tags,
   Users,
   Wallet,
+  Gem,
+  LayoutTemplate,
+  Megaphone,
+  Repeat,
   type LucideIcon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -60,6 +65,7 @@ interface NavItem {
 interface Counts {
   directory?: DirectorySummary;
   incidents?: IncidentSummary;
+  sales?: SalesSummary;
 }
 
 interface NavSection {
@@ -112,6 +118,10 @@ const NAV: NavSection[] = [
       { href: "/billing/customers", label: "Customers", icon: Building2, permission: "billing.view" },
       { href: "/billing/expenses", label: "Expenses", icon: Wallet, permission: "billing.view" },
       { href: "/billing/reports", label: "Reports", icon: ChartColumn, permission: "billing.reports" },
+      { href: "/billing/plans", label: "Plans", icon: Gem, permission: SALES_VIEW },
+      { href: "/billing/slots", label: "Promotion slots", icon: LayoutTemplate, permission: SALES_VIEW },
+      { href: "/billing/subscriptions/active", match: "/billing/subscriptions", label: "Subscriptions", icon: Repeat, permission: SALES_VIEW, count: (s) => s.sales?.subscriptions_past_due },
+      { href: "/billing/promotions/review", match: "/billing/promotions", label: "Promotions", icon: Megaphone, permission: PROMOTIONS_VIEW, count: (s) => s.sales?.bookings_to_check },
     ],
   },
   {
@@ -125,7 +135,8 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const { can } = useAuth();
   const directory = useDirectorySummary();
   const incidents = useIncidentSummary();
-  const counts: Counts = { directory: directory.data, incidents: incidents.data };
+  const sales = useSalesSummary();
+  const counts: Counts = { directory: directory.data, incidents: incidents.data, sales: sales.data };
   // the most specific link wins: /news/review lights "Review queue", not "Stories"
   const activeHref = NAV.flatMap((s) => s.items)
     .map((item) => ({ href: item.href, match: item.match ?? item.href }))

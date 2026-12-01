@@ -18,3 +18,7 @@ Schedule::call(fn () => app(\App\Services\Directory\ReviewService::class)->purge
 
 // Files from rejected and withdrawn civic reports are deleted after the retention period in Settings › Reports.
 Schedule::call(fn () => app(\App\Services\Civic\IncidentService::class)->purgeExpiredEvidence())->dailyAt('03:45')->name('purge-incident-evidence');
+
+// Plans: renewal invoices, ended periods and stale orders; then reminders for overdue invoices.
+Schedule::call(fn () => app(\App\Services\Billing\SubscriptionService::class)->daily(\App\Models\User::role('super-admin')->orderBy('id')->first()))->dailyAt('06:00')->name('subscriptions-daily');
+Schedule::call(fn () => app(\App\Services\Billing\InvoiceReminders::class)->send())->dailyAt('09:00')->name('invoice-reminders');

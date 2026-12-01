@@ -2,6 +2,7 @@ import type { CategoryColor, PlaceCard as PlaceCardData, SectorRef } from "@cend
 import { distanceLabel } from "@cendol/map";
 import {
   BedDouble,
+  HeartHandshake,
   Landmark,
   MapPin,
   ShieldCheck,
@@ -82,6 +83,33 @@ export function VerifiedVisit() {
   );
 }
 
+/**
+ * Shown on places whose plan supports Cendol Satay. It only says thank you: it never changes the order of places or reviews.
+ */
+export function SupporterBadge({ className }: { className?: string }) {
+  return (
+    <span
+      className={`supporter-badge inline-flex h-6 items-center gap-1 rounded-full bg-gula-100 px-2 text-xs font-bold text-gula-800 dark:bg-gula-800 dark:text-marigold-100 ${className ?? ""}`}
+      title="This business pays for a plan that helps keep Cendol Satay running. It doesn't change rankings or reviews."
+    >
+      <HeartHandshake className="size-3.5" aria-hidden />
+      Supporting business
+    </span>
+  );
+}
+
+/** The "Sponsored" label every paid card and shout-out carries. */
+export function SponsoredLabel({ className }: { className?: string }) {
+  return (
+    <span
+      className={`sponsored-label inline-flex h-5 items-center rounded bg-gula-900 px-1.5 text-[0.6875rem] font-black tracking-wider text-coconut uppercase dark:bg-marigold-400 dark:text-gula-900 ${className ?? ""}`}
+      title="Paid for by the business. Sponsored spots never change rankings or reviews."
+    >
+      Sponsored
+    </span>
+  );
+}
+
 /** One place in a list. `selected` is set when its pin is chosen on the map. */
 export function PlaceCardItem({ card, selected = false, compact = false }: { card: PlaceCardData; selected?: boolean; compact?: boolean }) {
   const image = card.photo ?? card.logo;
@@ -98,7 +126,10 @@ export function PlaceCardItem({ card, selected = false, compact = false }: { car
         {image ? <MediaImage media={image} sizes="112px" className="size-full object-cover" /> : <ImagePlaceholder className="size-full" />}
       </div>
       <div className="place-card-body flex min-w-0 flex-1 flex-col gap-1">
-        <SectorChip sector={card.sector} />
+        <div className="place-card-chips flex flex-wrap items-center gap-1.5">
+          <SectorChip sector={card.sector} />
+          {card.is_supporter ? <SupporterBadge /> : null}
+        </div>
         <h3 className="place-card-title font-display text-lg leading-snug font-black text-gula-900 dark:text-coconut">
           <Link href={placeHref(card.sector?.slug, card.slug)} className="place-card-link after:absolute after:inset-0 hover:underline">
             {card.name}

@@ -71,6 +71,8 @@ export interface PlaceCard {
   rating_avg: number;
   rating_count: number;
   is_claimed: boolean;
+  /** "Supporting business" badge from a paid plan; never affects order */
+  is_supporter: boolean;
   logo: MediaItem | null;
   photo: MediaItem | null;
   /** null when the place hasn't given opening hours */
@@ -160,6 +162,7 @@ export interface PlaceDetail {
   rating_breakdown: Record<"1" | "2" | "3" | "4" | "5", number>;
   sub_ratings: Record<SubRatingKey, number | null>;
   is_claimed: boolean;
+  is_supporter: boolean;
   logo: MediaItem | null;
   photos: MediaItem[];
   locations: PlaceLocation[];
@@ -207,6 +210,8 @@ export interface BusinessListItem {
   deleted_at: string | null;
   /** owner list only: visible reviews without a reply */
   open_reviews?: number;
+  /** current plan, on the owner's list of places */
+  plan?: { slug: string; name: string; is_free: boolean } | null;
 }
 
 export interface BusinessFull extends BusinessListItem {

@@ -2,6 +2,9 @@
 
 namespace App\Models\Directory;
 
+use App\Models\Billing\Placement;
+use App\Models\Billing\Plan;
+use App\Models\Billing\Subscription;
 use App\Models\Media;
 use App\Models\User;
 use App\Services\SiteCache;
@@ -97,6 +100,28 @@ class Business extends Model
     public function photos(): MorphMany
     {
         return $this->morphMany(Media::class, 'mediable')->where('collection', 'gallery')->orderBy('position');
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class)->latest('id');
+    }
+
+    public function placements(): HasMany
+    {
+        return $this->hasMany(Placement::class)->latest('id');
+    }
+
+    /** The paid plan whose perks are on now, if any. */
+    public function liveSubscription(): ?Subscription
+    {
+        return $this->subscriptions()->live()->with('plan')->first();
+    }
+
+    /** The plan whose perks apply: the live paid plan, or the free plan. */
+    public function currentPlan(): ?Plan
+    {
+        return $this->liveSubscription()?->plan ?? Plan::default();
     }
 
     public function scopeActive(Builder $query): Builder

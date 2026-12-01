@@ -5,7 +5,7 @@ import { MapView, type MapPin as MapPinData, type MapPoint } from "@cendol/map";
 import { ChevronLeft, ChevronRight, Loader2, LocateFixed, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { pageAddress, placeQuery, SORTS, type PlaceFilters, type PlaceSort } from "@/lib/place-links";
 import { PlaceCardItem, SectorIcon } from "./place-bits";
 import { toneFor } from "../news/category-tone";
@@ -19,13 +19,15 @@ interface ExplorerProps {
   filters: PlaceFilters;
   page: SimplePage<PlaceCard> | null;
   pins: PlacePin[];
+  /** paid spots for this page (labelled Sponsored), drawn in their own box above the list, never inside it */
+  sponsored?: ReactNode;
 }
 
 /**
  * Peta Melaka: the list and the map side by side on a computer, the map on top and the list
  * below on a phone. Filters live in the address (shareable); "Near me" stays in this browser only.
  */
-export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters, page, pins }: ExplorerProps) {
+export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters, page, pins, sponsored }: ExplorerProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   // controls show the new choice at once while the page loads the matching places
@@ -235,6 +237,8 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
             {locationError}
           </p>
         ) : null}
+
+        {sponsored ? <div className="places-sponsored flex flex-col gap-3 empty:hidden">{sponsored}</div> : null}
 
         <div className="places-list-head flex items-center justify-between gap-3">
           <p className="text-sm text-santan-600 dark:text-santan-300" aria-live="polite">

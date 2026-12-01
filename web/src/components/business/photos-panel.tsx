@@ -3,9 +3,10 @@
 import { errorMessage, FormMessage } from "@/components/account/auth-ui";
 import { MediaImage } from "@/components/news/media-image";
 import { readerApi } from "@/lib/auth";
-import type { BusinessFull, MediaItem } from "@cendol/api-client";
+import { ApiError, type BusinessFull, type MediaItem, type OwnerPlanPage } from "@cendol/api-client";
+import Link from "next/link";
 import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Loader2, Trash2 } from "lucide-react";
-import { useState, type DragEvent } from "react";
+import { useEffect, useState, type DragEvent } from "react";
 
 /** Logo and gallery. Photos are reordered by dragging (or the arrow buttons), and removing one asks first. */
 export function PhotosPanel({ place, onChanged }: { place: BusinessFull; onChanged: () => void }) {
@@ -14,11 +15,22 @@ export function PhotosPanel({ place, onChanged }: { place: BusinessFull; onChang
   const [confirming, setConfirming] = useState<string | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [limitHit, setLimitHit] = useState(false);
+  // the gallery limit comes from the plan (e.g. 5 photos on Free)
+  const [plan, setPlan] = useState<{ name: string; max: number } | null>(null);
+
+  useEffect(() => {
+    readerApi
+      .get<{ data: OwnerPlanPage }>(`me/businesses/${place.id}/plan`)
+      .then((r) => r.data.current_plan && setPlan({ name: r.data.current_plan.name, max: r.data.current_plan.features.max_photos }))
+      .catch(() => undefined);
+  }, [place.id]);
 
   async function upload(files: FileList | null, collection: "logo" | "gallery") {
     if (!files?.length) return;
     setBusy(collection);
     setMessage(null);
+    setLimitHit(false);
     try {
       let last = "";
       for (const file of Array.from(files).slice(0, collection === "logo" ? 1 : 10)) {
@@ -29,7 +41,9 @@ export function PhotosPanel({ place, onChanged }: { place: BusinessFull; onChang
       setMessage({ tone: "success", text: last });
       onChanged();
     } catch (error) {
+      setLimitHit(error instanceof ApiError && error.code === "PLAN_PHOTO_LIMIT");
       setMessage({ tone: "error", text: errorMessage(error) });
+      onChanged();
     } finally {
       setBusy(null);
     }
@@ -83,6 +97,14 @@ export function PhotosPanel({ place, onChanged }: { place: BusinessFull; onChang
   return (
     <div className="photos-panel flex flex-col gap-8">
       {message ? <FormMessage tone={message.tone}>{message.text}</FormMessage> : null}
+      {limitHit && plan ? (
+        <p className="photo-limit-note rounded-xl bg-marigold-50 px-4 py-3 text-sm dark:bg-gula-900">
+          {photos.length} of {plan.max} photos on the {plan.name} plan.{" "}
+          <Link href={`/business/${place.id}/plan`} className="font-bold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
+            See plans with more photos
+          </Link>
+        </p>
+      ) : null}
 
       <section className="logo-section flex flex-col gap-3" aria-labelledby="logo-title">
         <h2 id="logo-title" className="font-display text-lg font-black">
@@ -97,7 +119,7 @@ export function PhotosPanel({ place, onChanged }: { place: BusinessFull; onChang
       <section className="gallery-section flex flex-col gap-3" aria-labelledby="gallery-title">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="gallery-title" className="font-display text-lg font-black">
-            Photos ({photos.length} of 20)
+            Photos ({plan ? `${photos.length} of ${plan.max} on the ${plan.name} plan` : photos.length})
           </h2>
           <UploadButton id="gallery-upload" label="Add photos" multiple busy={busy === "gallery"} onFiles={(f) => upload(f, "gallery")} />
         </div>

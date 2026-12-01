@@ -657,7 +657,9 @@ erDiagram
 erDiagram
   plans ||--o{ subscriptions : "subscribed as"
   businesses ||--o{ subscriptions : holds
-  subscriptions ||--o{ invoices : bills
+  subscriptions ||--o{ invoice_lines : "billed by"
+  placements ||--o{ invoice_lines : "billed by"
+  ad_slots ||--o{ placements : "booked in"
   invoices ||--o{ payments : "paid by"
   invoices ||--|{ invoice_lines : lists
   invoices ||--o{ credit_notes : "corrected by"
@@ -668,24 +670,43 @@ erDiagram
     json name
     int price_sen "MYR in sen"
     enum interval "month, year"
-    json features "max_photos, pins_per_month, analytics"
+    json features "max_photos, badge, stats, slot_discount_percent"
+    boolean is_default "the free starting plan"
     int position
   }
   subscriptions {
     bigint business_id FK
     bigint plan_id FK
-    enum status "trialing, active, past_due, cancelled"
-    timestamp current_period_end
+    enum status "pending, active, past_due, cancelled, expired"
+    int price_sen "locked at order"
+    date current_period_start
+    date current_period_end
+    boolean cancel_at_period_end
+    bigint invoice_id FK "latest"
+  }
+  ad_slots {
+    string slug "home_top, sector_top, area_top, shoutout_strip"
+    enum kind "card, shoutout"
+    enum scope "none, sector, area"
+    int price_per_day_sen
+    int capacity "bookings per day"
+    int min_days
+    int max_days
   }
   placements {
     bigint id PK
-    string pinnable_type "Article, Business, Offer"
-    bigint pinnable_id
-    enum slot "home_top, category_top, area_top, shoutout_strip"
+    bigint business_id FK
+    bigint ad_slot_id FK
+    bigint sector_id FK
     bigint area_id FK
-    timestamp starts_at
-    timestamp ends_at
+    string headline "shout-out text"
+    date starts_on
+    date ends_on
+    enum status "review, awaiting_payment, scheduled, rejected, cancelled"
+    int price_sen
+    int discount_sen
     int position "drag and drop"
+    int clicks
   }
   media {
     string mediable_type
@@ -745,11 +766,9 @@ erDiagram
 /account/saved
 /account/security
 /business                 owner dashboard
-/business/[slug]/listing
-/business/[slug]/plan
-/business/[slug]/pins
-/business/[slug]/invoices
-/business/[slug]/invoices/[number]
+/business/[id]/[tab]       listing, photos, reviews, plan, promote,
+                           invoices, stats (built)
+/business/[id]/invoices/[number]   pay, upload bank slip
 /login  /register  /forgot-password</pre>
         </div>
         <div>
@@ -775,9 +794,12 @@ erDiagram
 /reviews/[id]
 /settings/directory        check-in distance, limits, blocked words
 /settings/reports          file limits, retention, police station
-/billing/plans
-/billing/subscriptions
-/billing/placements
+/billing/plans              drag to order; /create, /[slug]
+/billing/slots              promotion slots; /create, /[slug]
+/billing/subscriptions/[key]  active, renewal-unpaid, waiting,
+                           ended, all, or a subscription id
+/billing/promotions/[key]   review, awaiting, upcoming, live,
+                           ended, closed, all, or a booking id
 /billing/invoices                       built
 /billing/invoices/create
 /billing/invoices/[id]/[tab]           invoice, payments, credit-notes, activity
@@ -1104,8 +1126,8 @@ number_sequences  type, year, next_value   (gap-free numbering, locked per issue
         <div class="phase-item"><strong>Phase 1 · News (built)</strong><span>Newsroom in the admin: stories with a rich-text editor, cover photos (resized to small WebP copies), topics, sources, versions, review queue, drag-ordered categories. Workflow: draft → fact-check by a different person → editor publishes or schedules; breaking news can go live as "Developing" first; live edits need a note and public corrections are shown. Public site: Kopitiam Board home (lead story, "Hari ini" most read, breaking strip, sections, Near you), story pages with sources, corrections and WhatsApp sharing, Latest, sections, places, topics, search, reader sign-up and sign-in, phone tab bar. Pages are cached for a minute and refreshed the moment a story changes. Seeded Melaka districts and localities, and 7 starter categories.</span></div>
         <div class="phase-item"><strong>Phase 2 · Places (built)</strong><span>Sectors with their own detail fields, places with branches, opening hours (past midnight too) and photos. Peta Melaka pages on Leaflet and OpenStreetMap: list beside a clustered map, filters, open now, near me (location never put in the address), full-screen map. Reviews need proof of a visit: check-in within 150 m shows at once, receipt photos wait for a moderator and are deleted 90 days later; automatic checks hold reviews with links, phone numbers or blocked words. Owners claim with an SSM number or document, then edit hours, contacts and photos and reply to reviews, never delete them. Readers can suggest places. Admin: places, sectors, claims, review queues, a Places settings tab.</span></div>
         <div class="phase-item"><strong>Phase 3 · Civic reports (built)</strong><span>Readers report from the map (pin or my location) with photos, videos, voice notes or PDFs, can hide their name from the public, and accept a PDPA notice. Original files are kept privately and unchanged, with a SHA-256, camera details and IP taken on arrival; every time staff open a file it is logged. Verifier queue as a list with a map preview: ask the reporter for more, check, then verify, mark unconfirmed or reject (with a reason the reporter sees, or as a duplicate). Nobody decides their own report. Verified reports become public alerts written by staff with blurred photos uploaded separately, shown at /alerts and on the map and home page, and marked resolved when closed. Police handover builds a ZIP with a summary PDF, the originals and a hash manifest, and logs the officer and police report number. Files from rejected or withdrawn reports are deleted after 180 days unless handed over. Incident types and a Reports settings tab in the admin.</span></div>
-        <div class="phase-item"><strong>Phase 4 · Billing (built early)</strong><span>Customers, invoices with running numbers, payment checks, receipts and refund vouchers, credit notes, expenses with bills, six finance reports plus customer statements, A4 PDFs and CSV, Company and Billing settings, Finance role. Still to come with Phase 5: emailing documents, overdue reminders, business owners' invoice page, MyInvois submission when required. Real invoices wait for the SSM registration and business bank account.</span></div>
-        <div class="phase-item"><strong>Phase 5 · Monetisation</strong><span>Plans, subscriptions, pins and shout-outs with scheduling, all billed through Phase 4. Payment gateways (FPX, cards, TNG eWallet, GrabPay) added as drivers.</span></div>
+        <div class="phase-item"><strong>Phase 4 · Billing (built early)</strong><span>Customers, invoices with running numbers, payment checks, receipts and refund vouchers, credit notes, expenses with bills, six finance reports plus customer statements, A4 PDFs and CSV, Company and Billing settings, Finance role. Emailing invoices, overdue reminders and the business owners' invoice page came with Phase 5. Still to come: MyInvois submission when required. Real invoices wait for the SSM registration and business bank account.</span></div>
+        <div class="phase-item"><strong>Phase 5 · Monetisation (built)</strong><span>Plans Free, Basic, Pro and Premium (placeholder prices, editable) with perks: more photos, a "Supporting business" badge, page-view and contact-tap stats, and a discount on promotions; perks never change the order of places or reviews. Promotion slots: a sponsored place on the home page, at the top of a Places section or an area, and one-line shout-outs, each with a price per day and a number of bookings per day, always labelled "Sponsored". Owners order plans and book dates from /business; bookings are checked by staff; every order becomes a normal invoice that is emailed, paid by bank transfer with a slip upload, and switches the plan or booking on when Finance confirms it. Renewal invoices go out 7 days before a plan ends, unpaid renewals keep perks for 7 days then fall back to Free, and overdue invoices get reminder emails. Payments go through a driver interface; bank transfer is the first driver, and FPX, cards and e-wallets come later as more drivers.</span></div>
         <div class="phase-item"><strong>Phase 6 · Mobile</strong><span>Expo app on the same API, using the Peta Melaka phone layout: news feed, directory map, report with camera and GPS, push notifications. Google Maps upgrade when revenue allows.</span></div>
       </div>
     </section>

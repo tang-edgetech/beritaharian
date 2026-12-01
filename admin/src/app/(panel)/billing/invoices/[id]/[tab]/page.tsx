@@ -18,7 +18,7 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import { notify } from "@/lib/notify";
 import type { Invoice } from "@cendol/api-client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, Banknote, ChevronDown, Copy, Download, FileMinus, Pencil, Printer, Send, Undo2 } from "lucide-react";
+import { Ban, Banknote, ChevronDown, Copy, Download, FileMinus, Mail, Pencil, Printer, Send, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -49,6 +49,23 @@ function InvoiceActions({ invoice }: { invoice: Invoice }) {
       notify.success(result.message);
       await queryClient.invalidateQueries({ queryKey: ["invoice", invoice.id] });
       await queryClient.invalidateQueries({ queryKey: ["listing"] });
+    } catch (error) {
+      notify.error(error);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function emailToCustomer() {
+    const ok = await confirm({
+      title: "Email this invoice to the customer?",
+      description: `${invoice.customer?.name ?? "The customer"} gets the invoice as a PDF at their billing email address.`,
+      confirmLabel: "Send email",
+    });
+    if (!ok) return;
+    setBusy(true);
+    try {
+      notify.success((await api.post<{ message: string }>(`admin/billing/invoices/${invoice.id}/email`)).message);
     } catch (error) {
       notify.error(error);
     } finally {
@@ -115,6 +132,11 @@ function InvoiceActions({ invoice }: { invoice: Invoice }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-60">
+            {counted && can("billing.manage") ? (
+              <DropdownMenuItem onSelect={emailToCustomer} disabled={busy}>
+                <Mail /> Email to customer
+              </DropdownMenuItem>
+            ) : null}
             {can("billing.manage") ? (
               <DropdownMenuItem onSelect={duplicate}>
                 <Copy /> Copy as a new draft

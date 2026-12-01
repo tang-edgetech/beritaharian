@@ -35,7 +35,7 @@ class Payment extends Model
     ];
 
     protected $fillable = [
-        'invoice_id', 'customer_id', 'kind', 'method', 'reference', 'amount_sen', 'paid_on', 'status', 'slip_path', 'notes', 'recorded_by',
+        'invoice_id', 'customer_id', 'kind', 'method', 'reference', 'amount_sen', 'paid_on', 'status', 'slip_path', 'notes', 'recorded_by', 'driver', 'gateway_ref', 'submitted_by',
     ];
 
     protected function casts(): array
