@@ -129,7 +129,7 @@ export function SuggestForm({ sectors, areas }: { sectors: Sector[]; areas: Area
               {t("I'm there now")}
             </button>
           </div>
-          <MapView label={t("Map for choosing where the place is")} picker={{ value: point, onChange: setPoint }} focus={focus} className="h-72 rounded-xl border border-santan-200 dark:border-santan-800" />
+          <MapView loadingLabel={t("Loading map…")} label={t("Map for choosing where the place is")} picker={{ value: point, onChange: setPoint }} focus={focus} className="h-72 rounded-xl border border-santan-200 dark:border-santan-800" />
           {errors.latitude || errors.longitude ? (
             <p className="text-sm text-red-700 dark:text-red-400" role="alert">
               {errors.latitude || errors.longitude}

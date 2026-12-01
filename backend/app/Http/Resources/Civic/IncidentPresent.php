@@ -27,8 +27,8 @@ class IncidentPresent
         Incident::INVESTIGATING => 'Being checked',
         Incident::VERIFIED => 'Confirmed',
         Incident::UNCONFIRMED => 'Could not be confirmed',
-        Incident::REJECTED => 'Closed',
-        Incident::CLOSED => 'Closed',
+        Incident::REJECTED => 'Report closed',
+        Incident::CLOSED => 'Report closed',
         Incident::WITHDRAWN => 'Withdrawn',
     ];
 
@@ -148,7 +148,7 @@ class IncidentPresent
             'type' => self::typeRef($i->type),
             'area' => self::area($i),
             'status' => $i->status,
-            'status_label' => self::REPORTER_STATUS[$i->status] ?? $i->status,
+            'status_label' => __(self::REPORTER_STATUS[$i->status] ?? $i->status),
             'needs_reply' => $i->status === Incident::NEEDS_INFO,
             'is_alert' => $i->isAlert(),
             'occurred_at' => $i->occurred_at?->toIso8601String(),

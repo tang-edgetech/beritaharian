@@ -9,7 +9,7 @@ import { useT } from "@/i18n/client";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useState, type FormEvent } from "react";
 
-/** "Helpful" and "Report" under a review. Signed-out readers are sent to sign in first. */
+/** "Helpful" and "Report review" under a review. Signed-out readers are sent to sign in first. */
 export function ReviewTools({ reviewId, slug, helpfulCount }: { reviewId: string; slug: string; helpfulCount: number }) {
   const router = useRouter();
   const t = useT();
@@ -94,7 +94,7 @@ export function ReviewTools({ reviewId, slug, helpfulCount }: { reviewId: string
                 className="review-report-toggle inline-flex h-8 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-santan-500 hover:text-satay-700 hover:underline"
               >
                 <Flag className="size-3.5" aria-hidden />
-                {t("Report")}
+                {t("Report review")}
               </button>
             )}
           </>

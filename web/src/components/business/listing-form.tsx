@@ -4,6 +4,7 @@ import { errorMessage, Field, fieldErrors, FormMessage, SubmitButton } from "@/c
 import { CheckField, SelectField, TextAreaField } from "@/components/places/form-bits";
 import { readerApi } from "@/lib/auth";
 import type { BusinessFull, ContactKey, DetailValue, HoursRow, SectorField } from "@cendol/api-client";
+import { optionLabel } from "@cendol/api-client";
 import { Lock } from "lucide-react";
 import { useT } from "@/i18n/client";
 import { msg } from "@/i18n/translate";
@@ -100,7 +101,7 @@ export function ListingForm({ place, onSaved }: { place: BusinessFull; onSaved: 
                   <option value="">{t("Not set")}</option>
                   {(field.options ?? []).map((o) => (
                     <option key={o} value={o}>
-                      {o}
+                      {optionLabel(field, o)}
                     </option>
                   ))}
                 </SelectField>
@@ -120,7 +121,7 @@ export function ListingForm({ place, onSaved }: { place: BusinessFull; onSaved: 
                           checked={chosen.includes(o)}
                           onChange={(e) => setDetails((d) => ({ ...d, [field.key]: e.target.checked ? [...chosen, o] : chosen.filter((x) => x !== o) }))}
                         />
-                        {o}
+                        {optionLabel(field, o)}
                       </label>
                     ))}
                   </div>

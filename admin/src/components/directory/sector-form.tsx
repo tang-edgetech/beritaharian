@@ -19,6 +19,7 @@ import { ApiError, type AdminSector, type CategoryColor, type SectorFieldType } 
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { fieldTranslationsFrom, fieldTranslationsPayload, SectorFieldTranslations, type FieldTranslationDrafts } from "./sector-field-translations";
 import { isIconName, SectorIcon } from "./sector-icon";
 
 const toSlug = (text: string) =>
@@ -38,9 +39,21 @@ interface FieldDraft {
   options: string;
   unit: string;
   filterable: boolean;
+  /** Bahasa Melayu and Chinese name, unit and choices */
+  translations: FieldTranslationDrafts;
 }
 
-const newField = (): FieldDraft => ({ key: `new-${Math.random().toString(36).slice(2, 9)}`, label: "", type: "boolean", options: "", unit: "", filterable: false });
+const newField = (): FieldDraft => ({
+  key: `new-${Math.random().toString(36).slice(2, 9)}`,
+  label: "",
+  type: "boolean",
+  options: "",
+  unit: "",
+  filterable: false,
+  translations: fieldTranslationsFrom(),
+});
+
+const optionList = (text: string) => [...new Set(text.split("\n").map((o) => o.trim()).filter(Boolean))];
 
 export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved: (sector: AdminSector) => void }) {
   const queryClient = useQueryClient();
@@ -62,6 +75,7 @@ export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved:
         options: (f.options ?? []).join("\n"),
         unit: f.unit ?? "",
         filterable: Boolean(f.filterable),
+        translations: fieldTranslationsFrom(f.translations),
       })) ?? [],
   );
   const [translated, setTranslated] = useState(() => translationsFrom(sector?.translations));
@@ -81,14 +95,18 @@ export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved:
     setErrors({});
     const payload = {
       ...values,
-      fields: fields.map((f) => ({
-        key: f.savedKey ?? null,
-        label: f.label,
-        type: f.type,
-        options: f.type === "select" || f.type === "multiselect" ? f.options.split("\n").map((o) => o.trim()).filter(Boolean) : undefined,
-        unit: f.type === "number" ? f.unit : undefined,
-        filterable: f.filterable,
-      })),
+      fields: fields.map((f) => {
+        const options = f.type === "select" || f.type === "multiselect" ? optionList(f.options) : [];
+        return {
+          key: f.savedKey ?? null,
+          label: f.label,
+          type: f.type,
+          options: f.type === "select" || f.type === "multiselect" ? options : undefined,
+          unit: f.type === "number" ? f.unit : undefined,
+          filterable: f.filterable,
+          translations: fieldTranslationsPayload(f.translations, options, f.type === "number"),
+        };
+      }),
       translations: translationsPayload(translated),
     };
     try {
@@ -194,7 +212,7 @@ export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved:
             <h2 id="sector-fields-title" className="panel-card-title">
               Details places fill in
             </h2>
-            <p className="panel-card-description">e.g. Halal, Price range. Drag to set the order on the place page. Renaming a detail keeps the answers already given.</p>
+            <p className="panel-card-description">e.g. Halal, Price range. Drag to set the order on the place page. Renaming a detail keeps the answers already given. Open “Translations” under a detail for its Bahasa Melayu and 中文 text.</p>
           </div>
           <Button type="button" variant="outline" onClick={() => setFields((list) => [...list, newField()])}>
             <Plus />
@@ -249,6 +267,14 @@ export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved:
                       Readers can filter by this on the map
                     </label>
                   ) : null}
+                  <SectorFieldTranslations
+                    idPrefix={`field-${f.key}`}
+                    english={{ label: f.label, unit: f.unit }}
+                    options={hasOptions ? optionList(f.options) : []}
+                    hasUnit={f.type === "number"}
+                    value={f.translations}
+                    onChange={(translations) => setField(f.key, { translations })}
+                  />
                 </div>
               );
             }}

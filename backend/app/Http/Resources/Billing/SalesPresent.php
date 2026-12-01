@@ -67,7 +67,7 @@ class SalesPresent
     /** @return array<int, array{key: string, label: string, type: string}> */
     public static function featureList(): array
     {
-        return collect(Plan::FEATURES)->map(fn ($f, $key) => ['key' => $key, 'label' => $f['label'], 'type' => $f['type']])->values()->all();
+        return collect(Plan::FEATURES)->map(fn ($f, $key) => ['key' => $key, 'label' => __($f['label']), 'type' => $f['type']])->values()->all();
     }
 
     public static function subscription(Subscription $s, bool $admin = false): array
@@ -75,7 +75,7 @@ class SalesPresent
         $data = [
             'id' => $s->ulid,
             'status' => $s->status,
-            'status_label' => $s->status === Subscription::ACTIVE && $s->cancel_at_period_end ? 'Stops at the end of the period' : (self::SUBSCRIPTION_LABELS[$s->status] ?? $s->status),
+            'status_label' => __($s->status === Subscription::ACTIVE && $s->cancel_at_period_end ? 'Stops at the end of the period' : (self::SUBSCRIPTION_LABELS[$s->status] ?? $s->status)),
             'plan' => $s->plan ? self::plan($s->plan) : null,
             'price' => Money::format($s->price_sen),
             'interval' => $s->interval,
@@ -126,7 +126,7 @@ class SalesPresent
             'id' => $p->ulid,
             'status' => $p->status,
             'stage' => $stage,
-            'status_label' => self::PLACEMENT_LABELS[$stage] ?? $stage,
+            'status_label' => __(self::PLACEMENT_LABELS[$stage] ?? $stage),
             'slot' => $p->slot ? ['slug' => $p->slot->slug, 'name' => $p->slot->getTranslation('name', app()->getLocale()), 'kind' => $p->slot->kind, 'scope' => $p->slot->scope] : null,
             'sector' => $p->sector ? ['slug' => $p->sector->slug, 'name' => $p->sector->getTranslation('name', app()->getLocale())] : null,
             'area' => $p->area ? ['slug' => $p->area->slug, 'name' => $p->area->getTranslation('name', app()->getLocale())] : null,
@@ -194,7 +194,7 @@ class SalesPresent
             'id' => $i->ulid,
             'number' => $i->number,
             'status' => $i->status,
-            'status_label' => self::INVOICE_LABELS[$i->status] ?? $i->status,
+            'status_label' => __(self::INVOICE_LABELS[$i->status] ?? $i->status),
             'total' => Money::format($i->total_sen),
             'balance' => Money::format(max(0, $i->balanceSen())),
             'due_date' => $i->due_date?->toDateString(),
@@ -232,7 +232,7 @@ class SalesPresent
                     'method' => $p->methodLabel(),
                     'reference' => $p->reference,
                     'status' => $p->status,
-                    'status_label' => [Payment::PENDING => 'Being checked', Payment::CONFIRMED => 'Received', Payment::REJECTED => 'Not matched'][$p->status] ?? $p->status,
+                    'status_label' => __([Payment::PENDING => 'Being checked', Payment::CONFIRMED => 'Received', Payment::REJECTED => 'Not matched'][$p->status] ?? $p->status),
                     'rejected_reason' => $p->status === Payment::REJECTED ? $p->rejected_reason : null,
                     'receipt_number' => $p->receipt_number,
                 ])->values()->all(),

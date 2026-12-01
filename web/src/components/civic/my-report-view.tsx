@@ -334,6 +334,7 @@ function WhatYouSent({ report }: { report: MyReportDetail }) {
       <p className="my-report-description text-sm whitespace-pre-line text-santan-800 dark:text-santan-100">{report.description}</p>
       <div className="flex flex-col gap-2">
         <MapView
+          loadingLabel={t("Loading map…")}
           label={t("Map showing where you dropped the pin")}
           pins={[{ id: report.ref, latitude: report.latitude, longitude: report.longitude, label: report.title, tone: "satay" }]}
           center={{ latitude: report.latitude, longitude: report.longitude }}

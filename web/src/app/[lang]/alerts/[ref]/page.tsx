@@ -131,6 +131,7 @@ async function AlertContent({ params }: Props) {
 
         <aside className="alert-side flex flex-col gap-3">
           <MapView
+            loadingLabel={t("Loading map…")}
             label={t("Map showing where: {place}", { place: where })}
             pins={[{ id: alert.ref, latitude: alert.latitude, longitude: alert.longitude, label: alert.title, tone: resolved ? "santan" : (alert.type?.color ?? "satay") }]}
             center={{ latitude: alert.latitude, longitude: alert.longitude }}

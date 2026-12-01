@@ -11,7 +11,7 @@ import { notify } from "@/lib/notify";
 import { ApiError, type AuthResult } from "@cendol/api-client";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function TwoFactorChallengePage() {
   const router = useRouter();
@@ -21,12 +21,16 @@ export default function TwoFactorChallengePage() {
   const [recoveryCode, setRecoveryCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // the code box submits by itself on the sixth digit; Enter right after must not send the same one-time token twice
+  const sending = useRef(false);
 
   useEffect(() => {
     if (pendingStore.get()?.status !== "two_factor_required") router.replace("/login");
   }, [router]);
 
   async function submit(value = code) {
+    if (sending.current) return;
+    sending.current = true;
     setBusy(true);
     setError("");
     try {
@@ -45,6 +49,7 @@ export default function TwoFactorChallengePage() {
       } else notify.error(e);
       setCode("");
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   }

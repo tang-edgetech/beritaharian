@@ -8,6 +8,7 @@ use App\Models\Billing\Plan;
 use App\Models\Civic\IncidentType;
 use App\Models\Directory\Sector;
 use App\Models\News\Category;
+use App\Services\Directory\DetailSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 
@@ -38,6 +39,55 @@ class ChineseNamesSeeder extends Seeder
         'shops' => ['购物', '巴刹、纪念品店、杂货店和日常购物。'],
         'services' => ['服务', '修车厂、发廊、洗衣店、补习和维修。'],
         'health' => ['医疗保健', '诊所、药房和牙医。'],
+    ];
+
+    // The sectors' detail fields: slug => field key => [label, unit?, options?]. Options left out stay as they are (e.g. "RM").
+    private const SECTOR_FIELDS = [
+        'food-drink' => [
+            'halal' => ['label' => '清真'],
+            'cuisine' => ['label' => '菜系', 'options' => [
+                'Malay' => '马来', 'Chinese' => '中式', 'Nyonya' => '娘惹', 'Indian' => '印度', 'Portuguese' => '葡萄牙',
+                'Western' => '西式', 'Seafood' => '海鲜', 'Desserts' => '甜品', 'Vegetarian' => '素食',
+            ]],
+            'price_range' => ['label' => '价位'],
+            'air_conditioned' => ['label' => '有冷气'],
+            'seats' => ['label' => '座位'],
+        ],
+        'stays' => [
+            'type' => ['label' => '类型', 'options' => [
+                'Hotel' => '酒店', 'Guesthouse' => '民宿', 'Homestay' => '家庭寄宿', 'Resort' => '度假村', 'Hostel' => '背包旅舍',
+            ]],
+            'star_rating' => ['label' => '星级', 'unit' => '星'],
+            'rooms' => ['label' => '房间数'],
+            'free_parking' => ['label' => '免费停车'],
+            'swimming_pool' => ['label' => '游泳池'],
+        ],
+        'things-to-do' => [
+            'entry' => ['label' => '门票', 'options' => ['Free' => '免费', 'Paid' => '收费']],
+            'good_for_kids' => ['label' => '适合儿童'],
+            'wheelchair_access' => ['label' => '轮椅通道'],
+        ],
+        'shops' => [
+            'what_they_sell' => ['label' => '售卖商品', 'options' => [
+                'Souvenirs' => '纪念品', 'Groceries' => '杂货', 'Clothing' => '服装', 'Electronics' => '电器',
+                'Hardware' => '五金', 'Books' => '书籍', 'Local produce' => '本地土产',
+            ]],
+            'accepts_e_wallet' => ['label' => '接受电子钱包'],
+        ],
+        'services' => [
+            'service' => ['label' => '服务项目', 'options' => [
+                'Car & motorcycle' => '汽车和摩哆', 'Hair & beauty' => '美发美容', 'Laundry' => '洗衣',
+                'Repairs' => '维修', 'Tuition' => '补习', 'Printing' => '印刷', 'Other' => '其他',
+            ]],
+            'home_visits' => ['label' => '上门服务'],
+        ],
+        'health' => [
+            'kind' => ['label' => '类型', 'options' => [
+                'Clinic' => '诊所', 'Pharmacy' => '药房', 'Dentist' => '牙医', 'Hospital' => '医院', 'Physiotherapy' => '物理治疗',
+            ]],
+            'walk_ins_welcome' => ['label' => '无需预约'],
+            'panel_insurance' => ['label' => '保险合作诊所'],
+        ],
     ];
 
     private const INCIDENT_TYPES = [
@@ -91,6 +141,17 @@ class ChineseNamesSeeder extends Seeder
         $this->fill(Plan::class, self::PLANS);
         $this->fill(AdSlot::class, self::AD_SLOTS);
         $this->fill(Area::class, array_map(fn (string $name) => [$name], self::AREAS));
+        $this->fillSectorFields();
+    }
+
+    /** Chinese for the sectors' detail labels and choices that are still empty. */
+    private function fillSectorFields(): void
+    {
+        foreach (Sector::query()->whereIn('slug', array_keys(self::SECTOR_FIELDS))->get() as $sector) {
+            if (DetailSchema::fillMissingTranslations($sector, 'zh', self::SECTOR_FIELDS[$sector->slug])) {
+                $sector->save();
+            }
+        }
     }
 
     /** @param  class-string<Model>  $model  @param  array<string, array{0: string, 1?: string}>  $rows */

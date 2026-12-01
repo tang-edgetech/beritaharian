@@ -1,6 +1,7 @@
 "use client";
 
 import type { AreaGroup, PlaceCard, PlacePin, Sector, SimplePage } from "@cendol/api-client";
+import { optionLabel } from "@cendol/api-client";
 import { MapView, type MapPin as MapPinData, type MapPoint } from "@cendol/map";
 import { ChevronLeft, ChevronRight, Loader2, LocateFixed, Plus, Search, X } from "lucide-react";
 import Link from "@/components/site/link";
@@ -123,6 +124,7 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
       {/* map first on phones, beside the list on bigger screens */}
       <div className="places-map-column order-first lg:sticky lg:top-4 lg:order-last">
         <MapView
+          loadingLabel={t("Loading map…")}
           label={sector ? t("Map of {sector} places", { sector: sector.name.toLowerCase() }) : t("Map of places in Melaka")}
           pins={mapPins}
           cluster
@@ -222,7 +224,7 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
                   <option value="">{t("{field}: any", { field: field.label })}</option>
                   {(field.options ?? []).map((o) => (
                     <option key={o} value={o}>
-                      {o}
+                      {optionLabel(field, o)}
                     </option>
                   ))}
                 </select>

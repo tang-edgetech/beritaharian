@@ -15,7 +15,8 @@ use Spatie\Translatable\HasTranslations;
  * A kind of place: Food & drink, Stays, Shops... Each sector lists the extra details its
  * businesses fill in (attribute_schema), e.g. halal and price band for food.
  *
- * attribute_schema: [{key, label, type: boolean|text|number|select|multiselect, options?: string[], unit?: string, filterable?: bool}]
+ * attribute_schema: [{key, label, type: boolean|text|number|select|multiselect, options?: string[], unit?: string, filterable?: bool,
+ *   translations?: {ms?: {label?, unit?, options?: {value: text}}, zh?: {...}}}] (see DetailSchema)
  */
 class Sector extends Model
 {

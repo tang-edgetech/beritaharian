@@ -27,7 +27,7 @@ class Present
             'description' => $s->getTranslation('description', app()->getLocale()) ?: null,
             'icon' => $s->icon,
             'color' => $s->color,
-            'fields' => $withFields ? $s->fields() : null,
+            'fields' => $withFields ? DetailSchema::publicFields($s) : null,
             'is_active' => $s->is_active,
             'position' => $s->position,
             'places_count' => $s->businesses_count ?? null,

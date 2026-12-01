@@ -64,10 +64,11 @@ class SectorController extends Controller
         return response()->json(['message' => 'New order saved.']);
     }
 
-    /** The public shape plus the Bahasa Melayu and Chinese names and descriptions, for the edit form. */
+    /** The public shape plus the Bahasa Melayu and Chinese names and descriptions, and the fields as saved (with their translations), for the edit form. */
     private function present(Sector $sector): array
     {
-        return Present::sector($sector) + ['translations' => Translations::present($sector, ['name', 'description'])];
+        return array_merge(Present::sector($sector), ['fields' => $sector->fields()])
+            + ['translations' => Translations::present($sector, ['name', 'description'])];
     }
 
     private function fill(Sector $sector, array $data): Sector

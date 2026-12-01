@@ -23,12 +23,16 @@ export default function VerifyAccountPage() {
   const [sending, setSending] = useState(false);
   // set once the code is accepted, so clearing the pending sign-in does not bounce back to /login
   const finished = useRef(false);
+  // the code box submits by itself on the sixth digit; Enter right after must not send it twice
+  const verifying = useRef(false);
 
   useEffect(() => {
     if (hydrated && !finished.current && pending?.status !== "verification_required") router.replace("/login");
   }, [hydrated, pending, router]);
 
   async function verify(value = code) {
+    if (verifying.current) return;
+    verifying.current = true;
     setBusy(true);
     setError("");
     try {
@@ -41,6 +45,7 @@ export default function VerifyAccountPage() {
       else notify.error(e);
       setCode("");
     } finally {
+      verifying.current = false;
       setBusy(false);
     }
   }

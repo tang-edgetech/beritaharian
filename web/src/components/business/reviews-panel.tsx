@@ -205,7 +205,7 @@ function OwnerReviewItem({ review, onDone }: { review: OwnerReview; onDone: (mes
           ) : (
             <button type="button" onClick={() => setMode("report")} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-santan-500 hover:text-satay-700 hover:underline">
               <Flag className="size-4" aria-hidden />
-              {t("Report")}
+              {t("Report review")}
             </button>
           )}
         </div>

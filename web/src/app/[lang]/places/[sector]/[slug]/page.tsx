@@ -248,6 +248,7 @@ function Branch({ location, name, slug, tone, t }: { location: PlaceLocation; na
         </div>
       </div>
       <MapView
+        loadingLabel={t("Loading map…")}
         label={t("Map showing {name}", { name: location.label ? `${name}, ${location.label}` : name })}
         pins={[{ id: location.id, latitude: location.latitude, longitude: location.longitude, label: name, tone: tone ?? "marigold" }]}
         center={{ latitude: location.latitude, longitude: location.longitude }}

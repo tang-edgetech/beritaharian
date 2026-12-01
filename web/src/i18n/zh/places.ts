@@ -245,4 +245,5 @@ export const places: Record<string, string> = {
   "Please give the place's name.": "请填写去处名称。",
   "Please give the address.": "请填写地址。",
   "Please tap the map where the place is.": "请在地图上点击该去处的位置。",
+  "Report review": "举报",
 };

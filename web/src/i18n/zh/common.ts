@@ -55,4 +55,5 @@ export const common: Record<string, string> = {
   "The check didn't load. Please check your connection, then refresh the page.": "验证无法加载。请检查您的网络连接，然后刷新页面。",
   "Please wait for the “I am human” check to finish (or tick it), then try again.": "请等待「我是真人」验证完成（或勾选它），然后再试一次。",
   "Language": "语言",
+  "Loading map…": "地图加载中…",
 };

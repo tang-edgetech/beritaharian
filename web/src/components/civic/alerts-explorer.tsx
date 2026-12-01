@@ -122,6 +122,7 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
       {/* phone: the map fills the top half; computer: beside the list */}
       <div className="alerts-map-column order-first -mx-4 sm:mx-0 lg:sticky lg:top-4 lg:order-last">
         <MapView
+          loadingLabel={t("Loading map…")}
           label={resolved ? t("Map of resolved alerts in Melaka") : t("Map of active alerts in Melaka")}
           pins={mapPins}
           cluster

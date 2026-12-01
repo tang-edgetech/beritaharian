@@ -223,6 +223,7 @@ function ReportForm({ types, limits }: { types: IncidentType[]; limits: ReportLi
         <p className="text-sm text-santan-600 dark:text-santan-300">{t("Tap the map to drop a pin, then drag it to the exact spot.")}</p>
         <div className="report-map-holder relative -mx-4 sm:mx-0">
           <MapView
+            loadingLabel={t("Loading map…")}
             label={t("Map for choosing where it happened")}
             picker={{ value: point, onChange: placePin }}
             focus={focus}

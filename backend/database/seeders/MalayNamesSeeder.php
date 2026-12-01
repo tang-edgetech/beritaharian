@@ -8,6 +8,7 @@ use App\Models\Billing\Plan;
 use App\Models\Civic\IncidentType;
 use App\Models\Directory\Sector;
 use App\Models\News\Category;
+use App\Services\Directory\DetailSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 
@@ -38,6 +39,53 @@ class MalayNamesSeeder extends Seeder
         'shops' => ['Kedai', 'Pasar, kedai cenderamata, barangan runcit dan keperluan harian.'],
         'services' => ['Perkhidmatan', 'Bengkel, salun, dobi, tuisyen dan baik pulih.'],
         'health' => ['Kesihatan', 'Klinik, farmasi dan doktor gigi.'],
+    ];
+
+    // The sectors' detail fields: slug => field key => [label, unit?, options?]. Options left out stay in English.
+    private const SECTOR_FIELDS = [
+        'food-drink' => [
+            'halal' => ['label' => 'Halal'],
+            'cuisine' => ['label' => 'Masakan', 'options' => [
+                'Malay' => 'Melayu', 'Chinese' => 'Cina', 'Indian' => 'India', 'Portuguese' => 'Portugis',
+                'Western' => 'Barat', 'Seafood' => 'Makanan laut', 'Desserts' => 'Pencuci mulut',
+            ]],
+            'price_range' => ['label' => 'Julat harga'],
+            'air_conditioned' => ['label' => 'Berhawa dingin'],
+            'seats' => ['label' => 'Tempat duduk'],
+        ],
+        'stays' => [
+            'type' => ['label' => 'Jenis', 'options' => ['Guesthouse' => 'Rumah tumpangan']],
+            'star_rating' => ['label' => 'Penarafan bintang', 'unit' => 'bintang'],
+            'rooms' => ['label' => 'Bilik'],
+            'free_parking' => ['label' => 'Tempat letak kereta percuma'],
+            'swimming_pool' => ['label' => 'Kolam renang'],
+        ],
+        'things-to-do' => [
+            'entry' => ['label' => 'Bayaran masuk', 'options' => ['Free' => 'Percuma', 'Paid' => 'Berbayar']],
+            'good_for_kids' => ['label' => 'Sesuai untuk kanak-kanak'],
+            'wheelchair_access' => ['label' => 'Akses kerusi roda'],
+        ],
+        'shops' => [
+            'what_they_sell' => ['label' => 'Barangan dijual', 'options' => [
+                'Souvenirs' => 'Cenderamata', 'Groceries' => 'Barangan runcit', 'Clothing' => 'Pakaian', 'Electronics' => 'Elektronik',
+                'Hardware' => 'Perkakasan', 'Books' => 'Buku', 'Local produce' => 'Hasil tempatan',
+            ]],
+            'accepts_e_wallet' => ['label' => 'Terima e-dompet'],
+        ],
+        'services' => [
+            'service' => ['label' => 'Perkhidmatan', 'options' => [
+                'Car & motorcycle' => 'Kereta & motosikal', 'Hair & beauty' => 'Rambut & kecantikan', 'Laundry' => 'Dobi',
+                'Repairs' => 'Baik pulih', 'Tuition' => 'Tuisyen', 'Printing' => 'Percetakan', 'Other' => 'Lain-lain',
+            ]],
+            'home_visits' => ['label' => 'Datang ke rumah'],
+        ],
+        'health' => [
+            'kind' => ['label' => 'Jenis', 'options' => [
+                'Clinic' => 'Klinik', 'Pharmacy' => 'Farmasi', 'Dentist' => 'Doktor gigi', 'Physiotherapy' => 'Fisioterapi',
+            ]],
+            'walk_ins_welcome' => ['label' => 'Boleh datang tanpa temu janji'],
+            'panel_insurance' => ['label' => 'Panel insurans'],
+        ],
     ];
 
     private const INCIDENT_TYPES = [
@@ -82,6 +130,17 @@ class MalayNamesSeeder extends Seeder
         $this->fill(Plan::class, self::PLANS);
         $this->fill(AdSlot::class, self::AD_SLOTS);
         $this->fill(Area::class, array_map(fn (string $name) => [$name], self::AREAS));
+        $this->fillSectorFields();
+    }
+
+    /** Bahasa Melayu for the sectors' detail labels and choices that are still empty. */
+    private function fillSectorFields(): void
+    {
+        foreach (Sector::query()->whereIn('slug', array_keys(self::SECTOR_FIELDS))->get() as $sector) {
+            if (DetailSchema::fillMissingTranslations($sector, 'ms', self::SECTOR_FIELDS[$sector->slug])) {
+                $sector->save();
+            }
+        }
     }
 
     /** @param  class-string<Model>  $model  @param  array<string, array{0: string, 1?: string}>  $rows */

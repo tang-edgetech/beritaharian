@@ -13,6 +13,7 @@ use App\Models\Directory\ReviewVote;
 use App\Models\Directory\VisitProof;
 use App\Services\Directory\BusinessService;
 use App\Services\Directory\ClaimService;
+use App\Services\Directory\DetailSchema;
 use App\Services\Directory\ReviewService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -190,7 +191,7 @@ class PlaceAccountController extends Controller
         $this->ensureManager($request, $business);
 
         return response()->json(['data' => Present::business($business->load(['sector', 'logo', 'photos', 'locations.area', 'locations.hours', 'members', 'creator']), true)
-            + ['sector_fields' => $business->sector->fields()]]);
+            + ['sector_fields' => DetailSchema::publicFields($business->sector)]]);
     }
 
     /** PUT /me/businesses/{business} */

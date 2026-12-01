@@ -1,6 +1,6 @@
 /* Places directory (Peta Melaka): sectors, places, branches, reviews, claims. */
 
-import type { AdminTranslations, CategoryColor, MediaItem, TranslationsInput } from "./types";
+import type { AdminTranslations, CategoryColor, MediaItem, TranslatedLocale, TranslationsInput } from "./types";
 
 export type SectorFieldType = "boolean" | "text" | "number" | "select" | "multiselect";
 export type BusinessStatus = "pending" | "active" | "suspended";
@@ -18,13 +18,31 @@ export interface SimplePage<T> {
   meta: { current_page: number; last_page: number; per_page: number; total: number; from?: number | null; to?: number | null };
 }
 
+/** Staff-written Bahasa Melayu or Chinese for one detail field. `options` maps an option value (English) to its text. */
+export interface SectorFieldTranslation {
+  label?: string;
+  unit?: string;
+  options?: Record<string, string>;
+}
+
 export interface SectorField {
   key: string;
+  /** in the reader's language on public and owner responses; English in the admin */
   label: string;
   type: SectorFieldType;
+  /** option values: English, saved on places and used in filter addresses */
   options?: string[];
+  /** public and owner responses: option value → text in the reader's language (English when not translated) */
+  option_labels?: Record<string, string>;
   unit?: string;
   filterable?: boolean;
+  /** admin only: the translations as saved */
+  translations?: Partial<Record<TranslatedLocale, SectorFieldTranslation>>;
+}
+
+/** The text to show for an option value: its translation when the API sent one, otherwise the value. */
+export function optionLabel(field: Pick<SectorField, "option_labels">, value: string): string {
+  return field.option_labels?.[value] ?? value;
 }
 
 export interface SectorRef {

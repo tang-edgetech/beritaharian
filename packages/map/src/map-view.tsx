@@ -43,6 +43,8 @@ export interface MapViewProps {
   picker?: { value: MapPoint | null; onChange: (point: MapPoint) => void };
   /** move the map here when it changes (e.g. after an address search) */
   focus?: (MapPoint & { zoom?: number }) | null;
+  /** shown while the map loads; pass the translated text, e.g. t("Loading map…") */
+  loadingLabel?: string;
   className?: string;
 }
 
@@ -55,7 +57,7 @@ function escapeHtml(text: string) {
   return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 }
 
-export function MapView({ label, pins = [], center, zoom, selectedId, onSelect, cluster = false, fitToPins = false, userLocation, picker, focus, className }: MapViewProps) {
+export function MapView({ label, pins = [], center, zoom, selectedId, onSelect, cluster = false, fitToPins = false, userLocation, picker, focus, loadingLabel = "Loading map…", className }: MapViewProps) {
   const holder = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Leaflet.Map | null>(null);
   const leafletRef = useRef<typeof Leaflet | null>(null);
@@ -248,7 +250,7 @@ export function MapView({ label, pins = [], center, zoom, selectedId, onSelect, 
       <div ref={holder} className="map-view-canvas absolute inset-0" role="region" aria-label={label} />
       {!ready ? (
         <div className="map-view-loading absolute inset-0 grid place-items-center text-sm text-current/60" aria-hidden>
-          Loading map…
+          {loadingLabel}
         </div>
       ) : null}
     </div>

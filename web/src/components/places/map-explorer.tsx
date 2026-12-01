@@ -86,6 +86,7 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
   return (
     <div className="map-explorer relative h-[calc(100dvh-7.5rem)] min-h-96 md:h-[calc(100dvh-9rem)]">
       <MapView
+        loadingLabel={t("Loading map…")}
         label={t("Map of places in Melaka")}
         pins={mapPins}
         cluster
