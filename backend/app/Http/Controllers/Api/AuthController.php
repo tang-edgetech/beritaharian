@@ -6,6 +6,7 @@ use App\Exceptions\FriendlyException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\OtpCode;
+use App\Models\Push\PushDevice;
 use App\Models\User;
 use App\Services\AuthService;
 use App\Services\Otp\OtpService;
@@ -190,6 +191,10 @@ class AuthController extends Controller
     public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()->delete();
+        // the app sends its push token so this phone stops getting the reader's report updates
+        if ($push = $request->input('push_token')) {
+            PushDevice::where('token', $push)->where('user_id', $request->user()->id)->update(['user_id' => null]);
+        }
 
         return response()->json(['message' => 'You are signed out.']);
     }

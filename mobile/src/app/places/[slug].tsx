@@ -1,0 +1,257 @@
+import type { ContactKey, PlaceDetail, PlaceLocation, PublicReview } from "@cendol/api-client";
+import { Ionicons } from "@expo/vector-icons";
+import { Stack, useLocalSearchParams } from "expo-router";
+import { useEffect } from "react";
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { MapView } from "@/components/map/map-view";
+import { MediaImage } from "@/components/media";
+import { OpenNowLine, SectorChip, Stars, SupporterBadge } from "@/components/places";
+import { AppText, Button, Card, EmptyState, Loading, Screen, SectionTitle, type IconName } from "@/components/ui";
+import { ping } from "@/lib/api";
+import { formatDate, ratingText } from "@/lib/format";
+import { directionsUrl, openLink, telUrl, webUrl, whatsappUrl } from "@/lib/links";
+import { palette, radius, space, useColors, useIsDark } from "@/lib/theme";
+import { useApi } from "@/lib/use-api";
+
+// one view per place per visit, like the website's place tracker
+const recentViews = new Map<string, number>();
+
+/** Counts a tap on call / WhatsApp / directions (POST public/places/{slug}/contact), then opens the link. */
+function contact(slug: string, url: string) {
+  ping(`public/places/${encodeURIComponent(slug)}/contact`);
+  void openLink(url);
+}
+
+const CONTACTS: { key: ContactKey; label: string; icon: IconName; url: (v: string) => string }[] = [
+  { key: "phone", label: "Call", icon: "call-outline", url: telUrl },
+  { key: "whatsapp", label: "WhatsApp", icon: "logo-whatsapp", url: whatsappUrl },
+  { key: "email", label: "Email", icon: "mail-outline", url: (v) => `mailto:${v}` },
+  { key: "website", label: "Website", icon: "globe-outline", url: webUrl },
+  { key: "facebook", label: "Facebook", icon: "logo-facebook", url: webUrl },
+  { key: "instagram", label: "Instagram", icon: "logo-instagram", url: (v) => (v.startsWith("http") ? v : `https://instagram.com/${v.replace(/^@/, "")}`) },
+  { key: "tiktok", label: "TikTok", icon: "logo-tiktok", url: (v) => (v.startsWith("http") ? v : `https://www.tiktok.com/@${v.replace(/^@/, "")}`) },
+];
+
+/** One place: photos, hours, contacts, branches and reviews. */
+export default function PlaceScreen() {
+  const { slug } = useLocalSearchParams<{ slug: string }>();
+  const colors = useColors();
+  const page = useApi<{ data: PlaceDetail }>(slug ? `public/places/${encodeURIComponent(slug)}` : null);
+  const place = page.data?.data;
+
+  useEffect(() => {
+    if (!place) return;
+    const now = Date.now();
+    if (now - (recentViews.get(place.slug) ?? 0) < 5000) return;
+    recentViews.set(place.slug, now);
+    ping(`public/places/${encodeURIComponent(place.slug)}/view`);
+  }, [place]);
+
+  if (page.loading && !place) return <Loading label="Loading the place" />;
+  if (!place) {
+    return (
+      <Screen>
+        <EmptyState
+          icon={page.notFound ? "storefront-outline" : "cloud-offline-outline"}
+          title={page.notFound ? "Place not found" : "This place is taking a moment"}
+          message={page.notFound ? "It may have closed or moved." : (page.error ?? undefined)}
+          action={page.notFound ? undefined : <Button label="Try again" onPress={() => void page.refresh()} />}
+        />
+      </Screen>
+    );
+  }
+
+  const contacts = CONTACTS.filter((c) => place.contacts[c.key]);
+
+  return (
+    <>
+      <Stack.Screen options={{ title: place.sector?.name ?? "Place" }} />
+      <Screen refreshControl={<RefreshControl refreshing={page.refreshing} onRefresh={() => void page.refresh()} tintColor={colors.accent} />}>
+        {place.photos.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photos} accessibilityLabel="Photos">
+            {place.photos.map((p, i) => (
+              <MediaImage key={p.id} media={p} size={i === 0 ? "large" : "card"} style={i === 0 ? styles.photoMain : styles.photo} />
+            ))}
+          </ScrollView>
+        ) : (
+          <MediaImage media={null} style={styles.photoPlaceholder} />
+        )}
+
+        <View style={styles.header}>
+          <View style={styles.inline}>
+            {place.logo ? <MediaImage media={place.logo} size="thumb" style={styles.logo} /> : null}
+            <SectorChip sector={place.sector} />
+            {place.is_supporter ? <SupporterBadge /> : null}
+          </View>
+          <AppText variant="title" accessibilityRole="header">
+            {place.name}
+          </AppText>
+          <View style={styles.inline}>
+            {place.rating_count ? <Stars value={place.rating_avg} size={16} /> : null}
+            <AppText variant="bodyStrong">{ratingText(place.rating_avg, place.rating_count)}</AppText>
+          </View>
+          {place.locations[0] ? <OpenNowLine open={place.locations[0].open_now} label={place.locations[0].hours_today} /> : null}
+          {place.description ? <AppText muted>{place.description}</AppText> : null}
+        </View>
+
+        {contacts.length ? (
+          <View style={styles.contacts}>
+            {contacts.map((c) => (
+              <Button key={c.key} small tone={c.key === "phone" || c.key === "whatsapp" ? "accent" : "secondary"} icon={c.icon} label={c.label} onPress={() => contact(place.slug, c.url(place.contacts[c.key] as string))} />
+            ))}
+          </View>
+        ) : null}
+
+        {place.details.length ? (
+          <View style={styles.block}>
+            <SectionTitle>Good to know</SectionTitle>
+            {place.details.map((d) => (
+              <View key={d.key} style={[styles.detail, { borderBottomColor: colors.border }]}>
+                <AppText muted style={{ flex: 1 }}>
+                  {d.label}
+                </AppText>
+                <AppText variant="bodyStrong" style={styles.detailValue}>
+                  {d.display}
+                </AppText>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
+        <View style={styles.block}>
+          <SectionTitle>{place.locations.length > 1 ? `${place.locations.length} branches` : "Where & when"}</SectionTitle>
+          {place.locations.map((location) => (
+            <Branch key={location.id} location={location} name={place.name} slug={place.slug} />
+          ))}
+        </View>
+
+        <View style={styles.block}>
+          <SectionTitle>Reviews</SectionTitle>
+          {place.reviews.length ? (
+            place.reviews.map((r) => <Review key={r.id} review={r} />)
+          ) : (
+            <Card style={{ backgroundColor: colors.surfaceMuted }}>
+              <AppText muted>No reviews yet. Been here? You can write a review on the Cendol Satay website.</AppText>
+            </Card>
+          )}
+          {place.rating_count > place.reviews.length ? (
+            <AppText variant="small" muted>
+              Showing {place.reviews.length} of {place.rating_count} reviews.
+            </AppText>
+          ) : null}
+          <AppText variant="small" faint>
+            Every review here comes with proof of a visit: a receipt checked by our team or a check-in at the place.
+          </AppText>
+        </View>
+      </Screen>
+    </>
+  );
+}
+
+function Branch({ location, name, slug }: { location: PlaceLocation; name: string; slug: string }) {
+  const openDays = location.week.filter((d) => d.periods.length);
+  return (
+    <Card>
+      {location.label ? <AppText variant="subheading">{location.label}</AppText> : null}
+      <View style={styles.inlineTop}>
+        <Ionicons name="location-outline" size={18} color={palette.santan[500]} />
+        <AppText style={{ flex: 1 }}>
+          {location.address}
+          {location.postcode ? `, ${location.postcode}` : ""}
+          {location.area ? ` · ${location.area.name}` : ""}
+        </AppText>
+      </View>
+      <MapView
+        label={`Map showing ${name}`}
+        pins={[{ id: location.id, latitude: location.latitude, longitude: location.longitude, label: location.label ?? name, tone: "marigold" }]}
+        center={{ latitude: location.latitude, longitude: location.longitude }}
+        zoom={16}
+        style={styles.branchMap}
+      />
+      <View style={styles.inline}>
+        <Button small tone="accent" icon="navigate-outline" label="Directions" onPress={() => contact(slug, directionsUrl(location.latitude, location.longitude))} />
+        {location.phone ? <Button small tone="secondary" icon="call-outline" label={location.phone} onPress={() => contact(slug, telUrl(location.phone as string))} /> : null}
+      </View>
+      <OpenNowLine open={location.open_now} label={location.hours_today} />
+      {openDays.length ? (
+        <View style={styles.hours} accessibilityLabel="Opening hours">
+          {location.week.map((d) => (
+            <View key={d.day} style={styles.hoursRow}>
+              <AppText variant="small" muted style={{ width: 96 }}>
+                {d.name}
+              </AppText>
+              <AppText variant="small" style={{ flex: 1 }}>
+                {d.periods.length ? d.periods.map((p) => p.label).join(", ") : "Closed"}
+              </AppText>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      {location.hours_note ? (
+        <AppText variant="small" faint>
+          {location.hours_note}
+        </AppText>
+      ) : null}
+    </Card>
+  );
+}
+
+function Review({ review }: { review: PublicReview }) {
+  const colors = useColors();
+  const isDark = useIsDark();
+  return (
+    <View style={[styles.review, { borderBottomColor: colors.border }]}>
+      <View style={styles.inline}>
+        <Stars value={review.rating} />
+        <AppText variant="smallStrong">{review.author_name}</AppText>
+        {review.is_verified_visit ? (
+          <View style={styles.inline} accessible accessibilityLabel="Verified visit">
+            <Ionicons name="checkmark-circle" size={14} color={isDark ? palette.pandan[300] : palette.pandan[700]} />
+            <AppText variant="small" color={isDark ? palette.pandan[300] : palette.pandan[700]}>
+              Verified visit
+            </AppText>
+          </View>
+        ) : null}
+      </View>
+      {review.title ? <AppText variant="bodyStrong">{review.title}</AppText> : null}
+      <AppText>{review.body}</AppText>
+      {review.photos.length ? (
+        <ScrollView horizontal contentContainerStyle={{ gap: space.sm }}>
+          {review.photos.map((p) => (
+            <MediaImage key={p.id} media={p} size="thumb" style={styles.reviewPhoto} />
+          ))}
+        </ScrollView>
+      ) : null}
+      <AppText variant="small" faint>
+        {[review.visited_on ? `Visited ${formatDate(review.visited_on)}` : null, review.branch_label, review.helpful_count ? `${review.helpful_count} found this helpful` : null].filter(Boolean).join(" · ")}
+      </AppText>
+      {review.reply ? (
+        <View style={[styles.reply, { backgroundColor: colors.surfaceMuted }]}>
+          <AppText variant="smallStrong">Reply from the owner</AppText>
+          <AppText variant="small">{review.reply.body}</AppText>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  photos: { gap: space.sm },
+  photoMain: { width: 300, height: 200, borderRadius: radius.card },
+  photo: { width: 160, height: 200, borderRadius: radius.card },
+  photoPlaceholder: { height: 140, borderRadius: radius.card },
+  header: { gap: space.sm },
+  logo: { width: 48, height: 48, borderRadius: radius.control },
+  inline: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: space.sm },
+  inlineTop: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
+  contacts: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+  block: { gap: space.md },
+  detail: { flexDirection: "row", gap: space.md, paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth },
+  detailValue: { textAlign: "right", flexShrink: 1 },
+  branchMap: { height: 160, borderRadius: radius.control },
+  hours: { gap: 2 },
+  hoursRow: { flexDirection: "row" },
+  review: { gap: space.xs, paddingBottom: space.md, borderBottomWidth: StyleSheet.hairlineWidth },
+  reviewPhoto: { width: 88, height: 88, borderRadius: radius.control },
+  reply: { borderRadius: radius.control, padding: space.md, gap: 2, marginTop: space.xs },
+});

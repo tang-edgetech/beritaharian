@@ -7,10 +7,15 @@ use App\Http\Controllers\Api\Admin\Billing\ExpenseController;
 use App\Http\Controllers\Api\Admin\Billing\InvoiceController;
 use App\Http\Controllers\Api\Admin\Billing\PaymentController;
 use App\Http\Controllers\Api\Admin\Billing\PlanController;
-use App\Http\Controllers\Api\Admin\Billing\SalesController;
-use App\Http\Controllers\Api\BusinessSalesController;
-use App\Http\Controllers\Api\Public\SponsoredController;
 use App\Http\Controllers\Api\Admin\Billing\ReportController;
+use App\Http\Controllers\Api\Admin\Billing\SalesController;
+use App\Http\Controllers\Api\Admin\Civic\HandoverController;
+use App\Http\Controllers\Api\Admin\Civic\IncidentController;
+use App\Http\Controllers\Api\Admin\Civic\IncidentTypeController;
+use App\Http\Controllers\Api\Admin\Directory\BusinessController;
+use App\Http\Controllers\Api\Admin\Directory\ClaimController;
+use App\Http\Controllers\Api\Admin\Directory\ReviewController as ReviewModerationController;
+use App\Http\Controllers\Api\Admin\Directory\SectorController;
 use App\Http\Controllers\Api\Admin\LogController;
 use App\Http\Controllers\Api\Admin\News\ArticleController;
 use App\Http\Controllers\Api\Admin\News\CategoryController;
@@ -18,18 +23,14 @@ use App\Http\Controllers\Api\Admin\RoleController;
 use App\Http\Controllers\Api\Admin\SettingController;
 use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\Admin\Directory\BusinessController;
-use App\Http\Controllers\Api\Admin\Directory\ClaimController;
-use App\Http\Controllers\Api\Admin\Directory\ReviewController as ReviewModerationController;
-use App\Http\Controllers\Api\Admin\Directory\SectorController;
+use App\Http\Controllers\Api\BusinessSalesController;
 use App\Http\Controllers\Api\PlaceAccountController;
-use App\Http\Controllers\Api\ReportAccountController;
-use App\Http\Controllers\Api\Admin\Civic\HandoverController;
-use App\Http\Controllers\Api\Admin\Civic\IncidentController;
-use App\Http\Controllers\Api\Admin\Civic\IncidentTypeController;
 use App\Http\Controllers\Api\Public\AlertController;
 use App\Http\Controllers\Api\Public\NewsController;
 use App\Http\Controllers\Api\Public\PlaceController;
+use App\Http\Controllers\Api\Public\SponsoredController;
+use App\Http\Controllers\Api\PushDeviceController;
+use App\Http\Controllers\Api\ReportAccountController;
 use App\Services\AuthService;
 use Illuminate\Support\Facades\Route;
 
@@ -70,6 +71,10 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     Route::post('places/{slug}/view', [SponsoredController::class, 'view'])->middleware('throttle:views');
     Route::post('places/{slug}/contact', [SponsoredController::class, 'contact'])->middleware('throttle:views');
 });
+
+// The mobile app's push token, signed in or not (a sign-in token, when sent, links it to the reader)
+Route::post('devices', [PushDeviceController::class, 'store'])->middleware('throttle:20,1,push-device');
+Route::delete('devices/{token}', [PushDeviceController::class, 'destroy'])->middleware('throttle:20,1,push-device');
 
 Route::prefix('auth')->middleware('throttle:auth')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
@@ -146,7 +151,7 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
         Route::post('reports/{ref}/withdraw', [ReportAccountController::class, 'withdraw']);
     });
 
-    Route::prefix('admin')->middleware(['permission:admin.access', 'two-factor.enforced'])->group(function () {
+    Route::prefix('admin')->middleware(['admin.ip', 'permission:admin.access', 'two-factor.enforced'])->group(function () {
         Route::middleware('permission:users.view')->group(function () {
             Route::get('users', [UserController::class, 'index']);
             Route::get('users/{user}', [UserController::class, 'show'])->withTrashed();

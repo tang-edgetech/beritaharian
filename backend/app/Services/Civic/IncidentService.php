@@ -16,6 +16,7 @@ use App\Services\SettingService;
 use App\Services\SiteCache;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -63,7 +64,7 @@ class IncidentService
                 'latitude' => $lat,
                 'longitude' => $lng,
                 'address' => $data['address'] ?? null,
-                'occurred_at' => $data['occurred_at'],
+                'occurred_at' => Carbon::parse($data['occurred_at'])->setTimezone(config('app.timezone')), // keep the instant the reader meant, whatever zone they sent
                 'title' => trim($data['title']),
                 'description' => trim($data['description']),
                 'is_anonymous_public' => (bool) ($data['is_anonymous'] ?? false),
@@ -166,6 +167,7 @@ class IncidentService
 
     /**
      * Confirmed. With publish_alert the staff-written alert goes on the public site at once.
+     *
      * @param  array{severity?: string, checklist?: array, publish_alert?: bool, public_title?: ?string, public_summary?: ?string, public_address?: ?string, note?: ?string}  $data
      */
     public function verify(Incident $incident, User $actor, array $data): void

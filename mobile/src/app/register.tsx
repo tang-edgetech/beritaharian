@@ -1,0 +1,72 @@
+import type { AuthResult } from "@cendol/api-client";
+import { router } from "expo-router";
+import { useState } from "react";
+import { View } from "react-native";
+import { AuthScreen, deviceName } from "@/components/auth";
+import { AppText, Button, FilterChip, FormMessage, SwitchRow, TextField, TextLink } from "@/components/ui";
+import { api, errorMessage, fieldErrors } from "@/lib/api";
+import { continueAfter } from "@/lib/auth-flow";
+import { siteLink } from "@/lib/config";
+import { openLink } from "@/lib/links";
+import { space } from "@/lib/theme";
+
+/** Create an account. The API emails a 6-digit code to confirm it. Same fields as the website. */
+export default function RegisterScreen() {
+  const [values, setValues] = useState({ name: "", email: "", phone: "", user_type: "local", password: "", password_confirmation: "", accept_terms: false });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const set = (key: keyof typeof values, value: string | boolean) => setValues((v) => ({ ...v, [key]: value }));
+  const privacy = siteLink("/privacy");
+
+  async function submit() {
+    const local: Record<string, string> = {};
+    if (values.password !== values.password_confirmation) local.password_confirmation = "The two passwords don't match.";
+    if (!values.accept_terms) local.accept_terms = "Please agree before creating your account.";
+    if (Object.keys(local).length) {
+      setErrors(local);
+      return;
+    }
+    setBusy(true);
+    setMessage(null);
+    setErrors({});
+    try {
+      const result = await api.post<AuthResult>("auth/register", { ...values, phone: values.phone || null, device_name: deviceName() });
+      continueAfter(result);
+    } catch (error) {
+      setErrors(fieldErrors(error));
+      setMessage(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <AuthScreen
+      title="Create your account"
+      lead="We send a 6-digit code to your email to confirm it's really you."
+      footer={
+        <AppText muted>
+          Already have an account? <TextLink label="Sign in" onPress={() => router.replace("/sign-in")} />
+        </AppText>
+      }
+    >
+      {message ? <FormMessage>{message}</FormMessage> : null}
+      <TextField label="Your name" value={values.name} onChangeText={(v) => set("name", v)} autoComplete="name" error={errors.name} />
+      <TextField label="Email" value={values.email} onChangeText={(v) => set("email", v)} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" error={errors.email} />
+      <TextField label="Phone (optional)" value={values.phone} onChangeText={(v) => set("phone", v)} keyboardType="phone-pad" autoComplete="tel" error={errors.phone} hint="Malaysian numbers like 012-345 6789." />
+      <View style={{ gap: space.sm }}>
+        <AppText variant="label">Do you live in Melaka?</AppText>
+        <View style={{ flexDirection: "row", gap: space.sm, flexWrap: "wrap" }}>
+          <FilterChip label="Yes, I live here" active={values.user_type === "local"} onPress={() => set("user_type", "local")} />
+          <FilterChip label="No, I'm visiting" active={values.user_type === "tourist"} onPress={() => set("user_type", "tourist")} />
+        </View>
+      </View>
+      <TextField label="Password" value={values.password} onChangeText={(v) => set("password", v)} secureTextEntry autoComplete="new-password" textContentType="newPassword" error={errors.password} hint="At least 10 characters. A short sentence is easy to remember." />
+      <TextField label="Type the password again" value={values.password_confirmation} onChangeText={(v) => set("password_confirmation", v)} secureTextEntry autoComplete="new-password" error={errors.password_confirmation} />
+      <SwitchRow label="I agree to how Cendol Satay uses my details, as explained in the privacy notice." value={values.accept_terms} onChange={(v) => set("accept_terms", v)} error={errors.accept_terms} />
+      {privacy ? <TextLink label="Read the privacy notice" onPress={() => void openLink(privacy)} /> : null}
+      <Button label="Create account" busy={busy} onPress={() => void submit()} />
+    </AuthScreen>
+  );
+}

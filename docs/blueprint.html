@@ -166,7 +166,7 @@ html { scroll-behavior: smooth; }
             <tr><td>Public site</td><td>Next.js (App Router) + Tailwind</td><td>Server rendering for Google indexing of news and listings; ISR so popular pages are cached HTML.</td></tr>
             <tr><td>Admin panel</td><td>Next.js + Tailwind + <strong>shadcn/ui</strong></td><td>See the decision below. Runs as its own Node.js app on cPanel.</td></tr>
             <tr><td>Backend</td><td>Laravel (latest) + MySQL 8</td><td>API only. Sanctum auth, queues, scheduler, policies, events.</td></tr>
-            <tr><td>Future mobile</td><td>Expo (React Native)</td><td>Shares TypeScript types, validation schemas and API client with both Next.js apps.</td></tr>
+            <tr><td>Mobile</td><td>Expo (React Native), built</td><td>Shares TypeScript types, validation schemas and API client with both Next.js apps.</td></tr>
           </tbody>
         </table>
       </div>
@@ -204,7 +204,7 @@ flowchart LR
   subgraph clients["Clients"]
     viewer["Public site<br/>Next.js"]
     admin["Admin panel<br/>Next.js"]
-    mobile["Mobile app<br/>Expo, later"]
+    mobile["Mobile app<br/>Expo"]
   end
   subgraph api["Laravel API"]
     auth["Auth<br/>Sanctum + 2FA"]
@@ -989,6 +989,8 @@ erDiagram
         <li><strong>Police handover:</strong> the platform prepares an evidence pack and logs the handover. A direct link into PDRM systems would need an agreement with them, so treat that as a later conversation.</li>
         <li><strong>Defamation risk:</strong> incidents naming people or businesses stay private until verified; public alerts describe events, not accusations.</li>
         <li><strong>Reviews:</strong> owners can reply and report a review, but cannot delete it. Paid businesses get no ranking boost in reviews, only in clearly labelled "Sponsored" slots.</li>
+        <li><strong>Security in place:</strong> email codes for new devices, two-step sign-in (required for set roles), lockout after failed sign-ins, expiring per-device tokens that people can sign out, admin IP allowlist (enforced; it can't lock out the person saving it), rate limits on every form, audit log, logged evidence access, cleaned rich text, upload type and size limits, and safe response headers on the API and both sites. Phone tokens are kept in the device's secure storage.</li>
+        <li><strong>Security still to do before launch:</strong> HTTPS everywhere, a Content-Security-Policy, trusted proxies so rate limits and the IP list see real addresses, two-step sign-in for every staff role, a captcha on sign-up and reports, a virus scan of uploaded files, encrypted off-site backups, SPF/DKIM/DMARC for email, and error monitoring.</li>
       </ul>
     </section>
 
@@ -1128,7 +1130,7 @@ number_sequences  type, year, next_value   (gap-free numbering, locked per issue
         <div class="phase-item"><strong>Phase 3 · Civic reports (built)</strong><span>Readers report from the map (pin or my location) with photos, videos, voice notes or PDFs, can hide their name from the public, and accept a PDPA notice. Original files are kept privately and unchanged, with a SHA-256, camera details and IP taken on arrival; every time staff open a file it is logged. Verifier queue as a list with a map preview: ask the reporter for more, check, then verify, mark unconfirmed or reject (with a reason the reporter sees, or as a duplicate). Nobody decides their own report. Verified reports become public alerts written by staff with blurred photos uploaded separately, shown at /alerts and on the map and home page, and marked resolved when closed. Police handover builds a ZIP with a summary PDF, the originals and a hash manifest, and logs the officer and police report number. Files from rejected or withdrawn reports are deleted after 180 days unless handed over. Incident types and a Reports settings tab in the admin.</span></div>
         <div class="phase-item"><strong>Phase 4 · Billing (built early)</strong><span>Customers, invoices with running numbers, payment checks, receipts and refund vouchers, credit notes, expenses with bills, six finance reports plus customer statements, A4 PDFs and CSV, Company and Billing settings, Finance role. Emailing invoices, overdue reminders and the business owners' invoice page came with Phase 5. Still to come: MyInvois submission when required. Real invoices wait for the SSM registration and business bank account.</span></div>
         <div class="phase-item"><strong>Phase 5 · Monetisation (built)</strong><span>Plans Free, Basic, Pro and Premium (placeholder prices, editable) with perks: more photos, a "Supporting business" badge, page-view and contact-tap stats, and a discount on promotions; perks never change the order of places or reviews. Promotion slots: a sponsored place on the home page, at the top of a Places section or an area, and one-line shout-outs, each with a price per day and a number of bookings per day, always labelled "Sponsored". Owners order plans and book dates from /business; bookings are checked by staff; every order becomes a normal invoice that is emailed, paid by bank transfer with a slip upload, and switches the plan or booking on when Finance confirms it. Renewal invoices go out 7 days before a plan ends, unpaid renewals keep perks for 7 days then fall back to Free, and overdue invoices get reminder emails. Payments go through a driver interface; bank transfer is the first driver, and FPX, cards and e-wallets come later as more drivers.</span></div>
-        <div class="phase-item"><strong>Phase 6 · Mobile</strong><span>Expo app on the same API, using the Peta Melaka phone layout: news feed, directory map, report with camera and GPS, push notifications. Google Maps upgrade when revenue allows.</span></div>
+        <div class="phase-item"><strong>Phase 6 · Mobile (built)</strong><span>Expo app (mobile/) on the same API and shared types, with four tabs: News (home feed, stories with corrections and sources, sharing), Map (Peta Melaka phone layout: OpenStreetMap with a list sheet, sectors, near me, places, alerts), Report (camera, gallery, PDF or voice note, map pin or my location, my reports with replies) and Account (sign-in with email code or two-step, notifications). Push notifications through Expo: breaking news to phones that opted in, report updates to the reporter's phones; tapping opens the story, report or alert. Still to do: an Expo account and app-store accounts to publish, real app icons, testing on real phones. Google Maps upgrade when revenue allows.</span></div>
       </div>
     </section>
 

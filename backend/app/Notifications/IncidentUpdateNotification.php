@@ -3,6 +3,8 @@
 namespace App\Notifications;
 
 use App\Models\Civic\Incident;
+use App\Models\User;
+use App\Notifications\Channels\PushChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -16,7 +18,12 @@ class IncidentUpdateNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        $channels = ['mail'];
+        if ($notifiable instanceof User && $notifiable->pushDevices()->where('report_updates', true)->exists()) {
+            $channels[] = PushChannel::class;
+        }
+
+        return $channels;
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -34,5 +41,15 @@ class IncidentUpdateNotification extends Notification
         return $mail
             ->action('Open your report', rtrim((string) config('services.web.url'), '/')."/account/reports/{$ref}")
             ->line('Thank you for helping keep Melaka safe.');
+    }
+
+    /** Short version for the phone; tapping it opens the report in the app. */
+    public function toPush(object $notifiable): array
+    {
+        return [
+            'title' => "Your report {$this->incident->reference_no}",
+            'body' => $this->headline.'.',
+            'data' => ['type' => 'report', 'ref' => $this->incident->reference_no],
+        ];
     }
 }

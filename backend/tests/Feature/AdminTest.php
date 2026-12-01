@@ -168,4 +168,23 @@ class AdminTest extends TestCase
         $public->assertJsonPath('data.general.tagline', 'Apa cerita Melaka?');
         $this->assertArrayNotHasKey('max_login_attempts', $public->json('data.security'));
     }
+
+    public function test_admin_ip_allowlist_blocks_other_networks_and_cannot_lock_you_out(): void
+    {
+        Sanctum::actingAs($this->boss, ['*']);
+        $security = fn (array $list) => [
+            'require_two_factor_roles' => ['super-admin', 'admin'], 'password_min_length' => 10, 'max_login_attempts' => 5,
+            'lockout_minutes' => 15, 'token_lifetime_hours' => 12, 'otp_channels' => ['email'], 'admin_ip_allowlist' => $list,
+        ];
+
+        $this->putJson('/api/v1/admin/settings/security', $security(['not-an-ip']))->assertUnprocessable()->assertJsonValidationErrors('admin_ip_allowlist');
+        $this->putJson('/api/v1/admin/settings/security', $security(['203.0.113.7']))->assertUnprocessable()->assertJsonValidationErrors('admin_ip_allowlist');
+        $this->putJson('/api/v1/admin/settings/security', $security(['127.0.0.0/8', ' ']))->assertOk()->assertJsonPath('data.admin_ip_allowlist', ['127.0.0.0/8']);
+        $this->getJson('/api/v1/admin/users')->assertOk()->assertHeader('X-Frame-Options', 'DENY');
+
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.20'])->getJson('/api/v1/admin/users')
+            ->assertForbidden()->assertJsonPath('code', 'IP_NOT_ALLOWED');
+        // the rest of the API (reader accounts, public pages) is not affected
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.20'])->getJson('/api/v1/auth/me')->assertOk();
+    }
 }

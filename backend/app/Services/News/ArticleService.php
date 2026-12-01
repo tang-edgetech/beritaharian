@@ -3,6 +3,7 @@
 namespace App\Services\News;
 
 use App\Exceptions\FriendlyException;
+use App\Jobs\SendPush;
 use App\Models\Area;
 use App\Models\Media;
 use App\Models\News\Article;
@@ -246,6 +247,14 @@ class ArticleService
             'truth_label' => $breaking ? Article::LABEL_DEVELOPING : ($article->truth_label ?? Article::LABEL_VERIFIED),
             'review_note' => null,
         ], $when->isFuture() ? 'Scheduled' : ($breaking ? 'Published as breaking news' : 'Published'));
+
+        // breaking news goes to every phone that asked for it
+        if ($breaking && ! $when->isFuture()) {
+            $article->loadMissing('category');
+            SendPush::dispatch('breaking_news', 'Breaking: '.$article->title, (string) ($article->excerpt ?: 'Developing story. Tap to read.'), [
+                'type' => 'article', 'slug' => $article->slug, 'category' => $article->category?->slug,
+            ])->afterCommit();
+        }
 
         return $article;
     }

@@ -136,6 +136,20 @@ In the admin under **Finance**. Fill in **Settings › Company** (name, SSM numb
 php artisan db:seed --class=DemoSalesSeeder
 ```
 
+## Security
+
+- **Sign-in:** passwords (minimum length set in Settings › Security), an email code for new devices, and two-step sign-in (authenticator app with recovery codes). Two-step is required for the roles listed in Settings › Security. Failed sign-ins lock the account for a while.
+- **Sessions:** each device gets its own token that expires (12 hours by default). People can see and sign out their devices; admins can sign out anyone.
+- **Admin access:** the admin API can be limited to office IP addresses (Settings › Security › Admin access). Your own address must be on the list, so you can't lock yourself out. Behind a proxy or CDN, set Laravel's trusted proxies so the real address is seen.
+- **Records:** settings, roles, money and evidence actions go into the audit log. Every time staff open evidence it is logged.
+- **Data:** report evidence is kept private and unchanged, with a SHA-256 fingerprint. Public photos are re-saved as new WebP copies, which drops camera and location details. Receipt photos and old report files are deleted on a timer.
+- **Headers:** the API and both sites send `nosniff`, framing limits and a referrer policy, plus HSTS on HTTPS. A full Content-Security-Policy comes once map, font and analytics hosts are final.
+- **Checks:** run `composer audit` and `npm audit --omit=dev` before each release.
+
+## Mobile app
+
+See [`mobile/README.md`](mobile/README.md). The app uses the same API. Push notifications go through Expo; set `EXPO_ACCESS_TOKEN` in `backend/.env` when "enhanced push security" is turned on in the Expo account. Phones register at `POST /api/v1/devices`. Breaking news goes to every phone that asked for it, and report updates go to the reporter's own phones.
+
 ## Going live on cPanel
 
 - **API:** upload `backend/`, point a subdomain (e.g. `api.yourdomain.my`) at `backend/public`, set `.env` (`APP_ENV=production`, `APP_DEBUG=false`, database, `CORS_ALLOWED_ORIGINS`, mail), run `composer install --no-dev`, `php artisan migrate --force`, `php artisan config:cache route:cache`.

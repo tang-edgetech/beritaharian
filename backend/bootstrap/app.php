@@ -1,7 +1,9 @@
 <?php
 
 use App\Exceptions\FriendlyException;
+use App\Http\Middleware\AdminIpAllowlist;
 use App\Http\Middleware\EnsureTwoFactorWhenRequired;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -40,7 +42,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'role' => RoleMiddleware::class,
             'two-factor.enforced' => EnsureTwoFactorWhenRequired::class,
+            'admin.ip' => AdminIpAllowlist::class,
         ]);
+        $middleware->api(append: [SecurityHeaders::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) use ($friendly): void {
         $exceptions->shouldRenderJsonWhen(

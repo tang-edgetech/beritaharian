@@ -1,0 +1,82 @@
+import { ApiError, createApiClient, type ApiErrorBody } from "@cendol/api-client";
+import { Platform } from "react-native";
+import { API_URL } from "./config";
+import { session } from "./session";
+
+/** The shared typed client (packages/api-client), signed in as the reader when there is one. */
+export const api = createApiClient({
+  baseUrl: API_URL,
+  getToken: () => session.requestToken(),
+  onUnauthenticated: () => session.clear(),
+});
+
+const offline: ApiErrorBody = { message: "We can't reach the server. Please check your connection and try again.", code: "NETWORK_ERROR" };
+const serverTrouble: ApiErrorBody = { message: "Something went wrong on our side. Please try again in a moment.", code: "SERVER_ERROR" };
+
+/** A file chosen on the phone (camera, gallery or files) waiting to be sent. */
+export interface LocalFile {
+  uri: string;
+  name: string;
+  mimeType: string;
+  size: number | null;
+  kind: "image" | "video" | "audio" | "document";
+  /** in a web browser, the picked File itself */
+  file?: Blob;
+}
+
+/**
+ * Sends a form with files (multipart), with the same field names as the website
+ * (files[0], files[1]… and "1"/"0" for yes/no). The shared client's upload() only takes browser Blobs,
+ * so on a phone files are passed as { uri, name, type } the way React Native's FormData expects.
+ */
+export async function uploadForm<T>(path: string, fields: Record<string, string | number | boolean | null | undefined>, files: LocalFile[] = []): Promise<T> {
+  const form = new FormData();
+  for (const [key, value] of Object.entries(fields)) {
+    if (value === null || value === undefined) continue;
+    form.append(key, typeof value === "boolean" ? (value ? "1" : "0") : String(value));
+  }
+  for (const [i, file] of files.entries()) {
+    if (Platform.OS === "web") {
+      const blob: Blob = file.file ?? (await fetch(file.uri).then((r) => r.blob()));
+      form.append(`files[${i}]`, blob, file.name);
+    } else {
+      // React Native reads the file from its uri when sending
+      form.append(`files[${i}]`, { uri: file.uri, name: file.name, type: file.mimeType } as unknown as Blob);
+    }
+  }
+
+  const token = session.requestToken();
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/${path.replace(/^\//, "")}`, {
+      method: "POST",
+      headers: { Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: form,
+    });
+  } catch {
+    throw new ApiError(0, offline);
+  }
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    if (response.status === 401) session.clear();
+    throw new ApiError(response.status, data && typeof data.message === "string" ? data : serverTrouble);
+  }
+  return data as T;
+}
+
+/** Small counters (views, contact taps, sponsored clicks). Fire and forget, like the website. */
+export function ping(path: string) {
+  void fetch(`${API_URL}/${path.replace(/^\//, "")}`, { method: "POST", headers: { Accept: "application/json" } }).catch(() => undefined);
+}
+
+/** The plain-words message from the API, ready to show. */
+export function errorMessage(error: unknown): string {
+  return error instanceof ApiError ? error.message : "That didn't work. Please try again.";
+}
+
+/** Field errors from the API, first message per field. */
+export function fieldErrors(error: unknown): Record<string, string> {
+  return error instanceof ApiError ? Object.fromEntries(Object.entries(error.errors).map(([k, m]) => [k, m[0]])) : {};
+}
+
+export const isNotFound = (error: unknown) => error instanceof ApiError && error.status === 404;

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Civic\EvidenceHandover;
 use App\Models\Civic\Incident;
 use App\Models\Civic\IncidentEvidence;
 use App\Models\User;
@@ -83,8 +84,10 @@ class CivicReportTest extends TestCase
         $this->assertSame($evidence->sha256, hash('sha256', Storage::disk('local')->get($evidence->disk_path)));
         $this->assertNotNull(Incident::first()->consented_at);
 
-        // a second report gets the next number
-        $this->assertStringEndsWith('-000002', $this->report()['ref']);
+        // a second report gets the next number; a time sent in UTC is kept as the same moment in Melaka time
+        $utc = now()->subHours(2)->utc()->startOfMinute();
+        $this->assertStringEndsWith('-000002', $this->report(['occurred_at' => $utc->format('Y-m-d\TH:i:s\Z')])['ref']);
+        $this->assertTrue(Incident::latest('id')->first()->occurred_at->equalTo($utc));
     }
 
     public function test_report_must_be_inside_melaka_with_consent(): void
@@ -211,7 +214,7 @@ class CivicReportTest extends TestCase
         $this->get("/api/v1/admin/incidents/{$ref}/handovers/{$handover['id']}/download")->assertOk();
         $this->assertTrue(Activity::where('event', 'pack_downloaded')->exists());
 
-        $zipPath = Storage::disk('local')->path(\App\Models\Civic\EvidenceHandover::first()->pack_path);
+        $zipPath = Storage::disk('local')->path(EvidenceHandover::first()->pack_path);
         $zip = new ZipArchive;
         $this->assertTrue($zip->open($zipPath));
         $manifest = $zip->getFromName('manifest.txt');

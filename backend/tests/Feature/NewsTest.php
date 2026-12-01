@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\SendPush;
 use App\Models\News\Article;
 use App\Models\User;
 use Database\Seeders\NewsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -140,8 +142,10 @@ class NewsTest extends TestCase
     {
         $id = $this->draft(['title' => 'Fire at Jonker Street shophouse'])['id'];
         Sanctum::actingAs($this->editor, ['*']);
+        Bus::fake([SendPush::class]);
         $this->postJson("/api/v1/admin/news/articles/{$id}/workflow", ['action' => 'publish_breaking'])
             ->assertOk()->assertJsonPath('data.truth_label', 'developing')->assertJsonPath('data.is_breaking', true);
+        Bus::assertDispatched(SendPush::class, fn (SendPush $job) => $job->topic === 'breaking_news' && $job->data['slug'] === 'fire-at-jonker-street-shophouse');
 
         $this->getJson('/api/v1/public/home')->assertJsonPath('data.breaking.0.slug', 'fire-at-jonker-street-shophouse');
 

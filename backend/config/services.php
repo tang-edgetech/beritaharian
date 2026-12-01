@@ -35,6 +35,12 @@ return [
         ],
     ],
 
+    // Push notifications to the mobile app through Expo. The access token is optional (Expo > Access tokens, "enhanced push security").
+    'expo' => [
+        'push_enabled' => (bool) env('EXPO_PUSH_ENABLED', true),
+        'access_token' => env('EXPO_ACCESS_TOKEN'),
+    ],
+
     // The public Next.js site, told to refresh its cached pages after news changes.
     'web' => [
         'url' => env('WEB_URL', 'http://localhost:3000'),
