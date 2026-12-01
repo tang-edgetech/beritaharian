@@ -3,6 +3,8 @@
 import { Camera, FileText, Film, Mic, Paperclip, X } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { fileSize } from "@/lib/alert-links";
+import { useT } from "@/i18n/client";
+import type { Translate } from "@/i18n/translate";
 
 /* Photos, videos, voice notes and PDFs for a report, with previews and friendly checks before anything is sent. */
 
@@ -22,17 +24,17 @@ function kindOf(file: File): Kind {
 const KIND_ICON = { image: Camera, video: Film, audio: Mic, document: FileText } as const;
 
 /** Checks the files against the limits and returns the ones to keep plus a plain message about any left out. */
-export function checkEvidence(current: File[], picked: File[], maxFiles: number, maxFileMb: number): { files: File[]; problem: string | null } {
+export function checkEvidence(current: File[], picked: File[], maxFiles: number, maxFileMb: number, t: Translate): { files: File[]; problem: string | null } {
   const kept = [...current];
   const problems: string[] = [];
   for (const file of picked) {
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
     if (!EVIDENCE_EXTENSIONS.includes(ext)) {
-      problems.push(`“${file.name}” isn't a photo, video, voice recording or PDF, so we left it out.`);
+      problems.push(t("“{name}” isn't a photo, video, voice recording or PDF, so we left it out.", { name: file.name }));
     } else if (file.size > maxFileMb * 1024 * 1024) {
-      problems.push(`“${file.name}” is ${fileSize(file.size)}. Each file can be up to ${maxFileMb} MB.`);
+      problems.push(t("“{name}” is {size}. Each file can be up to {max} MB.", { name: file.name, size: fileSize(file.size), max: maxFileMb }));
     } else if (kept.length >= maxFiles) {
-      problems.push(`You can add up to ${maxFiles} files, so “${file.name}” was left out.`);
+      problems.push(t("You can add up to {max} files, so “{name}” was left out.", { max: maxFiles, name: file.name }));
     } else if (!kept.some((k) => k.name === file.name && k.size === file.size)) {
       kept.push(file);
     }
@@ -55,6 +57,7 @@ export function EvidencePicker({
   maxFileMb: number;
   error?: string;
 }) {
+  const t = useT();
   const [problem, setProblem] = useState<string | null>(null);
   const hintId = useId();
 
@@ -63,7 +66,7 @@ export function EvidencePicker({
   useEffect(() => () => previews.forEach((url) => url && URL.revokeObjectURL(url)), [previews]);
 
   function add(list: FileList | null) {
-    const result = checkEvidence(files, Array.from(list ?? []), maxFiles, maxFileMb);
+    const result = checkEvidence(files, Array.from(list ?? []), maxFiles, maxFileMb, t);
     setProblem(result.problem);
     onChange(result.files);
   }
@@ -80,19 +83,19 @@ export function EvidencePicker({
           {/* inputs sit inside their labels (no ids): Next keeps hidden copies of visited pages */}
           <label className={`${button} is-camera`}>
             <Camera className="size-4" aria-hidden />
-            Take a photo or video
+            {t("Take a photo or video")}
             <input type="file" accept="image/*,video/*" capture="environment" className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
           </label>
           <label className={`${button} is-files`}>
             <Paperclip className="size-4" aria-hidden />
-            Choose files
+            {t("Choose files")}
             <input type="file" accept={ACCEPT} multiple className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
           </label>
         </div>
       )}
       <p id={hintId} className="evidence-picker-hint text-xs text-santan-500">
-        Photos, videos, voice recordings or PDF. Up to {maxFiles} files, {maxFileMb} MB each.
-        {files.length ? ` ${files.length} of ${maxFiles} added.` : ""}
+        {t("Photos, videos, voice recordings or PDF. Up to {max} files, {size} MB each.", { max: maxFiles, size: maxFileMb })}
+        {files.length ? ` ${t("{count} of {max} added.", { count: files.length, max: maxFiles })}` : ""}
       </p>
 
       {files.length ? (
@@ -127,8 +130,8 @@ export function EvidencePicker({
                     onChange(files.filter((_, j) => j !== i));
                   }}
                   className="evidence-item-remove absolute top-1.5 right-1.5 inline-flex size-8 items-center justify-center rounded-full bg-gula-900/80 text-coconut hover:bg-gula-900"
-                  aria-label={`Remove ${file.name}`}
-                  title="Remove this file"
+                  aria-label={t("Remove {name}", { name: file.name })}
+                  title={t("Remove this file")}
                 >
                   <X className="size-4" aria-hidden />
                 </button>

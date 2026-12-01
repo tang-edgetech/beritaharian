@@ -31,7 +31,7 @@ class InvoiceReminders
             ->whereHas('customer', fn ($q) => $q->whereNotNull('email'))
             ->each(function (Invoice $invoice) use (&$sent) {
                 try {
-                    Notification::route('mail', $invoice->customer->email)->notify(new InvoiceIssuedNotification($invoice, reminder: true));
+                    Notification::route('mail', $invoice->customer->email)->notify((new InvoiceIssuedNotification($invoice, reminder: true))->locale(InvoiceIssuedNotification::localeFor($invoice)));
                     $invoice->forceFill(['reminded_at' => now()])->saveQuietly();
                     $sent++;
                 } catch (Throwable $e) {

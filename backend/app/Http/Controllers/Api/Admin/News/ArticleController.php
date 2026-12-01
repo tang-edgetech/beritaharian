@@ -9,6 +9,7 @@ use App\Models\News\Article;
 use App\Models\News\ArticleSource;
 use App\Services\MediaService;
 use App\Services\News\ArticleService;
+use App\Support\Translations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,7 +36,7 @@ class ArticleController extends Controller
         $articles = QueryBuilder::for($base)
             ->allowedFilters(
                 AllowedFilter::callback('q', fn (Builder $q, $value) => $q->where(fn (Builder $w) => $w
-                    ->where('title', 'like', "%{$value}%")->orWhere('slug', 'like', '%'.str($value)->slug().'%'))),
+                    ->where('title', 'like', "%{$value}%")->orWhere('search_text', 'like', "%{$value}%")->orWhere('slug', 'like', '%'.str($value)->slug().'%'))),
                 AllowedFilter::callback('status', fn (Builder $q, $value) => $value === 'live' ? $q->live() : $q->whereIn('status', (array) $value)),
                 AllowedFilter::callback('category', fn (Builder $q, $value) => $q->whereHas('category', fn (Builder $c) => $c->where('slug', $value))),
                 AllowedFilter::callback('area', fn (Builder $q, $value) => $q->whereHas('area', fn (Builder $a) => $a->where('slug', $value))),
@@ -209,8 +210,19 @@ class ArticleController extends Controller
 
     private function validated(Request $request, ?Article $article = null): array
     {
+        $translations = ['translations' => ['sometimes', 'nullable', 'array']];
+        foreach (Translations::locales() as $locale) {
+            $translations += [
+                "translations.{$locale}" => ['sometimes', 'nullable', 'array'],
+                "translations.{$locale}.title" => ['nullable', 'string', 'max:190'],
+                "translations.{$locale}.excerpt" => ['nullable', 'string', 'max:300'],
+                "translations.{$locale}.body" => ['nullable', 'array'],
+            ];
+        }
+
         return $request->validate([
-            'title' => ['required', 'string', 'max:190'],
+            // a save from the Bahasa Melayu tab sends only `translations`; the English is then kept as it is
+            'title' => [$article ? 'required_without:translations' : 'required', 'string', 'max:190'],
             'excerpt' => ['nullable', 'string', 'max:300'],
             'body' => ['nullable', 'array'],
             'category' => ['nullable', 'string', 'exists:categories,slug'],
@@ -228,11 +240,15 @@ class ArticleController extends Controller
             'is_breaking' => ['boolean'],
             'change_note' => ['nullable', 'string', 'max:255'],
             'is_correction' => ['boolean'],
+            ...$translations,
         ], [
             'title.required' => 'Please write a headline.',
+            'title.required_without' => 'Please write a headline.',
             'excerpt.max' => 'Keep the summary under 300 characters.',
             'sources.*.label.required' => 'Each source needs a name, e.g. "JKR Melaka statement".',
             'sources.*.url.url' => 'Source links must start with http:// or https://.',
+            'translations.*.title.max' => 'Keep the Bahasa Melayu headline under 190 characters.',
+            'translations.*.excerpt.max' => 'Keep the Bahasa Melayu summary under 300 characters.',
         ]);
     }
 }

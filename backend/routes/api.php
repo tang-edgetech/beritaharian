@@ -106,6 +106,7 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
     Route::prefix('account')->group(function () {
         Route::put('profile', [AccountController::class, 'updateProfile']);
         Route::put('password', [AccountController::class, 'updatePassword']);
+        Route::put('language', [AccountController::class, 'updateLanguage']);
         Route::post('two-factor', [AccountController::class, 'twoFactorBegin']);
         Route::post('two-factor/confirm', [AccountController::class, 'twoFactorConfirm']);
         Route::delete('two-factor', [AccountController::class, 'twoFactorDisable']);

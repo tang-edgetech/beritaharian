@@ -3,8 +3,10 @@
 import type { AlertCard, AlertPin, AreaGroup, IncidentType, SimplePage } from "@cendol/api-client";
 import { MapView, type MapPin as MapPinData, type MapPoint } from "@cendol/map";
 import { ChevronLeft, ChevronRight, Loader2, LocateFixed, Plus, X } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/site/link";
+import { useRouter } from "@/i18n/navigation";
+import { useT } from "@/i18n/client";
+import { plural } from "@/i18n/translate";
 import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import { alertHref, alertQuery, alertsAddress, type AlertFilters, type AlertStateFilter } from "@/lib/alert-links";
 import { toneFor } from "../news/category-tone";
@@ -27,6 +29,7 @@ interface ExplorerProps {
  */
 export function AlertsExplorer({ types, areas, filters: serverFilters, page, pins }: ExplorerProps) {
   const router = useRouter();
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const [filters, setOptimisticFilters] = useOptimistic(serverFilters);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -42,7 +45,7 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
   useEffect(() => {
     if (!nearKey) return;
     const controller = new AbortController();
-    fetch(`${API}/public/alerts?${nearKey}`, { headers: { Accept: "application/json" }, signal: controller.signal })
+    fetch(`${API}/public/alerts?${nearKey}`, { headers: { Accept: "application/json", "X-Locale": document.documentElement.lang || "en" }, signal: controller.signal })
       .then((r) => (r.ok ? (r.json() as Promise<SimplePage<AlertCard>>) : null))
       .then((data) => setNear({ key: nearKey, data }))
       .catch(() => {
@@ -57,8 +60,8 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
 
   // pins take their type's colour; resolved ones are greyed out
   const mapPins = useMemo<MapPinData[]>(
-    () => pins.map((p) => ({ id: p.ref, latitude: p.latitude, longitude: p.longitude, label: p.state === "resolved" ? `${p.title} (resolved)` : p.title, tone: p.state === "resolved" ? "santan" : (p.color ?? "satay") })),
-    [pins],
+    () => pins.map((p) => ({ id: p.ref, latitude: p.latitude, longitude: p.longitude, label: p.state === "resolved" ? t("{title} (resolved)", { title: p.title }) : p.title, tone: p.state === "resolved" ? "santan" : (p.color ?? "satay") })),
+    [pins, t],
   );
   const selectedCard = list?.data.find((c) => c.ref === selectedRef) ?? null;
   const selectedPin = pins.find((p) => p.ref === selectedRef) ?? null;
@@ -80,7 +83,7 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
       return;
     }
     if (!("geolocation" in navigator)) {
-      setLocationError("This browser can't share your location.");
+      setLocationError(t("This browser can't share your location."));
       return;
     }
     setLocating(true);
@@ -93,7 +96,7 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
       },
       () => {
         setLocating(false);
-        setLocationError("We couldn't get your location. Check that location is allowed for this site, then try again.");
+        setLocationError(t("We couldn't get your location. Check that location is allowed for this site, then try again."));
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     );
@@ -107,14 +110,18 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
   const currentPage = me ? nearPageNo : (filters.page ?? 1);
   const lastPage = list?.meta.last_page ?? 1;
   const toPage = (n: number) => (me ? setNearPageNo(n) : go({ page: n }));
-  const typeName = types.find((t) => t.slug === filters.type)?.name;
+  const typeName = types.find((type) => type.slug === filters.type)?.name;
+  const count = list?.meta.total ?? 0;
+  const countText = resolved
+    ? plural(t, count, "{count} resolved alert", "{count} resolved alerts")
+    : plural(t, count, "{count} active alert", "{count} active alerts");
 
   return (
     <div ref={rootRef} className="alerts-explorer flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-6">
       {/* phone: the map fills the top half; computer: beside the list */}
       <div className="alerts-map-column order-first -mx-4 sm:mx-0 lg:sticky lg:top-4 lg:order-last">
         <MapView
-          label={resolved ? "Map of resolved alerts in Melaka" : "Map of active alerts in Melaka"}
+          label={resolved ? t("Map of resolved alerts in Melaka") : t("Map of active alerts in Melaka")}
           pins={mapPins}
           cluster
           fitToPins
@@ -130,7 +137,7 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
       <div className="alerts-sheet relative z-10 -mx-4 -mt-5 flex min-w-0 flex-col gap-4 rounded-t-3xl bg-santan-50 px-4 pt-3 shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.25)] sm:mx-0 sm:rounded-card sm:px-0 sm:shadow-none lg:mt-0 lg:bg-transparent dark:bg-santan-950 lg:dark:bg-transparent">
         <span className="alerts-sheet-handle mx-auto h-1.5 w-12 rounded-full bg-santan-300 sm:hidden dark:bg-santan-700" aria-hidden />
 
-        <div className="alerts-state-switch inline-flex self-start rounded-full bg-santan-200 p-1 dark:bg-santan-800" role="group" aria-label="Show alerts">
+        <div className="alerts-state-switch inline-flex self-start rounded-full bg-santan-200 p-1 dark:bg-santan-800" role="group" aria-label={t("Show alerts")}>
           {(["active", "resolved"] as AlertStateFilter[]).map((s) => (
             <button
               key={s}
@@ -139,37 +146,37 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
               aria-pressed={(filters.state ?? "active") === s}
               className={`alerts-state-option inline-flex h-8 items-center rounded-full px-4 text-sm font-bold ${(filters.state ?? "active") === s ? "is-active bg-white text-gula-900 shadow dark:bg-santan-950 dark:text-coconut" : "text-santan-600 dark:text-santan-300"}`}
             >
-              {s === "active" ? "Active" : "Resolved"}
+              {s === "active" ? t("Active") : t("Resolved")}
             </button>
           ))}
         </div>
 
-        <nav className="alert-type-chips -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Kinds of alerts">
-          <TypeLink href={alertsAddress({ ...filters, type: undefined, page: 1 })} active={!filters.type} label="All" icon="triangle-alert" />
-          {types.map((t) => (
-            <TypeLink key={t.slug} href={alertsAddress({ ...filters, type: t.slug, page: 1 })} active={filters.type === t.slug} label={t.name} icon={t.icon} tone={t.color} />
+        <nav className="alert-type-chips -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label={t("Kinds of alerts")}>
+          <TypeLink href={alertsAddress({ ...filters, type: undefined, page: 1 })} active={!filters.type} label={t("All")} icon="triangle-alert" />
+          {types.map((type) => (
+            <TypeLink key={type.slug} href={alertsAddress({ ...filters, type: type.slug, page: 1 })} active={filters.type === type.slug} label={type.name} icon={type.icon} tone={type.color} />
           ))}
         </nav>
 
         <fieldset className="alerts-filters flex flex-wrap items-center gap-2" disabled={pending}>
-          <legend className="sr-only">Filters</legend>
+          <legend className="sr-only">{t("Filters")}</legend>
           <button
             type="button"
             onClick={nearMe}
             aria-pressed={Boolean(me)}
-            title={me ? "Stop sorting by distance" : "Show the nearest alerts first"}
+            title={me ? t("Stop sorting by distance") : t("Show the nearest alerts first")}
             className={`filter-near-me inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-bold ${me ? "is-on border-pandan-600 bg-pandan-600 text-white" : "border-santan-300 hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800"}`}
           >
             {locating ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
-            {me ? "Near me ✓" : "Near me"}
+            {me ? `${t("Near me")} ✓` : t("Near me")}
           </button>
           <label className="filter-area inline-flex">
-            <span className="sr-only">Area</span>
+            <span className="sr-only">{t("Area")}</span>
             <select value={filters.area ?? ""} onChange={(e) => go({ area: e.target.value || undefined })} className="filter-select h-9 max-w-48 rounded-full border border-santan-300 bg-white px-3 text-sm font-semibold dark:border-santan-700 dark:bg-santan-950">
-              <option value="">All of Melaka</option>
+              <option value="">{t("All of Melaka")}</option>
               {areas.map((d) => (
                 <optgroup key={d.slug} label={d.name}>
-                  <option value={d.slug}>All of {d.name}</option>
+                  <option value={d.slug}>{t("All of {area}", { area: d.name })}</option>
                   {d.children.map((c) => (
                     <option key={c.slug} value={c.slug}>
                       {c.name}
@@ -182,7 +189,7 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
           {filters.area || filters.type ? (
             <button type="button" onClick={() => go({ area: undefined, type: undefined })} className="filter-clear inline-flex h-9 items-center gap-1 rounded-full px-2 text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
               <X className="size-4" aria-hidden />
-              Clear filters
+              {t("Clear filters")}
             </button>
           ) : null}
         </fieldset>
@@ -194,20 +201,20 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
 
         <p className="alerts-count text-sm text-santan-600 dark:text-santan-300" aria-live="polite">
           {listLoading
-            ? "Looking…"
+            ? t("Looking…")
             : list
-              ? `${list.meta.total} ${resolved ? "resolved" : "active"} ${list.meta.total === 1 ? "alert" : "alerts"}${typeName ? ` · ${typeName}` : ""}${me ? ", nearest first" : ""}`
+              ? `${countText}${typeName ? ` · ${typeName}` : ""}${me ? `, ${t("nearest first")}` : ""}`
               : ""}
         </p>
 
         <div className={`alerts-list flex flex-col gap-3 transition-opacity ${listLoading ? "is-loading opacity-60" : ""}`} aria-busy={listLoading}>
           {!list && !listLoading ? (
-            <p className="alerts-list-error rounded-card bg-marigold-50 p-5 text-sm dark:bg-gula-900">We couldn&apos;t load alerts. Please try again in a minute.</p>
+            <p className="alerts-list-error rounded-card bg-marigold-50 p-5 text-sm dark:bg-gula-900">{t("We couldn't load alerts. Please try again in a minute.")}</p>
           ) : list && list.data.length === 0 ? (
             <div className="alerts-list-empty flex flex-col items-start gap-3 rounded-card bg-santan-100 p-6 text-santan-600 dark:bg-santan-900 dark:text-santan-300">
-              <p>{resolved ? "No resolved alerts match these filters." : "No active alerts here right now. That's good news."}</p>
+              <p>{resolved ? t("No resolved alerts match these filters.") : t("No active alerts here right now. That's good news.")}</p>
               <Link href="/report" className="font-bold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
-                Seen something? Report it
+                {t("Seen something? Report it")}
               </Link>
             </div>
           ) : (
@@ -220,7 +227,7 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
         </div>
 
         {lastPage > 1 ? (
-          <nav className="alerts-pager flex items-center justify-between gap-4 border-t border-santan-200 pt-4 dark:border-santan-800" aria-label="More alerts">
+          <nav className="alerts-pager flex items-center justify-between gap-4 border-t border-santan-200 pt-4 dark:border-santan-800" aria-label={t("More alerts")}>
             <button
               type="button"
               disabled={currentPage <= 1}
@@ -228,10 +235,10 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
               className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:invisible dark:border-santan-700 dark:hover:bg-santan-800"
             >
               <ChevronLeft className="size-4" aria-hidden />
-              Previous
+              {t("Previous")}
             </button>
             <span className="text-sm text-santan-500 tabular-nums">
-              Page {currentPage} of {lastPage}
+              {t("Page {page} of {pages}", { page: currentPage, pages: lastPage })}
             </span>
             <button
               type="button"
@@ -239,7 +246,7 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
               onClick={() => toPage(currentPage + 1)}
               className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:invisible dark:border-santan-700 dark:hover:bg-santan-800"
             >
-              Next
+              {t("Next")}
               <ChevronRight className="size-4" aria-hidden />
             </button>
           </nav>
@@ -247,7 +254,7 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
 
         <Link href="/report" className="alerts-report-link inline-flex h-11 items-center gap-1.5 self-start rounded-full bg-satay-500 px-5 text-sm font-bold text-white hover:bg-satay-700">
           <Plus className="size-4" aria-hidden />
-          Report something
+          {t("Report something")}
         </Link>
       </div>
 
@@ -261,7 +268,7 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
               <div className="rounded-card border border-pandan-500 bg-white p-4 shadow-lg dark:bg-santan-900">
                 <p className="font-display text-lg font-black">{selectedPin.title}</p>
                 <Link href={alertHref(selectedPin.ref)} className="text-sm font-bold text-pandan-700 underline dark:text-pandan-300">
-                  Open this alert
+                  {t("Open this alert")}
                 </Link>
               </div>
             )}
@@ -269,8 +276,8 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
               type="button"
               onClick={() => setSelectedRef(null)}
               className="alert-pin-sheet-close absolute -top-3 -right-1 z-10 inline-flex size-8 items-center justify-center rounded-full bg-gula-900 text-coconut shadow"
-              aria-label="Close"
-              title="Close"
+              aria-label={t("Close")}
+              title={t("Close")}
             >
               <X className="size-4" aria-hidden />
             </button>
@@ -282,7 +289,7 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
 }
 
 function TypeLink({ href, active, label, icon, tone }: { href: string; active: boolean; label: string; icon: string; tone?: IncidentType["color"] }) {
-  const t = toneFor(tone ?? "santan");
+  const colors = toneFor(tone ?? "santan");
   return (
     <Link
       href={href}
@@ -291,7 +298,7 @@ function TypeLink({ href, active, label, icon, tone }: { href: string; active: b
       aria-current={active ? "page" : undefined}
       className={[
         "alert-type-link inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold whitespace-nowrap",
-        active ? "is-active bg-gula-900 text-coconut dark:bg-marigold-400 dark:text-gula-900" : `${t.chip} hover:opacity-80`,
+        active ? "is-active bg-gula-900 text-coconut dark:bg-marigold-400 dark:text-gula-900" : `${colors.chip} hover:opacity-80`,
       ].join(" ")}
     >
       <IncidentIcon icon={icon} className="size-4" />

@@ -13,7 +13,8 @@ import { useConfirm } from "@/components/confirm-dialog";
 import { api } from "@/lib/api";
 import { CONTACT_FIELDS, useSectors } from "@/lib/directory";
 import { notify } from "@/lib/notify";
-import { ApiError, type BusinessFull, type BusinessInput, type ContactKey, type DetailValue, type SectorField } from "@cendol/api-client";
+import { TranslationFields } from "@/components/translation-fields";
+import { ApiError, type AdminBusinessFull, type BusinessInput, type ContactKey, type DetailValue, type SectorField } from "@cendol/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
@@ -32,18 +33,21 @@ interface Values {
   name: string;
   slug: string;
   description: string;
+  /** staff-written Bahasa Melayu description; owners only edit the English */
+  description_ms: string;
   ssm_number: string;
   details: Record<string, DetailValue>;
   contacts: Partial<Record<ContactKey, string>>;
   locations: LocationDraft[];
 }
 
-function fromBusiness(b?: BusinessFull): Values {
+function fromBusiness(b?: AdminBusinessFull): Values {
   return {
     sector: b?.sector?.slug ?? "",
     name: b?.name ?? "",
     slug: b?.slug ?? "",
     description: b?.description ?? "",
+    description_ms: b?.translations?.ms.description ?? "",
     ssm_number: b?.ssm_number ?? "",
     details: { ...(b?.details ?? {}) },
     contacts: { ...(b?.contacts ?? {}) },
@@ -149,8 +153,8 @@ function DetailInput({ field, value, onChange, error }: { field: SectorField; va
 }
 
 interface BusinessFormProps {
-  business?: BusinessFull;
-  onSaved: (business: BusinessFull) => void;
+  business?: AdminBusinessFull;
+  onSaved: (business: AdminBusinessFull) => void;
 }
 
 /** The whole listing: what it is, its details, how to reach it, and every branch with its pin and hours. */
@@ -225,6 +229,7 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
         is_primary: l.is_primary,
         hours: l.hours,
       })),
+      translations: { ms: { description: values.description_ms.trim() || null } },
       ...(business ? {} : { status: goLive ? "active" : "pending" }),
     };
 
@@ -232,8 +237,8 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
     setErrors({});
     try {
       const result = business
-        ? await api.put<{ message: string; data: BusinessFull }>(`admin/directory/businesses/${business.id}`, payload)
-        : await api.post<{ message: string; data: BusinessFull }>("admin/directory/businesses", payload);
+        ? await api.put<{ message: string; data: AdminBusinessFull }>(`admin/directory/businesses/${business.id}`, payload)
+        : await api.post<{ message: string; data: AdminBusinessFull }>("admin/directory/businesses", payload);
       notify.success(result.message);
       setDirty(false);
       queryClient.setQueryData(["directory-business", result.data.id], result.data);
@@ -309,6 +314,17 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
           </div>
         ) : null}
       </section>
+
+      <TranslationFields
+        idPrefix="business"
+        fields={["description"]}
+        value={{ name: "", description: values.description_ms }}
+        onChange={(v) => set({ description_ms: v.description })}
+        english={{ description: values.description }}
+        errors={errors}
+        descriptionRows={4}
+        descriptionMax={3000}
+      />
 
       <section className="panel-card flex flex-col gap-4" aria-labelledby="business-details-title">
         <div>

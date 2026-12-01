@@ -1,5 +1,6 @@
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
+import { t } from "@/i18n";
 
 /**
  * Hands a text file to the reader on a phone: writes it to the app's cache and opens the share sheet,
@@ -15,7 +16,7 @@ export async function saveTextFile(text: string, filename: string, mimeType: str
   await Sharing.shareAsync(file.uri, {
     mimeType,
     UTI: mimeType === "application/json" ? "public.json" : undefined,
-    dialogTitle: "Save your file",
+    dialogTitle: t("Save your file"),
   });
   return true;
 }

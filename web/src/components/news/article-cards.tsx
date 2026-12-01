@@ -1,7 +1,8 @@
+import { getLang, getServerT } from "@/i18n/server";
 import { formatDate } from "@/lib/format";
 import { articleHref } from "@/lib/news";
 import type { PublicArticle } from "@cendol/api-client";
-import Link from "next/link";
+import Link from "@/components/site/link";
 import { toneFor } from "./category-tone";
 import { ImagePlaceholder, MediaImage } from "./media-image";
 import { TruthBadge } from "./truth-badge";
@@ -16,16 +17,19 @@ function Kicker({ article }: { article: PublicArticle }) {
   );
 }
 
-function Byline({ article }: { article: PublicArticle }) {
+async function Byline({ article }: { article: PublicArticle }) {
+  const lang = await getLang();
+  const t = await getServerT();
   return (
     <span className="article-byline text-xs text-santan-500 dark:text-santan-400">
-      {article.author.name} · {formatDate(article.published_at)} · {article.reading_minutes} min read
+      {article.author.name} · {formatDate(article.published_at, lang)} · {t("{minutes} min read", { minutes: article.reading_minutes })}
     </span>
   );
 }
 
 /** The lead story at the top of the Kopitiam Board. */
-export function LeadStory({ article }: { article: PublicArticle }) {
+export async function LeadStory({ article }: { article: PublicArticle }) {
+  const lang = await getLang();
   return (
     <article className="lead-story group relative flex flex-col overflow-hidden rounded-card bg-gula-900 text-coconut">
       <Link href={articleHref(article)} className="lead-story-link flex flex-col">
@@ -44,10 +48,10 @@ export function LeadStory({ article }: { article: PublicArticle }) {
             ) : null}
             <TruthBadge label={article.truth_label} breaking={article.is_breaking} onDark />
           </span>
-          <h2 className="lead-story-title font-display text-2xl leading-tight font-black text-balance sm:text-4xl">{article.title}</h2>
+          <h2 lang={article.lang} className="lead-story-title font-display text-2xl leading-tight font-black text-balance sm:text-4xl">{article.title}</h2>
           {article.excerpt ? <p className="lead-story-excerpt line-clamp-3 max-w-2xl text-sm text-santan-200 sm:text-base">{article.excerpt}</p> : null}
           <span className="text-xs text-santan-300">
-            {article.author.name} · {formatDate(article.published_at)}
+            {article.author.name} · {formatDate(article.published_at, lang)}
             {article.area ? ` · ${article.area.name}` : ""}
           </span>
         </div>
@@ -56,13 +60,14 @@ export function LeadStory({ article }: { article: PublicArticle }) {
   );
 }
 
-/** "Hari ini": the numbered list beside the lead story. */
-export function RankedList({ articles, title = "Hari ini" }: { articles: PublicArticle[]; title?: string }) {
+/** "Hari ini": the numbered list beside the lead story. The title stays in Bahasa Melayu in both languages, as part of the brand. */
+export async function RankedList({ articles, title = "Hari ini" }: { articles: PublicArticle[]; title?: string }) {
+  const t = await getServerT();
   return (
     <section className="ranked-list flex flex-col gap-1" aria-labelledby="ranked-list-title">
       <h2 id="ranked-list-title" className="ranked-list-title flex items-baseline gap-2 font-display text-xl font-black text-gula-900 dark:text-coconut">
         {title}
-        <span className="text-xs font-semibold tracking-wide text-santan-500 uppercase">most read today</span>
+        <span className="text-xs font-semibold tracking-wide text-santan-500 uppercase">{t("most read today")}</span>
       </h2>
       <ol className="ranked-list-items flex flex-col">
         {articles.map((article, index) => (

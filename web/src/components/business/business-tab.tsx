@@ -12,27 +12,30 @@ import { readerApi, requireReader } from "@/lib/auth";
 import { placeHref } from "@/lib/place-links";
 import type { BusinessFull } from "@cendol/api-client";
 import { ArrowLeft, ExternalLink } from "lucide-react";
-import Link from "next/link";
-import { notFound, useParams, useRouter } from "next/navigation";
+import Link from "@/components/site/link";
+import { useT } from "@/i18n/client";
+import { notFound, useParams, useRouter } from "@/i18n/navigation";
+import { msg } from "@/i18n/translate";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const TABS = [
-  { key: "listing", label: "Details & hours" },
-  { key: "photos", label: "Photos" },
-  { key: "reviews", label: "Reviews" },
-  { key: "plan", label: "Plan" },
-  { key: "promote", label: "Promote" },
-  { key: "invoices", label: "Invoices" },
-  { key: "stats", label: "Stats" },
+  { key: "listing", label: msg("Details & hours") },
+  { key: "photos", label: msg("Photos") },
+  { key: "reviews", label: msg("Reviews") },
+  { key: "plan", label: msg("Plan") },
+  { key: "promote", label: msg("Promote") },
+  { key: "invoices", label: msg("Invoices") },
+  { key: "stats", label: msg("Stats") },
 ] as const;
 
 /** The owner's tools for one place. Each tab is its own address (see app/business/[id]/[tab]). */
 export function BusinessTab() {
   const { id, tab } = useParams<{ id: string; tab: string }>();
   const router = useRouter();
+  const t = useT();
   const [place, setPlace] = useState<BusinessFull | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const current = TABS.find((t) => t.key === tab);
+  const current = TABS.find((item) => item.key === tab);
   const tabsRef = useRef<HTMLElement>(null);
 
   const load = useCallback(() => {
@@ -58,7 +61,7 @@ export function BusinessTab() {
     <div className="business-page site-container flex max-w-3xl flex-col gap-5 py-6">
       <Link href="/business" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
-        Places you manage
+        {t("Places you manage")}
       </Link>
       {error ? <FormMessage>{error}</FormMessage> : null}
       {!place && !error ? <div className="h-64 animate-pulse rounded-card bg-santan-100 dark:bg-santan-900" aria-busy /> : null}
@@ -68,24 +71,28 @@ export function BusinessTab() {
             <h1 className="page-heading">{place.name}</h1>
             {place.status === "active" ? (
               <Link href={placeHref(place.sector?.slug, place.slug)} className="inline-flex items-center gap-1 self-start text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300">
-                See your public page
+                {t("See your public page")}
                 <ExternalLink className="size-3.5" aria-hidden />
               </Link>
             ) : (
               <p className="rounded-xl bg-marigold-50 px-4 py-2 text-sm dark:bg-gula-900">
-                {place.status === "pending" ? "Waiting for a moderator to approve this place. You can get it ready in the meantime." : `This place is off the map${place.moderation_note ? `: ${place.moderation_note}` : "."}`}
+                {place.status === "pending"
+                  ? t("Waiting for a moderator to approve this place. You can get it ready in the meantime.")
+                  : place.moderation_note
+                    ? t("This place is off the map: {note}", { note: place.moderation_note })
+                    : t("This place is off the map.")}
               </p>
             )}
           </header>
-          <nav ref={tabsRef} className="route-tabs flex gap-1 overflow-x-auto border-b border-santan-200 dark:border-santan-800" aria-label="Manage this place">
-            {TABS.map((t) => (
+          <nav ref={tabsRef} className="route-tabs flex gap-1 overflow-x-auto border-b border-santan-200 dark:border-santan-800" aria-label={t("Manage this place")}>
+            {TABS.map((item) => (
               <Link
-                key={t.key}
-                href={`/business/${id}/${t.key}`}
-                aria-current={t.key === tab ? "page" : undefined}
-                className={`route-tab -mb-px inline-flex h-11 shrink-0 items-center border-b-2 px-3 text-sm font-bold whitespace-nowrap ${t.key === tab ? "is-active border-gula-900 text-gula-900 dark:border-marigold-400 dark:text-coconut" : "border-transparent text-santan-500 hover:text-gula-900 dark:hover:text-coconut"}`}
+                key={item.key}
+                href={`/business/${id}/${item.key}`}
+                aria-current={item.key === tab ? "page" : undefined}
+                className={`route-tab -mb-px inline-flex h-11 shrink-0 items-center border-b-2 px-3 text-sm font-bold whitespace-nowrap ${item.key === tab ? "is-active border-gula-900 text-gula-900 dark:border-marigold-400 dark:text-coconut" : "border-transparent text-santan-500 hover:text-gula-900 dark:hover:text-coconut"}`}
               >
-                {t.label}
+                {t(item.label)}
               </Link>
             ))}
           </nav>

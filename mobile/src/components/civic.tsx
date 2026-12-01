@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ALERT_STATE, distanceLabel, reportStatusTone, SEVERITY, timeAgo } from "@/lib/format";
+import { useLang, useT } from "@/i18n";
 import { openLink } from "@/lib/links";
 import { fonts, palette, radius, space, toneFor, useColors, useIsDark } from "@/lib/theme";
 import { MediaImage } from "./media";
@@ -27,13 +28,15 @@ export function IncidentTypeChip({ type }: { type: IncidentTypeRef | null }) {
 }
 
 export function SeverityBadge({ severity }: { severity: IncidentSeverity }) {
+  const t = useT();
   const s = SEVERITY[severity] ?? SEVERITY.medium;
-  return <Chip label={`${s.label} severity`} bg={s.bg} fg={s.fg} />;
+  return <Chip label={t("{level} severity", { level: t(s.label) })} bg={s.bg} fg={s.fg} />;
 }
 
 export function AlertStateBadge({ state }: { state: AlertState }) {
+  const t = useT();
   const s = ALERT_STATE[state];
-  return <Chip label={s.label} bg={s.bg} fg={s.fg} icon={state === "active" ? "ellipse" : "checkmark"} />;
+  return <Chip label={t(s.label)} bg={s.bg} fg={s.fg} icon={state === "active" ? "ellipse" : "checkmark"} />;
 }
 
 export function ReportStatusPill({ status, label }: { status: IncidentStatus; label: string }) {
@@ -43,11 +46,16 @@ export function ReportStatusPill({ status, label }: { status: IncidentStatus; la
 
 /** "In an emergency, call 999 first." Shown on every report screen. */
 export function EmergencyBanner() {
+  const t = useT();
+  // 999 is shown in bold, so the sentence is split around it
+  const [before, after = ""] = t("In an emergency, call {number} first. Reports here are checked by our team and are not seen by the police or fire brigade straight away.").split("{number}");
   return (
-    <Pressable onPress={() => void openLink("tel:999")} accessibilityRole="button" accessibilityLabel="In an emergency, call 999 first. Tap to call 999." style={styles.emergency}>
+    <Pressable onPress={() => void openLink("tel:999")} accessibilityRole="button" accessibilityLabel={t("In an emergency, call 999 first. Tap to call 999.")} style={styles.emergency}>
       <Ionicons name="call" size={18} color={palette.white} />
       <Text style={styles.emergencyText}>
-        In an emergency, call <Text style={styles.emergencyStrong}>999</Text> first. Reports here are checked by our team and are not seen by the police or fire brigade straight away.
+        {before}
+        <Text style={styles.emergencyStrong}>999</Text>
+        {after}
       </Text>
     </Pressable>
   );
@@ -56,13 +64,15 @@ export function EmergencyBanner() {
 /** One alert in a list. */
 export function AlertRow({ alert, selected }: { alert: AlertCard; selected?: boolean }) {
   const colors = useColors();
+  const t = useT();
+  useLang();
   const distance = distanceLabel(alert.distance_m);
   const resolved = alert.state === "resolved";
   return (
     <Pressable
       onPress={() => router.push(alertRoute(alert.ref))}
       accessibilityRole="link"
-      accessibilityLabel={`${alert.title}. ${ALERT_STATE[alert.state].label}${distance ? `. ${distance}` : ""}`}
+      accessibilityLabel={`${alert.title}. ${t(ALERT_STATE[alert.state].label)}${distance ? `. ${distance}` : ""}`}
       style={({ pressed }) => [styles.row, { backgroundColor: colors.surface, borderColor: selected ? palette.pandan[500] : colors.border }, selected && { borderWidth: 2 }, pressed && { opacity: 0.8 }]}
     >
       <MediaImage media={alert.cover} size="thumb" style={[styles.rowImage, resolved && { opacity: 0.6 }]} />

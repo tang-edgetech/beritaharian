@@ -5,12 +5,14 @@ import { readerApi, rememberReturn } from "@/lib/auth";
 import { REPORT_REASONS } from "@/lib/place-links";
 import { updatePlaceStatus, usePlaceStatus } from "@/lib/place-status";
 import { Flag, Loader2, ThumbsUp } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { useT } from "@/i18n/client";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { useState, type FormEvent } from "react";
 
 /** "Helpful" and "Report" under a review. Signed-out readers are sent to sign in first. */
 export function ReviewTools({ reviewId, slug, helpfulCount }: { reviewId: string; slug: string; helpfulCount: number }) {
   const router = useRouter();
+  const t = useT();
   const pathname = usePathname();
   const { status, signedIn } = usePlaceStatus(slug);
   const [count, setCount] = useState(helpfulCount);
@@ -47,7 +49,7 @@ export function ReviewTools({ reviewId, slug, helpfulCount }: { reviewId: string
   async function report(event: FormEvent) {
     event.preventDefault();
     if (!reason) {
-      setMessage({ tone: "error", text: "Please choose what is wrong with this review." });
+      setMessage({ tone: "error", text: t("Please choose what is wrong with this review.") });
       return;
     }
     setBusy(true);
@@ -68,7 +70,7 @@ export function ReviewTools({ reviewId, slug, helpfulCount }: { reviewId: string
     <div className="review-tools flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         {own ? (
-          <span className="text-sm text-santan-500">Your review{count ? ` · ${count} found it helpful` : ""}</span>
+          <span className="text-sm text-santan-500">{count ? t("Your review · {count} found it helpful", { count }) : t("Your review")}</span>
         ) : (
           <>
             <button
@@ -76,23 +78,23 @@ export function ReviewTools({ reviewId, slug, helpfulCount }: { reviewId: string
               onClick={toggleHelpful}
               disabled={busy}
               aria-pressed={voted}
-              title={voted ? "Remove your helpful mark" : "Mark this review as helpful"}
+              title={voted ? t("Remove your helpful mark") : t("Mark this review as helpful")}
               className={`review-helpful inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold ${voted ? "border-pandan-600 bg-pandan-50 text-pandan-800 dark:bg-pandan-950 dark:text-pandan-100" : "border-santan-300 hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800"}`}
             >
               {busy && !reporting ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <ThumbsUp className="size-3.5" aria-hidden />}
-              Helpful{count ? ` · ${count}` : ""}
+              {count ? t("Helpful · {count}", { count }) : t("Helpful")}
             </button>
             {reported ? (
-              <span className="text-sm text-santan-500">You reported this review</span>
+              <span className="text-sm text-santan-500">{t("You reported this review")}</span>
             ) : (
               <button
                 type="button"
                 onClick={() => (signedIn ? setReporting((v) => !v) : needSignIn())}
-                title="Tell a moderator something is wrong with this review"
+                title={t("Tell a moderator something is wrong with this review")}
                 className="review-report-toggle inline-flex h-8 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-santan-500 hover:text-satay-700 hover:underline"
               >
                 <Flag className="size-3.5" aria-hidden />
-                Report
+                {t("Report")}
               </button>
             )}
           </>
@@ -101,26 +103,26 @@ export function ReviewTools({ reviewId, slug, helpfulCount }: { reviewId: string
       {reporting ? (
         <form className="review-report-form flex flex-col gap-3 rounded-xl border border-santan-200 p-4 dark:border-santan-800" onSubmit={report}>
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm font-bold">What&apos;s wrong with this review?</legend>
+            <legend className="mb-1 text-sm font-bold">{t("What's wrong with this review?")}</legend>
             {REPORT_REASONS.map((r) => (
               <label key={r.value} className="flex items-center gap-2 text-sm">
                 <input type="radio" name={`report-${reviewId}`} value={r.value} checked={reason === r.value} onChange={() => setReason(r.value)} className="size-4 accent-pandan-600" />
-                {r.label}
+                {t(r.label)}
               </label>
             ))}
           </fieldset>
           <label htmlFor={`report-note-${reviewId}`} className="text-sm font-semibold">
-            Anything else? (optional)
+            {t("Anything else? (optional)")}
           </label>
           <textarea id={`report-note-${reviewId}`} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} className="rounded-xl border border-santan-300 bg-white p-3 text-sm dark:border-santan-700 dark:bg-santan-950" />
-          <p className="text-xs text-santan-500">A moderator reads every report. Reports don&apos;t hide a review on their own.</p>
+          <p className="text-xs text-santan-500">{t("A moderator reads every report. Reports don't hide a review on their own.")}</p>
           <div className="flex gap-2">
             <button type="submit" disabled={busy} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gula-900 px-4 text-sm font-bold text-coconut disabled:opacity-60 dark:bg-marigold-400 dark:text-gula-900">
               {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
-              Send report
+              {t("Send report")}
             </button>
             <button type="button" onClick={() => setReporting(false)} className="inline-flex h-9 items-center rounded-full px-4 text-sm font-semibold hover:bg-santan-100 dark:hover:bg-santan-800">
-              Cancel
+              {t("Cancel")}
             </button>
           </div>
         </form>

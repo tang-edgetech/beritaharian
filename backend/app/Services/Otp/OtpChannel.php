@@ -16,5 +16,6 @@ interface OtpChannel
     /** The address or number this channel sends to for the given user, or null if they have none. */
     public function destinationFor(User $user): ?string;
 
-    public function send(string $destination, string $code, string $purpose): void;
+    /** $locale: the language for the message (the reader's choice, or the language of the page they are on). */
+    public function send(string $destination, string $code, string $purpose, ?string $locale = null): void;
 }

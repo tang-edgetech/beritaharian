@@ -7,6 +7,12 @@ import { getSitemapData, SITE_URL } from "@/lib/site-info";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const data = await getSitemapData();
   const url = (path: string) => `${SITE_URL}${path}`;
+  // each English page lists its Bahasa Melayu copy at /ms/... (hreflang), so search engines index both
+  const withMs = (entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap =>
+    entries.map((entry) => {
+      const path = entry.url.slice(SITE_URL.length) || "/";
+      return { ...entry, alternates: { languages: { en: entry.url, ms: url(path === "/" ? "/ms" : `/ms${path}`) } } };
+    });
   const date = (value: string | null | undefined) => (value ? new Date(value) : undefined);
 
   const fixed: MetadataRoute.Sitemap = [
@@ -20,9 +26,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/privacy"), changeFrequency: "yearly", priority: 0.2 },
     { url: url("/terms"), changeFrequency: "yearly", priority: 0.2 },
   ];
-  if (!data) return fixed;
+  if (!data) return withMs(fixed);
 
-  return [
+  return withMs([
     ...fixed,
     ...data.categories.map((slug) => ({ url: url(`/news/${slug}`), changeFrequency: "hourly" as const, priority: 0.7 })),
     ...data.sectors.map((slug) => ({ url: url(`/places/${slug}`), changeFrequency: "daily" as const, priority: 0.6 })),
@@ -31,5 +37,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...data.articles.map((a) => ({ url: url(`/news/${a.category ?? "local"}/${a.slug}`), lastModified: date(a.updated_at), priority: 0.8 })),
     ...data.places.map((p) => ({ url: url(placeHref(p.sector, p.slug)), lastModified: date(p.updated_at), priority: 0.6 })),
     ...data.alerts.map((a) => ({ url: url(alertHref(a.ref)), lastModified: date(a.updated_at), priority: 0.5 })),
-  ];
+  ]);
 }

@@ -22,7 +22,7 @@ class PushDeviceController extends Controller
             'platform' => ['required', Rule::in(PushDevice::PLATFORMS)],
             'breaking_news' => ['sometimes', 'boolean'],
             'report_updates' => ['sometimes', 'boolean'],
-        ], ['token.regex' => "This phone's notification code isn't valid. Please restart the app."]);
+        ], ['token.regex' => __("This phone's notification code isn't valid. Please restart the app.")]);
 
         // optional sign-in: only a fully signed-in token links the phone to the reader
         $user = $request->user('sanctum');
@@ -34,7 +34,7 @@ class PushDeviceController extends Controller
             'last_seen_at' => now(),
         ] + array_intersect_key($data, array_flip(['breaking_news', 'report_updates'])));
 
-        return response()->json(['message' => 'Notification settings saved.', 'data' => self::present($device->refresh())]);
+        return response()->json(['message' => __('Notification settings saved.'), 'data' => self::present($device->refresh())]);
     }
 
     /** DELETE /devices/{token}: turn every notification off for this phone. */
@@ -42,7 +42,7 @@ class PushDeviceController extends Controller
     {
         PushDevice::where('token', $token)->delete();
 
-        return response()->json(['message' => 'Notifications are off on this phone.']);
+        return response()->json(['message' => __('Notifications are off on this phone.')]);
     }
 
     private static function present(PushDevice $device): array

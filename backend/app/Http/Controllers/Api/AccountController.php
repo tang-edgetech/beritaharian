@@ -31,12 +31,12 @@ class AccountController extends Controller
     public function close(Request $request, AccountClosure $closure): JsonResponse
     {
         $request->validate(['password' => ['required', 'current_password']], [
-            'password.required' => 'Please type your password to confirm.',
-            'password.current_password' => 'That password is not right.',
+            'password.required' => __('Please type your password to confirm.'),
+            'password.current_password' => __('That password is not right.'),
         ]);
         $closure->close($request->user());
 
-        return response()->json(['message' => 'Your account is closed and your personal details have been removed. Thank you for being part of Cendol Satay.']);
+        return response()->json(['message' => __('Your account is closed and your personal details have been removed. Thank you for being part of Cendol Satay.')]);
     }
 
     public function updateProfile(Request $request): JsonResponse
@@ -54,7 +54,20 @@ class AccountController extends Controller
         $user->profile()->update(collect($data)->except('name')->all());
 
         return response()->json([
-            'message' => 'Your profile is saved.',
+            'message' => __('Your profile is saved.'),
+            'user' => new UserResource($user->fresh(['profile', 'roles'])),
+        ]);
+    }
+
+    /** PUT account/language: the language for this reader's emails and app notifications (the site's switcher calls it too). */
+    public function updateLanguage(Request $request): JsonResponse
+    {
+        $data = $request->validate(['locale' => ['required', Rule::in(config('app.locales'))]]);
+        $user = $request->user();
+        $user->profile()->updateOrCreate([], ['preferred_locale' => $data['locale']]);
+
+        return response()->json([
+            'message' => __('Language saved.'),
             'user' => new UserResource($user->fresh(['profile', 'roles'])),
         ]);
     }
@@ -65,8 +78,8 @@ class AccountController extends Controller
             'current_password' => ['required', 'current_password'],
             'password' => ['required', 'string', 'confirmed', 'different:current_password', 'min:'.$settings->get('security', 'password_min_length', 10)],
         ], [
-            'current_password.current_password' => 'Your current password is not right.',
-            'password.different' => 'Please choose a password you have not used here before.',
+            'current_password.current_password' => __('Your current password is not right.'),
+            'password.different' => __('Please choose a password you have not used here before.'),
         ]);
         $user = $request->user();
 
@@ -75,7 +88,7 @@ class AccountController extends Controller
         $user->tokens()->where('id', '!=', $user->currentAccessToken()->id)->delete();
         activity('auth')->performedOn($user)->causedBy($user)->event('password_changed')->log('Changed own password');
 
-        return response()->json(['message' => 'Password changed. Other devices have been signed out.']);
+        return response()->json(['message' => __('Password changed. Other devices have been signed out.')]);
     }
 
     public function twoFactorBegin(Request $request): JsonResponse
@@ -95,7 +108,7 @@ class AccountController extends Controller
         activity('auth')->performedOn($request->user())->causedBy($request->user())->event('two_factor_enabled')->log('Turned on two-step sign-in');
 
         return response()->json([
-            'message' => 'Two-step sign-in is on. Save your recovery codes somewhere safe.',
+            'message' => __('Two-step sign-in is on. Save your recovery codes somewhere safe.'),
             'recovery_codes' => $codes,
         ]);
     }
@@ -103,7 +116,7 @@ class AccountController extends Controller
     public function twoFactorDisable(Request $request): JsonResponse
     {
         $request->validate(['password' => ['required', 'current_password']], [
-            'password.current_password' => 'That password is not right.',
+            'password.current_password' => __('That password is not right.'),
         ]);
         $user = $request->user();
 
@@ -115,17 +128,17 @@ class AccountController extends Controller
         $this->twoFactor->disable($user);
         activity('auth')->performedOn($user)->causedBy($user)->event('two_factor_disabled')->log('Turned off two-step sign-in');
 
-        return response()->json(['message' => 'Two-step sign-in is off. We recommend turning it back on.']);
+        return response()->json(['message' => __('Two-step sign-in is off. We recommend turning it back on.')]);
     }
 
     public function recoveryCodes(Request $request): JsonResponse
     {
         $request->validate(['password' => ['required', 'current_password']], [
-            'password.current_password' => 'That password is not right.',
+            'password.current_password' => __('That password is not right.'),
         ]);
 
         return response()->json([
-            'message' => 'New recovery codes created. The old ones no longer work.',
+            'message' => __('New recovery codes created. The old ones no longer work.'),
             'recovery_codes' => $this->twoFactor->regenerateRecoveryCodes($request->user()),
         ]);
     }
@@ -159,7 +172,7 @@ class AccountController extends Controller
             throw new FriendlyException('That device is already signed out.', 'NOT_FOUND', 404);
         }
 
-        return response()->json(['message' => 'That device has been signed out.']);
+        return response()->json(['message' => __('That device has been signed out.')]);
     }
 
     public function revokeOtherSessions(Request $request): JsonResponse
@@ -167,6 +180,6 @@ class AccountController extends Controller
         $user = $request->user();
         $count = $user->tokens()->where('id', '!=', $user->currentAccessToken()->id)->delete();
 
-        return response()->json(['message' => $count ? "Signed out of {$count} other device(s)." : 'No other devices were signed in.']);
+        return response()->json(['message' => $count ? trans_choice('Signed out of :count other device.|Signed out of :count other devices.', $count) : __('No other devices were signed in.')]);
     }
 }

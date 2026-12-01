@@ -1,5 +1,6 @@
+"use client";
+
 import type { CategoryColor, PlaceCard as PlaceCardData, SectorRef } from "@cendol/api-client";
-import { distanceLabel } from "@cendol/map";
 import {
   BedDouble,
   HeartHandshake,
@@ -14,12 +15,13 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/site/link";
 import { toneFor } from "../news/category-tone";
 import { ImagePlaceholder, MediaImage } from "../news/media-image";
-import { placeHref } from "@/lib/place-links";
+import { useT } from "@/i18n/client";
+import { distanceText, placeHref } from "@/lib/place-links";
 
-/* Small pieces shared by place lists, the map card and the place page. Safe on the server and in the browser. */
+/* Small pieces shared by place lists, the map card and the place page. Client components (for the reader's language), rendered on the server too. */
 
 const ICONS: Record<string, LucideIcon> = {
   utensils: Utensils,
@@ -39,9 +41,10 @@ export function SectorIcon({ icon, className }: { icon: string | undefined; clas
 /** Five stars, filled to the rating. The number is spoken; the stars are decoration. */
 export function Stars({ value, size = "sm", label = true }: { value: number; size?: "sm" | "md" | "lg"; label?: boolean }) {
   const px = size === "lg" ? "size-6" : size === "md" ? "size-5" : "size-4";
+  const t = useT();
   const rounded = Math.round(value * 2) / 2;
   return (
-    <span className="star-rating inline-flex items-center gap-0.5" role="img" aria-label={label ? `${value.toFixed(1)} out of 5 stars` : undefined} aria-hidden={label ? undefined : true}>
+    <span className="star-rating inline-flex items-center gap-0.5" role="img" aria-label={label ? t("{rating} out of 5 stars", { rating: value.toFixed(1) }) : undefined} aria-hidden={label ? undefined : true}>
       {[1, 2, 3, 4, 5].map((n) => (
         <span key={n} className="star-rating-star relative inline-flex">
           <Star className={`${px} text-santan-300 dark:text-santan-700`} aria-hidden />
@@ -68,17 +71,19 @@ export function SectorChip({ sector }: { sector: SectorRef | null }) {
 }
 
 export function OpenNowLine({ open, label }: { open: boolean | null; label: string | null }) {
-  if (open === null || !label) return <span className="open-now-line is-unknown text-sm text-santan-500">Hours not given</span>;
+  const t = useT();
+  if (open === null || !label) return <span className="open-now-line is-unknown text-sm text-santan-500">{t("Hours not given")}</span>;
   return (
     <span className={`open-now-line text-sm font-semibold ${open ? "is-open text-pandan-700 dark:text-pandan-300" : "is-closed text-satay-700 dark:text-satay-400"}`}>{label}</span>
   );
 }
 
 export function VerifiedVisit() {
+  const t = useT();
   return (
     <span className="verified-visit-badge inline-flex items-center gap-1 rounded-full bg-pandan-100 px-2 py-0.5 text-xs font-bold text-pandan-800 dark:bg-pandan-900 dark:text-pandan-100">
       <ShieldCheck className="size-3.5" aria-hidden />
-      Verified visit
+      {t("Verified visit")}
     </span>
   );
 }
@@ -87,33 +92,36 @@ export function VerifiedVisit() {
  * Shown on places whose plan supports Cendol Satay. It only says thank you: it never changes the order of places or reviews.
  */
 export function SupporterBadge({ className }: { className?: string }) {
+  const t = useT();
   return (
     <span
       className={`supporter-badge inline-flex h-6 items-center gap-1 rounded-full bg-gula-100 px-2 text-xs font-bold text-gula-800 dark:bg-gula-800 dark:text-marigold-100 ${className ?? ""}`}
-      title="This business pays for a plan that helps keep Cendol Satay running. It doesn't change rankings or reviews."
+      title={t("This business pays for a plan that helps keep Cendol Satay running. It doesn't change rankings or reviews.")}
     >
       <HeartHandshake className="size-3.5" aria-hidden />
-      Supporting business
+      {t("Supporting business")}
     </span>
   );
 }
 
 /** The "Sponsored" label every paid card and shout-out carries. */
 export function SponsoredLabel({ className }: { className?: string }) {
+  const t = useT();
   return (
     <span
       className={`sponsored-label inline-flex h-5 items-center rounded bg-gula-900 px-1.5 text-[0.6875rem] font-black tracking-wider text-coconut uppercase dark:bg-marigold-400 dark:text-gula-900 ${className ?? ""}`}
-      title="Paid for by the business. Sponsored spots never change rankings or reviews."
+      title={t("Paid for by the business. Sponsored spots never change rankings or reviews.")}
     >
-      Sponsored
+      {t("Sponsored")}
     </span>
   );
 }
 
 /** One place in a list. `selected` is set when its pin is chosen on the map. */
 export function PlaceCardItem({ card, selected = false, compact = false }: { card: PlaceCardData; selected?: boolean; compact?: boolean }) {
+  const t = useT();
   const image = card.photo ?? card.logo;
-  const distance = distanceLabel(card.distance_m);
+  const distance = distanceText(t, card.distance_m);
   return (
     <article
       id={`place-${card.id}`}
@@ -143,7 +151,7 @@ export function PlaceCardItem({ card, selected = false, compact = false }: { car
               <span className="text-santan-500">({card.rating_count})</span>
             </>
           ) : (
-            <span className="text-santan-500">No reviews yet</span>
+            <span className="text-santan-500">{t("No reviews yet")}</span>
           )}
         </div>
         <OpenNowLine open={card.open_now} label={card.hours_today} />

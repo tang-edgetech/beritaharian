@@ -1,6 +1,7 @@
+import { getServerT } from "@/i18n/server";
 import { getArticles, type ArticleListQuery } from "@/lib/news";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/site/link";
 import { StoryCard, StoryRow } from "./article-cards";
 
 interface StoryListProps {
@@ -16,9 +17,10 @@ interface StoryListProps {
 /** A page of stories with Previous / Next links. The page number lives in the address. */
 export async function StoryList({ query, basePath, keep = {}, layout = "grid", empty }: StoryListProps) {
   const result = await getArticles(query);
+  const t = await getServerT();
 
   if (!result) {
-    return <p className="story-list-error rounded-card bg-marigold-50 p-5 text-sm dark:bg-gula-900">We couldn&apos;t load these stories. Please refresh in a minute.</p>;
+    return <p className="story-list-error rounded-card bg-marigold-50 p-5 text-sm dark:bg-gula-900">{t("We couldn't load these stories. Please refresh in a minute.")}</p>;
   }
   if (!result.data.length) {
     return <p className="story-list-empty rounded-card bg-santan-100 p-6 text-santan-600 dark:bg-santan-900 dark:text-santan-300">{empty}</p>;
@@ -48,21 +50,21 @@ export async function StoryList({ query, basePath, keep = {}, layout = "grid", e
         </div>
       )}
       {result.meta.last_page > 1 ? (
-        <nav className="story-list-pager flex items-center justify-between gap-4 border-t border-santan-200 pt-5 dark:border-santan-800" aria-label="More stories">
+        <nav className="story-list-pager flex items-center justify-between gap-4 border-t border-santan-200 pt-5 dark:border-santan-800" aria-label={t("More stories")}>
           {page > 1 ? (
             <Link href={link(page - 1)} className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
               <ChevronLeft className="size-4" aria-hidden />
-              Newer
+              {t("Newer")}
             </Link>
           ) : (
             <span />
           )}
           <span className="text-sm text-santan-500 tabular-nums">
-            Page {page} of {result.meta.last_page}
+            {t("Page {page} of {pages}", { page, pages: result.meta.last_page })}
           </span>
           {page < result.meta.last_page ? (
             <Link href={link(page + 1)} className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
-              Older
+              {t("Older")}
               <ChevronRight className="size-4" aria-hidden />
             </Link>
           ) : (

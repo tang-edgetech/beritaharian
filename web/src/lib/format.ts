@@ -1,12 +1,34 @@
+import { DEFAULT_LANG, intlLocale, type Lang } from "@/i18n/config";
+
+/*
+  Dates in Melaka time, in the reader's language. Pass the page language as the last argument
+  (server: await getLang(); client: useLang()). Without it, English is used.
+*/
+
 const timeZone = "Asia/Kuala_Lumpur";
 
-const longDate = new Intl.DateTimeFormat("en-MY", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone });
-const shortDate = new Intl.DateTimeFormat("en-MY", { day: "numeric", month: "short", year: "numeric", timeZone });
-const dateTime = new Intl.DateTimeFormat("en-MY", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone });
-const malayDay = new Intl.DateTimeFormat("ms-MY", { weekday: "long", day: "numeric", month: "long", timeZone });
+const formatters = new Map<string, Intl.DateTimeFormat>();
+function formatter(lang: Lang, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = `${lang}|${JSON.stringify(options)}`;
+  let found = formatters.get(key);
+  if (!found) {
+    found = new Intl.DateTimeFormat(intlLocale(lang), { ...options, timeZone });
+    formatters.set(key, found);
+  }
+  return found;
+}
 
-export const formatLongDate = (value: string | Date) => longDate.format(new Date(value));
-export const formatDate = (value: string | null | undefined) => (value ? shortDate.format(new Date(value)) : "");
-export const formatDateTime = (value: string | null | undefined) => (value ? dateTime.format(new Date(value)) : "");
-/** "Rabu, 25 November" for the masthead. */
-export const formatMalayDay = (value: Date) => malayDay.format(value);
+/** "Wednesday, 25 November 2026" / "Rabu, 25 November 2026" */
+export const formatLongDate = (value: string | Date, lang: Lang = DEFAULT_LANG) =>
+  formatter(lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(value));
+
+/** "25 Nov 2026" / "25 Nov 2026" */
+export const formatDate = (value: string | null | undefined, lang: Lang = DEFAULT_LANG) =>
+  value ? formatter(lang, { day: "numeric", month: "short", year: "numeric" }).format(new Date(value)) : "";
+
+/** "25 Nov 2026, 3:05 pm" / "25 Nov 2026, 3:05 PTG" */
+export const formatDateTime = (value: string | null | undefined, lang: Lang = DEFAULT_LANG) =>
+  value ? formatter(lang, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(value)) : "";
+
+/** "Rabu, 25 November" for the masthead. Always Bahasa Melayu, as part of the brand. */
+export const formatMalayDay = (value: Date) => formatter("ms", { weekday: "long", day: "numeric", month: "long" }).format(value);

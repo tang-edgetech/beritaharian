@@ -12,12 +12,15 @@ use App\Models\Media;
 use App\Models\User;
 use App\Services\Civic\EvidenceStore;
 use App\Services\Civic\IncidentService;
+use App\Services\SettingService;
+use App\Support\Translations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\AllowedSort;
 use Spatie\QueryBuilder\QueryBuilder;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -41,7 +44,7 @@ class IncidentController extends Controller
             'live_alerts' => Incident::alerts()->where('status', Incident::VERIFIED)->count(),
             // the signed-in person's number id, to match reporter and assignee ids
             'me' => $request->user()->id,
-            'default_agency' => app(\App\Services\SettingService::class)->get('reports', 'default_agency') ?: 'PDRM IPD Melaka Tengah',
+            'default_agency' => app(SettingService::class)->get('reports', 'default_agency') ?: 'PDRM IPD Melaka Tengah',
             'statuses' => collect(Incident::STATUSES)->mapWithKeys(fn ($s) => [$s => (int) ($counts[$s] ?? 0)]),
         ]]);
     }
@@ -86,7 +89,7 @@ class IncidentController extends Controller
                 AllowedFilter::trashed(),
             )
             ->allowedSorts('created_at', 'occurred_at', 'updated_at', 'reference_no',
-                \Spatie\QueryBuilder\AllowedSort::callback('severity', fn (Builder $q, bool $desc) => $q->orderByRaw(
+                AllowedSort::callback('severity', fn (Builder $q, bool $desc) => $q->orderByRaw(
                     "case severity when 'critical' then 4 when 'high' then 3 when 'medium' then 2 else 1 end ".($desc ? 'desc' : 'asc')
                 )))
             ->defaultSort('created_at')
@@ -124,6 +127,7 @@ class IncidentController extends Controller
             'public_summary' => ['nullable', 'string', 'max:3000'],
             'public_address' => ['nullable', 'string', 'max:200'],
             'duplicate_of' => ['nullable', 'string', 'max:30'],
+            ...Translations::rules(['public_title' => 150, 'public_summary' => 3000]),
         ], ['message.required' => 'Please write a short message. The reporter will see it.']);
         $actor = $request->user();
 
@@ -184,6 +188,7 @@ class IncidentController extends Controller
             'public_address' => ['sometimes', 'nullable', 'string', 'max:200'],
             'severity' => ['sometimes', Rule::in(Incident::SEVERITIES)],
             'published' => ['sometimes', 'boolean'],
+            ...Translations::rules(['public_title' => 150, 'public_summary' => 3000]),
         ]);
         $wasPublished = $incident->alert_published_at !== null;
         $this->incidents->updateAlert($incident, $request->user(), $data);

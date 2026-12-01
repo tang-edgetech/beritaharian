@@ -1,6 +1,7 @@
 import { createElement, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { AppText } from "@/components/ui";
+import { useLang, useT } from "@/i18n";
 import { useColors, useIsDark } from "@/lib/theme";
 import { TURNSTILE_SCRIPT, type TurnstileProps } from "./turnstile-types";
 
@@ -44,6 +45,8 @@ export function Turnstile({ siteKey, action, onToken, resetSignal = 0 }: Turnsti
   const widget = useRef<string | null>(null);
   const onTokenRef = useRef(onToken);
   const [failed, setFailed] = useState(false);
+  const t = useT();
+  const lang = useLang();
   const theme = isDark ? "dark" : "light";
 
   useEffect(() => {
@@ -61,6 +64,7 @@ export function Turnstile({ siteKey, action, onToken, resetSignal = 0 }: Turnsti
             action,
             theme,
             size: "flexible",
+            language: lang,
             callback: (token: string) => onTokenRef.current(token),
             "expired-callback": () => onTokenRef.current(null),
             "timeout-callback": () => onTokenRef.current(null),
@@ -75,7 +79,7 @@ export function Turnstile({ siteKey, action, onToken, resetSignal = 0 }: Turnsti
       if (widget.current && win.turnstile) win.turnstile.remove(widget.current);
       widget.current = null;
     };
-  }, [siteKey, action, theme]);
+  }, [siteKey, action, theme, lang]);
 
   useEffect(() => {
     if (resetSignal > 0 && widget.current && win.turnstile) win.turnstile.reset(widget.current);
@@ -85,10 +89,10 @@ export function Turnstile({ siteKey, action, onToken, resetSignal = 0 }: Turnsti
     <View style={{ gap: 6 }}>
       {failed ? (
         <AppText variant="small" color={colors.danger} accessibilityRole="alert">
-          The check didn&apos;t load. Please check your connection, then refresh the page.
+          {t("The check didn't load. Please check your connection, then refresh the page.")}
         </AppText>
       ) : null}
-      {createElement("div", { ref: box, className: "turnstile-box", "aria-label": "Quick check that you're a person", style: { minHeight: 65, width: "100%", maxWidth: 400 } })}
+      {createElement("div", { ref: box, className: "turnstile-box", "aria-label": t("Quick check that you're a person"), style: { minHeight: 65, width: "100%", maxWidth: 400 } })}
     </View>
   );
 }

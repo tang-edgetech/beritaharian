@@ -89,7 +89,7 @@ class OrderBilling
             return false;
         }
         try {
-            Notification::route('mail', $email)->notify(new InvoiceIssuedNotification($invoice));
+            Notification::route('mail', $email)->notify((new InvoiceIssuedNotification($invoice))->locale(InvoiceIssuedNotification::localeFor($invoice)));
             $invoice->forceFill(['emailed_at' => now()])->saveQuietly();
 
             return true;

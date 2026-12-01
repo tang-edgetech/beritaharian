@@ -3,10 +3,12 @@
 import type { AlertPin, PlaceDetail, PlacePin, Sector } from "@cendol/api-client";
 import { MapView, type MapPoint } from "@cendol/map";
 import { Layers, Loader2, LocateFixed, MapPin, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/site/link";
 import { useEffect, useMemo, useState } from "react";
 import { alertHref } from "@/lib/alert-links";
 import { placeHref, ratingText } from "@/lib/place-links";
+import { useLang, useT } from "@/i18n/client";
+import { plural } from "@/i18n/translate";
 import { IncidentIcon, SeverityBadge } from "../civic/alert-bits";
 import { toneFor } from "../news/category-tone";
 import { OpenNowLine, SectorChip, SectorIcon, Stars } from "./place-bits";
@@ -17,6 +19,8 @@ const ALERT_PREFIX = "alert:";
 
 /** The full-screen Peta Melaka map: every place, sector layers, active alerts, "near me" and a card for the chosen pin. */
 export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[]; pins: PlacePin[]; alerts?: AlertPin[] }) {
+  const t = useT();
+  const lang = useLang();
   const [showAlerts, setShowAlerts] = useState(true);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -30,9 +34,9 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
   const mapPins = useMemo(
     () => [
       ...visible.map((p) => ({ id: p.id, latitude: p.latitude, longitude: p.longitude, label: p.name, tone: p.color })),
-      ...(showAlerts ? alerts.map((a) => ({ id: ALERT_PREFIX + a.ref, latitude: a.latitude, longitude: a.longitude, label: `Alert: ${a.title}`, tone: a.color ?? ("satay" as const) })) : []),
+      ...(showAlerts ? alerts.map((a) => ({ id: ALERT_PREFIX + a.ref, latitude: a.latitude, longitude: a.longitude, label: t("Alert: {title}", { title: a.title }), tone: a.color ?? ("satay" as const) })) : []),
     ],
-    [visible, alerts, showAlerts],
+    [visible, alerts, showAlerts, t],
   );
   const selected = pins.find((p) => p.id === selectedId) ?? null;
   const selectedAlert = selectedId?.startsWith(ALERT_PREFIX) ? (alerts.find((a) => ALERT_PREFIX + a.ref === selectedId) ?? null) : null;
@@ -41,12 +45,12 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
   useEffect(() => {
     if (!selected) return;
     const controller = new AbortController();
-    fetch(`${API}/public/places/${encodeURIComponent(selected.slug)}`, { headers: { Accept: "application/json" }, signal: controller.signal })
+    fetch(`${API}/public/places/${encodeURIComponent(selected.slug)}`, { headers: { Accept: "application/json", "X-Locale": lang }, signal: controller.signal })
       .then((r) => (r.ok ? (r.json() as Promise<{ data: PlaceDetail }>) : null))
       .then((r) => setDetail(r?.data ?? null))
       .catch(() => undefined);
     return () => controller.abort();
-  }, [selected]);
+  }, [selected, lang]);
 
   function toggle(slug: string) {
     setHidden((current) => {
@@ -59,7 +63,7 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
 
   function nearMe() {
     if (!("geolocation" in navigator)) {
-      setNotice("This browser can't share your location.");
+      setNotice(t("This browser can't share your location."));
       return;
     }
     setLocating(true);
@@ -71,7 +75,7 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
       },
       () => {
         setLocating(false);
-        setNotice("We couldn't get your location. Check that location is allowed for this site.");
+        setNotice(t("We couldn't get your location. Check that location is allowed for this site."));
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     );
@@ -82,7 +86,7 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
   return (
     <div className="map-explorer relative h-[calc(100dvh-7.5rem)] min-h-96 md:h-[calc(100dvh-9rem)]">
       <MapView
-        label="Map of places in Melaka"
+        label={t("Map of places in Melaka")}
         pins={mapPins}
         cluster
         selectedId={selectedId}
@@ -101,30 +105,30 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
           <button
             type="button"
             onClick={nearMe}
-            title="Show where I am"
+            title={t("Show where I am")}
             className={`inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-bold shadow-md ${me ? "bg-pandan-600 text-white" : "bg-white text-gula-900 hover:bg-santan-100 dark:bg-santan-900 dark:text-coconut"}`}
           >
             {locating ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
-            Near me
+            {t("Near me")}
           </button>
           <button
             type="button"
             onClick={() => setLayersOpen((v) => !v)}
             aria-expanded={layersOpen}
             aria-controls="map-layers"
-            title="Choose what the map shows"
+            title={t("Choose what the map shows")}
             className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-bold text-gula-900 shadow-md hover:bg-santan-100 dark:bg-santan-900 dark:text-coconut"
           >
             <Layers className="size-4" aria-hidden />
-            Layers
+            {t("Layers")}
           </button>
           <Link href="/places" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-gula-900 px-4 text-sm font-bold text-coconut shadow-md hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900">
-            List view
+            {t("List view")}
           </Link>
         </div>
         {layersOpen ? (
           <div id="map-layers" className="map-layers pointer-events-auto w-64 rounded-card bg-white p-4 shadow-lg sm:ml-12 dark:bg-santan-900">
-            <p className="mb-2 text-sm font-black">Places</p>
+            <p className="mb-2 text-sm font-black">{t("Places")}</p>
             <ul className="flex flex-col gap-1.5">
               {sectors.map((s) => (
                 <li key={s.slug}>
@@ -138,13 +142,13 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
                 </li>
               ))}
             </ul>
-            <p className="mt-3 mb-1 text-sm font-black">Community reports</p>
+            <p className="mt-3 mb-1 text-sm font-black">{t("Community reports")}</p>
             <label className="map-layer-alerts flex cursor-pointer items-center gap-2 text-sm">
               <input type="checkbox" checked={showAlerts} onChange={(e) => setShowAlerts(e.target.checked)} className="size-4 accent-pandan-600" />
               <span className="inline-flex size-6 items-center justify-center rounded-full bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-200">
                 <IncidentIcon icon="siren" className="size-3.5" />
               </span>
-              Active alerts ({alerts.length})
+              {t("Active alerts ({count})", { count: alerts.length })}
             </label>
           </div>
         ) : null}
@@ -156,26 +160,26 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
       </div>
 
       <p className="map-count absolute bottom-3 left-3 z-[500] rounded-full bg-white/90 px-3 py-1 text-xs font-semibold shadow dark:bg-santan-900/90">
-        {visible.length} {visible.length === 1 ? "place" : "places"}
-        {showAlerts && alerts.length ? ` · ${alerts.length} ${alerts.length === 1 ? "alert" : "alerts"}` : ""}
+        {plural(t, visible.length, "{count} place", "{count} places")}
+        {showAlerts && alerts.length ? ` · ${plural(t, alerts.length, "{count} alert", "{count} alerts")}` : ""}
       </p>
 
       {selectedAlert ? (
         <div className="map-alert-card absolute inset-x-3 bottom-12 z-[600] sm:right-auto sm:bottom-10 sm:left-3 sm:w-96" role="dialog" aria-label={selectedAlert.title}>
           <div className="relative flex flex-col gap-2 rounded-card bg-white p-4 shadow-xl dark:bg-santan-900">
-            <button type="button" onClick={() => setSelectedId(null)} className="absolute top-2 right-2 inline-flex size-8 items-center justify-center rounded-full hover:bg-santan-100 dark:hover:bg-santan-800" aria-label="Close" title="Close">
+            <button type="button" onClick={() => setSelectedId(null)} className="absolute top-2 right-2 inline-flex size-8 items-center justify-center rounded-full hover:bg-santan-100 dark:hover:bg-santan-800" aria-label={t("Close")} title={t("Close")}>
               <X className="size-4" aria-hidden />
             </button>
             <div className="flex flex-wrap items-center gap-1.5 pr-8">
               <span className="inline-flex h-6 items-center gap-1 rounded-full bg-red-50 px-2 text-xs font-bold text-red-800 dark:bg-red-950 dark:text-red-200">
                 <IncidentIcon icon={selectedAlert.icon} className="size-3.5" />
-                Active alert
+                {t("Active alert")}
               </span>
               <SeverityBadge severity={selectedAlert.severity} />
             </div>
             <p className="pr-8 font-display text-lg leading-snug font-black text-gula-900 dark:text-coconut">{selectedAlert.title}</p>
             <Link href={alertHref(selectedAlert.ref)} className="mt-1 inline-flex h-10 items-center justify-center rounded-full bg-gula-900 px-4 text-sm font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900">
-              Open this alert
+              {t("Open this alert")}
             </Link>
           </div>
         </div>
@@ -184,14 +188,14 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
       {selected ? (
         <div className="map-place-card absolute inset-x-3 bottom-12 z-[600] sm:right-auto sm:bottom-10 sm:left-3 sm:w-96" role="dialog" aria-label={selected.name}>
           <div className="relative flex flex-col gap-2 rounded-card bg-white p-4 shadow-xl dark:bg-santan-900">
-            <button type="button" onClick={() => setSelectedId(null)} className="absolute top-2 right-2 inline-flex size-8 items-center justify-center rounded-full hover:bg-santan-100 dark:hover:bg-santan-800" aria-label="Close" title="Close">
+            <button type="button" onClick={() => setSelectedId(null)} className="absolute top-2 right-2 inline-flex size-8 items-center justify-center rounded-full hover:bg-santan-100 dark:hover:bg-santan-800" aria-label={t("Close")} title={t("Close")}>
               <X className="size-4" aria-hidden />
             </button>
             {detail?.sector ? <SectorChip sector={detail.sector} /> : null}
             <p className="pr-8 font-display text-lg leading-snug font-black text-gula-900 dark:text-coconut">{selected.name}</p>
             <p className="flex items-center gap-2 text-sm">
               {detail?.rating_count ? <Stars value={detail.rating_avg} /> : null}
-              <span>{detail ? ratingText(detail.rating_avg, detail.rating_count) : "…"}</span>
+              <span>{detail ? ratingText(t, detail.rating_avg, detail.rating_count) : "…"}</span>
             </p>
             {location ? (
               <>
@@ -203,7 +207,7 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
               </>
             ) : null}
             <Link href={placeHref(selected.sector, selected.slug)} className="mt-1 inline-flex h-10 items-center justify-center rounded-full bg-gula-900 px-4 text-sm font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900">
-              Open this place
+              {t("Open this place")}
             </Link>
           </div>
         </div>

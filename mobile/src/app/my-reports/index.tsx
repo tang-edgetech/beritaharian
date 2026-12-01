@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { IncidentTypeChip, myReportRoute, ReportStatusPill } from "@/components/civic";
 import { AppText, Button, EmptyState, FilterChip } from "@/components/ui";
+import { msg, useLang, useT } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { session, useSession } from "@/lib/session";
 import { palette, radius, space, useColors } from "@/lib/theme";
@@ -13,14 +14,15 @@ const reportId = (r: MyReport) => r.ref;
 
 type Filter = "" | "open" | "decided";
 const FILTERS: { value: Filter; label: string }[] = [
-  { value: "", label: "All" },
-  { value: "open", label: "Open" },
-  { value: "decided", label: "Decided" },
+  { value: "", label: msg("All") },
+  { value: "open", label: msg("Open") },
+  { value: "decided", label: msg("Decided") },
 ];
 
 /** The reader's own reports, newest first. */
 export default function MyReportsScreen() {
   const colors = useColors();
+  const t = useT();
   const { token } = useSession();
   const [filter, setFilter] = useState<Filter>("");
   const list = usePagedList<MyReport>(token ? "me/reports" : null, { state: filter || undefined }, reportId);
@@ -43,10 +45,10 @@ export default function MyReportsScreen() {
       <View style={[styles.fill, { backgroundColor: colors.background }]}>
         <EmptyState
           icon="lock-closed-outline"
-          title="Sign in to see your reports"
+          title={t("Sign in to see your reports")}
           action={
             <Button
-              label="Sign in"
+              label={t("Sign in")}
               onPress={() => {
                 session.rememberReturn("/my-reports");
                 router.push("/sign-in");
@@ -74,20 +76,21 @@ export default function MyReportsScreen() {
       ListHeaderComponent={
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
           {FILTERS.map((f) => (
-            <FilterChip key={f.value} label={f.label} active={filter === f.value} onPress={() => setFilter(f.value)} />
+            <FilterChip key={f.value} label={t(f.label)} active={filter === f.value} onPress={() => setFilter(f.value)} />
           ))}
         </ScrollView>
       }
       renderItem={({ item }) => <ReportRow report={item} />}
+      extraData={t}
       onEndReachedThreshold={0.4}
       onEndReached={() => {
         list.loadMore();
       }}
       ListEmptyComponent={
         list.loading ? undefined : list.error ? (
-          <EmptyState icon="cloud-offline-outline" title="Your reports are taking a moment" message={list.error} action={<Button small label="Try again" onPress={() => void list.refresh()} />} />
+          <EmptyState icon="cloud-offline-outline" title={t("Your reports are taking a moment")} message={list.error} action={<Button small label={t("Try again")} onPress={() => void list.refresh()} />} />
         ) : (
-          <EmptyState icon="megaphone-outline" title="No reports yet" message="Seen a flood, a fallen tree or a broken streetlight? Tell us about it." action={<Button label="Report something" onPress={() => router.navigate("/report")} />} />
+          <EmptyState icon="megaphone-outline" title={t("No reports yet")} message={t("Seen a flood, a fallen tree or a broken streetlight? Tell us about it.")} action={<Button label={t("Report something")} onPress={() => router.navigate("/report")} />} />
         )
       }
       ListFooterComponent={list.loading || list.loadingMore ? <ActivityIndicator style={{ padding: space.lg }} color={colors.accent} /> : undefined}
@@ -97,11 +100,13 @@ export default function MyReportsScreen() {
 
 function ReportRow({ report }: { report: MyReport }) {
   const colors = useColors();
+  const t = useT();
+  const lang = useLang();
   return (
     <Pressable
       onPress={() => router.push(myReportRoute(report.ref))}
       accessibilityRole="link"
-      accessibilityLabel={`${report.title}. ${report.status_label}${report.needs_reply ? ". Our team needs a reply from you" : ""}`}
+      accessibilityLabel={`${report.title}. ${report.status_label}${report.needs_reply ? `. ${t("Our team needs a reply from you")}` : ""}`}
       style={({ pressed }) => [styles.row, { backgroundColor: colors.surface, borderColor: report.needs_reply ? palette.marigold[400] : colors.border }, pressed && { opacity: 0.8 }]}
     >
       <View style={styles.inline}>
@@ -111,11 +116,11 @@ function ReportRow({ report }: { report: MyReport }) {
       <AppText variant="subheading">{report.title}</AppText>
       {report.needs_reply ? (
         <AppText variant="smallStrong" color={palette.marigold[700]}>
-          Our team needs a little more from you
+          {t("Our team needs a little more from you")}
         </AppText>
       ) : null}
       <AppText variant="small" faint>
-        {report.ref} · Sent {formatDate(report.created_at)}
+        {report.ref} · {t("Sent {date}", { date: formatDate(report.created_at, lang) })}
         {report.area ? ` · ${report.area.name}` : ""}
       </AppText>
     </Pressable>

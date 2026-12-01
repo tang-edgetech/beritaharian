@@ -14,7 +14,8 @@ import { api } from "@/lib/api";
 import { FIELD_TYPES, SECTOR_ICON_SUGGESTIONS } from "@/lib/directory";
 import { CATEGORY_COLORS } from "@/lib/news";
 import { notify } from "@/lib/notify";
-import { ApiError, type CategoryColor, type Sector, type SectorFieldType } from "@cendol/api-client";
+import { TranslationFields, malayFrom, malayPayload } from "@/components/translation-fields";
+import { ApiError, type AdminSector, type CategoryColor, type SectorFieldType } from "@cendol/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -41,7 +42,7 @@ interface FieldDraft {
 
 const newField = (): FieldDraft => ({ key: `new-${Math.random().toString(36).slice(2, 9)}`, label: "", type: "boolean", options: "", unit: "", filterable: false });
 
-export function SectorForm({ sector, onSaved }: { sector?: Sector; onSaved: (sector: Sector) => void }) {
+export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved: (sector: AdminSector) => void }) {
   const queryClient = useQueryClient();
   const [values, setValues] = useState({
     name: sector?.name ?? "",
@@ -63,6 +64,7 @@ export function SectorForm({ sector, onSaved }: { sector?: Sector; onSaved: (sec
         filterable: Boolean(f.filterable),
       })) ?? [],
   );
+  const [malay, setMalay] = useState(() => malayFrom(sector?.translations));
   const [slugTouched, setSlugTouched] = useState(Boolean(sector));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -87,11 +89,12 @@ export function SectorForm({ sector, onSaved }: { sector?: Sector; onSaved: (sec
         unit: f.type === "number" ? f.unit : undefined,
         filterable: f.filterable,
       })),
+      translations: malayPayload(malay),
     };
     try {
       const result = sector
-        ? await api.put<{ message: string; data: Sector }>(`admin/directory/sectors/${sector.slug}`, payload)
-        : await api.post<{ message: string; data: Sector }>("admin/directory/sectors", payload);
+        ? await api.put<{ message: string; data: AdminSector }>(`admin/directory/sectors/${sector.slug}`, payload)
+        : await api.post<{ message: string; data: AdminSector }>("admin/directory/sectors", payload);
       notify.success(result.message);
       await queryClient.invalidateQueries({ queryKey: ["directory-sectors"] });
       if (sector) queryClient.setQueryData(["directory-sector", result.data.slug], result.data);
@@ -175,6 +178,15 @@ export function SectorForm({ sector, onSaved }: { sector?: Sector; onSaved: (sec
           <Switch id="sector-active" checked={values.is_active} onCheckedChange={(v) => setValues((s) => ({ ...s, is_active: v }))} />
         </div>
       </section>
+
+      <TranslationFields
+        idPrefix="sector"
+        value={malay}
+        onChange={setMalay}
+        english={{ name: values.name, description: values.description }}
+        errors={errors}
+        descriptionMax={300}
+      />
 
       <section className="sector-fields panel-card flex flex-col gap-4" aria-labelledby="sector-fields-title">
         <div className="flex flex-wrap items-end justify-between gap-2">

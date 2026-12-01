@@ -8,13 +8,14 @@ import { EvidencePicker, filesError } from "@/components/evidence-picker";
 import { MapView } from "@/components/map/map-view";
 import { AppText, Button, Card, EmptyState, FormMessage, Loading, Screen, TextField } from "@/components/ui";
 import { api, errorMessage, fieldErrors, uploadForm, type LocalFile } from "@/lib/api";
+import { msg, useLang, useT } from "@/i18n";
 import { confirmAction } from "@/lib/dialogs";
 import { fileSize, formatDateTime, reportStep } from "@/lib/format";
 import { session, useSession } from "@/lib/session";
 import { palette, radius, space, useColors, useIsDark } from "@/lib/theme";
 import { useApi } from "@/lib/use-api";
 
-const STEPS = ["Sent", "Being checked", "Decided"];
+const STEPS = [msg("Sent"), msg("Being checked"), msg("Decided")];
 
 /** One of the reader's own reports: where it stands, the conversation with the team, reply and withdraw. */
 export default function MyReportScreen() {
@@ -22,6 +23,8 @@ export default function MyReportScreen() {
   const { token } = useSession();
   const colors = useColors();
   const isDark = useIsDark();
+  const t = useT();
+  const lang = useLang();
   const page = useApi<{ data: MyReportDetail }>(token && ref ? `me/reports/${encodeURIComponent(ref)}` : null);
   const settings = useApi<{ data: { reports?: { max_files?: number; max_file_mb?: number } } }>("settings/public");
   const [override, setOverride] = useState<MyReportDetail | null>(null);
@@ -36,10 +39,10 @@ export default function MyReportScreen() {
       <Screen>
         <EmptyState
           icon="lock-closed-outline"
-          title="Sign in to see your report"
+          title={t("Sign in to see your report")}
           action={
             <Button
-              label="Sign in"
+              label={t("Sign in")}
               onPress={() => {
                 session.rememberReturn(`/my-reports/${encodeURIComponent(ref ?? "")}`);
                 router.push("/sign-in");
@@ -50,21 +53,21 @@ export default function MyReportScreen() {
       </Screen>
     );
   }
-  if (page.loading && !report) return <Loading label="Loading your report" />;
+  if (page.loading && !report) return <Loading label={t("Loading your report")} />;
   if (!report) {
     return (
       <Screen>
-        <EmptyState icon="document-outline" title={page.notFound ? "Report not found" : "Your report is taking a moment"} message={page.error ?? undefined} action={<Button label="Try again" onPress={() => void page.refresh()} />} />
+        <EmptyState icon="document-outline" title={page.notFound ? t("Report not found") : t("Your report is taking a moment")} message={page.error ?? undefined} action={<Button label={t("Try again")} onPress={() => void page.refresh()} />} />
       </Screen>
     );
   }
 
   async function withdraw() {
     const yes = await confirmAction({
-      title: "Withdraw this report?",
-      message: "Our team will stop checking it, and the files you sent will be deleted. This can't be undone. If it happens again, you can send a new report.",
-      confirmLabel: "Yes, withdraw it",
-      cancelLabel: "Keep it",
+      title: t("Withdraw this report?"),
+      message: t("Our team will stop checking it, and the files you sent will be deleted. This can't be undone. If it happens again, you can send a new report."),
+      confirmLabel: t("Yes, withdraw it"),
+      cancelLabel: t("Keep it"),
       destructive: true,
     });
     if (!yes || !report) return;
@@ -99,22 +102,22 @@ export default function MyReportScreen() {
         {report.title}
       </AppText>
 
-      <View style={styles.progress} accessibilityLabel={`Where your report is: ${step === 2 ? report.status_label : STEPS[step]}`}>
+      <View style={styles.progress} accessibilityLabel={t("Where your report is: {step}", { step: step === 2 ? report.status_label : t(STEPS[step]) })}>
         {STEPS.map((label, i) => (
           <View key={label} style={styles.progressStep}>
             <View style={[styles.progressBar, { backgroundColor: i <= step ? palette.pandan[600] : colors.border }]} />
             <AppText variant="small" muted={i !== step}>
-              {i === 2 && step === 2 ? report.status_label : label}
+              {i === 2 && step === 2 ? report.status_label : t(label)}
             </AppText>
           </View>
         ))}
       </View>
 
-      {report.needs_reply ? <FormMessage tone="warning">Our team needs a little more from you. Please read their message below and reply.</FormMessage> : null}
+      {report.needs_reply ? <FormMessage tone="warning">{t("Our team needs a little more from you. Please read their message below and reply.")}</FormMessage> : null}
       {report.decision_note ? (
         <Card style={{ backgroundColor: colors.surfaceMuted }}>
           <AppText variant="small">
-            <AppText variant="smallStrong">Why: </AppText>
+            <AppText variant="smallStrong">{t("Why:")} </AppText>
             {report.decision_note}
           </AppText>
         </Card>
@@ -127,7 +130,7 @@ export default function MyReportScreen() {
         >
           <Ionicons name="checkmark-circle" size={20} color={palette.pandan[600]} />
           <AppText variant="smallStrong" style={{ flex: 1 }}>
-            {report.is_alert ? "Your report is now a public alert. See it" : "Someone already reported this. See the public alert"}
+            {report.is_alert ? t("Your report is now a public alert. See it") : t("Someone already reported this. See the public alert")}
           </AppText>
           <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
         </Pressable>
@@ -136,7 +139,7 @@ export default function MyReportScreen() {
       {report.timeline.length ? (
         <View style={styles.block}>
           <AppText variant="heading" accessibilityRole="header">
-            What&apos;s happened so far
+            {t("What's happened so far")}
           </AppText>
           {report.timeline.map((item) => (
             <TimelineItem key={item.id} item={item} />
@@ -159,18 +162,18 @@ export default function MyReportScreen() {
 
       <Card>
         <AppText variant="heading" accessibilityRole="header">
-          What you sent
+          {t("What you sent")}
         </AppText>
         <AppText variant="small" faint>
-          Only you and our verifiers can see this.
+          {t("Only you and our verifiers can see this.")}
         </AppText>
-        <Fact label="Happened" value={formatDateTime(report.occurred_at)} />
-        <Fact label="Sent" value={formatDateTime(report.created_at)} />
-        <Fact label="Your name on a public alert" value={report.is_anonymous ? "Hidden (“A Cendol Satay reader”)" : "Shown"} />
-        {report.area ? <Fact label="Area" value={report.area.name} /> : null}
+        <Fact label={t("Happened")} value={formatDateTime(report.occurred_at, lang)} />
+        <Fact label={t("Sent")} value={formatDateTime(report.created_at, lang)} />
+        <Fact label={t("Your name on a public alert")} value={report.is_anonymous ? t("Hidden (“A Cendol Satay reader”)") : t("Shown")} />
+        {report.area ? <Fact label={t("Area")} value={report.area.name} /> : null}
         <AppText>{report.description}</AppText>
         <MapView
-          label="Map showing where you dropped the pin"
+          label={t("Map showing where you dropped the pin")}
           pins={[{ id: report.ref, latitude: report.latitude, longitude: report.longitude, label: report.title, tone: "satay" }]}
           center={{ latitude: report.latitude, longitude: report.longitude }}
           zoom={16}
@@ -178,12 +181,12 @@ export default function MyReportScreen() {
         />
         {report.address ? (
           <AppText variant="small" muted>
-            Near {report.address}
+            {t("Near {address}", { address: report.address })}
           </AppText>
         ) : null}
         {report.files.length ? (
           <View style={{ gap: 4 }}>
-            <AppText variant="smallStrong">Your files</AppText>
+            <AppText variant="smallStrong">{t("Your files")}</AppText>
             {report.files.map((f) => (
               <FileRow key={f.id} file={f} />
             ))}
@@ -194,9 +197,9 @@ export default function MyReportScreen() {
       {report.can_withdraw ? (
         <View style={styles.block}>
           <AppText variant="small" muted>
-            Sent this by mistake, or it sorted itself out?
+            {t("Sent this by mistake, or it sorted itself out?")}
           </AppText>
-          <Button tone="danger" icon="arrow-undo-outline" label="Withdraw report" busy={withdrawing} onPress={() => void withdraw()} />
+          <Button tone="danger" icon="arrow-undo-outline" label={t("Withdraw report")} busy={withdrawing} onPress={() => void withdraw()} />
         </View>
       ) : null}
     </Screen>
@@ -217,6 +220,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 function FileRow({ file }: { file: MyReportFile }) {
   const icon = { image: "image-outline", video: "videocam-outline", audio: "mic-outline", document: "document-text-outline" }[file.kind] as "image-outline";
   const colors = useColors();
+  const t = useT();
   return (
     <View style={styles.inline}>
       <Ionicons name={icon} size={16} color={colors.textMuted} />
@@ -224,7 +228,7 @@ function FileRow({ file }: { file: MyReportFile }) {
         {file.name}
       </AppText>
       <AppText variant="small" faint>
-        {file.kept ? fileSize(file.size) : "Deleted"}
+        {file.kept ? fileSize(file.size) : t("Deleted")}
       </AppText>
     </View>
   );
@@ -232,9 +236,11 @@ function FileRow({ file }: { file: MyReportFile }) {
 
 function TimelineItem({ item }: { item: MyReportTimelineItem }) {
   const colors = useColors();
+  const t = useT();
+  const lang = useLang();
   const files = item.files.length ? (
     <AppText variant="small" muted>
-      Files: {item.files.join(", ")}
+      {t("Files: {names}", { names: item.files.join(", ") })}
     </AppText>
   ) : null;
 
@@ -243,16 +249,16 @@ function TimelineItem({ item }: { item: MyReportTimelineItem }) {
     return (
       <View style={[styles.message, mine ? styles.mine : styles.theirs]}>
         <AppText variant="caps" muted>
-          {mine ? "You" : "Cendol Satay team"}
+          {mine ? t("You") : t("Cendol Satay team")}
         </AppText>
         <View style={[styles.bubble, mine ? { backgroundColor: palette.pandan[600] } : { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]}>
           <AppText variant="small" color={mine ? palette.white : undefined}>
-            {item.body ?? (item.files.length ? "Added files" : "")}
+            {item.body ?? (item.files.length ? t("Added files") : "")}
           </AppText>
           {files}
         </View>
         <AppText variant="small" faint>
-          {formatDateTime(item.at)}
+          {formatDateTime(item.at, lang)}
         </AppText>
       </View>
     );
@@ -260,16 +266,18 @@ function TimelineItem({ item }: { item: MyReportTimelineItem }) {
 
   const text =
     item.kind === "submitted"
-      ? "You sent this report."
+      ? t("You sent this report.")
       : item.kind === "status"
-        ? `Status: ${item.status ?? "updated"}`
+        ? item.status
+          ? t("Status: {status}", { status: item.status })
+          : t("Status updated")
         : item.kind === "evidence"
           ? item.from === "you"
-            ? "You added files."
-            : "Files were added."
+            ? t("You added files.")
+            : t("Files were added.")
           : item.kind === "alert"
-            ? "Our team posted a public alert."
-            : "Updated.";
+            ? t("Our team posted a public alert.")
+            : t("Updated.");
   return (
     <View style={styles.event}>
       <View style={[styles.eventPill, { backgroundColor: colors.surfaceMuted }]}>
@@ -284,13 +292,14 @@ function TimelineItem({ item }: { item: MyReportTimelineItem }) {
       ) : null}
       {files}
       <AppText variant="small" faint>
-        {formatDateTime(item.at)}
+        {formatDateTime(item.at, lang)}
       </AppText>
     </View>
   );
 }
 
 function ReplyBox({ report, maxFiles, maxFileMb, onSent }: { report: MyReportDetail; maxFiles: number; maxFileMb: number; onSent: (report: MyReportDetail, message: string) => void }) {
+  const t = useT();
   const [message, setMessage] = useState("");
   const [files, setFiles] = useState<LocalFile[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -299,7 +308,7 @@ function ReplyBox({ report, maxFiles, maxFileMb, onSent }: { report: MyReportDet
 
   async function send() {
     if (!message.trim() && !files.length) {
-      setProblem("Please write a reply or add a file.");
+      setProblem(t("Please write a reply or add a file."));
       return;
     }
     setBusy(true);
@@ -317,12 +326,12 @@ function ReplyBox({ report, maxFiles, maxFileMb, onSent }: { report: MyReportDet
   return (
     <Card style={report.needs_reply ? { borderColor: palette.marigold[400], borderWidth: 2 } : undefined}>
       <AppText variant="heading" accessibilityRole="header">
-        {report.needs_reply ? "Reply to our team" : "Add more to your report"}
+        {report.needs_reply ? t("Reply to our team") : t("Add more to your report")}
       </AppText>
       {problem ? <FormMessage>{problem}</FormMessage> : null}
-      <TextField label="Your message" value={message} onChangeText={setMessage} maxLength={3000} multiline error={errors.message} hint="Only our team sees this." />
-      <EvidencePicker label="More photos, videos, voice notes or PDF (optional)" files={files} onChange={setFiles} maxFiles={maxFiles} maxFileMb={maxFileMb} error={filesError(errors)} />
-      <Button label={busy ? "Sending…" : "Send"} icon="send" busy={busy} onPress={() => void send()} />
+      <TextField label={t("Your message")} value={message} onChangeText={setMessage} maxLength={3000} multiline error={errors.message} hint={t("Only our team sees this.")} />
+      <EvidencePicker label={t("More photos, videos, voice notes or PDF (optional)")} files={files} onChange={setFiles} maxFiles={maxFiles} maxFileMb={maxFileMb} error={filesError(errors)} />
+      <Button label={busy ? t("Sending…") : t("Send")} icon="send" busy={busy} onPress={() => void send()} />
     </Card>
   );
 }

@@ -60,7 +60,7 @@ class BusinessSalesController extends Controller
         $subscription = $this->subscriptions->order($business, $plan, $request->user());
 
         return response()->json([
-            'message' => "Your order is in. Invoice {$subscription->invoice->number} is ready: pay it and the plan starts as soon as we confirm the payment.",
+            'message' => __('Your order is in. Invoice :number is ready: pay it and the plan starts as soon as we confirm the payment.', ['number' => $subscription->invoice->number]),
             'data' => SalesPresent::subscription($subscription),
         ], 201);
     }
@@ -75,7 +75,7 @@ class BusinessSalesController extends Controller
         $subscription->refresh()->load(['plan', 'invoice']);
 
         return response()->json([
-            'message' => $wasPending ? 'Order cancelled. Its invoice is cancelled too.' : 'Your plan will stop on '.$subscription->current_period_end?->format('j M Y').'. Until then you keep its perks.',
+            'message' => $wasPending ? __('Order cancelled. Its invoice is cancelled too.') : __('Your plan will stop on :date. Until then you keep its perks.', ['date' => $subscription->current_period_end?->translatedFormat('j M Y')]),
             'data' => SalesPresent::subscription($subscription),
         ]);
     }
@@ -87,7 +87,7 @@ class BusinessSalesController extends Controller
         $this->ensureOwn($subscription->business_id, $business);
         $this->subscriptions->resume($subscription);
 
-        return response()->json(['message' => 'Your plan will carry on. We’ll send the renewal invoice before it ends.', 'data' => SalesPresent::subscription($subscription->refresh()->load(['plan', 'invoice']))]);
+        return response()->json(['message' => __('Your plan will carry on. We’ll send the renewal invoice before it ends.'), 'data' => SalesPresent::subscription($subscription->refresh()->load(['plan', 'invoice']))]);
     }
 
     // ---- promotions ---------------------------------------------------------
@@ -126,7 +126,7 @@ class BusinessSalesController extends Controller
         $placement = $this->placements->book($business, $slot, $request->user(), $data, $sector, $area);
 
         return response()->json([
-            'message' => 'Booking received. Our team will check it within a working day, then send the invoice.',
+            'message' => __('Booking received. Our team will check it within a working day, then send the invoice.'),
             'data' => SalesPresent::placement($placement->load(['slot', 'sector', 'area', 'invoice'])),
         ], 201);
     }
@@ -138,7 +138,7 @@ class BusinessSalesController extends Controller
         $this->ensureOwn($placement->business_id, $business);
         $this->placements->cancel($placement, $request->user());
 
-        return response()->json(['message' => 'Booking cancelled.', 'data' => SalesPresent::placement($placement->refresh()->load(['slot', 'sector', 'area', 'invoice']))]);
+        return response()->json(['message' => __('Booking cancelled.'), 'data' => SalesPresent::placement($placement->refresh()->load(['slot', 'sector', 'area', 'invoice']))]);
     }
 
     // ---- invoices -------------------------------------------------------------
@@ -196,8 +196,8 @@ class BusinessSalesController extends Controller
             'reference' => ['nullable', 'string', 'max:120'],
             'method' => ['nullable', Rule::in(['bank_transfer', 'duitnow'])],
         ], [
-            'slip.required' => 'Please add a photo or PDF of your bank slip.',
-            'paid_on.before_or_equal' => 'The payment date can’t be in the future.',
+            'slip.required' => __('Please add a photo or PDF of your bank slip.'),
+            'paid_on.before_or_equal' => __('The payment date can’t be in the future.'),
         ]);
         if ($invoice->payments()->where('status', Payment::PENDING)->exists()) {
             throw new FriendlyException('We are still checking the slip you sent for this invoice. You’ll hear from us soon.', 'SLIP_WAITING');
@@ -220,7 +220,7 @@ class BusinessSalesController extends Controller
         });
 
         return response()->json([
-            'message' => 'Thank you. We’ll check your slip and confirm the payment, usually within one working day.',
+            'message' => __('Thank you. We’ll check your slip and confirm the payment, usually within one working day.'),
             'data' => SalesPresent::ownerInvoice($invoice->fresh(['lines', 'payments']), true),
         ], 201);
     }

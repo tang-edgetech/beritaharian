@@ -1,5 +1,6 @@
+"use client";
+
 import type { AlertCard, AlertState, IncidentSeverity, IncidentTypeRef } from "@cendol/api-client";
-import { distanceLabel } from "@cendol/map";
 import {
   CarFront,
   CircleHelp,
@@ -16,13 +17,16 @@ import {
   Waves,
   type LucideIcon,
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/site/link";
 import { ALERT_STATE, alertHref, SEVERITY } from "@/lib/alert-links";
 import { formatDateTime } from "@/lib/format";
+import { distanceText } from "@/lib/place-links";
+import { useLang, useT } from "@/i18n/client";
+import { Sentence } from "../account/auth-ui";
 import { toneFor } from "../news/category-tone";
 import { MediaImage } from "../news/media-image";
 
-/* Small pieces shared by alert lists, the map card, the alert page and the report pages. Safe on the server and in the browser. */
+/* Small pieces shared by alert lists, the map card, the alert page and the report pages. Client components (they read the page language); server pages can use them too. */
 
 const ICONS: Record<string, LucideIcon> = {
   waves: Waves,
@@ -56,23 +60,27 @@ export function IncidentTypeChip({ type }: { type: IncidentTypeRef | null }) {
 }
 
 export function SeverityBadge({ severity }: { severity: IncidentSeverity }) {
+  const t = useT();
   const s = SEVERITY[severity] ?? SEVERITY.medium;
-  return <span className={`severity-badge is-${severity} inline-flex h-6 items-center rounded-full px-2 text-xs font-bold ${s.tone}`}>{s.label} severity</span>;
+  return <span className={`severity-badge is-${severity} inline-flex h-6 items-center rounded-full px-2 text-xs font-bold ${s.tone}`}>{t(s.label)}</span>;
 }
 
 export function AlertStateBadge({ state }: { state: AlertState }) {
+  const t = useT();
   const s = ALERT_STATE[state];
   return (
     <span className={`alert-state-badge is-${state} inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-bold ${s.tone}`}>
       {state === "active" ? <span className="size-1.5 rounded-full bg-red-600" aria-hidden /> : null}
-      {s.label}
+      {t(s.label)}
     </span>
   );
 }
 
 /** One alert in a list. `selected` is set when its pin is chosen on the map. */
 export function AlertCardItem({ alert, selected = false, compact = false }: { alert: AlertCard; selected?: boolean; compact?: boolean }) {
-  const distance = distanceLabel(alert.distance_m);
+  const t = useT();
+  const lang = useLang();
+  const distance = distanceText(t, alert.distance_m);
   const tone = toneFor(alert.type?.color);
   return (
     <article
@@ -110,7 +118,9 @@ export function AlertCardItem({ alert, selected = false, compact = false }: { al
         </p>
         <p className="alert-card-time text-xs text-santan-500">
           {alert.type?.name ? `${alert.type.name} · ` : ""}
-          {alert.state === "resolved" && alert.resolved_at ? `Resolved ${formatDateTime(alert.resolved_at)}` : `Published ${formatDateTime(alert.published_at)}`}
+          {alert.state === "resolved" && alert.resolved_at
+            ? t("Resolved {date}", { date: formatDateTime(alert.resolved_at, lang) })
+            : t("Published {date}", { date: formatDateTime(alert.published_at, lang) })}
         </p>
       </div>
     </article>
@@ -119,11 +129,21 @@ export function AlertCardItem({ alert, selected = false, compact = false }: { al
 
 /** The 999 reminder shown on the report pages. */
 export function EmergencyBanner({ className }: { className?: string }) {
+  const t = useT();
   return (
     <p className={`emergency-banner flex items-start gap-3 rounded-xl bg-red-700 px-4 py-3 text-sm font-semibold text-white ${className ?? ""}`} role="note">
       <Siren className="mt-0.5 size-5 shrink-0" aria-hidden />
       <span>
-        In an emergency, call <a href="tel:999" className="font-black underline underline-offset-2">999</a> first. Reports here are checked by our team and are not seen by the police or fire brigade straight away.
+        <Sentence
+          text={t("In an emergency, call {phone} first. Reports here are checked by our team and are not seen by the police or fire brigade straight away.")}
+          parts={{
+            phone: (
+              <a href="tel:999" className="font-black underline underline-offset-2">
+                999
+              </a>
+            ),
+          }}
+        />
       </span>
     </p>
   );

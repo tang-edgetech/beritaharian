@@ -1,33 +1,35 @@
+import { getServerT } from "@/i18n/server";
 import { LEGAL_LINKS } from "@/lib/legal-links";
 import { getSiteInfo } from "@/lib/site-info";
 import { ArrowLeft, Mail, MapPin, Phone } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/site/link";
 
 interface LegalPageProps {
   /** Hyphenated name for the page block, e.g. "privacy-page". */
   name: string;
   title: string;
   lead: string;
-  /** Shown as "Last updated …"; change it whenever the wording changes. */
+  /** Shown as "Last updated …", already in the reader's language; change it whenever the wording changes. */
   updated: string;
   current: (typeof LEGAL_LINKS)[number]["href"];
   children: React.ReactNode;
 }
 
 /** Shared frame for the About and legal pages: back link, heading, the text, then who we are and how to reach us. */
-export function LegalPage({ name, title, lead, updated, current, children }: LegalPageProps) {
+export async function LegalPage({ name, title, lead, updated, current, children }: LegalPageProps) {
+  const t = await getServerT();
   return (
     <div className={`${name} legal-page site-container flex max-w-3xl flex-col gap-6 py-8`}>
       <Link href="/" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
-        Home
+        {t("Home")}
       </Link>
       <header className="legal-page-header flex flex-col gap-2">
         <h1 className="page-heading">{title}</h1>
         <p className="page-lead">{lead}</p>
-        <p className="legal-page-updated text-sm text-santan-500 dark:text-santan-400">Last updated {updated}</p>
+        <p className="legal-page-updated text-sm text-santan-500 dark:text-santan-400">{t("Last updated {date}", { date: updated })}</p>
       </header>
-      <nav aria-label="About and policies" className="legal-page-nav flex flex-wrap gap-2">
+      <nav aria-label={t("About and policies")} className="legal-page-nav flex flex-wrap gap-2">
         {LEGAL_LINKS.map((link) => (
           <Link
             key={link.href}
@@ -39,7 +41,7 @@ export function LegalPage({ name, title, lead, updated, current, children }: Leg
                 : "border-santan-200 text-santan-700 hover:bg-santan-100 dark:border-santan-700 dark:text-santan-200 dark:hover:bg-santan-800"
             }`}
           >
-            {link.label}
+            {t(link.label)}
           </Link>
         ))}
       </nav>
@@ -52,13 +54,15 @@ export function LegalPage({ name, title, lead, updated, current, children }: Leg
 /** Who runs the site, taken from Settings › Company and Settings › General in the admin. */
 export async function ContactCard() {
   const info = await getSiteInfo();
+  const t = await getServerT();
   return (
     <section id="contact" className="contact-card flex flex-col gap-3 rounded-card border border-santan-200 p-5 dark:border-santan-700">
-      <h2 className="font-display text-lg font-extrabold text-gula-900 dark:text-coconut">Contact us</h2>
+      <h2 className="font-display text-lg font-extrabold text-gula-900 dark:text-coconut">{t("Contact us")}</h2>
       {info.registrationNo || info.businessName !== "Cendol Satay" ? (
         <p className="text-sm text-santan-700 dark:text-santan-200">
-          Published by {info.businessName}
-          {info.registrationNo ? ` (SSM ${info.registrationNo})` : ""}.
+          {info.registrationNo
+            ? t("Published by {name} (SSM {number}).", { name: info.businessName, number: info.registrationNo })
+            : t("Published by {name}.", { name: info.businessName })}
         </p>
       ) : null}
       <ul className="contact-card-list flex flex-col gap-2 text-sm text-santan-700 dark:text-santan-200">
@@ -86,7 +90,7 @@ export async function ContactCard() {
         ) : null}
       </ul>
       {!info.contactEmail && !info.contactPhone ? (
-        <p className="text-sm text-santan-500 dark:text-santan-400">Contact details will be added here soon.</p>
+        <p className="text-sm text-santan-500 dark:text-santan-400">{t("Contact details will be added here soon.")}</p>
       ) : null}
     </section>
   );

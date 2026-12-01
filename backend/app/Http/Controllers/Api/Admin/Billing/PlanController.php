@@ -10,6 +10,7 @@ use App\Models\Billing\Placement;
 use App\Models\Billing\Plan;
 use App\Models\Billing\Subscription;
 use App\Support\Money;
+use App\Support\Translations;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,14 +25,14 @@ class PlanController extends Controller
     public function plans(): JsonResponse
     {
         return response()->json([
-            'data' => Plan::withCount(['subscriptions as live_count' => fn ($q) => $q->live()])->ordered()->get()->map(fn ($p) => SalesPresent::plan($p, true)),
+            'data' => Plan::withCount(['subscriptions as live_count' => fn ($q) => $q->live()])->ordered()->get()->map(fn ($p) => $this->presentPlan($p)),
             'features' => SalesPresent::featureList(),
         ]);
     }
 
     public function showPlan(Plan $plan): JsonResponse
     {
-        return response()->json(['data' => SalesPresent::plan($plan->loadCount(['subscriptions as live_count' => fn ($q) => $q->live()]), true), 'features' => SalesPresent::featureList()]);
+        return response()->json(['data' => $this->presentPlan($plan->loadCount(['subscriptions as live_count' => fn ($q) => $q->live()])), 'features' => SalesPresent::featureList()]);
     }
 
     public function storePlan(Request $request): JsonResponse
@@ -39,19 +40,23 @@ class PlanController extends Controller
         $data = $this->planInput($request);
         $plan = DB::transaction(function () use ($data) {
             $plan = Plan::create([...$this->planFields($data), 'slug' => $this->uniqueSlug(Plan::class, $data['slug'] ?? $data['name']), 'position' => (int) Plan::max('position') + 1]);
+            $this->translate($plan, $data);
             $this->onlyOneDefault($plan);
 
             return $plan;
         });
 
-        return response()->json(['message' => 'Plan added.', 'data' => SalesPresent::plan($plan, true)], 201);
+        return response()->json(['message' => 'Plan added.', 'data' => $this->presentPlan($plan)], 201);
     }
 
     public function updatePlan(Request $request, Plan $plan): JsonResponse
     {
         $data = $this->planInput($request, $plan);
         DB::transaction(function () use ($plan, $data) {
-            $plan->update($this->planFields($data));
+            // translations go in the same save, so wasChanged('price_sen') below still tells the truth
+            $plan->fill($this->planFields($data));
+            Translations::apply($plan, $data, ['name', 'description']);
+            $plan->save();
             $this->onlyOneDefault($plan);
         });
         $live = $plan->subscriptions()->live()->count();
@@ -60,7 +65,7 @@ class PlanController extends Controller
             'message' => $live && $plan->wasChanged('price_sen')
                 ? "Plan saved. The new price applies to new orders and to the next renewal of the {$live} listing(s) on this plan."
                 : 'Plan saved.',
-            'data' => SalesPresent::plan($plan, true),
+            'data' => $this->presentPlan($plan),
         ]);
     }
 
@@ -91,27 +96,31 @@ class PlanController extends Controller
 
     public function slots(): JsonResponse
     {
-        return response()->json(['data' => AdSlot::withCount(['placements as live_count' => fn ($q) => $q->liveOn(today())])->ordered()->get()->map(fn ($s) => SalesPresent::slot($s, true))]);
+        return response()->json(['data' => AdSlot::withCount(['placements as live_count' => fn ($q) => $q->liveOn(today())])->ordered()->get()->map(fn ($s) => $this->presentSlot($s))]);
     }
 
     public function showSlot(AdSlot $slot): JsonResponse
     {
-        return response()->json(['data' => SalesPresent::slot($slot->loadCount(['placements as live_count' => fn ($q) => $q->liveOn(today())]), true)]);
+        return response()->json(['data' => $this->presentSlot($slot->loadCount(['placements as live_count' => fn ($q) => $q->liveOn(today())]))]);
     }
 
     public function storeSlot(Request $request): JsonResponse
     {
         $data = $this->slotInput($request);
         $slot = AdSlot::create([...$this->slotFields($data), 'slug' => $this->uniqueSlug(AdSlot::class, $data['slug'] ?? $data['name'], '_'), 'position' => (int) AdSlot::max('position') + 1]);
+        $this->translate($slot, $data);
 
-        return response()->json(['message' => 'Promotion slot added.', 'data' => SalesPresent::slot($slot, true)], 201);
+        return response()->json(['message' => 'Promotion slot added.', 'data' => $this->presentSlot($slot)], 201);
     }
 
     public function updateSlot(Request $request, AdSlot $slot): JsonResponse
     {
-        $slot->update($this->slotFields($this->slotInput($request, $slot)));
+        $data = $this->slotInput($request, $slot);
+        $slot->fill($this->slotFields($data));
+        Translations::apply($slot, $data, ['name', 'description']);
+        $slot->save();
 
-        return response()->json(['message' => 'Promotion slot saved. The new price applies to new bookings.', 'data' => SalesPresent::slot($slot, true)]);
+        return response()->json(['message' => 'Promotion slot saved. The new price applies to new bookings.', 'data' => $this->presentSlot($slot)]);
     }
 
     public function destroySlot(AdSlot $slot): JsonResponse
@@ -163,6 +172,7 @@ class PlanController extends Controller
             'features.slot_discount_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
             'is_active' => ['sometimes', 'boolean'],
             'is_default' => ['sometimes', 'boolean'],
+            ...Translations::rules(['name' => 60, 'description' => 300]),
         ]);
     }
 
@@ -207,6 +217,7 @@ class PlanController extends Controller
             'min_days' => ['required', 'integer', 'min:1', 'max:365'],
             'max_days' => ['required', 'integer', 'gte:min_days', 'max:365'],
             'is_active' => ['sometimes', 'boolean'],
+            ...Translations::rules(['name' => 60, 'description' => 300]),
         ], ['max_days.gte' => 'The longest booking can’t be shorter than the shortest.']);
     }
 
@@ -223,6 +234,25 @@ class PlanController extends Controller
             'max_days' => $data['max_days'],
             'is_active' => (bool) ($data['is_active'] ?? true),
         ];
+    }
+
+    /** Bahasa Melayu name and description; blank keeps the English. */
+    private function translate(Plan|AdSlot $item, array $data): void
+    {
+        Translations::apply($item, $data, ['name', 'description']);
+        if ($item->isDirty()) {
+            $item->save();
+        }
+    }
+
+    private function presentPlan(Plan $plan): array
+    {
+        return SalesPresent::plan($plan, true) + ['translations' => Translations::present($plan, ['name', 'description'])];
+    }
+
+    private function presentSlot(AdSlot $slot): array
+    {
+        return SalesPresent::slot($slot, true) + ['translations' => Translations::present($slot, ['name', 'description'])];
     }
 
     private function uniqueSlug(string $model, string $value, string $separator = '-'): string

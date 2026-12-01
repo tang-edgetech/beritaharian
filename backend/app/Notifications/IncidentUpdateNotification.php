@@ -9,7 +9,11 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-/** Tells a reporter that their report moved on: a question from the team, a decision, or the alert going up. */
+/**
+ * Tells a reporter that their report moved on: a question from the team, a decision, or the alert going up.
+ * Laravel sends it in the reporter's language (User::preferredLocale()); the headline is one of the fixed
+ * English texts from IncidentService, translated here through lang/ms.json. The team's own message is sent as written.
+ */
 class IncidentUpdateNotification extends Notification
 {
     use Queueable;
@@ -29,26 +33,27 @@ class IncidentUpdateNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $ref = $this->incident->reference_no;
+        $headline = __($this->headline);
         $mail = (new MailMessage)
-            ->subject("Your report {$ref}: {$this->headline}")
-            ->greeting('Hello '.($notifiable->name ?? '').',')
-            ->line("{$this->headline}.")
-            ->line("Report: {$ref} · {$this->incident->title}");
+            ->subject(__('Your report :ref: :headline', ['ref' => $ref, 'headline' => $headline]))
+            ->greeting(__('Hello :name,', ['name' => $notifiable->name ?? '']))
+            ->line("{$headline}.")
+            ->line(__('Report: :ref · :title', ['ref' => $ref, 'title' => $this->incident->title]));
         if ($this->body) {
-            $mail->line('Message from the Cendol Satay team:')->line($this->body);
+            $mail->line(__('Message from the Cendol Satay team:'))->line($this->body);
         }
 
         return $mail
-            ->action('Open your report', rtrim((string) config('services.web.url'), '/')."/account/reports/{$ref}")
-            ->line('Thank you for helping keep Melaka safe.');
+            ->action(__('Open your report'), rtrim((string) config('services.web.url'), '/').(app()->getLocale() === 'ms' ? '/ms' : '')."/account/reports/{$ref}")
+            ->line(__('Thank you for helping keep Melaka safe.'));
     }
 
     /** Short version for the phone; tapping it opens the report in the app. */
     public function toPush(object $notifiable): array
     {
         return [
-            'title' => "Your report {$this->incident->reference_no}",
-            'body' => $this->headline.'.',
+            'title' => __('Your report :ref', ['ref' => $this->incident->reference_no]),
+            'body' => __($this->headline).'.',
             'data' => ['type' => 'report', 'ref' => $this->incident->reference_no],
         ];
     }

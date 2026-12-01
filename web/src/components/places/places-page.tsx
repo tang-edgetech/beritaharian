@@ -2,6 +2,7 @@ import { getAreas } from "@/lib/news";
 import { filtersFromSearch } from "@/lib/place-links";
 import { getPins, getPlaces, getSectors } from "@/lib/places";
 import type { SearchParams } from "@/types/routes";
+import { getServerT } from "@/i18n/server";
 import { notFound } from "next/navigation";
 import { PlacesExplorer } from "./places-explorer";
 import { FlashMessage } from "../site/flash-message";
@@ -10,7 +11,7 @@ import { Suspense } from "react";
 
 /** The Peta Melaka list page, shared by /places and /places/[sector]. The first page is rendered here for search engines. */
 export async function PlacesPageBody({ sectorSlug, searchParams }: { sectorSlug: string | null; searchParams: SearchParams }) {
-  const [sectors, areas, search] = await Promise.all([getSectors(), getAreas(), searchParams]);
+  const [sectors, areas, search, t] = await Promise.all([getSectors(), getAreas(), searchParams, getServerT()]);
   const sector = sectorSlug ? (sectors.find((s) => s.slug === sectorSlug) ?? null) : null;
   if (sectorSlug && !sector) notFound();
 
@@ -21,9 +22,9 @@ export async function PlacesPageBody({ sectorSlug, searchParams }: { sectorSlug:
     <div className="places-page site-container flex flex-col gap-5 pt-6">
       <FlashMessage />
       <header className="places-header flex flex-col gap-1">
-        <h1 className="page-heading">{sector ? sector.name : "Places in Melaka"}</h1>
+        <h1 className="page-heading">{sector ? sector.name : t("Places in Melaka")}</h1>
         <p className="page-lead">
-          {sector?.description ?? "Hawker stalls, cafés, stays and services across Melaka. Reviews come only from people who really visited."}
+          {sector?.description ?? t("Hawker stalls, cafés, stays and services across Melaka. Reviews come only from people who really visited.")}
         </p>
       </header>
       <PlacesExplorer
@@ -37,11 +38,11 @@ export async function PlacesPageBody({ sectorSlug, searchParams }: { sectorSlug:
           // paid spots sit in their own labelled boxes above the list; the list and map pins stay in their normal order
           <Suspense fallback={null}>
             {sector ? (
-              <SponsoredSlotBlock slot="sector_top" sector={sector.slug} label={`Sponsored: ${sector.name}`} />
+              <SponsoredSlotBlock slot="sector_top" sector={sector.slug} label={t("Sponsored: {sector}", { sector: sector.name })} />
             ) : (
               <SponsoredSlotBlock slot="shoutout_strip" />
             )}
-            {filters.area ? <SponsoredSlotBlock slot="area_top" area={filters.area} label="Sponsored places in this area" /> : null}
+            {filters.area ? <SponsoredSlotBlock slot="area_top" area={filters.area} label={t("Sponsored places in this area")} /> : null}
           </Suspense>
         }
       />

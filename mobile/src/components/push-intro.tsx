@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Modal, StyleSheet, View } from "react-native";
+import { useT } from "@/i18n";
 import { skipPushIntro, turnOnPush, usePush } from "@/lib/push";
 import { palette, radius, space, useColors } from "@/lib/theme";
 import { AppText, Button } from "./ui";
@@ -12,6 +13,7 @@ import { AppText, Button } from "./ui";
 export function PushIntro() {
   const colors = useColors();
   const push = usePush();
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const visible = !push.unavailable && !push.prefs.asked;
 
@@ -23,16 +25,16 @@ export function PushIntro() {
             <Ionicons name="notifications" size={28} color={palette.gula[900]} />
           </View>
           <AppText variant="heading" accessibilityRole="header">
-            Stay in the know?
+            {t("Stay in the know?")}
           </AppText>
-          <AppText muted>We&apos;d like to tell you when:</AppText>
-          <AppText>• big news breaks in Melaka (a few times a week at most)</AppText>
-          <AppText>• our team answers or decides on a report you sent</AppText>
+          <AppText muted>{t("We'd like to tell you when:")}</AppText>
+          <AppText>• {t("big news breaks in Melaka (a few times a week at most)")}</AppText>
+          <AppText>• {t("our team answers or decides on a report you sent")}</AppText>
           <AppText variant="small" faint>
-            You can change this any time in Account › Notifications.
+            {t("You can change this any time in Account › Notifications.")}
           </AppText>
           <Button
-            label="Turn on notifications"
+            label={t("Turn on notifications")}
             icon="notifications-outline"
             busy={busy}
             onPress={async () => {
@@ -41,7 +43,7 @@ export function PushIntro() {
               setBusy(false);
             }}
           />
-          <Button label="Not now" tone="secondary" onPress={() => void skipPushIntro()} />
+          <Button label={t("Not now")} tone="secondary" onPress={() => void skipPushIntro()} />
         </View>
       </View>
     </Modal>

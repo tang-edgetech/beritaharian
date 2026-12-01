@@ -5,6 +5,7 @@ import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
 import { useSyncExternalStore } from "react";
 import { Platform } from "react-native";
+import { msg, t } from "@/i18n";
 import { api, errorMessage } from "./api";
 import { session } from "./session";
 import { getJson, setJson } from "./storage";
@@ -30,14 +31,14 @@ export interface PushPrefs {
 
 export interface PushState {
   prefs: PushPrefs;
-  /** null when notifications can work; otherwise a plain sentence saying why not */
+  /** null when notifications can work; otherwise a plain English sentence saying why not (show it with t()) */
   unavailable: string | null;
   /** the phone's Expo push token once permission is given */
   token: string | null;
   permission: "granted" | "denied" | "undetermined";
   /** false when the API doesn't have the devices endpoint yet */
   serverReady: boolean;
-  /** last problem talking to the API, in plain words */
+  /** last problem talking to the API, in plain words (show it with t()) */
   problem: string | null;
 }
 
@@ -70,11 +71,11 @@ function projectId(): string | null {
 
 /** Why push can't work here, or null when it can. */
 function whyUnavailable(): string | null {
-  if (Platform.OS === "web") return "Notifications work in the Cendol Satay phone app, not in the browser.";
-  if (!Device.isDevice) return "Notifications need a real phone, not a simulator.";
-  if (!projectId()) return "Notifications will work once the app is published.";
+  if (Platform.OS === "web") return msg("Notifications work in the Cendol Satay phone app, not in the browser.");
+  if (!Device.isDevice) return msg("Notifications need a real phone, not a simulator.");
+  if (!projectId()) return msg("Notifications will work once the app is published.");
   if (Platform.OS === "android" && Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
-    return "Notifications will work once the app is published (Expo Go can't receive them on Android).";
+    return msg("Notifications will work once the app is published (Expo Go can't receive them on Android).");
   }
   return null;
 }
@@ -108,7 +109,7 @@ async function fetchToken(ask: boolean): Promise<string | null> {
     update({ token: data });
     return data;
   } catch {
-    update({ problem: "We couldn't set up notifications on this phone. Please try again later." });
+    update({ problem: msg("We couldn't set up notifications on this phone. Please try again later.") });
     return null;
   }
 }
@@ -147,7 +148,7 @@ export async function initPush() {
   if (Platform.OS === "android") {
     // eslint-disable-next-line import/namespace -- AndroidImportance is re-exported in a way the linter cannot follow
     const importance = Notifications.AndroidImportance.DEFAULT;
-    await Notifications.setNotificationChannelAsync("default", { name: "News and reports", importance }).catch(() => undefined);
+    await Notifications.setNotificationChannelAsync("default", { name: t("News and reports"), importance }).catch(() => undefined);
   }
 
   if (prefs.enabled) {

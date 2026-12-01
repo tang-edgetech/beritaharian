@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { Loader2 } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
@@ -12,7 +13,7 @@ export function ConfirmDialog({
   title,
   children,
   confirmLabel,
-  cancelLabel = "Cancel",
+  cancelLabel,
   busy = false,
   danger = true,
   onConfirm,
@@ -28,6 +29,7 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
   // useId keeps the label unique even when Next keeps a hidden copy of an earlier page
   const titleId = useId();
@@ -56,7 +58,7 @@ export function ConfirmDialog({
         {children ? <div className="confirm-dialog-text flex flex-col gap-2 text-sm text-santan-700 dark:text-santan-200">{children}</div> : null}
         <div className="confirm-dialog-actions flex flex-wrap justify-end gap-2">
           <button type="button" onClick={onCancel} disabled={busy} className="inline-flex h-10 items-center rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:opacity-60 dark:border-santan-600 dark:hover:bg-santan-800">
-            {cancelLabel}
+            {cancelLabel ?? t("Cancel")}
           </button>
           <button
             type="button"

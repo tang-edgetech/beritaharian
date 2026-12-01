@@ -9,6 +9,7 @@ import { useCaptcha } from "@/components/turnstile/use-captcha";
 import { MapView } from "@/components/map/map-view";
 import { BrandIcon } from "@/components/places";
 import { AppText, Button, Card, FilterChip, FormMessage, Loading, Screen, SwitchRow, TextField } from "@/components/ui";
+import { msg, useLang, useT } from "@/i18n";
 import { errorMessage, fieldErrors, uploadForm, type LocalFile } from "@/lib/api";
 import { CAPTCHA_MISSING_MESSAGE } from "@/lib/captcha";
 import { formatDateTime, insideMelaka, localIso } from "@/lib/format";
@@ -23,17 +24,18 @@ interface PublicSettings {
 
 /** "When did it happen?" A few taps instead of a date picker; the API accepts the last 30 days. */
 const WHEN: { label: string; minutesAgo: number }[] = [
-  { label: "Happening now", minutesAgo: 0 },
-  { label: "Within the hour", minutesAgo: 30 },
-  { label: "A few hours ago", minutesAgo: 180 },
-  { label: "Earlier today", minutesAgo: 360 },
-  { label: "Yesterday", minutesAgo: 24 * 60 },
-  { label: "This week", minutesAgo: 3 * 24 * 60 },
+  { label: msg("Happening now"), minutesAgo: 0 },
+  { label: msg("Within the hour"), minutesAgo: 30 },
+  { label: msg("A few hours ago"), minutesAgo: 180 },
+  { label: msg("Earlier today"), minutesAgo: 360 },
+  { label: msg("Yesterday"), minutesAgo: 24 * 60 },
+  { label: msg("This week"), minutesAgo: 3 * 24 * 60 },
 ];
 
 /** Report: signed-out readers see how it works; signed-in readers get the map-first form, like the website's /report. */
 export default function ReportScreen() {
   const { token } = useSession();
+  const t = useT();
   const settings = useApi<PublicSettings>("settings/public");
   const types = useApi<{ data: IncidentType[] }>("public/alert-types");
   const r = settings.data?.data.reports ?? {};
@@ -41,7 +43,7 @@ export default function ReportScreen() {
 
   return (
     <Screen>
-      <AppText muted>Floods, road damage, fires, blocked drains: tell us what you saw and where. Our team checks every report before anything is shown to the public.</AppText>
+      <AppText muted>{t("Floods, road damage, fires, blocked drains: tell us what you saw and where. Our team checks every report before anything is shown to the public.")}</AppText>
       <EmergencyBanner />
       {!token ? (
         <SignedOut />
@@ -55,35 +57,36 @@ export default function ReportScreen() {
 }
 
 function SignedOut() {
+  const t = useT();
   return (
     <Card>
       <AppText variant="heading" accessibilityRole="header">
-        How it works
+        {t("How it works")}
       </AppText>
-      <Step icon="location-outline" title="Drop a pin">
-        Tap the map where it happened, or use your phone&apos;s location.
+      <Step icon="location-outline" title={t("Drop a pin")}>
+        {t("Tap the map where it happened, or use your phone's location.")}
       </Step>
-      <Step icon="camera-outline" title="Add photos and details">
-        Photos, short videos, voice notes or a PDF help our team check faster.
+      <Step icon="camera-outline" title={t("Add photos and details")}>
+        {t("Photos, short videos, voice notes or a PDF help our team check faster.")}
       </Step>
-      <Step icon="shield-checkmark-outline" title="We check it">
-        A verifier looks at every report. If it checks out, we post an alert in our own words, with blurred photos.
+      <Step icon="shield-checkmark-outline" title={t("We check it")}>
+        {t("A verifier looks at every report. If it checks out, we post an alert in our own words, with blurred photos.")}
       </Step>
-      <Step icon="eye-off-outline" title="Your name, your choice">
-        You can hide your name from the public. Your own words, files and contact details are never shown.
+      <Step icon="eye-off-outline" title={t("Your name, your choice")}>
+        {t("You can hide your name from the public. Your own words, files and contact details are never shown.")}
       </Step>
       <AppText variant="small" muted>
-        You need to sign in so we can tell you what happens with your report.
+        {t("You need to sign in so we can tell you what happens with your report.")}
       </AppText>
       <Button
-        label="Sign in to report"
+        label={t("Sign in to report")}
         onPress={() => {
           session.rememberReturn("/report");
           router.push("/sign-in");
         }}
       />
       <Button
-        label="Create an account"
+        label={t("Create an account")}
         tone="secondary"
         onPress={() => {
           session.rememberReturn("/report");
@@ -114,6 +117,8 @@ function Step({ icon, title, children }: { icon: "location-outline" | "camera-ou
 function ReportForm({ types, limits, typesError }: { types: IncidentType[]; limits: { maxFiles: number; maxFileMb: number; purgeDays: number }; typesError: string | null }) {
   const colors = useColors();
   const isDark = useIsDark();
+  const t = useT();
+  const lang = useLang();
   const [point, setPoint] = useState<Point | null>(null);
   const [focus, setFocus] = useState<(Point & { zoom?: number; at: number }) | null>(null);
   const [locating, setLocating] = useState(false);
@@ -135,7 +140,7 @@ function ReportForm({ types, limits, typesError }: { types: IncidentType[]; limi
 
   function placePin(p: Point) {
     setPoint(p);
-    setErrors((e) => ({ ...e, latitude: insideMelaka(p.latitude, p.longitude) ? "" : "Please drop the pin inside Melaka." }));
+    setErrors((e) => ({ ...e, latitude: insideMelaka(p.latitude, p.longitude) ? "" : t("Please drop the pin inside Melaka.") }));
   }
 
   async function pinMyLocation() {
@@ -143,7 +148,7 @@ function ReportForm({ types, limits, typesError }: { types: IncidentType[]; limi
     const result = await locateMe(true);
     setLocating(false);
     if (!result.ok) {
-      setErrors((e) => ({ ...e, latitude: `${result.message} You can also tap the map where it happened.` }));
+      setErrors((e) => ({ ...e, latitude: `${result.message} ${t("You can also tap the map where it happened.")}` }));
       return;
     }
     placePin(result.point);
@@ -152,19 +157,19 @@ function ReportForm({ types, limits, typesError }: { types: IncidentType[]; limi
 
   async function submit() {
     const local: Record<string, string> = {};
-    if (!point) local.latitude = "Please tap the map where it happened, or use your location.";
-    else if (!insideMelaka(point.latitude, point.longitude)) local.latitude = "Please drop the pin inside Melaka.";
-    if (!type) local.type = "Please choose what kind of thing happened.";
-    if (title.trim().length < 5) local.title = "Please give a short title (at least 5 characters).";
-    if (description.trim().length < 20) local.description = "Please describe what happened in a little more detail (at least 20 characters).";
-    if (!consent) local.consent = "Please confirm you have read how we use your report.";
+    if (!point) local.latitude = t("Please tap the map where it happened, or use your location.");
+    else if (!insideMelaka(point.latitude, point.longitude)) local.latitude = t("Please drop the pin inside Melaka.");
+    if (!type) local.type = t("Please choose what kind of thing happened.");
+    if (title.trim().length < 5) local.title = t("Please give a short title (at least 5 characters).");
+    if (description.trim().length < 20) local.description = t("Please describe what happened in a little more detail (at least 20 characters).");
+    if (!consent) local.consent = t("Please confirm you have read how we use your report.");
     setErrors(local);
     if (Object.keys(local).length || !point) {
-      setMessage("Please check the highlighted parts of the form.");
+      setMessage(t("Please check the highlighted parts of the form."));
       return;
     }
     if (captcha.missing) {
-      setMessage(CAPTCHA_MISSING_MESSAGE);
+      setMessage(t(CAPTCHA_MISSING_MESSAGE));
       return;
     }
     setBusy(true);
@@ -213,22 +218,22 @@ function ReportForm({ types, limits, typesError }: { types: IncidentType[]; limi
       <Card>
         <Ionicons name="checkmark-circle" size={40} color={palette.pandan[600]} />
         <AppText variant="heading" accessibilityRole="header">
-          Report sent
+          {t("Report sent")}
         </AppText>
         <AppText>{sent.message}</AppText>
         <View style={[styles.refBox, { backgroundColor: colors.surfaceMuted }]}>
           <AppText variant="caps" muted>
-            Your reference
+            {t("Your reference")}
           </AppText>
           <AppText variant="title" selectable>
             {sent.ref}
           </AppText>
         </View>
         <AppText variant="small" muted>
-          We&apos;ll tell you here and by notification when our team has checked it.
+          {t("We'll tell you here and by notification when our team has checked it.")}
         </AppText>
-        <Button label="See your report" onPress={() => router.push(myReportRoute(sent.ref))} />
-        <Button label="Send another report" tone="secondary" onPress={() => setSent(null)} />
+        <Button label={t("See your report")} onPress={() => router.push(myReportRoute(sent.ref))} />
+        <Button label={t("Send another report")} tone="secondary" onPress={() => setSent(null)} />
       </Card>
     );
   }
@@ -240,14 +245,14 @@ function ReportForm({ types, limits, typesError }: { types: IncidentType[]; limi
 
       <View style={styles.section}>
         <AppText variant="heading" accessibilityRole="header">
-          1. Where did it happen?
+          {t("1. Where did it happen?")}
         </AppText>
         <AppText variant="small" muted>
-          Tap the map to drop a pin, then drag it to the exact spot.
+          {t("Tap the map to drop a pin, then drag it to the exact spot.")}
         </AppText>
         <View>
-          <MapView label="Map for choosing where it happened" picker={{ value: point, onChange: placePin }} focus={focus} style={[styles.map, { borderColor: errors.latitude ? colors.danger : colors.border }]} />
-          <Button small tone="primary" icon="locate" label={locating ? "Finding you…" : "Use my location"} busy={locating} onPress={() => void pinMyLocation()} style={styles.locate} />
+          <MapView label={t("Map for choosing where it happened")} picker={{ value: point, onChange: placePin }} focus={focus} style={[styles.map, { borderColor: errors.latitude ? colors.danger : colors.border }]} />
+          <Button small tone="primary" icon="locate" label={locating ? t("Finding you…") : t("Use my location")} busy={locating} onPress={() => void pinMyLocation()} style={styles.locate} />
         </View>
         {errors.latitude ? (
           <AppText variant="small" color={colors.danger} accessibilityRole="alert">
@@ -255,36 +260,36 @@ function ReportForm({ types, limits, typesError }: { types: IncidentType[]; limi
           </AppText>
         ) : point ? (
           <AppText variant="small" faint>
-            Pin placed. Drag it if it isn&apos;t quite right.
+            {t("Pin placed. Drag it if it isn't quite right.")}
           </AppText>
         ) : null}
-        <TextField label="Near… (optional)" value={address} onChangeText={setAddress} maxLength={300} placeholder="e.g. opposite the Jonker Walk night market entrance" error={errors.address} />
+        <TextField label={t("Near… (optional)")} value={address} onChangeText={setAddress} maxLength={300} placeholder={t("e.g. opposite the Jonker Walk night market entrance")} error={errors.address} />
       </View>
 
       <View style={styles.section}>
         <AppText variant="heading" accessibilityRole="header">
-          2. What kind of thing?
+          {t("2. What kind of thing?")}
         </AppText>
-        {types.map((t) => {
-          const checked = type === t.slug;
-          const tone = toneFor(t.color, isDark);
+        {types.map((option) => {
+          const checked = type === option.slug;
+          const tone = toneFor(option.color, isDark);
           return (
             <Pressable
-              key={t.slug}
-              onPress={() => setType(t.slug)}
+              key={option.slug}
+              onPress={() => setType(option.slug)}
               accessibilityRole="radio"
               accessibilityState={{ checked }}
-              accessibilityLabel={t.description ? `${t.name}. ${t.description}` : t.name}
+              accessibilityLabel={option.description ? `${option.name}. ${option.description}` : option.name}
               style={[styles.typeOption, { borderColor: checked ? palette.pandan[600] : colors.border, backgroundColor: checked ? (isDark ? palette.pandan[950] : palette.pandan[50]) : colors.surface }]}
             >
               <View style={[styles.typeIcon, { backgroundColor: tone.chip }]}>
-                <BrandIcon name={t.icon} size={20} color={tone.chipText} />
+                <BrandIcon name={option.icon} size={20} color={tone.chipText} />
               </View>
               <View style={{ flex: 1 }}>
-                <AppText variant="bodyStrong">{t.name}</AppText>
-                {t.description ? (
+                <AppText variant="bodyStrong">{option.name}</AppText>
+                {option.description ? (
                   <AppText variant="small" muted>
-                    {t.description}
+                    {option.description}
                   </AppText>
                 ) : null}
               </View>
@@ -301,14 +306,14 @@ function ReportForm({ types, limits, typesError }: { types: IncidentType[]; limi
 
       <View style={styles.section}>
         <AppText variant="heading" accessibilityRole="header">
-          3. What happened?
+          {t("3. What happened?")}
         </AppText>
-        <AppText variant="label">When did it happen?</AppText>
+        <AppText variant="label">{t("When did it happen?")}</AppText>
         <View style={styles.whenRow}>
           {WHEN.map((w, i) => (
             <FilterChip
               key={w.label}
-              label={w.label}
+              label={t(w.label)}
               active={when === i}
               onPress={() => {
                 setWhen(i);
@@ -318,43 +323,43 @@ function ReportForm({ types, limits, typesError }: { types: IncidentType[]; limi
           ))}
         </View>
         <AppText variant="small" faint>
-          {errors.occurred_at ?? `About ${formatDateTime(whenAt)}. Add the exact time in the description if it matters.`}
+          {errors.occurred_at ?? t("About {time}. Add the exact time in the description if it matters.", { time: formatDateTime(whenAt, lang) })}
         </AppText>
-        <TextField label="Short title" value={title} onChangeText={setTitle} maxLength={150} placeholder="e.g. Road flooded outside the school" error={errors.title} />
+        <TextField label={t("Short title")} value={title} onChangeText={setTitle} maxLength={150} placeholder={t("e.g. Road flooded outside the school")} error={errors.title} />
         <TextField
-          label="What did you see?"
+          label={t("What did you see?")}
           value={description}
           onChangeText={setDescription}
           maxLength={5000}
           multiline
           error={errors.description}
-          hint={`${description.trim().length} of at least 20 characters. Say what you saw, how bad it is, and whether it's still happening.`}
+          hint={t("{count} of at least 20 characters. Say what you saw, how bad it is, and whether it's still happening.", { count: description.trim().length })}
         />
-        <EvidencePicker label="Photos, videos, voice notes or PDF (optional)" files={files} onChange={setFiles} maxFiles={limits.maxFiles} maxFileMb={limits.maxFileMb} error={filesError(errors)} />
+        <EvidencePicker label={t("Photos, videos, voice notes or PDF (optional)")} files={files} onChange={setFiles} maxFiles={limits.maxFiles} maxFileMb={limits.maxFileMb} error={filesError(errors)} />
       </View>
 
       <View style={styles.section}>
         <AppText variant="heading" accessibilityRole="header">
-          4. Your privacy
+          {t("4. Your privacy")}
         </AppText>
         <SwitchRow
-          label="Hide my name from the public"
+          label={t("Hide my name from the public")}
           value={anonymous}
           onChange={setAnonymous}
-          hint="If we post an alert, the public sees “A Cendol Satay reader” instead of your name. Our verifiers still see your name so they can contact you."
+          hint={t("If we post an alert, the public sees “A Cendol Satay reader” instead of your name. Our verifiers still see your name so they can contact you.")}
         />
         <View style={[styles.notice, { backgroundColor: colors.surfaceMuted }]}>
-          <AppText variant="bodyStrong">How we use your report</AppText>
-          <AppText variant="small">• We keep what you send: the pin, the time, your words and files, and your account details.</AppText>
-          <AppText variant="small">• Our verifiers check it. If it checks out, we post an alert in our own words with blurred photos. Your words, files and contact details are never shown to the public.</AppText>
-          <AppText variant="small">• We may share your report with the police or other authorities when it is needed and lawful.</AppText>
-          <AppText variant="small">• If a report is rejected or you withdraw it, its files are deleted after {limits.purgeDays} days.</AppText>
+          <AppText variant="bodyStrong">{t("How we use your report")}</AppText>
+          <AppText variant="small">• {t("We keep what you send: the pin, the time, your words and files, and your account details.")}</AppText>
+          <AppText variant="small">• {t("Our verifiers check it. If it checks out, we post an alert in our own words with blurred photos. Your words, files and contact details are never shown to the public.")}</AppText>
+          <AppText variant="small">• {t("We may share your report with the police or other authorities when it is needed and lawful.")}</AppText>
+          <AppText variant="small">• {t("If a report is rejected or you withdraw it, its files are deleted after {days} days.", { days: limits.purgeDays })}</AppText>
         </View>
-        <SwitchRow label="I have read how my report is used and agree to it." value={consent} onChange={setConsent} error={errors.consent} />
+        <SwitchRow label={t("I have read how my report is used and agree to it.")} value={consent} onChange={setConsent} error={errors.consent} />
       </View>
 
       {captcha.widget}
-      <Button label={busy ? "Sending…" : "Send report"} icon="send" busy={busy} onPress={() => void submit()} />
+      <Button label={busy ? t("Sending…") : t("Send report")} icon="send" busy={busy} onPress={() => void submit()} />
     </View>
   );
 }

@@ -10,6 +10,7 @@ import { api } from "@/lib/api";
 import { formatMoney, senToInput, toSen } from "@/lib/billing";
 import { notify } from "@/lib/notify";
 import { SLOT_KINDS, SLOT_SCOPES } from "@/lib/sales";
+import { TranslationFields, malayFrom, malayPayload } from "@/components/translation-fields";
 import { ApiError, type AdminAdSlot, type AdSlotInput, type SlotKind, type SlotScope } from "@cendol/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -88,6 +89,7 @@ export function SlotForm({ slot, onSaved }: { slot?: AdminAdSlot; onSaved: (slot
     max_days: String(slot?.max_days ?? 30),
     is_active: slot?.is_active ?? true,
   });
+  const [malay, setMalay] = useState(() => malayFrom(slot?.translations));
   const [slugTouched, setSlugTouched] = useState(Boolean(slot));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -120,6 +122,7 @@ export function SlotForm({ slot, onSaved }: { slot?: AdminAdSlot; onSaved: (slot
       min_days: minDays,
       max_days: maxDays,
       is_active: values.is_active,
+      translations: malayPayload(malay),
     };
     try {
       const result = slot
@@ -165,6 +168,15 @@ export function SlotForm({ slot, onSaved }: { slot?: AdminAdSlot; onSaved: (slot
         <ChoiceCards id="slot-kind" legend="What shows" value={values.kind} options={SLOT_KINDS} onChange={(kind) => set({ kind })} error={errors.kind} />
         <ChoiceCards id="slot-scope" legend="Where it can be booked" value={values.scope} options={SLOT_SCOPES} onChange={(scope) => set({ scope })} error={errors.scope} />
       </section>
+
+      <TranslationFields
+        idPrefix="slot"
+        value={malay}
+        onChange={setMalay}
+        english={{ name: values.name, description: values.description }}
+        errors={errors}
+        descriptionMax={300}
+      />
 
       <section className="slot-form-booking panel-card grid gap-5 sm:grid-cols-2" aria-labelledby="slot-booking-title">
         <div className="sm:col-span-2">

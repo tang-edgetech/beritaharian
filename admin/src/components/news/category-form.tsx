@@ -9,7 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
 import { notify } from "@/lib/notify";
 import { CATEGORY_COLORS } from "@/lib/news";
-import { ApiError, type CategoryColor, type NewsCategory } from "@cendol/api-client";
+import { TranslationFields, malayFrom, malayPayload } from "@/components/translation-fields";
+import { ApiError, type AdminNewsCategory, type CategoryColor, type NewsCategoryInput } from "@cendol/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -22,7 +23,7 @@ const toSlug = (text: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
 
-export function CategoryForm({ category, onSaved }: { category?: NewsCategory; onSaved: (category: NewsCategory) => void }) {
+export function CategoryForm({ category, onSaved }: { category?: AdminNewsCategory; onSaved: (category: AdminNewsCategory) => void }) {
   const queryClient = useQueryClient();
   const [values, setValues] = useState({
     name: category?.name ?? "",
@@ -31,6 +32,7 @@ export function CategoryForm({ category, onSaved }: { category?: NewsCategory; o
     color: (category?.color ?? "pandan") as CategoryColor,
     is_active: category?.is_active ?? true,
   });
+  const [malay, setMalay] = useState(() => malayFrom(category?.translations));
   const [slugTouched, setSlugTouched] = useState(Boolean(category));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -44,9 +46,10 @@ export function CategoryForm({ category, onSaved }: { category?: NewsCategory; o
     setBusy(true);
     setErrors({});
     try {
+      const payload: NewsCategoryInput = { ...values, translations: malayPayload(malay) };
       const result = category
-        ? await api.put<{ message: string; data: NewsCategory }>(`admin/news/categories/${category.slug}`, values)
-        : await api.post<{ message: string; data: NewsCategory }>("admin/news/categories", values);
+        ? await api.put<{ message: string; data: AdminNewsCategory }>(`admin/news/categories/${category.slug}`, payload)
+        : await api.post<{ message: string; data: AdminNewsCategory }>("admin/news/categories", payload);
       notify.success(result.message);
       await queryClient.invalidateQueries({ queryKey: ["news-categories"] });
       onSaved(result.data);
@@ -110,6 +113,14 @@ export function CategoryForm({ category, onSaved }: { category?: NewsCategory; o
           <Switch id="category-active" checked={values.is_active} onCheckedChange={(v) => setValues((s) => ({ ...s, is_active: v }))} />
         </div>
       </section>
+      <TranslationFields
+        idPrefix="category"
+        value={malay}
+        onChange={setMalay}
+        english={{ name: values.name, description: values.description }}
+        errors={errors}
+        descriptionMax={300}
+      />
       <div className="flex justify-end">
         <Button type="submit" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" /> : null}

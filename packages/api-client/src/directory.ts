@@ -1,6 +1,6 @@
 /* Places directory (Peta Melaka): sectors, places, branches, reviews, claims. */
 
-import type { CategoryColor, MediaItem } from "./types";
+import type { AdminTranslations, CategoryColor, MediaItem, TranslationsInput } from "./types";
 
 export type SectorFieldType = "boolean" | "text" | "number" | "select" | "multiselect";
 export type BusinessStatus = "pending" | "active" | "suspended";
@@ -41,6 +41,11 @@ export interface Sector extends SectorRef {
   is_active: boolean;
   position: number;
   places_count: number | null;
+}
+
+/** A sector as the admin edits it, with its Bahasa Melayu name and description. */
+export interface AdminSector extends Sector {
+  translations: AdminTranslations<"name" | "description">;
 }
 
 export interface AreaPoint {
@@ -230,6 +235,11 @@ export interface BusinessFull extends BusinessListItem {
   sector_fields?: SectorField[];
 }
 
+/** A place as staff edit it: the owner-editable English plus a staff-written Bahasa Melayu description. */
+export interface AdminBusinessFull extends BusinessFull {
+  translations: AdminTranslations<"description">;
+}
+
 /** What the admin and owner forms send for a branch. */
 export interface LocationInput {
   id?: string;
@@ -255,6 +265,8 @@ export interface BusinessInput {
   details: Record<string, DetailValue>;
   contacts: Partial<Record<ContactKey, string>>;
   locations: LocationInput[];
+  /** admin only */
+  translations?: TranslationsInput<"description">;
 }
 
 export interface BusinessClaim {

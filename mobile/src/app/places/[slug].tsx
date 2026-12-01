@@ -7,6 +7,7 @@ import { MapView } from "@/components/map/map-view";
 import { MediaImage } from "@/components/media";
 import { OpenNowLine, SectorChip, Stars, SupporterBadge } from "@/components/places";
 import { AppText, Button, Card, EmptyState, Loading, Screen, SectionTitle, type IconName } from "@/components/ui";
+import { msg, plural, useLang, useT } from "@/i18n";
 import { ping } from "@/lib/api";
 import { formatDate, ratingText } from "@/lib/format";
 import { directionsUrl, openLink, telUrl, webUrl, whatsappUrl } from "@/lib/links";
@@ -23,10 +24,10 @@ function contact(slug: string, url: string) {
 }
 
 const CONTACTS: { key: ContactKey; label: string; icon: IconName; url: (v: string) => string }[] = [
-  { key: "phone", label: "Call", icon: "call-outline", url: telUrl },
+  { key: "phone", label: msg("Call"), icon: "call-outline", url: telUrl },
   { key: "whatsapp", label: "WhatsApp", icon: "logo-whatsapp", url: whatsappUrl },
-  { key: "email", label: "Email", icon: "mail-outline", url: (v) => `mailto:${v}` },
-  { key: "website", label: "Website", icon: "globe-outline", url: webUrl },
+  { key: "email", label: msg("Email"), icon: "mail-outline", url: (v) => `mailto:${v}` },
+  { key: "website", label: msg("Website"), icon: "globe-outline", url: webUrl },
   { key: "facebook", label: "Facebook", icon: "logo-facebook", url: webUrl },
   { key: "instagram", label: "Instagram", icon: "logo-instagram", url: (v) => (v.startsWith("http") ? v : `https://instagram.com/${v.replace(/^@/, "")}`) },
   { key: "tiktok", label: "TikTok", icon: "logo-tiktok", url: (v) => (v.startsWith("http") ? v : `https://www.tiktok.com/@${v.replace(/^@/, "")}`) },
@@ -36,6 +37,7 @@ const CONTACTS: { key: ContactKey; label: string; icon: IconName; url: (v: strin
 export default function PlaceScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const colors = useColors();
+  const t = useT();
   const page = useApi<{ data: PlaceDetail }>(slug ? `public/places/${encodeURIComponent(slug)}` : null);
   const place = page.data?.data;
 
@@ -47,15 +49,15 @@ export default function PlaceScreen() {
     ping(`public/places/${encodeURIComponent(place.slug)}/view`);
   }, [place]);
 
-  if (page.loading && !place) return <Loading label="Loading the place" />;
+  if (page.loading && !place) return <Loading label={t("Loading the place")} />;
   if (!place) {
     return (
       <Screen>
         <EmptyState
           icon={page.notFound ? "storefront-outline" : "cloud-offline-outline"}
-          title={page.notFound ? "Place not found" : "This place is taking a moment"}
-          message={page.notFound ? "It may have closed or moved." : (page.error ?? undefined)}
-          action={page.notFound ? undefined : <Button label="Try again" onPress={() => void page.refresh()} />}
+          title={page.notFound ? t("Place not found") : t("This place is taking a moment")}
+          message={page.notFound ? t("It may have closed or moved.") : (page.error ?? undefined)}
+          action={page.notFound ? undefined : <Button label={t("Try again")} onPress={() => void page.refresh()} />}
         />
       </Screen>
     );
@@ -65,10 +67,10 @@ export default function PlaceScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: place.sector?.name ?? "Place" }} />
+      <Stack.Screen options={{ title: place.sector?.name ?? t("Place") }} />
       <Screen refreshControl={<RefreshControl refreshing={page.refreshing} onRefresh={() => void page.refresh()} tintColor={colors.accent} />}>
         {place.photos.length ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photos} accessibilityLabel="Photos">
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photos} accessibilityLabel={t("Photos")}>
             {place.photos.map((p, i) => (
               <MediaImage key={p.id} media={p} size={i === 0 ? "large" : "card"} style={i === 0 ? styles.photoMain : styles.photo} />
             ))}
@@ -97,14 +99,14 @@ export default function PlaceScreen() {
         {contacts.length ? (
           <View style={styles.contacts}>
             {contacts.map((c) => (
-              <Button key={c.key} small tone={c.key === "phone" || c.key === "whatsapp" ? "accent" : "secondary"} icon={c.icon} label={c.label} onPress={() => contact(place.slug, c.url(place.contacts[c.key] as string))} />
+              <Button key={c.key} small tone={c.key === "phone" || c.key === "whatsapp" ? "accent" : "secondary"} icon={c.icon} label={t(c.label)} onPress={() => contact(place.slug, c.url(place.contacts[c.key] as string))} />
             ))}
           </View>
         ) : null}
 
         {place.details.length ? (
           <View style={styles.block}>
-            <SectionTitle>Good to know</SectionTitle>
+            <SectionTitle>{t("Good to know")}</SectionTitle>
             {place.details.map((d) => (
               <View key={d.key} style={[styles.detail, { borderBottomColor: colors.border }]}>
                 <AppText muted style={{ flex: 1 }}>
@@ -119,28 +121,28 @@ export default function PlaceScreen() {
         ) : null}
 
         <View style={styles.block}>
-          <SectionTitle>{place.locations.length > 1 ? `${place.locations.length} branches` : "Where & when"}</SectionTitle>
+          <SectionTitle>{place.locations.length > 1 ? t("{count} branches", { count: place.locations.length }) : t("Where & when")}</SectionTitle>
           {place.locations.map((location) => (
             <Branch key={location.id} location={location} name={place.name} slug={place.slug} />
           ))}
         </View>
 
         <View style={styles.block}>
-          <SectionTitle>Reviews</SectionTitle>
+          <SectionTitle>{t("Reviews")}</SectionTitle>
           {place.reviews.length ? (
             place.reviews.map((r) => <Review key={r.id} review={r} />)
           ) : (
             <Card style={{ backgroundColor: colors.surfaceMuted }}>
-              <AppText muted>No reviews yet. Been here? You can write a review on the Cendol Satay website.</AppText>
+              <AppText muted>{t("No reviews yet. Been here? You can write a review on the Cendol Satay website.")}</AppText>
             </Card>
           )}
           {place.rating_count > place.reviews.length ? (
             <AppText variant="small" muted>
-              Showing {place.reviews.length} of {place.rating_count} reviews.
+              {t("Showing {shown} of {count} reviews.", { shown: place.reviews.length, count: place.rating_count })}
             </AppText>
           ) : null}
           <AppText variant="small" faint>
-            Every review here comes with proof of a visit: a receipt checked by our team or a check-in at the place.
+            {t("Every review here comes with proof of a visit: a receipt checked by our team or a check-in at the place.")}
           </AppText>
         </View>
       </Screen>
@@ -149,6 +151,7 @@ export default function PlaceScreen() {
 }
 
 function Branch({ location, name, slug }: { location: PlaceLocation; name: string; slug: string }) {
+  const t = useT();
   const openDays = location.week.filter((d) => d.periods.length);
   return (
     <Card>
@@ -162,26 +165,26 @@ function Branch({ location, name, slug }: { location: PlaceLocation; name: strin
         </AppText>
       </View>
       <MapView
-        label={`Map showing ${name}`}
+        label={t("Map showing {name}", { name })}
         pins={[{ id: location.id, latitude: location.latitude, longitude: location.longitude, label: location.label ?? name, tone: "marigold" }]}
         center={{ latitude: location.latitude, longitude: location.longitude }}
         zoom={16}
         style={styles.branchMap}
       />
       <View style={styles.inline}>
-        <Button small tone="accent" icon="navigate-outline" label="Directions" onPress={() => contact(slug, directionsUrl(location.latitude, location.longitude))} />
+        <Button small tone="accent" icon="navigate-outline" label={t("Directions")} onPress={() => contact(slug, directionsUrl(location.latitude, location.longitude))} />
         {location.phone ? <Button small tone="secondary" icon="call-outline" label={location.phone} onPress={() => contact(slug, telUrl(location.phone as string))} /> : null}
       </View>
       <OpenNowLine open={location.open_now} label={location.hours_today} />
       {openDays.length ? (
-        <View style={styles.hours} accessibilityLabel="Opening hours">
+        <View style={styles.hours} accessibilityLabel={t("Opening hours")}>
           {location.week.map((d) => (
             <View key={d.day} style={styles.hoursRow}>
               <AppText variant="small" muted style={{ width: 96 }}>
                 {d.name}
               </AppText>
               <AppText variant="small" style={{ flex: 1 }}>
-                {d.periods.length ? d.periods.map((p) => p.label).join(", ") : "Closed"}
+                {d.periods.length ? d.periods.map((p) => p.label).join(", ") : t("Closed")}
               </AppText>
             </View>
           ))}
@@ -199,16 +202,18 @@ function Branch({ location, name, slug }: { location: PlaceLocation; name: strin
 function Review({ review }: { review: PublicReview }) {
   const colors = useColors();
   const isDark = useIsDark();
+  const t = useT();
+  const lang = useLang();
   return (
     <View style={[styles.review, { borderBottomColor: colors.border }]}>
       <View style={styles.inline}>
         <Stars value={review.rating} />
         <AppText variant="smallStrong">{review.author_name}</AppText>
         {review.is_verified_visit ? (
-          <View style={styles.inline} accessible accessibilityLabel="Verified visit">
+          <View style={styles.inline} accessible accessibilityLabel={t("Verified visit")}>
             <Ionicons name="checkmark-circle" size={14} color={isDark ? palette.pandan[300] : palette.pandan[700]} />
             <AppText variant="small" color={isDark ? palette.pandan[300] : palette.pandan[700]}>
-              Verified visit
+              {t("Verified visit")}
             </AppText>
           </View>
         ) : null}
@@ -223,11 +228,11 @@ function Review({ review }: { review: PublicReview }) {
         </ScrollView>
       ) : null}
       <AppText variant="small" faint>
-        {[review.visited_on ? `Visited ${formatDate(review.visited_on)}` : null, review.branch_label, review.helpful_count ? `${review.helpful_count} found this helpful` : null].filter(Boolean).join(" · ")}
+        {[review.visited_on ? t("Visited {date}", { date: formatDate(review.visited_on, lang) }) : null, review.branch_label, review.helpful_count ? plural(t, review.helpful_count, "{count} person found this helpful", "{count} people found this helpful") : null].filter(Boolean).join(" · ")}
       </AppText>
       {review.reply ? (
         <View style={[styles.reply, { backgroundColor: colors.surfaceMuted }]}>
-          <AppText variant="smallStrong">Reply from the owner</AppText>
+          <AppText variant="smallStrong">{t("Reply from the owner")}</AppText>
           <AppText variant="small">{review.reply.body}</AppText>
         </View>
       ) : null}

@@ -6,6 +6,7 @@ import { MapView } from "@/components/map/map-view";
 import type { MapPinData } from "@/components/map/map-types";
 import { PlaceRow, placeRoute, Stars } from "@/components/places";
 import { AppText, Button, EmptyState, FilterChip, FormMessage, IconButton } from "@/components/ui";
+import { plural, useT } from "@/i18n";
 import { ratingText } from "@/lib/format";
 import { locateMe, type Point } from "@/lib/location";
 import { radius, space, useColors } from "@/lib/theme";
@@ -20,6 +21,7 @@ const placeId = (p: PlaceCard) => p.id;
  */
 export default function MapScreen() {
   const colors = useColors();
+  const t = useT();
   const [sector, setSector] = useState<string | null>(null);
   const [me, setMe] = useState<Point | null>(null);
   const [focus, setFocus] = useState<(Point & { zoom?: number; at: number }) | null>(null);
@@ -63,7 +65,7 @@ export default function MapScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       {expanded ? null : (
         <View style={styles.mapHolder}>
-          <MapView label="Map of places in Melaka" pins={mapPins} selectedId={selectedId} onSelect={setSelectedId} userLocation={me} focus={focus} style={styles.map} />
+          <MapView label={t("Map of places in Melaka")} pins={mapPins} selectedId={selectedId} onSelect={setSelectedId} userLocation={me} focus={focus} style={styles.map} />
           {selected ? <PinCard pin={selected} onClose={() => setSelectedId(null)} /> : null}
         </View>
       )}
@@ -72,16 +74,16 @@ export default function MapScreen() {
         <Pressable
           onPress={() => setExpanded((v) => !v)}
           accessibilityRole="button"
-          accessibilityLabel={expanded ? "Show the map again" : "Make the list bigger"}
+          accessibilityLabel={expanded ? t("Show the map again") : t("Make the list bigger")}
           style={styles.handleHit}
         >
           <View style={[styles.handle, { backgroundColor: colors.border }]} />
         </Pressable>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterBar} contentContainerStyle={styles.filters}>
-          <FilterChip label={locating ? "Finding you…" : "Near me"} icon="locate" active={Boolean(me)} onPress={() => void toggleNearMe()} />
-          <FilterChip label="Alerts" icon="warning-outline" active={false} onPress={() => router.push("/alerts")} />
-          <FilterChip label="All places" active={sector === null} onPress={() => setSector(null)} />
+          <FilterChip label={locating ? t("Finding you…") : t("Near me")} icon="locate" active={Boolean(me)} onPress={() => void toggleNearMe()} />
+          <FilterChip label={t("Alerts")} icon="warning-outline" active={false} onPress={() => router.push("/alerts")} />
+          <FilterChip label={t("All places")} active={sector === null} onPress={() => setSector(null)} />
           {(sectors.data?.data ?? []).map((s) => (
             <FilterChip key={s.slug} label={s.name} active={sector === s.slug} onPress={() => setSector(sector === s.slug ? null : s.slug)} />
           ))}
@@ -97,6 +99,7 @@ export default function MapScreen() {
           keyExtractor={(p) => p.id}
           contentContainerStyle={styles.list}
           renderItem={({ item }) => <PlaceRow place={item} selected={item.id === selectedId} />}
+          extraData={`${selectedId}|${t("Near me")}`}
           onEndReachedThreshold={0.4}
           onEndReached={() => {
             places.loadMore();
@@ -104,16 +107,15 @@ export default function MapScreen() {
           ListHeaderComponent={
             places.meta ? (
               <AppText variant="small" muted>
-                {places.meta.total} {places.meta.total === 1 ? "place" : "places"}
-                {me ? ", nearest first" : ""}
+                {me ? t("{list}, nearest first", { list: plural(t, places.meta.total, "{count} place", "{count} places") }) : plural(t, places.meta.total, "{count} place", "{count} places")}
               </AppText>
             ) : undefined
           }
           ListEmptyComponent={
             places.loading ? undefined : places.error ? (
-              <EmptyState icon="cloud-offline-outline" title="Places are taking a moment" message={places.error} action={<Button small label="Try again" onPress={() => void places.refresh()} />} />
+              <EmptyState icon="cloud-offline-outline" title={t("Places are taking a moment")} message={places.error} action={<Button small label={t("Try again")} onPress={() => void places.refresh()} />} />
             ) : (
-              <EmptyState icon="storefront-outline" title="No places here yet" message="Try another sector, or all places." />
+              <EmptyState icon="storefront-outline" title={t("No places here yet")} message={t("Try another sector, or all places.")} />
             )
           }
           ListFooterComponent={places.loading || places.loadingMore ? <ActivityIndicator style={{ padding: space.lg }} color={colors.accent} /> : undefined}
@@ -126,9 +128,10 @@ export default function MapScreen() {
 /** The card for the chosen pin, floating over the bottom of the map. */
 function PinCard({ pin, onClose }: { pin: PlacePin; onClose: () => void }) {
   const colors = useColors();
+  const t = useT();
   return (
     <View style={[styles.pinCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <Pressable style={{ flex: 1, gap: 2 }} onPress={() => router.push(placeRoute(pin.slug))} accessibilityRole="link" accessibilityLabel={`Open ${pin.name}`}>
+      <Pressable style={{ flex: 1, gap: 2 }} onPress={() => router.push(placeRoute(pin.slug))} accessibilityRole="link" accessibilityLabel={t("Open {name}", { name: pin.name })}>
         <AppText variant="subheading" numberOfLines={1}>
           {pin.name}
         </AppText>
@@ -139,8 +142,8 @@ function PinCard({ pin, onClose }: { pin: PlacePin; onClose: () => void }) {
           </AppText>
         </View>
       </Pressable>
-      <Button small tone="accent" label="Open" onPress={() => router.push(placeRoute(pin.slug))} />
-      <IconButton icon="close" label="Close this card" size={34} onPress={onClose} />
+      <Button small tone="accent" label={t("See place")} onPress={() => router.push(placeRoute(pin.slug))} />
+      <IconButton icon="close" label={t("Close this card")} size={34} onPress={onClose} />
     </View>
   );
 }

@@ -1,4 +1,5 @@
 import type { CategoryColor } from "@cendol/api-client";
+import { currentLang, t } from "@/i18n";
 import { MELAKA_CENTER } from "@/lib/format";
 import { palette } from "@/lib/theme";
 
@@ -52,7 +53,7 @@ export function leafletHtml(options: { center?: MapPointData | null; zoom?: numb
     ? { bg: palette.santan[900], text: palette.coconut, border: palette.santan[700] }
     : { bg: palette.white, text: palette.gula[900], border: palette.santan[200] };
   return `<!doctype html>
-<html lang="en">
+<html lang="${currentLang()}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -72,7 +73,7 @@ export function leafletHtml(options: { center?: MapPointData | null; zoom?: numb
 </style>
 </head>
 <body>
-<div id="map" role="application" aria-label="Map"></div>
+<div id="map" role="application" aria-label="${t("Map").replace(/"/g, "&quot;")}"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 (function () {
@@ -114,7 +115,7 @@ export function leafletHtml(options: { center?: MapPointData | null; zoom?: numb
   function setPicker(value) {
     if (!value) { if (pickerMarker) { map.removeLayer(pickerMarker); pickerMarker = null; } return; }
     if (!pickerMarker) {
-      pickerMarker = L.marker([value.latitude, value.longitude], { icon: icon("satay", true, " is-picker"), draggable: true, title: "Where it happened" }).addTo(map);
+      pickerMarker = L.marker([value.latitude, value.longitude], { icon: icon("satay", true, " is-picker"), draggable: true, title: ${JSON.stringify(t("Where it happened"))} }).addTo(map);
       pickerMarker.on("dragend", function () { var p = pickerMarker.getLatLng(); send({ type: "pick", latitude: round(p.lat), longitude: round(p.lng) }); });
     } else {
       pickerMarker.setLatLng([value.latitude, value.longitude]);
@@ -131,7 +132,7 @@ export function leafletHtml(options: { center?: MapPointData | null; zoom?: numb
       pickerOn = !!message.picker;
       setPicker(message.picker ? message.picker.value : null);
       if (message.user) {
-        if (!userMarker) userMarker = L.marker([message.user.latitude, message.user.longitude], { icon: L.divIcon({ className: "", html: '<span class="map-user"></span>', iconSize: [16, 16], iconAnchor: [8, 8] }), title: "You are here", interactive: false }).addTo(map);
+        if (!userMarker) userMarker = L.marker([message.user.latitude, message.user.longitude], { icon: L.divIcon({ className: "", html: '<span class="map-user"></span>', iconSize: [16, 16], iconAnchor: [8, 8] }), title: ${JSON.stringify(t("You are here"))}, interactive: false }).addTo(map);
         else userMarker.setLatLng([message.user.latitude, message.user.longitude]);
       } else if (userMarker) { map.removeLayer(userMarker); userMarker = null; }
     } else if (message.type === "focus") {

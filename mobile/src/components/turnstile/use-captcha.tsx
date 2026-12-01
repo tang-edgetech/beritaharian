@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { AppText } from "@/components/ui";
+import { useT } from "@/i18n";
 import { useCaptchaConfig } from "@/lib/captcha";
 import { useColors } from "@/lib/theme";
 import { Turnstile } from "./turnstile";
@@ -20,6 +21,7 @@ export function useCaptcha(action: string): {
 } {
   const config = useCaptchaConfig();
   const colors = useColors();
+  const t = useT();
   const [token, setToken] = useState<string | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
   const reset = useCallback(() => {
@@ -30,10 +32,10 @@ export function useCaptcha(action: string): {
   return {
     enabled,
     widget: config ? (
-      <View style={{ gap: 6 }} accessibilityLabel="Quick check that you're a person">
+      <View style={{ gap: 6 }} accessibilityLabel={t("Quick check that you're a person")}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           <Ionicons name="shield-checkmark-outline" size={16} color={colors.text} />
-          <AppText variant="label">Quick check that you&apos;re a person</AppText>
+          <AppText variant="label">{t("Quick check that you're a person")}</AppText>
         </View>
         <Turnstile siteKey={config.site_key} action={action} onToken={setToken} resetSignal={resetSignal} />
       </View>

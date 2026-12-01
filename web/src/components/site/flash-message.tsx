@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle2, X } from "lucide-react";
+import { useT } from "@/i18n/client";
 import { useEffect, useState } from "react";
 
 /*
@@ -20,6 +21,7 @@ export function setFlash(text: string) {
 
 export function FlashMessage({ className }: { className?: string }) {
   const [text, setText] = useState<string | null>(null);
+  const t = useT();
 
   useEffect(() => {
     let value: string | null = null;
@@ -39,7 +41,7 @@ export function FlashMessage({ className }: { className?: string }) {
     <div className={`flash-message flex items-start gap-3 rounded-xl bg-pandan-50 px-4 py-3 text-pandan-900 dark:bg-pandan-950 dark:text-pandan-100 ${className ?? ""}`} role="status">
       <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden />
       <p className="flex-1 text-sm font-semibold">{text}</p>
-      <button type="button" onClick={() => setText(null)} className="inline-flex size-7 items-center justify-center rounded-full hover:bg-pandan-100 dark:hover:bg-pandan-900" aria-label="Dismiss" title="Dismiss">
+      <button type="button" onClick={() => setText(null)} className="inline-flex size-7 items-center justify-center rounded-full hover:bg-pandan-100 dark:hover:bg-pandan-900" aria-label={t("Dismiss")} title={t("Dismiss")}>
         <X className="size-4" aria-hidden />
       </button>
     </div>

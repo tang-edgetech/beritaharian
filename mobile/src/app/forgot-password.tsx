@@ -6,9 +6,11 @@ import { useCaptcha } from "@/components/turnstile/use-captcha";
 import { AppText, Button, FormMessage, TextField, TextLink } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
 import { CAPTCHA_MISSING_MESSAGE } from "@/lib/captcha";
+import { useT } from "@/i18n";
 
 /** Step 1 of a new password: ask for a code by email. */
 export default function ForgotPasswordScreen() {
+  const t = useT();
   const [login, setLogin] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -16,7 +18,7 @@ export default function ForgotPasswordScreen() {
 
   async function submit() {
     if (captcha.missing) {
-      setMessage(CAPTCHA_MISSING_MESSAGE);
+      setMessage(t(CAPTCHA_MISSING_MESSAGE));
       return;
     }
     setBusy(true);
@@ -34,18 +36,18 @@ export default function ForgotPasswordScreen() {
 
   return (
     <AuthScreen
-      title="Forgot your password?"
-      lead="Type your email or phone. If you have an account, we'll email you a code to set a new password."
+      title={t("Forgot your password?")}
+      lead={t("Type your email or phone. If you have an account, we'll email you a code to set a new password.")}
       footer={
         <AppText muted>
-          Remembered it? <TextLink label="Sign in" onPress={() => router.back()} />
+          {t("Remembered it?")} <TextLink label={t("Sign in")} onPress={() => router.back()} />
         </AppText>
       }
     >
       {message ? <FormMessage>{message}</FormMessage> : null}
-      <TextField label="Email or phone" value={login} onChangeText={setLogin} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="username" onSubmitEditing={() => void submit()} />
+      <TextField label={t("Email or phone")} value={login} onChangeText={setLogin} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="username" onSubmitEditing={() => void submit()} />
       {captcha.widget}
-      <Button label="Send me a code" busy={busy} onPress={() => void submit()} />
+      <Button label={t("Send me a code")} busy={busy} onPress={() => void submit()} />
     </AuthScreen>
   );
 }

@@ -1,4 +1,5 @@
 import type { CategoryColor, PlaceCard, Sector } from "@cendol/api-client";
+import { msg, type Translate } from "@/i18n/translate";
 
 /*
   Helpers for places that work on the server and in the browser.
@@ -12,10 +13,10 @@ export function placeHref(sector: string | null | undefined, slug: string): stri
 export type PlaceSort = "recommended" | "rating" | "distance" | "newest" | "name";
 
 export const SORTS: { value: PlaceSort; label: string }[] = [
-  { value: "recommended", label: "Recommended" },
-  { value: "rating", label: "Highest rated" },
-  { value: "newest", label: "Newest" },
-  { value: "name", label: "A to Z" },
+  { value: "recommended", label: msg("Recommended") },
+  { value: "rating", label: msg("Highest rated") },
+  { value: "newest", label: msg("Newest") },
+  { value: "name", label: msg("A to Z") },
 ];
 
 export interface PlaceFilters {
@@ -80,7 +81,12 @@ export function pageAddress(filters: PlaceFilters): string {
   return search ? `${base}?${search}` : base;
 }
 
-export const ratingText = (avg: number, count: number) => (count ? `${avg.toFixed(1)} from ${count} ${count === 1 ? "review" : "reviews"}` : "No reviews yet");
+/** "4.5 from 12 reviews", in the reader's language. */
+export function ratingText(t: Translate, avg: number, count: number): string {
+  if (!count) return t("No reviews yet");
+  const vars = { avg: avg.toFixed(1), count };
+  return count === 1 ? t("{avg} from {count} review", vars) : t("{avg} from {count} reviews", vars);
+}
 
 export function cardTone(card: Pick<PlaceCard, "sector">): CategoryColor {
   return card.sector?.color ?? "marigold";
@@ -111,23 +117,33 @@ export function webUrl(value: string): string {
 }
 
 export const REVIEW_STATUS_LABEL: Record<string, { label: string; tone: string }> = {
-  visible: { label: "Live", tone: "bg-pandan-100 text-pandan-800 dark:bg-pandan-900 dark:text-pandan-100" },
-  pending: { label: "Checking your receipt", tone: "bg-marigold-100 text-marigold-800 dark:bg-gula-800 dark:text-marigold-100" },
-  held: { label: "Waiting for a moderator", tone: "bg-marigold-100 text-marigold-800 dark:bg-gula-800 dark:text-marigold-100" },
-  returned: { label: "Sent back", tone: "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200" },
-  removed: { label: "Taken down", tone: "bg-santan-200 text-santan-800 dark:bg-santan-800 dark:text-santan-100" },
+  visible: { label: msg("Live"), tone: "bg-pandan-100 text-pandan-800 dark:bg-pandan-900 dark:text-pandan-100" },
+  pending: { label: msg("Checking your receipt"), tone: "bg-marigold-100 text-marigold-800 dark:bg-gula-800 dark:text-marigold-100" },
+  held: { label: msg("Waiting for a moderator"), tone: "bg-marigold-100 text-marigold-800 dark:bg-gula-800 dark:text-marigold-100" },
+  returned: { label: msg("Sent back"), tone: "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200" },
+  removed: { label: msg("Taken down"), tone: "bg-santan-200 text-santan-800 dark:bg-santan-800 dark:text-santan-100" },
 };
 
 export const CLAIM_STATUS_LABEL: Record<string, { label: string; tone: string }> = {
-  pending: { label: "Being checked", tone: "bg-marigold-100 text-marigold-800 dark:bg-gula-800 dark:text-marigold-100" },
-  approved: { label: "Approved", tone: "bg-pandan-100 text-pandan-800 dark:bg-pandan-900 dark:text-pandan-100" },
-  rejected: { label: "Not approved", tone: "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200" },
+  pending: { label: msg("Being checked"), tone: "bg-marigold-100 text-marigold-800 dark:bg-gula-800 dark:text-marigold-100" },
+  approved: { label: msg("Approved"), tone: "bg-pandan-100 text-pandan-800 dark:bg-pandan-900 dark:text-pandan-100" },
+  rejected: { label: msg("Not approved"), tone: "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200" },
 };
 
 export const REPORT_REASONS = [
-  { value: "fake", label: "Fake or not a real visit" },
-  { value: "offensive", label: "Rude or hateful" },
-  { value: "personal", label: "Shares personal information" },
-  { value: "unrelated", label: "Not about this place" },
-  { value: "other", label: "Something else" },
+  { value: "fake", label: msg("Fake or not a real visit") },
+  { value: "offensive", label: msg("Rude or hateful") },
+  { value: "personal", label: msg("Shares personal information") },
+  { value: "unrelated", label: msg("Not about this place") },
+  { value: "other", label: msg("Something else") },
 ] as const;
+
+/** Day names by the API's day number (0 = Sunday). Translate where shown: t(DAY_NAMES[day]). */
+export const DAY_NAMES: string[] = [msg("Sunday"), msg("Monday"), msg("Tuesday"), msg("Wednesday"), msg("Thursday"), msg("Friday"), msg("Saturday")];
+
+/** "350 m away" / "1.2 km away" in the reader's language, or null without a distance. */
+export function distanceText(t: Translate, metres: number | null | undefined): string | null {
+  if (metres === null || metres === undefined) return null;
+  const distance = metres < 1000 ? `${Math.max(10, Math.round(metres / 10) * 10)} m` : `${(metres / 1000).toFixed(metres < 10000 ? 1 : 0)} km`;
+  return t("{distance} away", { distance });
+}

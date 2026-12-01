@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { useT } from "@/i18n";
 import { useColors } from "@/lib/theme";
 import { IconButton } from "./ui";
 
@@ -8,10 +9,11 @@ import { IconButton } from "./ui";
  */
 export function BackButton() {
   const colors = useColors();
+  const t = useT();
   return (
     <IconButton
       icon="arrow-back"
-      label="Go back"
+      label={t("Go back")}
       color={colors.text}
       style={{ marginLeft: -6, marginRight: 8 }}
       onPress={() => {

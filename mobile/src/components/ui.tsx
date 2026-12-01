@@ -17,6 +17,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from "react-native";
+import { useT } from "@/i18n";
 import { fonts, palette, radius, space, useColors, useIsDark } from "@/lib/theme";
 
 /*
@@ -342,10 +343,11 @@ export function FilterChip({ label, active, onPress, icon }: { label: string; ac
   );
 }
 
-export function Loading({ label = "Loading…" }: { label?: string }) {
+export function Loading({ label }: { label?: string }) {
   const colors = useColors();
+  const t = useT();
   return (
-    <View style={chipStyles.loading} accessibilityLabel={label} accessibilityRole="progressbar">
+    <View style={chipStyles.loading} accessibilityLabel={label ?? t("Loading…")} accessibilityRole="progressbar">
       <ActivityIndicator color={colors.accent} />
     </View>
   );

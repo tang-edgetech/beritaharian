@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentType, type Ref } fr
 import { StyleSheet, View } from "react-native";
 import { WebView, type WebViewMessageEvent, type WebViewProps } from "react-native-webview";
 import { AppText } from "@/components/ui";
+import { useLang, useT } from "@/i18n";
 import { API_URL, SITE_URL } from "@/lib/config";
 import { useColors, useIsDark } from "@/lib/theme";
 import { TURNSTILE_SCRIPT, type TurnstileProps } from "./turnstile-types";
@@ -13,8 +14,8 @@ interface WebViewHandle {
 const CheckWebView = WebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebViewHandle> }>;
 
 /** A tiny page holding only the Turnstile widget. It posts the token back to the app. */
-function turnstileHtml(siteKey: string, action: string | undefined, theme: "light" | "dark", background: string): string {
-  const options = JSON.stringify({ sitekey: siteKey, action, theme, size: "flexible" });
+function turnstileHtml(siteKey: string, action: string | undefined, theme: "light" | "dark", background: string, language: string): string {
+  const options = JSON.stringify({ sitekey: siteKey, action, theme, size: "flexible", language });
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <style>html,body{margin:0;padding:0;background:${background};overflow:hidden}#box{width:100%}</style></head>
 <body><div id="box"></div>
@@ -40,10 +41,12 @@ export function Turnstile({ siteKey, action, onToken, resetSignal = 0 }: Turnsti
   const webview = useRef<WebViewHandle>(null);
   const onTokenRef = useRef(onToken);
   const [failed, setFailed] = useState(false);
+  const t = useT();
+  const lang = useLang();
   // the same object between renders, so the WebView doesn't reload the page (and lose the token)
   const source = useMemo(
-    () => ({ html: turnstileHtml(siteKey, action, isDark ? "dark" : "light", colors.surface), baseUrl: SITE_URL || API_URL }),
-    [siteKey, action, isDark, colors.surface],
+    () => ({ html: turnstileHtml(siteKey, action, isDark ? "dark" : "light", colors.surface, lang), baseUrl: SITE_URL || API_URL }),
+    [siteKey, action, isDark, colors.surface, lang],
   );
 
   useEffect(() => {
@@ -69,11 +72,11 @@ export function Turnstile({ siteKey, action, onToken, resetSignal = 0 }: Turnsti
     <View style={styles.holder} accessible={false}>
       {failed ? (
         <AppText variant="small" color={colors.danger} accessibilityRole="alert">
-          The check didn&apos;t load. Please check your connection and open this screen again.
+          {t("The check didn't load. Please check your connection and open this screen again.")}
         </AppText>
       ) : null}
       <CheckWebView
-        key={`${siteKey}-${isDark ? "dark" : "light"}`}
+        key={`${siteKey}-${isDark ? "dark" : "light"}-${lang}`}
         ref={webview}
         // Turnstile checks the page's address against the site key's allowed sites, so the page claims the website's address
         source={source}
@@ -85,7 +88,7 @@ export function Turnstile({ siteKey, action, onToken, resetSignal = 0 }: Turnsti
         setSupportMultipleWindows={false}
         applicationNameForUserAgent="CendolSatayApp/1.0"
         style={[styles.webview, { backgroundColor: colors.surface }]}
-        accessibilityLabel="Quick check that you're a person"
+        accessibilityLabel={t("Quick check that you're a person")}
       />
     </View>
   );

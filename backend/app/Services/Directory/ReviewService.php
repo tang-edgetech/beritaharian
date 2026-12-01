@@ -57,7 +57,7 @@ class ReviewService
             $radius = (int) $this->settings->get('directory', 'checkin_radius_m', 150);
             if ($distance === null || $distance > $radius) {
                 $away = $distance >= 1000 ? number_format($distance / 1000, 1).' km' : "{$distance} m";
-                throw new FriendlyException("Check-in only works at the place itself. You seem to be about {$away} away. You can add a receipt photo instead.", 'TOO_FAR');
+                throw new FriendlyException(__('Check-in only works at the place itself. You seem to be about :distance away. You can add a receipt photo instead.', ['distance' => $away]), 'TOO_FAR');
             }
             $location = $nearest;
             $proof = array_merge($proof, ['latitude' => $lat, 'longitude' => $lng, 'distance_m' => $distance, 'status' => 'confirmed', 'verified_at' => now()]);

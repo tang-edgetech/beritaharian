@@ -5,6 +5,7 @@ namespace App\Http\Resources\News;
 use App\Models\News\Article;
 use App\Models\News\ArticleSource;
 use App\Services\News\ArticleService;
+use App\Support\Translations;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -32,6 +33,8 @@ class ArticleResource extends JsonResource
             'title' => $this->getTranslation('title', 'en', false),
             'slug' => $this->slug,
             'excerpt' => $this->getTranslation('excerpt', 'en', false) ?: null,
+            // languages readers can read it in: Bahasa Melayu once its headline and story are written
+            'languages' => $this->availableLanguages(),
             'status' => $this->status,
             'is_live' => $this->isLive(),
             'truth_label' => $this->truth_label,
@@ -59,6 +62,11 @@ class ArticleResource extends JsonResource
         if ($this->full) {
             $data += [
                 'body' => $this->getTranslation('body', 'en', false) ?: null,
+                'translations' => collect(Translations::locales())->mapWithKeys(fn (string $locale) => [$locale => [
+                    'title' => $this->getTranslation('title', $locale, false) ?: null,
+                    'excerpt' => $this->getTranslation('excerpt', $locale, false) ?: null,
+                    'body' => $this->getTranslation('body', $locale, false) ?: null,
+                ]])->all(),
                 'tags' => $this->tags->pluck('name')->all(),
                 'sources' => $this->sources->map(fn ($s) => [
                     'kind' => $s->kind, 'kind_label' => ArticleSource::KINDS[$s->kind] ?? $s->kind, 'label' => $s->label, 'url' => $s->url,

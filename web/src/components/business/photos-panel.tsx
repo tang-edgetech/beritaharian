@@ -4,12 +4,14 @@ import { errorMessage, FormMessage } from "@/components/account/auth-ui";
 import { MediaImage } from "@/components/news/media-image";
 import { readerApi } from "@/lib/auth";
 import { ApiError, type BusinessFull, type MediaItem, type OwnerPlanPage } from "@cendol/api-client";
-import Link from "next/link";
+import Link from "@/components/site/link";
+import { useT } from "@/i18n/client";
 import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useEffect, useState, type DragEvent } from "react";
 
 /** Logo and gallery. Photos are reordered by dragging (or the arrow buttons), and removing one asks first. */
 export function PhotosPanel({ place, onChanged }: { place: BusinessFull; onChanged: () => void }) {
+  const t = useT();
   const [photos, setPhotos] = useState<MediaItem[]>(place.photos);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -69,7 +71,7 @@ export function PhotosPanel({ place, onChanged }: { place: BusinessFull; onChang
     setPhotos(next);
     try {
       await readerApi.put(`me/businesses/${place.id}/photos/order`, { ids: next.map((p) => p.id) });
-      setMessage({ tone: "success", text: "New order saved." });
+      setMessage({ tone: "success", text: t("New order saved.") });
     } catch (error) {
       setPhotos(before);
       setMessage({ tone: "error", text: errorMessage(error) });
@@ -99,31 +101,31 @@ export function PhotosPanel({ place, onChanged }: { place: BusinessFull; onChang
       {message ? <FormMessage tone={message.tone}>{message.text}</FormMessage> : null}
       {limitHit && plan ? (
         <p className="photo-limit-note rounded-xl bg-marigold-50 px-4 py-3 text-sm dark:bg-gula-900">
-          {photos.length} of {plan.max} photos on the {plan.name} plan.{" "}
+          {t("{count} of {max} photos on the {plan} plan.", { count: photos.length, max: plan.max, plan: plan.name })}{" "}
           <Link href={`/business/${place.id}/plan`} className="font-bold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
-            See plans with more photos
+            {t("See plans with more photos")}
           </Link>
         </p>
       ) : null}
 
       <section className="logo-section flex flex-col gap-3" aria-labelledby="logo-title">
         <h2 id="logo-title" className="font-display text-lg font-black">
-          Logo
+          {t("Logo")}
         </h2>
         <div className="flex items-center gap-4">
           {place.logo ? <MediaImage media={place.logo} sizes="96px" className="size-24 rounded-xl border border-santan-200 object-cover dark:border-santan-800" /> : <div className="size-24 rounded-xl bg-santan-100 dark:bg-santan-800" aria-hidden />}
-          <UploadButton id="logo-upload" label={place.logo ? "Change logo" : "Add logo"} busy={busy === "logo"} onFiles={(f) => upload(f, "logo")} />
+          <UploadButton id="logo-upload" label={place.logo ? t("Change logo") : t("Add logo")} busy={busy === "logo"} onFiles={(f) => upload(f, "logo")} />
         </div>
       </section>
 
       <section className="gallery-section flex flex-col gap-3" aria-labelledby="gallery-title">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="gallery-title" className="font-display text-lg font-black">
-            Photos ({plan ? `${photos.length} of ${plan.max} on the ${plan.name} plan` : photos.length})
+            {plan ? t("Photos ({count} of {max} on the {plan} plan)", { count: photos.length, max: plan.max, plan: plan.name }) : t("Photos ({count})", { count: photos.length })}
           </h2>
-          <UploadButton id="gallery-upload" label="Add photos" multiple busy={busy === "gallery"} onFiles={(f) => upload(f, "gallery")} />
+          <UploadButton id="gallery-upload" label={t("Add photos")} multiple busy={busy === "gallery"} onFiles={(f) => upload(f, "gallery")} />
         </div>
-        <p className="text-sm text-santan-600 dark:text-santan-300">The first photo is the big one on your page. Drag photos to change the order.</p>
+        <p className="text-sm text-santan-600 dark:text-santan-300">{t("The first photo is the big one on your page. Drag photos to change the order.")}</p>
         {photos.length ? (
           <ul className="gallery-grid grid grid-cols-2 gap-3 sm:grid-cols-3">
             {photos.map((photo, i) => (
@@ -138,32 +140,32 @@ export function PhotosPanel({ place, onChanged }: { place: BusinessFull; onChang
               >
                 <div className="relative">
                   <MediaImage media={photo} sizes="(min-width: 640px) 30vw, 45vw" className="aspect-[4/3] w-full rounded-lg object-cover" />
-                  {i === 0 ? <span className="absolute top-1.5 left-1.5 rounded-full bg-gula-900 px-2 py-0.5 text-xs font-bold text-coconut">Main photo</span> : null}
+                  {i === 0 ? <span className="absolute top-1.5 left-1.5 rounded-full bg-gula-900 px-2 py-0.5 text-xs font-bold text-coconut">{t("Main photo")}</span> : null}
                 </div>
                 {confirming === photo.id ? (
-                  <div className="flex flex-col gap-2 text-sm" role="alertdialog" aria-label="Remove this photo?">
-                    <span className="font-semibold">Remove this photo?</span>
+                  <div className="flex flex-col gap-2 text-sm" role="alertdialog" aria-label={t("Remove this photo?")}>
+                    <span className="font-semibold">{t("Remove this photo?")}</span>
                     <div className="flex gap-1.5">
                       <button type="button" onClick={() => remove(photo.id)} disabled={busy === photo.id} className="inline-flex h-8 items-center gap-1 rounded-full bg-red-700 px-3 text-xs font-bold text-white disabled:opacity-60">
                         {busy === photo.id ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
-                        Remove
+                        {t("Remove")}
                       </button>
                       <button type="button" onClick={() => setConfirming(null)} className="inline-flex h-8 items-center rounded-full px-3 text-xs font-semibold hover:bg-santan-100 dark:hover:bg-santan-800">
-                        Keep
+                        {t("Keep")}
                       </button>
                     </div>
                   </div>
                 ) : (
                   <div className="flex items-center gap-1">
                     <GripVertical className="size-4 cursor-grab text-santan-400" aria-hidden />
-                    <IconButton label="Move earlier" onClick={() => move(i, i - 1)} disabled={i === 0}>
+                    <IconButton label={t("Move earlier")} onClick={() => move(i, i - 1)} disabled={i === 0}>
                       <ArrowUp className="size-4" aria-hidden />
                     </IconButton>
-                    <IconButton label="Move later" onClick={() => move(i, i + 1)} disabled={i === photos.length - 1}>
+                    <IconButton label={t("Move later")} onClick={() => move(i, i + 1)} disabled={i === photos.length - 1}>
                       <ArrowDown className="size-4" aria-hidden />
                     </IconButton>
                     <span className="flex-1" />
-                    <IconButton label="Remove this photo" onClick={() => setConfirming(photo.id)}>
+                    <IconButton label={t("Remove this photo")} onClick={() => setConfirming(photo.id)}>
                       <Trash2 className="size-4" aria-hidden />
                     </IconButton>
                   </div>
@@ -172,7 +174,7 @@ export function PhotosPanel({ place, onChanged }: { place: BusinessFull; onChang
             ))}
           </ul>
         ) : (
-          <p className="rounded-card bg-santan-100 p-5 text-santan-600 dark:bg-santan-900 dark:text-santan-300">No photos yet. Places with photos get far more visits.</p>
+          <p className="rounded-card bg-santan-100 p-5 text-santan-600 dark:bg-santan-900 dark:text-santan-300">{t("No photos yet. Places with photos get far more visits.")}</p>
         )}
       </section>
     </div>

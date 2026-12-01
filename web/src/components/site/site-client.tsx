@@ -3,8 +3,10 @@
 import { useReader } from "@/lib/auth";
 import { formatMalayDay } from "@/lib/format";
 import { Map as MapIcon, Newspaper, Plus, Store, UserRound, type LucideIcon } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/site/link";
+import { usePathname } from "@/i18n/navigation";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/translate";
 import { useSyncExternalStore } from "react";
 
 const noop = () => () => {};
@@ -21,6 +23,7 @@ export function TodayDate() {
 
 export function AccountLink() {
   const reader = useReader();
+  const t = useT();
   return reader ? (
     <Link
       href="/account"
@@ -33,7 +36,7 @@ export function AccountLink() {
     </Link>
   ) : (
     <Link href="/login" className="sign-in-link inline-flex h-10 shrink-0 items-center rounded-full bg-gula-900 px-4 text-sm font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900">
-      Sign in
+      {t("Sign in")}
     </Link>
   );
 }
@@ -46,18 +49,19 @@ interface Tab {
 }
 
 const TABS: Tab[] = [
-  { href: "/", label: "Today", icon: Newspaper, match: (p) => p === "/" || p.startsWith("/news") || p.startsWith("/areas") || p.startsWith("/topics") || p.startsWith("/search") },
-  { href: "/places", label: "Places", icon: Store, match: (p) => p.startsWith("/places") },
-  { href: "/report", label: "Report", icon: Plus, match: (p) => p.startsWith("/report") },
-  { href: "/map", label: "Map", icon: MapIcon, match: (p) => p.startsWith("/map") || p.startsWith("/alerts") },
-  { href: "/account", label: "Me", icon: UserRound, match: (p) => ["/account", "/business", "/login", "/register", "/verify"].some((x) => p.startsWith(x)) },
+  { href: "/", label: msg("Today"), icon: Newspaper, match: (p) => p === "/" || p.startsWith("/news") || p.startsWith("/areas") || p.startsWith("/topics") || p.startsWith("/search") },
+  { href: "/places", label: msg("Places"), icon: Store, match: (p) => p.startsWith("/places") },
+  { href: "/report", label: msg("Report"), icon: Plus, match: (p) => p.startsWith("/report") },
+  { href: "/map", label: msg("Map"), icon: MapIcon, match: (p) => p.startsWith("/map") || p.startsWith("/alerts") },
+  { href: "/account", label: msg("Me"), icon: UserRound, match: (p) => ["/account", "/business", "/login", "/register", "/verify"].some((x) => p.startsWith(x)) },
 ];
 
 /** Phone navigation: the same five tabs the mobile app will have. */
 export function BottomTabBar() {
   const pathname = usePathname();
+  const t = useT();
   return (
-    <nav className="bottom-tab-bar fixed inset-x-0 bottom-0 z-40 border-t border-santan-200 bg-santan-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-santan-800 dark:bg-santan-950/95" aria-label="App sections">
+    <nav className="bottom-tab-bar fixed inset-x-0 bottom-0 z-40 border-t border-santan-200 bg-santan-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-santan-800 dark:bg-santan-950/95" aria-label={t("App sections")}>
       <ul className="grid h-16 grid-cols-5">
         {TABS.map((tab) => {
           const active = tab.match(pathname);
@@ -79,7 +83,7 @@ export function BottomTabBar() {
                 ) : (
                   <tab.icon className="size-5" aria-hidden />
                 )}
-                {tab.label}
+                {t(tab.label)}
               </Link>
             </li>
           );

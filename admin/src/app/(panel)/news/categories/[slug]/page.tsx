@@ -4,7 +4,7 @@ import { CategoryForm } from "@/components/news/category-form";
 import { PageHeader } from "@/components/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
-import type { NewsCategory } from "@cendol/api-client";
+import type { AdminNewsCategory } from "@cendol/api-client";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
 
@@ -13,7 +13,7 @@ export default function EditCategoryPage() {
   const router = useRouter();
   const query = useQuery({
     queryKey: ["news-category", slug],
-    queryFn: () => api.get<{ data: NewsCategory }>(`admin/news/categories/${slug}`).then((r) => r.data),
+    queryFn: () => api.get<{ data: AdminNewsCategory }>(`admin/news/categories/${slug}`).then((r) => r.data),
   });
 
   return (

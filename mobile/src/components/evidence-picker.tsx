@@ -5,6 +5,7 @@ import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import type { LocalFile } from "@/lib/api";
+import { t as translateNow, useT } from "@/i18n";
 import { fileSize } from "@/lib/format";
 import { radius, space, useColors } from "@/lib/theme";
 import { AppText, Button, IconButton } from "./ui";
@@ -59,13 +60,14 @@ function toLocalFile(input: { uri: string; name?: string | null; mimeType?: stri
 
 /** Checks files against the limits; returns the ones to keep and a plain message about any left out. */
 export function checkEvidence(current: LocalFile[], picked: LocalFile[], maxFiles: number, maxFileMb: number): { files: LocalFile[]; problem: string | null } {
+  const t = translateNow;
   const kept = [...current];
   const problems: string[] = [];
   for (const file of picked) {
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
-    if (!EVIDENCE_EXTENSIONS.includes(ext)) problems.push(`“${file.name}” isn't a photo, video, voice recording or PDF, so we left it out.`);
-    else if (file.size && file.size > maxFileMb * 1024 * 1024) problems.push(`“${file.name}” is ${fileSize(file.size)}. Each file can be up to ${maxFileMb} MB.`);
-    else if (kept.length >= maxFiles) problems.push(`You can add up to ${maxFiles} files, so “${file.name}” was left out.`);
+    if (!EVIDENCE_EXTENSIONS.includes(ext)) problems.push(t("“{name}” isn't a photo, video, voice recording or PDF, so we left it out.", { name: file.name }));
+    else if (file.size && file.size > maxFileMb * 1024 * 1024) problems.push(t("“{name}” is {size}. Each file can be up to {max} MB.", { name: file.name, size: fileSize(file.size), max: maxFileMb }));
+    else if (kept.length >= maxFiles) problems.push(t("You can add up to {max} files, so “{name}” was left out.", { max: maxFiles, name: file.name }));
     else if (!kept.some((k) => k.uri === file.uri)) kept.push(file);
   }
   return { files: kept, problem: problems.length ? problems.join(" ") : null };
@@ -75,6 +77,7 @@ const KIND_ICON = { image: "image-outline", video: "videocam-outline", audio: "m
 
 export function EvidencePicker({ label, files, onChange, maxFiles, maxFileMb, error }: { label: string; files: LocalFile[]; onChange: (files: LocalFile[]) => void; maxFiles: number; maxFileMb: number; error?: string }) {
   const colors = useColors();
+  const t = useT();
   const [problem, setProblem] = useState<string | null>(null);
   const full = files.length >= maxFiles;
 
@@ -91,7 +94,7 @@ export function EvidencePicker({ label, files, onChange, maxFiles, maxFileMb, er
     if (Platform.OS !== "web") {
       const permission = await ImagePicker.requestCameraPermissionsAsync();
       if (!permission.granted) {
-        setProblem("The camera is turned off for Cendol Satay. You can allow it in your phone's settings, or choose from your gallery.");
+        setProblem(t("The camera is turned off for Cendol Satay. You can allow it in your phone's settings, or choose from your gallery."));
         return;
       }
     }
@@ -114,13 +117,14 @@ export function EvidencePicker({ label, files, onChange, maxFiles, maxFileMb, er
       <AppText variant="label">{label}</AppText>
       {full ? null : (
         <View style={styles.buttons}>
-          <Button small tone="secondary" icon="camera-outline" label="Camera" onPress={() => void takePhoto()} accessibilityHint="Take a photo or video" />
-          <Button small tone="secondary" icon="images-outline" label="Gallery" onPress={() => void fromGallery()} accessibilityHint="Choose photos or videos" />
-          <Button small tone="secondary" icon="document-attach-outline" label="PDF or voice note" onPress={() => void fromFiles()} />
+          <Button small tone="secondary" icon="camera-outline" label={t("Camera")} onPress={() => void takePhoto()} accessibilityHint={t("Take a photo or video")} />
+          <Button small tone="secondary" icon="images-outline" label={t("Gallery")} onPress={() => void fromGallery()} accessibilityHint={t("Choose photos or videos")} />
+          <Button small tone="secondary" icon="document-attach-outline" label={t("PDF or voice note")} onPress={() => void fromFiles()} />
         </View>
       )}
       <AppText variant="small" faint>
-        Photos, videos, voice recordings or PDF. Up to {maxFiles} files, {maxFileMb} MB each.{files.length ? ` ${files.length} of ${maxFiles} added.` : ""}
+        {t("Photos, videos, voice recordings or PDF. Up to {max} files, {size} MB each.", { max: maxFiles, size: maxFileMb })}
+        {files.length ? ` ${t("{count} of {max} added.", { count: files.length, max: maxFiles })}` : ""}
       </AppText>
       {files.length ? (
         <View style={styles.grid}>
@@ -143,7 +147,7 @@ export function EvidencePicker({ label, files, onChange, maxFiles, maxFileMb, er
               </View>
               <IconButton
                 icon="close"
-                label={`Remove ${file.name}`}
+                label={t("Remove {name}", { name: file.name })}
                 size={30}
                 color="#fffaf0"
                 background="rgba(51,25,11,0.8)"

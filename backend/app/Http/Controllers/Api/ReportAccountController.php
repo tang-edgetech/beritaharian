@@ -57,21 +57,21 @@ class ReportAccountController extends Controller
             'files' => ['sometimes', 'array', 'max:'.$this->evidence->maxFiles()],
             'files.*' => $this->evidence->fileRules(),
         ], [
-            'latitude.between' => 'Please drop the pin inside Melaka.',
-            'longitude.between' => 'Please drop the pin inside Melaka.',
-            'occurred_at.before_or_equal' => 'The time can’t be in the future.',
-            'occurred_at.after_or_equal' => 'We can only take reports of things from the last 30 days.',
-            'description.min' => 'Please describe what happened in a little more detail (at least 20 characters).',
-            'consent.accepted' => 'Please confirm you have read how we use your report.',
-            'files.max' => "You can add up to {$this->evidence->maxFiles()} files.",
-            'files.*.max' => 'One of the files is too big.',
-            'files.*.extensions' => 'Please use photos, videos, voice recordings or PDF files.',
+            'latitude.between' => __('Please drop the pin inside Melaka.'),
+            'longitude.between' => __('Please drop the pin inside Melaka.'),
+            'occurred_at.before_or_equal' => __('The time can’t be in the future.'),
+            'occurred_at.after_or_equal' => __('We can only take reports of things from the last 30 days.'),
+            'description.min' => __('Please describe what happened in a little more detail (at least 20 characters).'),
+            'consent.accepted' => __('Please confirm you have read how we use your report.'),
+            'files.max' => __('You can add up to :max files.', ['max' => $this->evidence->maxFiles()]),
+            'files.*.max' => __('One of the files is too big.'),
+            'files.*.extensions' => __('Please use photos, videos, voice recordings or PDF files.'),
         ]);
 
         $incident = $this->incidents->submit($request->user(), $data, $request->file('files', []), $request);
 
         return response()->json([
-            'message' => "Thank you. Your report {$incident->reference_no} is with our team. We’ll let you know what happens.",
+            'message' => __('Thank you. Your report :ref is with our team. We’ll let you know what happens.', ['ref' => $incident->reference_no]),
             'data' => IncidentPresent::mineDetail($incident->fresh()->load(['type', 'area', 'evidences', 'updates', 'duplicateOf'])),
         ], 201);
     }
@@ -84,11 +84,11 @@ class ReportAccountController extends Controller
             'message' => ['nullable', 'string', 'max:3000'],
             'files' => ['sometimes', 'array', 'max:'.$this->evidence->maxFiles()],
             'files.*' => $this->evidence->fileRules(),
-        ], ['files.*.max' => 'One of the files is too big.', 'files.*.extensions' => 'Please use photos, videos, voice recordings or PDF files.']);
+        ], ['files.*.max' => __('One of the files is too big.'), 'files.*.extensions' => __('Please use photos, videos, voice recordings or PDF files.')]);
 
         $this->incidents->reporterUpdate($incident, $request->user(), $data['message'] ?? null, $request->file('files', []), $request);
 
-        return response()->json(['message' => 'Sent. Our team will see it.', 'data' => IncidentPresent::mineDetail($this->find($request, $ref))]);
+        return response()->json(['message' => __('Sent. Our team will see it.'), 'data' => IncidentPresent::mineDetail($this->find($request, $ref))]);
     }
 
     /** POST /me/reports/{ref}/withdraw */
@@ -96,7 +96,7 @@ class ReportAccountController extends Controller
     {
         $this->incidents->withdraw($this->find($request, $ref), $request->user());
 
-        return response()->json(['message' => 'Report withdrawn. The files you sent have been deleted.', 'data' => IncidentPresent::mineDetail($this->find($request, $ref))]);
+        return response()->json(['message' => __('Report withdrawn. The files you sent have been deleted.'), 'data' => IncidentPresent::mineDetail($this->find($request, $ref))]);
     }
 
     private function find(Request $request, string $ref): Incident

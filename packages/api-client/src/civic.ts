@@ -1,6 +1,6 @@
 /* Civic reports: incidents readers send, the verifier queue, public alerts and police evidence packs. */
 
-import type { CategoryColor, MediaItem } from "./types";
+import type { AdminTranslations, CategoryColor, MediaItem, TranslationsInput } from "./types";
 
 export type IncidentStatus = "new" | "needs_info" | "investigating" | "verified" | "unconfirmed" | "rejected" | "closed" | "withdrawn";
 export type IncidentSeverity = "low" | "medium" | "high" | "critical";
@@ -27,6 +27,7 @@ export interface AdminIncidentType extends IncidentType {
   is_active: boolean;
   position: number;
   incidents_count: number | null;
+  translations: AdminTranslations<"name" | "description">;
 }
 
 export interface AreaRef {
@@ -253,6 +254,8 @@ export interface AdminIncidentDetail extends Omit<AdminIncident, "reporter"> {
     published_at: string | null;
     resolved_at: string | null;
     photos: MediaItem[];
+    /** Bahasa Melayu title and summary; readers with "ms" get them once both are written */
+    translations: AdminTranslations<"public_title" | "public_summary">;
   };
   evidence: IncidentEvidence[];
   timeline: IncidentTimelineItem[];
@@ -288,6 +291,8 @@ export interface IncidentActionInput {
   public_summary?: string;
   public_address?: string;
   duplicate_of?: string;
+  /** Bahasa Melayu alert text, with publish_alert */
+  translations?: TranslationsInput<"public_title" | "public_summary">;
 }
 
 /** PUT /admin/incidents/{ref}/alert */
@@ -297,6 +302,7 @@ export interface AlertInput {
   public_address?: string | null;
   severity?: IncidentSeverity;
   published?: boolean;
+  translations?: TranslationsInput<"public_title" | "public_summary">;
 }
 
 /** POST /admin/incidents/{ref}/handovers */
@@ -318,4 +324,5 @@ export interface IncidentTypeInput {
   color: CategoryColor;
   default_severity: IncidentSeverity;
   is_active?: boolean;
+  translations?: TranslationsInput<"name" | "description">;
 }

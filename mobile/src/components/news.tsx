@@ -2,6 +2,7 @@ import type { PublicArticle, TruthLabel } from "@cendol/api-client";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { msg, useLang, useT } from "@/i18n";
 import { timeAgo } from "@/lib/format";
 import { fonts, palette, radius, space, toneFor, useColors, useIsDark } from "@/lib/theme";
 import { MediaImage } from "./media";
@@ -12,28 +13,29 @@ import { AppText, type IconName } from "./ui";
 export const articleRoute = (slug: string) => `/news/${encodeURIComponent(slug)}`;
 
 const TRUTH: Record<TruthLabel, { text: string; hint: string; icon: IconName; light: string; dark: string }> = {
-  verified: { text: "Verified", hint: "Our verifiers checked the facts and sources before publishing.", icon: "checkmark-circle", light: palette.pandan[700], dark: palette.pandan[300] },
-  developing: { text: "Developing", hint: "Published quickly because it is urgent. Facts are still being checked and may change.", icon: "alert-circle", light: palette.satay[700], dark: palette.satay[400] },
-  corrected: { text: "Corrected", hint: "This story was corrected after it was published.", icon: "create-outline", light: palette.gula[700], dark: palette.gula[300] },
+  verified: { text: msg("Verified"), hint: msg("Our verifiers checked the facts and sources before publishing."), icon: "checkmark-circle", light: palette.pandan[700], dark: palette.pandan[300] },
+  developing: { text: msg("Developing"), hint: msg("Published quickly because it is urgent. Facts are still being checked and may change."), icon: "alert-circle", light: palette.satay[700], dark: palette.satay[400] },
+  corrected: { text: msg("Corrected"), hint: msg("This story was corrected after it was published."), icon: "create-outline", light: palette.gula[700], dark: palette.gula[300] },
 };
 
 /** How far to trust a story, plus "Breaking". The meaning is read out to screen readers (no tooltips on phones). */
 export function TruthBadge({ label, breaking }: { label: TruthLabel | null; breaking?: boolean }) {
   const isDark = useIsDark();
+  const t = useT();
   const item = label ? TRUTH[label] : null;
   if (!item && !breaking) return null;
   return (
     <View style={styles.badges}>
       {breaking ? (
-        <View style={styles.badge} accessible accessibilityLabel="Breaking news">
+        <View style={styles.badge} accessible accessibilityLabel={t("Breaking news")}>
           <Ionicons name="flash" size={13} color={isDark ? palette.red[400] : palette.red[700]} />
-          <Text style={[styles.badgeText, { color: isDark ? palette.red[400] : palette.red[700] }]}>Breaking</Text>
+          <Text style={[styles.badgeText, { color: isDark ? palette.red[400] : palette.red[700] }]}>{t("Breaking")}</Text>
         </View>
       ) : null}
       {item ? (
-        <View style={styles.badge} accessible accessibilityLabel={`${item.text}. ${item.hint}`}>
+        <View style={styles.badge} accessible accessibilityLabel={`${t(item.text)}. ${t(item.hint)}`}>
           <Ionicons name={item.icon} size={13} color={isDark ? item.dark : item.light} />
-          <Text style={[styles.badgeText, { color: isDark ? item.dark : item.light }]}>{item.text}</Text>
+          <Text style={[styles.badgeText, { color: isDark ? item.dark : item.light }]}>{t(item.text)}</Text>
         </View>
       ) : null}
     </View>
@@ -56,6 +58,7 @@ export function CategoryLabel({ article }: { article: Pick<PublicArticle, "categ
 
 /** The big story at the top of the feed. */
 export function LeadStory({ article }: { article: PublicArticle }) {
+  const t = useT();
   return (
     <Pressable onPress={() => router.push(articleRoute(article.slug))} accessibilityRole="link" accessibilityLabel={article.title} style={({ pressed }) => [styles.lead, pressed && styles.pressed]}>
       <MediaImage media={article.cover} size="large" style={styles.leadImage} />
@@ -64,7 +67,7 @@ export function LeadStory({ article }: { article: PublicArticle }) {
       <AppText variant="title">{article.title}</AppText>
       {article.excerpt ? <AppText muted>{article.excerpt}</AppText> : null}
       <AppText variant="small" faint>
-        {timeAgo(article.published_at)} · {article.reading_minutes} min read
+        {timeAgo(article.published_at)} · {t("{count} min read", { count: article.reading_minutes })}
       </AppText>
     </Pressable>
   );
@@ -73,6 +76,7 @@ export function LeadStory({ article }: { article: PublicArticle }) {
 /** A story in a list: words on the left, picture on the right. */
 export function StoryRow({ article, rank }: { article: PublicArticle; rank?: number }) {
   const colors = useColors();
+  useLang(); // re-render the "time ago" line when the language changes
   return (
     <Pressable
       onPress={() => router.push(articleRoute(article.slug))}

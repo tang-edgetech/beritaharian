@@ -1,7 +1,9 @@
 "use client";
 
 import { createApiClient, type AuthResult, type User } from "@cendol/api-client";
-import { useRouter } from "next/navigation";
+import { toLang } from "@/i18n/config";
+import { msg, translate } from "@/i18n/translate";
+import { useRouter } from "@/i18n/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 
 /*
@@ -75,12 +77,23 @@ export const session = {
 
 const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
+/** The page's language, from <html lang> (set by app/[lang]/layout.tsx). Usable outside components. */
+export const pageLang = () => toLang(typeof document === "undefined" ? null : document.documentElement.lang);
+
 /** Calls the API as the reader (or with the half-finished sign-in token while a code is pending). */
 export const readerApi = createApiClient({
   baseUrl,
   getToken: () => session.pending()?.token ?? session.token(),
   onUnauthenticated: () => session.clear(),
+  getLocale: pageLang,
+  translate: (english) => translate(pageLang(), english),
 });
+
+/** The API client's own messages (packages/api-client), listed so the checker keeps their Bahasa Melayu. */
+export const API_CLIENT_MESSAGES = [
+  msg("We can't reach the server. Please check your connection and try again."),
+  msg("Something went wrong on our side. Please try again in a moment."),
+];
 
 const userSnapshot = () => read("local", USER_KEY);
 
@@ -129,4 +142,15 @@ export function nextStepAfter(result: AuthResult): string {
   }
   session.setPending({ status: result.status, token: result.token, destination: result.status === "verification_required" ? result.destination : null });
   return result.status === "verification_required" ? "/verify" : "/two-factor";
+}
+
+/**
+ * After signing up (or confirming the email) on a Bahasa Melayu page, save Bahasa Melayu as the account's language,
+ * so emails and the app speak it too. Call it right after nextStepAfter(); does nothing on English pages.
+ */
+export function saveSignUpLanguage(result: AuthResult) {
+  if (result.status !== "authenticated" || pageLang() !== "ms" || result.user.profile?.preferred_locale === "ms") return;
+  readerApi.put("account/language", { locale: "ms" }).catch(() => {
+    /* not worth stopping the reader for: they can still read the site in Bahasa Melayu */
+  });
 }

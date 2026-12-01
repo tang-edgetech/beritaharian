@@ -1,3 +1,4 @@
+import { getServerT } from "@/i18n/server";
 import { getSponsored, type SponsoredSlot } from "@/lib/sponsored";
 import { ShoutoutStrip, SponsoredCards } from "./sponsored-cards";
 
@@ -9,7 +10,7 @@ export async function SponsoredSlotBlock({
   slot,
   sector,
   area,
-  label = "Sponsored places",
+  label,
   className,
 }: {
   slot: SponsoredSlot;
@@ -19,6 +20,7 @@ export async function SponsoredSlotBlock({
   className?: string;
 }) {
   const items = await getSponsored(slot, { sector, area });
+  const t = await getServerT();
   if (slot === "shoutout_strip") return <ShoutoutStrip items={items} className={className} />;
-  return <SponsoredCards items={items.slice(0, 2)} label={label} className={className} />;
+  return <SponsoredCards items={items.slice(0, 2)} label={label ?? t("Sponsored places")} className={className} />;
 }

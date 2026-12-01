@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Directory\Present;
 use App\Models\Directory\Sector;
 use App\Services\Directory\DetailSchema;
+use App\Support\Translations;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,12 +18,12 @@ class SectorController extends Controller
 {
     public function index(): JsonResponse
     {
-        return response()->json(['data' => Sector::ordered()->withCount('businesses')->get()->map(fn (Sector $s) => Present::sector($s))]);
+        return response()->json(['data' => Sector::ordered()->withCount('businesses')->get()->map(fn (Sector $s) => $this->present($s))]);
     }
 
     public function show(Sector $sector): JsonResponse
     {
-        return response()->json(['data' => Present::sector($sector->loadCount('businesses'))]);
+        return response()->json(['data' => $this->present($sector->loadCount('businesses'))]);
     }
 
     public function store(Request $request): JsonResponse
@@ -31,14 +32,14 @@ class SectorController extends Controller
         $sector = new Sector(['position' => (int) Sector::max('position') + 1]);
         $this->fill($sector, $data)->save();
 
-        return response()->json(['message' => "Sector “{$data['name']}” added.", 'data' => Present::sector($sector->loadCount('businesses'))], 201);
+        return response()->json(['message' => "Sector “{$data['name']}” added.", 'data' => $this->present($sector->loadCount('businesses'))], 201);
     }
 
     public function update(Request $request, Sector $sector): JsonResponse
     {
         $this->fill($sector, $this->validated($request, $sector))->save();
 
-        return response()->json(['message' => 'Sector saved.', 'data' => Present::sector($sector->loadCount('businesses'))]);
+        return response()->json(['message' => 'Sector saved.', 'data' => $this->present($sector->loadCount('businesses'))]);
     }
 
     public function destroy(Sector $sector): JsonResponse
@@ -63,10 +64,17 @@ class SectorController extends Controller
         return response()->json(['message' => 'New order saved.']);
     }
 
+    /** The public shape plus the Bahasa Melayu name and description, for the edit form. */
+    private function present(Sector $sector): array
+    {
+        return Present::sector($sector) + ['translations' => Translations::present($sector, ['name', 'description'])];
+    }
+
     private function fill(Sector $sector, array $data): Sector
     {
         $sector->setTranslation('name', 'en', $data['name']);
         $sector->setTranslation('description', 'en', $data['description'] ?? '');
+        Translations::apply($sector, $data, ['name', 'description']);
         $sector->slug = $data['slug'];
         $sector->icon = $data['icon'] ?? 'store';
         $sector->color = $data['color'];
@@ -88,6 +96,7 @@ class SectorController extends Controller
             'color' => ['required', Rule::in(Sector::COLORS)],
             'is_active' => ['boolean'],
             'fields' => ['nullable', 'array', 'max:30'],
+            ...Translations::rules(['name' => 60, 'description' => 300]),
         ], [
             'name.required' => 'Please give the sector a name.',
             'slug.unique' => 'Another sector already uses this web address.',

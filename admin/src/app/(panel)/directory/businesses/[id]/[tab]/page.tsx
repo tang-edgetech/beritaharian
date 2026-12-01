@@ -16,7 +16,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { ratingText } from "@/lib/directory";
 import { notify } from "@/lib/notify";
-import type { BusinessFull, MessageResponse } from "@cendol/api-client";
+import type { AdminBusinessFull, BusinessFull, MessageResponse } from "@cendol/api-client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { UserMinus } from "lucide-react";
 import Link from "next/link";
@@ -95,7 +95,7 @@ export default function PlaceDetailPage() {
   const { can } = useAuth();
   const query = useQuery({
     queryKey: ["directory-business", id],
-    queryFn: () => api.get<{ data: BusinessFull }>(`admin/directory/businesses/${id}`).then((r) => r.data),
+    queryFn: () => api.get<{ data: AdminBusinessFull }>(`admin/directory/businesses/${id}`).then((r) => r.data),
   });
   const reviewQuery = useMemo(() => ({ "filter[place]": id }), [id]);
 

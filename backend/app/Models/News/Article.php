@@ -135,6 +135,27 @@ class Article extends Model
         return in_array($this->status, [self::PUBLISHED, self::SCHEDULED], true) && $this->published_at?->lte(now());
     }
 
+    /** Languages this story can be read in: English always, others once their title and body are written. */
+    public function availableLanguages(): array
+    {
+        $languages = ['en'];
+        foreach (array_diff(config('app.locales'), ['en']) as $locale) {
+            if (filled($this->getTranslation('title', $locale, false)) && filled($this->getTranslation('body', $locale, false))) {
+                $languages[] = $locale;
+            }
+        }
+
+        return $languages;
+    }
+
+    /** The language a reader gets: theirs when the story has been translated, otherwise English. */
+    public function contentLanguage(?string $wanted = null): string
+    {
+        $wanted ??= app()->getLocale();
+
+        return in_array($wanted, $this->availableLanguages(), true) ? $wanted : 'en';
+    }
+
     /** Is the author allowed to keep changing it without an editor? */
     public function isEditableByAuthor(): bool
     {

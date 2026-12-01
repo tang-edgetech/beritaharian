@@ -59,7 +59,14 @@ function show(value: unknown, key = ""): string {
   if (value === null || value === undefined || value === "") return "empty";
   if (Array.isArray(value)) return value.length ? value.join(", ") : "none";
   if (typeof value === "boolean") return value ? "on" : "off";
-  if (typeof value === "object") return JSON.stringify(value);
+  if (typeof value === "object") {
+    // translated text, e.g. { en: "Flood", ms: "Banjir" }
+    const entries = Object.entries(value as Record<string, unknown>);
+    if (entries.length && entries.every(([k, v]) => (k === "en" || k === "ms") && (typeof v === "string" || v === null))) {
+      return entries.map(([k, v]) => `${k === "ms" ? "BM" : "EN"}: ${v || "empty"}`).join(" · ");
+    }
+    return JSON.stringify(value);
+  }
   return String(value);
 }
 

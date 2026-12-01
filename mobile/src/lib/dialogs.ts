@@ -1,4 +1,5 @@
 import { Alert, Platform } from "react-native";
+import { t } from "@/i18n";
 
 /*
   Confirm and notice dialogs. React Native's Alert does nothing in a web browser,
@@ -14,7 +15,7 @@ export function confirmAction(options: { title: string; message: string; confirm
       options.title,
       options.message,
       [
-        { text: options.cancelLabel ?? "Cancel", style: "cancel", onPress: () => resolve(false) },
+        { text: options.cancelLabel ?? t("Cancel"), style: "cancel", onPress: () => resolve(false) },
         { text: options.confirmLabel, style: options.destructive ? "destructive" : "default", onPress: () => resolve(true) },
       ],
       { cancelable: true, onDismiss: () => resolve(false) },

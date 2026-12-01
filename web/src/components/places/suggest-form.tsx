@@ -5,7 +5,8 @@ import { readerApi, useRequireReader } from "@/lib/auth";
 import type { AreaGroup, Sector } from "@cendol/api-client";
 import { MapView, type MapPoint } from "@cendol/map";
 import { Loader2, LocateFixed } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useT } from "@/i18n/client";
+import { useRouter } from "@/i18n/navigation";
 import { useState, type FormEvent } from "react";
 import { setFlash } from "../site/flash-message";
 import { CAPTCHA_MISSING_MESSAGE, useCaptcha } from "../site/turnstile";
@@ -13,6 +14,7 @@ import { CheckField, FormPage, SelectField, TextAreaField } from "./form-bits";
 
 export function SuggestForm({ sectors, areas }: { sectors: Sector[]; areas: AreaGroup[] }) {
   const router = useRouter();
+  const t = useT();
   const ready = useRequireReader("/places/add");
   const [sector, setSector] = useState("");
   const [name, setName] = useState("");
@@ -43,7 +45,7 @@ export function SuggestForm({ sectors, areas }: { sectors: Sector[]; areas: Area
       },
       () => {
         setLocating(false);
-        setErrors((e) => ({ ...e, latitude: "We couldn't get your location. Tap the map where the place is instead." }));
+        setErrors((e) => ({ ...e, latitude: t("We couldn't get your location. Tap the map where the place is instead.") }));
       },
       { enableHighAccuracy: true, timeout: 15000 },
     );
@@ -52,14 +54,14 @@ export function SuggestForm({ sectors, areas }: { sectors: Sector[]; areas: Area
   async function submit(event: FormEvent) {
     event.preventDefault();
     const local: Record<string, string> = {};
-    if (!sector) local.sector = "Please choose what kind of place it is.";
-    if (!name.trim()) local.name = "Please give the place's name.";
-    if (!address.trim()) local.address = "Please give the address.";
-    if (!point) local.latitude = "Please tap the map where the place is.";
+    if (!sector) local.sector = t("Please choose what kind of place it is.");
+    if (!name.trim()) local.name = t("Please give the place's name.");
+    if (!address.trim()) local.address = t("Please give the address.");
+    if (!point) local.latitude = t("Please tap the map where the place is.");
     setErrors(local);
     if (Object.keys(local).length || !point) return;
     if (captcha.missing) {
-      setMessage(CAPTCHA_MISSING_MESSAGE);
+      setMessage(t(CAPTCHA_MISSING_MESSAGE));
       return;
     }
     setBusy(true);
@@ -92,22 +94,22 @@ export function SuggestForm({ sectors, areas }: { sectors: Sector[]; areas: Area
   if (!ready) return <div className="site-container h-96 animate-pulse py-6" aria-busy />;
 
   return (
-    <FormPage back="/places" backLabel="All places" title="Add a place to the map" lead="Know a good stall, shop or service that isn't listed? Tell us. A moderator checks every new place before it shows.">
+    <FormPage back="/places" backLabel={t("All places")} title={t("Add a place to the map")} lead={t("Know a good stall, shop or service that isn't listed? Tell us. A moderator checks every new place before it shows.")}>
       <form className="suggest-form flex flex-col gap-5" onSubmit={submit} noValidate>
         {message ? <FormMessage>{message}</FormMessage> : null}
-        <SelectField id="suggest-sector" label="What kind of place?" value={sector} onChange={(e) => setSector(e.target.value)} error={errors.sector}>
-          <option value="">Choose…</option>
+        <SelectField id="suggest-sector" label={t("What kind of place?")} value={sector} onChange={(e) => setSector(e.target.value)} error={errors.sector}>
+          <option value="">{t("Choose…")}</option>
           {sectors.map((s) => (
             <option key={s.slug} value={s.slug}>
               {s.name}
             </option>
           ))}
         </SelectField>
-        <Field id="suggest-name" label="Name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} error={errors.name} />
-        <TextAreaField id="suggest-description" label="What's it like? (optional)" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} rows={3} />
-        <Field id="suggest-address" label="Address" value={address} onChange={(e) => setAddress(e.target.value)} maxLength={300} autoComplete="street-address" error={errors.address} />
-        <SelectField id="suggest-area" label="Area (optional)" value={area} onChange={(e) => setArea(e.target.value)}>
-          <option value="">Not sure</option>
+        <Field id="suggest-name" label={t("Name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} error={errors.name} />
+        <TextAreaField id="suggest-description" label={t("What's it like? (optional)")} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} rows={3} />
+        <Field id="suggest-address" label={t("Address")} value={address} onChange={(e) => setAddress(e.target.value)} maxLength={300} autoComplete="street-address" error={errors.address} />
+        <SelectField id="suggest-area" label={t("Area (optional)")} value={area} onChange={(e) => setArea(e.target.value)}>
+          <option value="">{t("Not sure")}</option>
           {areas.map((d) => (
             <optgroup key={d.slug} label={d.name}>
               {d.children.map((c) => (
@@ -121,30 +123,30 @@ export function SuggestForm({ sectors, areas }: { sectors: Sector[]; areas: Area
 
         <div className="suggest-map flex flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-gula-900 dark:text-coconut">Where is it? Tap the map, then drag the pin to the exact spot.</span>
+            <span className="text-sm font-semibold text-gula-900 dark:text-coconut">{t("Where is it? Tap the map, then drag the pin to the exact spot.")}</span>
             <button type="button" onClick={locateMe} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-santan-300 px-3 text-sm font-bold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
               {locating ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
-              I&apos;m there now
+              {t("I'm there now")}
             </button>
           </div>
-          <MapView label="Map for choosing where the place is" picker={{ value: point, onChange: setPoint }} focus={focus} className="h-72 rounded-xl border border-santan-200 dark:border-santan-800" />
+          <MapView label={t("Map for choosing where the place is")} picker={{ value: point, onChange: setPoint }} focus={focus} className="h-72 rounded-xl border border-santan-200 dark:border-santan-800" />
           {errors.latitude || errors.longitude ? (
             <p className="text-sm text-red-700 dark:text-red-400" role="alert">
               {errors.latitude || errors.longitude}
             </p>
           ) : point ? (
-            <p className="text-xs text-santan-500">Pin placed. Drag it if it isn&apos;t quite right.</p>
+            <p className="text-xs text-santan-500">{t("Pin placed. Drag it if it isn't quite right.")}</p>
           ) : null}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="suggest-phone" label="Phone (optional)" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} />
-          <Field id="suggest-website" label="Website or social page (optional)" value={website} onChange={(e) => setWebsite(e.target.value)} maxLength={190} />
+          <Field id="suggest-phone" label={t("Phone (optional)")} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} />
+          <Field id="suggest-website" label={t("Website or social page (optional)")} value={website} onChange={(e) => setWebsite(e.target.value)} maxLength={190} />
         </div>
-        <CheckField id="suggest-owner" label="This is my business" checked={isOwner} onChange={setIsOwner} hint="Once it's approved you can manage the listing and reply to reviews." />
-        <TextAreaField id="suggest-note" label="Note for our moderators (optional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={2} />
+        <CheckField id="suggest-owner" label={t("This is my business")} checked={isOwner} onChange={setIsOwner} hint={t("Once it's approved you can manage the listing and reply to reviews.")} />
+        <TextAreaField id="suggest-note" label={t("Note for our moderators (optional)")} value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={2} />
         {captcha.widget}
-        <SubmitButton busy={busy}>Send for checking</SubmitButton>
+        <SubmitButton busy={busy}>{t("Send for checking")}</SubmitButton>
       </form>
     </FormPage>
   );

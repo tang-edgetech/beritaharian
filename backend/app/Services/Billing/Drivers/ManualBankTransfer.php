@@ -21,7 +21,7 @@ class ManualBankTransfer implements PaymentDriver
 
     public function label(): string
     {
-        return 'Bank transfer or DuitNow';
+        return __('Bank transfer or DuitNow');
     }
 
     public function available(): bool
@@ -33,12 +33,12 @@ class ManualBankTransfer implements PaymentDriver
     {
         $d = $this->details($invoice);
         if (! $d['account_no']) {
-            return ['We will send you our bank details shortly.'];
+            return [__('We will send you our bank details shortly.')];
         }
 
         return [
-            "Pay {$d['amount']} by bank transfer or DuitNow to {$d['account_name']}, {$d['bank']}, account {$d['account_no']}.",
-            "Please use {$d['reference']} as the payment reference, then upload your bank slip.",
+            __('Pay :amount by bank transfer or DuitNow to :name, :bank, account :account.', ['amount' => $d['amount'], 'name' => $d['account_name'], 'bank' => $d['bank'], 'account' => $d['account_no']]),
+            __('Please use :reference as the payment reference, then upload your bank slip.', ['reference' => $d['reference']]),
         ];
     }
 

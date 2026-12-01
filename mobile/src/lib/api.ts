@@ -1,5 +1,6 @@
 import { ApiError, createApiClient, type ApiErrorBody } from "@cendol/api-client";
 import { Platform } from "react-native";
+import { currentLang, t } from "@/i18n";
 import { API_URL } from "./config";
 import { session } from "./session";
 
@@ -8,10 +9,18 @@ export const api = createApiClient({
   baseUrl: API_URL,
   getToken: () => session.requestToken(),
   onUnauthenticated: () => session.clear(),
+  getLocale: () => currentLang(),
+  translate: (english) => t(english),
 });
 
-const offline: ApiErrorBody = { message: "We can't reach the server. Please check your connection and try again.", code: "NETWORK_ERROR" };
-const serverTrouble: ApiErrorBody = { message: "Something went wrong on our side. Please try again in a moment.", code: "SERVER_ERROR" };
+/** Headers for the few requests sent without the shared client: language and sign-in. */
+function rawHeaders(): Record<string, string> {
+  const token = session.requestToken();
+  return { Accept: "application/json", "X-Locale": currentLang(), ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+}
+
+const offline = (): ApiErrorBody => ({ message: t("We can't reach the server. Please check your connection and try again."), code: "NETWORK_ERROR" });
+const serverTrouble = (): ApiErrorBody => ({ message: t("Something went wrong on our side. Please try again in a moment."), code: "SERVER_ERROR" });
 
 /** A file chosen on the phone (camera, gallery or files) waiting to be sent. */
 export interface LocalFile {
@@ -45,33 +54,32 @@ export async function uploadForm<T>(path: string, fields: Record<string, string 
     }
   }
 
-  const token = session.requestToken();
   let response: Response;
   try {
     response = await fetch(`${API_URL}/${path.replace(/^\//, "")}`, {
       method: "POST",
-      headers: { Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: rawHeaders(),
       body: form,
     });
   } catch {
-    throw new ApiError(0, offline);
+    throw new ApiError(0, offline());
   }
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     if (response.status === 401) session.clear();
-    throw new ApiError(response.status, data && typeof data.message === "string" ? data : serverTrouble);
+    throw new ApiError(response.status, data && typeof data.message === "string" ? data : serverTrouble());
   }
   return data as T;
 }
 
 /** Small counters (views, contact taps, sponsored clicks). Fire and forget, like the website. */
 export function ping(path: string) {
-  void fetch(`${API_URL}/${path.replace(/^\//, "")}`, { method: "POST", headers: { Accept: "application/json" } }).catch(() => undefined);
+  void fetch(`${API_URL}/${path.replace(/^\//, "")}`, { method: "POST", headers: { Accept: "application/json", "X-Locale": currentLang() } }).catch(() => undefined);
 }
 
 /** The plain-words message from the API, ready to show. */
 export function errorMessage(error: unknown): string {
-  return error instanceof ApiError ? error.message : "That didn't work. Please try again.";
+  return error instanceof ApiError ? error.message : t("That didn't work. Please try again.");
 }
 
 /** Field errors from the API, first message per field. */
@@ -86,23 +94,41 @@ export const isNotFound = (error: unknown) => error instanceof ApiError && error
  * and the file name the server gave it. Read as text so it works the same on a phone and in a browser.
  */
 export async function downloadText(path: string, fallbackName: string): Promise<{ text: string; filename: string }> {
-  const token = session.requestToken();
   let response: Response;
   try {
     response = await fetch(`${API_URL}/${path.replace(/^\//, "")}`, {
-      headers: { Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: rawHeaders(),
     });
   } catch {
-    throw new ApiError(0, offline);
+    throw new ApiError(0, offline());
   }
   if (!response.ok) {
     const data = await response.json().catch(() => null);
     if (response.status === 401) session.clear();
-    throw new ApiError(response.status, data && typeof data.message === "string" ? data : serverTrouble);
+    throw new ApiError(response.status, data && typeof data.message === "string" ? data : serverTrouble());
   }
   const disposition = response.headers.get("Content-Disposition") ?? "";
   const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
   // keep the name safe to use as a file on the phone
   const filename = (match ? decodeURIComponent(match[1]) : fallbackName).replace(/[^\w.-]+/g, "-");
   return { text: await response.text(), filename };
+}
+
+let savedLanguage: string | null = null;
+
+/**
+ * Saves the language shown in the app on the reader's account (PUT account/language), so their emails and
+ * push notifications follow it. Sent once after signing in and again whenever the language changes.
+ */
+export async function saveAccountLanguage(lang: string): Promise<void> {
+  const token = session.get().token;
+  const key = token ? `${token}|${lang}` : null;
+  if (!key || key === savedLanguage) return;
+  savedLanguage = key;
+  try {
+    await api.put("account/language", { locale: lang });
+  } catch {
+    // try again next time the app starts or the language changes
+    savedLanguage = null;
+  }
 }

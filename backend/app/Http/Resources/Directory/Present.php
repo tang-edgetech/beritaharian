@@ -8,6 +8,7 @@ use App\Models\Directory\BusinessLocation;
 use App\Models\Directory\Review;
 use App\Models\Directory\Sector;
 use App\Models\Media;
+use App\Services\Billing\SupporterBadges;
 use App\Services\Directory\DetailSchema;
 use App\Services\Directory\OpeningHours;
 use Illuminate\Support\Str;
@@ -22,8 +23,8 @@ class Present
     {
         return [
             'slug' => $s->slug,
-            'name' => $s->getTranslation('name', 'en'),
-            'description' => $s->getTranslation('description', 'en', false) ?: null,
+            'name' => $s->getTranslation('name', app()->getLocale()),
+            'description' => $s->getTranslation('description', app()->getLocale()) ?: null,
             'icon' => $s->icon,
             'color' => $s->color,
             'fields' => $withFields ? $s->fields() : null,
@@ -35,7 +36,7 @@ class Present
 
     public static function sectorRef(?Sector $s): ?array
     {
-        return $s ? ['slug' => $s->slug, 'name' => $s->getTranslation('name', 'en'), 'color' => $s->color, 'icon' => $s->icon] : null;
+        return $s ? ['slug' => $s->slug, 'name' => $s->getTranslation('name', app()->getLocale()), 'color' => $s->color, 'icon' => $s->icon] : null;
     }
 
     /** One branch in a list or on the map card. */
@@ -49,9 +50,9 @@ class Present
             'business_id' => $b->ulid,
             'slug' => $b->slug,
             'name' => $b->displayName(),
-            'summary' => Str::limit(strip_tags((string) $b->getTranslation('description', 'en', false)), 140) ?: null,
+            'summary' => Str::limit(strip_tags((string) $b->getTranslation('description', app()->getLocale())), 140) ?: null,
             'sector' => self::sectorRef($b->sector),
-            'area' => $l->area ? ['slug' => $l->area->slug, 'name' => $l->area->getTranslation('name', 'en')] : null,
+            'area' => $l->area ? ['slug' => $l->area->slug, 'name' => $l->area->getTranslation('name', app()->getLocale())] : null,
             'branch_label' => $l->label,
             'branch_count' => $b->locations_count ?? null,
             'address' => $l->address,
@@ -60,7 +61,7 @@ class Present
             'rating_avg' => $b->rating_avg,
             'rating_count' => $b->rating_count,
             'is_claimed' => $b->is_claimed,
-            'is_supporter' => \App\Services\Billing\SupporterBadges::has($b->id),
+            'is_supporter' => SupporterBadges::has($b->id),
             'logo' => $b->logo?->toPublic(),
             'photo' => $b->photos->first()?->toPublic(),
             'open_now' => $status['open'],
@@ -95,7 +96,7 @@ class Present
             'label' => $l->label,
             'address' => $l->address,
             'postcode' => $l->postcode,
-            'area' => $l->area ? ['slug' => $l->area->slug, 'name' => $l->area->getTranslation('name', 'en')] : null,
+            'area' => $l->area ? ['slug' => $l->area->slug, 'name' => $l->area->getTranslation('name', app()->getLocale())] : null,
             'latitude' => $l->latitude,
             'longitude' => $l->longitude,
             'phone' => $l->phone,
@@ -118,16 +119,16 @@ class Present
             'id' => $b->ulid,
             'slug' => $b->slug,
             'name' => $b->displayName(),
-            'description' => $b->getTranslation('description', 'en', false) ?: null,
+            'description' => $b->getTranslation('description', app()->getLocale()) ?: null,
             'sector' => self::sectorRef($b->sector),
             'details' => DetailSchema::present($b->sector, $b->details),
             'contacts' => (object) ($b->contacts ?? []),
             'rating_avg' => $b->rating_avg,
             'rating_count' => $b->rating_count,
             'rating_breakdown' => collect([5, 4, 3, 2, 1])->mapWithKeys(fn ($n) => [$n => (int) ($breakdown[$n] ?? 0)]),
-            'sub_ratings' => collect(Review::SUB_RATINGS)->mapWithKeys(fn ($k) => [$k => ($v = $subs->pluck($k)->filter()) ->isNotEmpty() ? round($v->avg(), 1) : null]),
+            'sub_ratings' => collect(Review::SUB_RATINGS)->mapWithKeys(fn ($k) => [$k => ($v = $subs->pluck($k)->filter())->isNotEmpty() ? round($v->avg(), 1) : null]),
             'is_claimed' => $b->is_claimed,
-            'is_supporter' => \App\Services\Billing\SupporterBadges::has($b->id),
+            'is_supporter' => SupporterBadges::has($b->id),
             'logo' => $b->logo?->toPublic(),
             'photos' => $b->photos->map(fn (Media $m) => $m->toPublic())->all(),
             'locations' => $b->locations->map(fn (BusinessLocation $l) => self::location($l))->all(),
@@ -218,7 +219,7 @@ class Present
             'name' => $b->displayName(),
             'status' => $b->status,
             'sector' => self::sectorRef($b->sector),
-            'area' => $primary?->area ? ['slug' => $primary->area->slug, 'name' => $primary->area->getTranslation('name', 'en')] : null,
+            'area' => $primary?->area ? ['slug' => $primary->area->slug, 'name' => $primary->area->getTranslation('name', app()->getLocale())] : null,
             'address' => $primary?->address,
             'branch_count' => $b->locations->count(),
             'is_claimed' => $b->is_claimed,
@@ -233,6 +234,7 @@ class Present
 
         if ($full) {
             $data += [
+                // the editable English text; owners and staff edit English, whatever language the page is in
                 'description' => $b->getTranslation('description', 'en', false) ?: '',
                 'ssm_number' => $b->ssm_number,
                 'details' => (object) ($b->details ?? []),

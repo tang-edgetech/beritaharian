@@ -12,6 +12,7 @@ use App\Models\Directory\Review;
 use App\Models\User;
 use App\Services\Directory\BusinessService;
 use App\Services\Directory\Geocoder;
+use App\Support\Translations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -72,21 +73,21 @@ class BusinessController extends Controller
 
     public function show(Business $business): JsonResponse
     {
-        return response()->json(['data' => Present::business($business->load(self::WITH_FULL), true)]);
+        return response()->json(['data' => $this->present($business->load(self::WITH_FULL))]);
     }
 
     public function store(Request $request): JsonResponse
     {
         $business = $this->businesses->save(null, $this->validated($request), $request->user());
 
-        return response()->json(['message' => 'Place added.', 'data' => Present::business($business->fresh()->load(self::WITH_FULL), true)], 201);
+        return response()->json(['message' => 'Place added.', 'data' => $this->present($business->fresh()->load(self::WITH_FULL))], 201);
     }
 
     public function update(Request $request, Business $business): JsonResponse
     {
         $business = $this->businesses->save($business, $this->validated($request, $business), $request->user());
 
-        return response()->json(['message' => 'Place saved.', 'data' => Present::business($business->fresh()->load(self::WITH_FULL), true)]);
+        return response()->json(['message' => 'Place saved.', 'data' => $this->present($business->fresh()->load(self::WITH_FULL))]);
     }
 
     public function destroy(Business $business): JsonResponse
@@ -117,7 +118,7 @@ class BusinessController extends Controller
             'reinstate' => tap('Back on the map.', fn () => $this->businesses->reinstate($business)),
         };
 
-        return response()->json(['message' => $message, 'data' => Present::business($business->fresh()->load(self::WITH_FULL), true)]);
+        return response()->json(['message' => $message, 'data' => $this->present($business->fresh()->load(self::WITH_FULL))]);
     }
 
     /** POST /admin/directory/businesses/bulk { action: approve|suspend|delete, ids[], note? } */
@@ -206,6 +207,12 @@ class BusinessController extends Controller
         return null;
     }
 
+    /** The editable listing plus the staff-written Bahasa Melayu description. */
+    private function present(Business $business): array
+    {
+        return Present::business($business, true) + ['translations' => Translations::present($business, ['description'])];
+    }
+
     private function validated(Request $request, ?Business $business = null): array
     {
         return $request->validate([
@@ -231,6 +238,7 @@ class BusinessController extends Controller
             'locations.*.hours_note' => ['nullable', 'string', 'max:200'],
             'locations.*.is_primary' => ['boolean'],
             'locations.*.hours' => ['nullable', 'array'],
+            ...Translations::rules(['description' => 3000]),
         ], [
             'name.required' => 'Please give the place a name.',
             'sector.required' => 'Please choose a sector.',

@@ -4,17 +4,19 @@ import { errorMessage, Field, fieldErrors, FormMessage, SubmitButton } from "@/c
 import { readerApi, useRequireReader } from "@/lib/auth";
 import { refreshPlaceStatus } from "@/lib/place-status";
 import type { PlaceDetail } from "@cendol/api-client";
-import { distanceLabel } from "@cendol/map";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/translate";
+import { distanceText } from "@/lib/place-links";
 import { Camera, Check, Loader2, LocateFixed, Receipt, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useState, type FormEvent } from "react";
 import { setFlash } from "../site/flash-message";
 import { CheckField, FormPage, SelectField, StarPicker, TextAreaField } from "./form-bits";
 
 const SUBS = [
-  { key: "service", label: "Service" },
-  { key: "value", label: "Value for money" },
-  { key: "cleanliness", label: "Cleanliness" },
+  { key: "service", label: msg("Service") },
+  { key: "value", label: msg("Value for money") },
+  { key: "cleanliness", label: msg("Cleanliness") },
 ] as const;
 
 function isoDate(d: Date) {
@@ -23,6 +25,7 @@ function isoDate(d: Date) {
 
 export function WriteReviewForm({ place, base }: { place: PlaceDetail; base: string }) {
   const router = useRouter();
+  const t = useT();
   const ready = useRequireReader(`${base}/write-review`);
   const [rating, setRating] = useState(0);
   const [subs, setSubs] = useState<Record<string, number>>({});
@@ -48,7 +51,7 @@ export function WriteReviewForm({ place, base }: { place: PlaceDetail; base: str
 
   function checkIn() {
     if (!("geolocation" in navigator)) {
-      setErrors((e) => ({ ...e, latitude: "This browser can't share your location. Please add a receipt photo instead." }));
+      setErrors((e) => ({ ...e, latitude: t("This browser can't share your location. Please add a receipt photo instead.") }));
       return;
     }
     setLocating(true);
@@ -62,7 +65,7 @@ export function WriteReviewForm({ place, base }: { place: PlaceDetail; base: str
       },
       () => {
         setLocating(false);
-        setErrors((e) => ({ ...e, latitude: "We couldn't get your location. Allow location for this site, or add a receipt photo instead." }));
+        setErrors((e) => ({ ...e, latitude: t("We couldn't get your location. Allow location for this site, or add a receipt photo instead.") }));
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     );
@@ -71,10 +74,10 @@ export function WriteReviewForm({ place, base }: { place: PlaceDetail; base: str
   async function submit(event: FormEvent) {
     event.preventDefault();
     const local: Record<string, string> = {};
-    if (!rating) local.rating = "Please choose how many stars.";
-    if (body.trim().length < 30) local.body = "Please write a little more (at least 30 characters) so others know what it was like.";
-    if (proof === "checkin" && !here) local.latitude = "Tap “Check me in” while you're at the place.";
-    if (proof === "receipt" && !receipt) local.receipt = "Please add a photo of your receipt.";
+    if (!rating) local.rating = t("Please choose how many stars.");
+    if (body.trim().length < 30) local.body = t("Please write a little more (at least 30 characters) so others know what it was like.");
+    if (proof === "checkin" && !here) local.latitude = t("Tap “Check me in” while you're at the place.");
+    if (proof === "receipt" && !receipt) local.receipt = t("Please add a photo of your receipt.");
     setErrors(local);
     if (Object.keys(local).length) return;
 
@@ -112,30 +115,35 @@ export function WriteReviewForm({ place, base }: { place: PlaceDetail; base: str
   if (!ready) return <div className="site-container h-96 animate-pulse py-6" aria-busy />;
 
   return (
-    <FormPage back={base} backLabel={`Back to ${place.name}`} title={`Review ${place.name}`} lead="Say how your visit went. Reviews need proof that you were there, so everyone can trust them.">
+    <FormPage
+      back={base}
+      backLabel={t("Back to {name}", { name: place.name })}
+      title={t("Review {name}", { name: place.name })}
+      lead={t("Say how your visit went. Reviews need proof that you were there, so everyone can trust them.")}
+    >
       <form className="write-review-form flex flex-col gap-6" onSubmit={submit} noValidate>
         {message ? <FormMessage>{message}</FormMessage> : null}
-        <StarPicker name="rating" label="Your rating" value={rating} onChange={setRating} error={errors.rating} />
+        <StarPicker name="rating" label={t("Your rating")} value={rating} onChange={setRating} error={errors.rating} />
         <div className="grid gap-4 sm:grid-cols-3">
           {SUBS.map((s) => (
-            <StarPicker key={s.key} name={`sub-${s.key}`} label={`${s.label} (optional)`} value={subs[s.key] ?? 0} onChange={(n) => setSubs((v) => ({ ...v, [s.key]: n }))} small />
+            <StarPicker key={s.key} name={`sub-${s.key}`} label={t("{label} (optional)", { label: t(s.label) })} value={subs[s.key] ?? 0} onChange={(n) => setSubs((v) => ({ ...v, [s.key]: n }))} small />
           ))}
         </div>
-        <Field id="review-title" label="Headline (optional)" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="e.g. Best cendol in Klebang" error={errors.title} />
+        <Field id="review-title" label={t("Headline (optional)")} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder={t("e.g. Best cendol in Klebang")} error={errors.title} />
         <TextAreaField
           id="review-body"
-          label="Your review"
+          label={t("Your review")}
           value={body}
           onChange={(e) => setBody(e.target.value)}
           maxLength={3000}
           rows={6}
           error={errors.body}
-          hint={`${body.trim().length} of at least 30 characters. Please don't include phone numbers or links.`}
+          hint={t("{count} of at least 30 characters. Please don't include phone numbers or links.", { count: body.trim().length })}
         />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="review-visited" label="When did you go?" type="date" value={visited} min={yearAgo} max={today} onChange={(e) => setVisited(e.target.value)} error={errors.visited_on} />
+          <Field id="review-visited" label={t("When did you go?")} type="date" value={visited} min={yearAgo} max={today} onChange={(e) => setVisited(e.target.value)} error={errors.visited_on} />
           {place.locations.length > 1 ? (
-            <SelectField id="review-branch" label="Which branch?" value={location} onChange={(e) => setLocation(e.target.value)}>
+            <SelectField id="review-branch" label={t("Which branch?")} value={location} onChange={(e) => setLocation(e.target.value)}>
               {place.locations.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.label ?? l.address}
@@ -146,29 +154,29 @@ export function WriteReviewForm({ place, base }: { place: PlaceDetail; base: str
         </div>
 
         <fieldset className="review-proof flex flex-col gap-3">
-          <legend className="mb-1 font-semibold text-gula-900 dark:text-coconut">Proof of your visit</legend>
+          <legend className="mb-1 font-semibold text-gula-900 dark:text-coconut">{t("Proof of your visit")}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
-            <ProofOption checked={proof === "checkin"} onSelect={() => setProof("checkin")} icon={<LocateFixed className="size-5" aria-hidden />} title="Check in here" text="Use your phone's location while you're at the place. Your review goes up straight away." />
-            <ProofOption checked={proof === "receipt"} onSelect={() => setProof("receipt")} icon={<Receipt className="size-5" aria-hidden />} title="Receipt photo" text="Private: only our moderators see it, and it is deleted 90 days after the check." />
+            <ProofOption checked={proof === "checkin"} onSelect={() => setProof("checkin")} icon={<LocateFixed className="size-5" aria-hidden />} title={t("Check in here")} text={t("Use your phone's location while you're at the place. Your review goes up straight away.")} />
+            <ProofOption checked={proof === "receipt"} onSelect={() => setProof("receipt")} icon={<Receipt className="size-5" aria-hidden />} title={t("Receipt photo")} text={t("Private: only our moderators see it, and it is deleted 90 days after the check.")} />
           </div>
           {proof === "checkin" ? (
             <div className="flex flex-col gap-2 rounded-xl bg-santan-100 p-4 dark:bg-santan-950">
               <button type="button" onClick={checkIn} className="inline-flex h-10 items-center gap-2 self-start rounded-full bg-pandan-700 px-4 text-sm font-bold text-white hover:bg-pandan-800">
                 {locating ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
-                {here ? "Check me in again" : "Check me in"}
+                {here ? t("Check me in again") : t("Check me in")}
               </button>
               {here ? (
                 <p className={`text-sm font-semibold ${here.distance <= 150 ? "text-pandan-700 dark:text-pandan-300" : "text-satay-700 dark:text-satay-400"}`}>
                   {here.distance <= 150 ? (
                     <span className="inline-flex items-center gap-1">
-                      <Check className="size-4" aria-hidden /> You&apos;re here ({distanceLabel(here.distance)}).
+                      <Check className="size-4" aria-hidden /> {t("You're here ({distance}).", { distance: distanceText(t, here.distance) ?? "" })}
                     </span>
                   ) : (
-                    `You seem to be ${distanceLabel(here.distance)}. Check-in only works at the place, so add a receipt photo instead.`
+                    t("You seem to be {distance}. Check-in only works at the place, so add a receipt photo instead.", { distance: distanceText(t, here.distance) ?? "" })
                   )}
                 </p>
               ) : (
-                <p className="text-sm text-santan-600 dark:text-santan-300">Only works within about 150 m of the place. We keep the location for the check, never show it.</p>
+                <p className="text-sm text-santan-600 dark:text-santan-300">{t("Only works within about 150 m of the place. We keep the location for the check, never show it.")}</p>
               )}
               {errors.latitude ? (
                 <p className="text-sm text-red-700 dark:text-red-400" role="alert">
@@ -177,14 +185,14 @@ export function WriteReviewForm({ place, base }: { place: PlaceDetail; base: str
               ) : null}
             </div>
           ) : (
-            <FilePick id="review-receipt" label="Receipt photo or PDF" accept="image/*,application/pdf" files={receipt ? [receipt] : []} onChange={(f) => setReceipt(f[0] ?? null)} error={errors.receipt} />
+            <FilePick id="review-receipt" label={t("Receipt photo or PDF")} accept="image/*,application/pdf" files={receipt ? [receipt] : []} onChange={(f) => setReceipt(f[0] ?? null)} error={errors.receipt} />
           )}
         </fieldset>
 
-        <FilePick id="review-photos" label="Photos of the place (optional, up to 4)" accept="image/*" multiple files={photos} onChange={(f) => setPhotos(f.slice(0, 4))} error={errors.photos ?? errors["photos.0"]} />
+        <FilePick id="review-photos" label={t("Photos of the place (optional, up to 4)")} accept="image/*" multiple files={photos} onChange={(f) => setPhotos(f.slice(0, 4))} error={errors.photos ?? errors["photos.0"]} />
 
-        <CheckField id="review-anonymous" label="Hide my name. Show “A Cendol Satay reader” instead." checked={anonymous} onChange={setAnonymous} />
-        <SubmitButton busy={busy}>Post review</SubmitButton>
+        <CheckField id="review-anonymous" label={t("Hide my name. Show “A Cendol Satay reader” instead.")} checked={anonymous} onChange={setAnonymous} />
+        <SubmitButton busy={busy}>{t("Post review")}</SubmitButton>
       </form>
     </FormPage>
   );
@@ -207,12 +215,13 @@ function ProofOption({ checked, onSelect, icon, title, text }: { checked: boolea
 
 /** A file chooser that lists what was picked, with a remove button per file. */
 export function FilePick({ id, label, accept, multiple = false, files, onChange, error, hint }: { id: string; label: string; accept: string; multiple?: boolean; files: File[]; onChange: (files: File[]) => void; error?: string; hint?: string }) {
+  const t = useT();
   return (
     <div className="file-pick flex flex-col gap-2">
       <span className="text-sm font-semibold text-gula-900 dark:text-coconut">{label}</span>
       <label className="file-pick-button inline-flex h-10 cursor-pointer items-center gap-2 self-start rounded-full border border-santan-300 px-4 text-sm font-bold focus-within:ring-2 focus-within:ring-pandan-400 hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
         <Camera className="size-4" aria-hidden />
-        {files.length ? "Choose again" : "Choose file"}
+        {files.length ? t("Choose again") : t("Choose file")}
         <span className="sr-only">: {label}</span>
         <input
         id={id}
@@ -232,7 +241,7 @@ export function FilePick({ id, label, accept, multiple = false, files, onChange,
           {files.map((f, i) => (
             <li key={`${f.name}-${i}`} className="flex items-center gap-2 text-sm">
               <span className="truncate">{f.name}</span>
-              <button type="button" onClick={() => onChange(files.filter((_, j) => j !== i))} className="inline-flex size-7 items-center justify-center rounded-full hover:bg-santan-100 dark:hover:bg-santan-800" aria-label={`Remove ${f.name}`} title="Remove">
+              <button type="button" onClick={() => onChange(files.filter((_, j) => j !== i))} className="inline-flex size-7 items-center justify-center rounded-full hover:bg-santan-100 dark:hover:bg-santan-800" aria-label={t("Remove {name}", { name: f.name })} title={t("Remove")}>
                 <X className="size-4" aria-hidden />
               </button>
             </li>

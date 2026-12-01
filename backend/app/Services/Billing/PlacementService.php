@@ -38,26 +38,26 @@ class PlacementService
         if ($end->lt($start)) {
             $message = 'The last day is before the first day.';
         } elseif ($start->lt(today()->addDay())) {
-            $message = 'Bookings start tomorrow at the earliest, so our team has time to check them.';
+            $message = __('Bookings start tomorrow at the earliest, so our team has time to check them.');
         }
         $days = $end->lt($start) ? 0 : $start->diffInDays($end) + 1;
         if (! $message && $days < $slot->min_days) {
-            $message = "This slot is booked for at least {$slot->min_days} days.";
+            $message = __('This slot is booked for at least :days days.', ['days' => $slot->min_days]);
         } elseif (! $message && $days > $slot->max_days) {
-            $message = "This slot can be booked for up to {$slot->max_days} days at a time.";
+            $message = __('This slot can be booked for up to :days days at a time.', ['days' => $slot->max_days]);
         }
         if (! $message && $slot->scope === 'sector' && ! $sector) {
-            $message = 'Please choose the section of Places this should show in.';
+            $message = __('Please choose the section of Places this should show in.');
         }
         if (! $message && $slot->scope === 'area' && ! $area) {
-            $message = 'Please choose the area this should show in.';
+            $message = __('Please choose the area this should show in.');
         }
 
         $full = $message ? [] : $this->fullDays($slot, $start, $end, $sector, $area, $ignore);
         if (! $message && $full) {
             $message = count($full) === 1
-                ? 'This slot is fully booked on '.Carbon::parse($full[0])->format('j M').'. Please choose other dates.'
-                : 'This slot is fully booked on '.count($full).' of those days. Please choose other dates.';
+                ? __('This slot is fully booked on :date. Please choose other dates.', ['date' => Carbon::parse($full[0])->translatedFormat('j M')])
+                : __('This slot is fully booked on :count of those days. Please choose other dates.', ['count' => count($full)]);
         }
 
         $price = $days * $slot->price_per_day_sen;

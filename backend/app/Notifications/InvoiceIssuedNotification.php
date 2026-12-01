@@ -10,7 +10,10 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-/** The invoice as a PDF attachment, with how to pay. Also used for overdue reminders. */
+/**
+ * The invoice as a PDF attachment, with how to pay. Also used for overdue reminders.
+ * The email follows the language the callers set with ->locale() (the customer's account language); the PDF stays in English.
+ */
 class InvoiceIssuedNotification extends Notification
 {
     use Queueable;
@@ -22,31 +25,42 @@ class InvoiceIssuedNotification extends Notification
         return ['mail'];
     }
 
+    /** The language for this invoice's emails: the linked account's choice when it isn't the default, or the language in use right now. */
+    public static function localeFor(Invoice $invoice): string
+    {
+        $saved = $invoice->customer?->user?->profile?->preferred_locale;
+
+        return in_array($saved, config('app.locales'), true) && $saved !== config('app.fallback_locale') ? $saved : app()->getLocale();
+    }
+
     public function toMail(object $notifiable): MailMessage
     {
         $invoice = $this->invoice->loadMissing(['lines', 'customer']);
         $company = $invoice->seller['name'] ?? config('app.name');
         $balance = Money::format($invoice->balanceSen());
+        $due = $invoice->due_date?->translatedFormat('j M Y');
         $pdf = app(DocumentService::class)->invoice($invoice)->output();
+        $number = $invoice->number;
 
         $mail = (new MailMessage)
             ->subject($this->reminder
-                ? "Reminder: invoice {$invoice->number} from {$company} is overdue"
-                : "Invoice {$invoice->number} from {$company}")
-            ->greeting('Hello '.($invoice->customer?->contact_person ?: $invoice->customer?->name).',')
+                ? __('Reminder: invoice :number from :company is overdue', ['number' => $number, 'company' => $company])
+                : __('Invoice :number from :company', ['number' => $number, 'company' => $company]))
+            ->greeting(__('Hello :name,', ['name' => $invoice->customer?->contact_person ?: $invoice->customer?->name]))
             ->line($this->reminder
-                ? "Invoice {$invoice->number} was due on {$invoice->due_date?->format('j M Y')} and {$balance} is still open."
-                : "Your invoice {$invoice->number} for {$balance} is attached. Please pay by {$invoice->due_date?->format('j M Y')}.");
+                ? __('Invoice :number was due on :date and :amount is still open.', ['number' => $number, 'date' => $due, 'amount' => $balance])
+                : __('Your invoice :number for :amount is attached. Please pay by :date.', ['number' => $number, 'amount' => $balance, 'date' => $due]));
 
         foreach (app(PaymentDrivers::class)->instructions($invoice) as $line) {
             $mail->line($line);
         }
         if ($invoice->customer?->business_id) {
-            $mail->action('Pay or upload your bank slip', rtrim((string) config('services.web.url'), '/')."/business/{$invoice->customer->business?->ulid}/invoices/{$invoice->number}");
+            $base = rtrim((string) config('services.web.url'), '/').(app()->getLocale() === 'ms' ? '/ms' : '');
+            $mail->action(__('Pay or upload your bank slip'), $base."/business/{$invoice->customer->business?->ulid}/invoices/{$number}");
         }
 
         return $mail
-            ->line('If you have already paid, thank you, and please ignore this email.')
-            ->attachData($pdf, "{$invoice->number}.pdf", ['mime' => 'application/pdf']);
+            ->line(__('If you have already paid, thank you, and please ignore this email.'))
+            ->attachData($pdf, "{$number}.pdf", ['mime' => 'application/pdf']);
     }
 }

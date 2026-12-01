@@ -426,6 +426,36 @@ export interface NewsCategory extends CategoryRef {
   articles_count?: number | null;
 }
 
+/**
+ * Staff-written Bahasa Melayu versions, as the admin endpoints return them.
+ * null means not translated: readers get the English.
+ */
+export type AdminTranslations<K extends string> = { ms: Record<K, string | null> };
+
+/** What admin forms send. A field left out is kept; a blank one removes the translation. */
+export type TranslationsInput<K extends string> = { ms?: Partial<Record<K, string | null>> };
+
+/** A category as the admin edits it, with its Bahasa Melayu name and description. */
+export interface AdminNewsCategory extends NewsCategory {
+  translations: AdminTranslations<"name" | "description">;
+}
+
+export interface NewsCategoryInput {
+  name: string;
+  slug?: string;
+  description?: string | null;
+  color: CategoryColor;
+  is_active?: boolean;
+  translations?: TranslationsInput<"name" | "description">;
+}
+
+/** The Bahasa Melayu version of a story. Readers get it once it has a title and a body. */
+export interface ArticleTranslation {
+  title: string | null;
+  excerpt: string | null;
+  body: RichTextNode | null;
+}
+
 export interface AreaGroup {
   slug: string;
   name: string;
@@ -465,10 +495,24 @@ export interface AdminArticle {
   corrected_at: string | null;
   created_at: string;
   updated_at: string;
+  /** languages readers can read it in; "ms" once the Bahasa Melayu title and story are written */
+  languages: ("en" | "ms")[];
   body?: RichTextNode | null;
+  /** full view only: the Bahasa Melayu version */
+  translations?: { ms: ArticleTranslation };
   tags?: string[];
   sources?: ArticleSourceItem[];
   actions?: ArticleAction[];
+}
+
+/**
+ * PUT /admin/news/articles/{id} from the Bahasa Melayu tab: only the translation (plus the change note
+ * for a live story). The English is kept as it is. Send everything blank to remove the translation.
+ */
+export interface ArticleTranslationInput {
+  translations: { ms: ArticleTranslation };
+  change_note?: string | null;
+  is_correction?: boolean;
 }
 
 export interface ArticleRevision {
@@ -476,7 +520,16 @@ export interface ArticleRevision {
   editor: string;
   change_note: string | null;
   is_public_correction: boolean;
-  snapshot: { title: string; excerpt: string | null; body: RichTextNode | null; category: string | null; area: string | null; tags: string[] };
+  snapshot: {
+    title: string;
+    excerpt: string | null;
+    body: RichTextNode | null;
+    category: string | null;
+    area: string | null;
+    tags: string[];
+    /** older versions saved before translations were added don't have it */
+    translations?: { ms: ArticleTranslation };
+  };
   created_at: string;
 }
 
@@ -491,6 +544,10 @@ export interface NewsSummary {
 /** A story as readers see it on the public site. */
 export interface PublicArticle {
   slug: string;
+  /** Language the title, excerpt and body are in: the reader's when translated, otherwise "en". */
+  lang: "en" | "ms";
+  /** Languages the story can be read in (always includes "en"). */
+  languages: ("en" | "ms")[];
   title: string;
   excerpt: string | null;
   truth_label: TruthLabel | null;

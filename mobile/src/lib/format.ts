@@ -1,41 +1,61 @@
 import type { AlertState, IncidentSeverity, IncidentStatus } from "@cendol/api-client";
+import { currentLang, intlLocale, msg, t, type Lang } from "@/i18n";
 import { palette } from "./theme";
 
-/* Dates, distances and plain-word labels, the same as the website's lib/format.ts and alert-links.ts. */
+/*
+  Dates, distances and plain-word labels, the same as the website's lib/format.ts and alert-links.ts.
+  Text comes out in the app's language; labels kept in constants are English (msg) and shown with t(label).
+*/
 
 const timeZone = "Asia/Kuala_Lumpur";
 
-function safeFormat(options: Intl.DateTimeFormatOptions) {
+function safeFormat(lang: Lang, options: Intl.DateTimeFormatOptions) {
   try {
-    return new Intl.DateTimeFormat("en-MY", { ...options, timeZone });
+    return new Intl.DateTimeFormat(intlLocale(lang), { ...options, timeZone });
   } catch {
-    return new Intl.DateTimeFormat("en", options);
+    return new Intl.DateTimeFormat(lang, options);
   }
 }
 
-const longDate = safeFormat({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
-const shortDate = safeFormat({ day: "numeric", month: "short", year: "numeric" });
-const dateTime = safeFormat({ day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+type DateStyle = "long" | "short" | "dateTime";
+const STYLES: Record<DateStyle, Intl.DateTimeFormatOptions> = {
+  long: { weekday: "long", day: "numeric", month: "long", year: "numeric" },
+  short: { day: "numeric", month: "short", year: "numeric" },
+  dateTime: { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" },
+};
+const formatters = new Map<string, Intl.DateTimeFormat>();
 
-export const formatLongDate = (value: string | null | undefined) => (value ? longDate.format(new Date(value)) : "");
-export const formatDate = (value: string | null | undefined) => (value ? shortDate.format(new Date(value)) : "");
-export const formatDateTime = (value: string | null | undefined) => (value ? dateTime.format(new Date(value)) : "");
+/** A date in the app's language (ms-MY for Bahasa Melayu), or in the language given. */
+function formatIn(style: DateStyle, value: string | null | undefined, lang: Lang = currentLang()): string {
+  if (!value) return "";
+  const key = `${lang}|${style}`;
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    formatter = safeFormat(lang, STYLES[style]);
+    formatters.set(key, formatter);
+  }
+  return formatter.format(new Date(value));
+}
 
-/** "5 min ago", "3 h ago", then the date. */
+export const formatLongDate = (value: string | null | undefined, lang?: Lang) => formatIn("long", value, lang);
+export const formatDate = (value: string | null | undefined, lang?: Lang) => formatIn("short", value, lang);
+export const formatDateTime = (value: string | null | undefined, lang?: Lang) => formatIn("dateTime", value, lang);
+
+/** "5 min ago", "3 h ago", then the date, in the app's language. */
 export function timeAgo(value: string | null | undefined): string {
   if (!value) return "";
   const minutes = Math.round((Date.now() - new Date(value).getTime()) / 60000);
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes} min ago`;
-  if (minutes < 24 * 60) return `${Math.round(minutes / 60)} h ago`;
+  if (minutes < 1) return t("Just now");
+  if (minutes < 60) return t("{count} min ago", { count: minutes });
+  if (minutes < 24 * 60) return t("{count} h ago", { count: Math.round(minutes / 60) });
   return formatDate(value);
 }
 
 /** "120 m away", "2.4 km away" (same rule as packages/map). */
 export function distanceLabel(metres: number | null | undefined): string | null {
   if (metres === null || metres === undefined) return null;
-  if (metres < 1000) return `${Math.max(10, Math.round(metres / 10) * 10)} m away`;
-  return `${(metres / 1000).toFixed(metres < 10000 ? 1 : 0)} km away`;
+  if (metres < 1000) return t("{distance} m away", { distance: Math.max(10, Math.round(metres / 10) * 10) });
+  return t("{distance} km away", { distance: (metres / 1000).toFixed(metres < 10000 ? 1 : 0) });
 }
 
 /** "2.4 MB" */
@@ -46,18 +66,22 @@ export function fileSize(bytes: number | null | undefined): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-export const ratingText = (avg: number, count: number) => (count ? `${avg.toFixed(1)} from ${count} ${count === 1 ? "review" : "reviews"}` : "No reviews yet");
+export function ratingText(avg: number, count: number): string {
+  if (!count) return t("No reviews yet");
+  const vars = { rating: avg.toFixed(1), count };
+  return count === 1 ? t("{rating} from {count} review", vars) : t("{rating} from {count} reviews", vars);
+}
 
 export const SEVERITY: Record<IncidentSeverity, { label: string; bg: string; fg: string }> = {
-  low: { label: "Low", bg: palette.santan[100], fg: palette.santan[700] },
-  medium: { label: "Medium", bg: palette.marigold[100], fg: palette.marigold[800] },
-  high: { label: "High", bg: palette.satay[500], fg: palette.white },
-  critical: { label: "Critical", bg: palette.red[700], fg: palette.white },
+  low: { label: msg("Low"), bg: palette.santan[100], fg: palette.santan[700] },
+  medium: { label: msg("Medium"), bg: palette.marigold[100], fg: palette.marigold[800] },
+  high: { label: msg("High"), bg: palette.satay[500], fg: palette.white },
+  critical: { label: msg("Critical"), bg: palette.red[700], fg: palette.white },
 };
 
 export const ALERT_STATE: Record<AlertState, { label: string; bg: string; fg: string }> = {
-  active: { label: "Active", bg: palette.red[50], fg: palette.red[800] },
-  resolved: { label: "Resolved", bg: palette.pandan[100], fg: palette.pandan[800] },
+  active: { label: msg("Active"), bg: palette.red[50], fg: palette.red[800] },
+  resolved: { label: msg("Resolved"), bg: palette.pandan[100], fg: palette.pandan[800] },
 };
 
 /** Colour for the reader's own report status (the words come from the API). */

@@ -126,7 +126,7 @@ class Review extends Model
     /** Name shown in public: the writer's name, unless they chose to hide it. */
     public function authorName(): string
     {
-        return $this->is_anonymous ? 'A Cendol Satay reader' : (string) ($this->user?->name ?? 'A Cendol Satay reader');
+        return $this->is_anonymous ? __('A Cendol Satay reader') : (string) ($this->user?->name ?? __('A Cendol Satay reader'));
     }
 
     public function getActivitylogOptions(): LogOptions

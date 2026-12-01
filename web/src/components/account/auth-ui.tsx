@@ -2,8 +2,10 @@
 
 import { ApiError } from "@cendol/api-client";
 import { Loader2 } from "lucide-react";
-import Link from "next/link";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import Link from "@/components/site/link";
+import { msg, translate } from "@/i18n/translate";
+import { pageLang } from "@/lib/auth";
+import { Fragment, type InputHTMLAttributes, type ReactNode } from "react";
 
 /** The card every sign-in screen sits in. */
 export function AuthCard({ title, lead, children, footer }: { title: string; lead?: ReactNode; children: ReactNode; footer?: ReactNode }) {
@@ -96,5 +98,20 @@ export function fieldErrors(error: unknown): Record<string, string> {
 }
 
 export function errorMessage(error: unknown): string {
-  return error instanceof ApiError ? error.message : "That didn't work. Please try again.";
+  return error instanceof ApiError ? error.message : translate(pageLang(), msg("That didn't work. Please try again."));
+}
+
+/**
+ * A translated sentence with links or bold words inside it, so the words can move around in Bahasa Melayu:
+ * the text holds {name} placeholders, and parts gives the element for each one (e.g. a link for {link}).
+ */
+export function Sentence({ text, parts }: { text: string; parts: Record<string, ReactNode> }) {
+  return (
+    <>
+      {text.split(/(\{\w+\})/).map((piece, i) => {
+        const key = piece.slice(1, -1);
+        return piece.startsWith("{") && key in parts ? <Fragment key={i}>{parts[key]}</Fragment> : piece;
+      })}
+    </>
+  );
 }

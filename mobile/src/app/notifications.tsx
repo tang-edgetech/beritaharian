@@ -2,11 +2,13 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Linking } from "react-native";
 import { AppText, Button, Card, FormMessage, Screen, SwitchRow } from "@/components/ui";
+import { useT } from "@/i18n";
 import { setPushTopic, turnOffPush, turnOnPush, usePush } from "@/lib/push";
 import { useSession } from "@/lib/session";
 
 /** Account › Notifications: one main switch and one per topic. */
 export default function NotificationsScreen() {
+  const t = useT();
   const push = usePush();
   const { token } = useSession();
   const [busy, setBusy] = useState(false);
@@ -21,34 +23,34 @@ export default function NotificationsScreen() {
 
   return (
     <Screen>
-      {push.unavailable ? <FormMessage tone="warning">{push.unavailable}</FormMessage> : null}
+      {push.unavailable ? <FormMessage tone="warning">{t(push.unavailable)}</FormMessage> : null}
       {push.permission === "denied" && !off ? (
         <Card>
-          <AppText>Notifications are turned off for Cendol Satay in your phone&apos;s settings.</AppText>
-          <Button small tone="secondary" label="Open phone settings" onPress={() => void Linking.openSettings()} />
+          <AppText>{t("Notifications are turned off for Cendol Satay in your phone's settings.")}</AppText>
+          <Button small tone="secondary" label={t("Open phone settings")} onPress={() => void Linking.openSettings()} />
         </Card>
       ) : null}
-      {!push.serverReady && !off ? <FormMessage tone="warning">Notifications are being set up on our side. Your choices are saved and will start working soon.</FormMessage> : null}
-      {push.problem ? <FormMessage>{push.problem}</FormMessage> : null}
+      {!push.serverReady && !off ? <FormMessage tone="warning">{t("Notifications are being set up on our side. Your choices are saved and will start working soon.")}</FormMessage> : null}
+      {push.problem ? <FormMessage>{t(push.problem)}</FormMessage> : null}
 
       <Card>
-        <SwitchRow label="Allow notifications" value={push.prefs.enabled && !off} disabled={off || busy} onChange={(v) => void toggleMain(v)} />
+        <SwitchRow label={t("Allow notifications")} value={push.prefs.enabled && !off} disabled={off || busy} onChange={(v) => void toggleMain(v)} />
         <SwitchRow
-          label="Breaking news"
+          label={t("Breaking news")}
           value={push.prefs.breaking_news}
           disabled={off || !push.prefs.enabled}
           onChange={(v) => void setPushTopic("breaking_news", v)}
-          hint="Big news in Melaka, a few times a week at most."
+          hint={t("Big news in Melaka, a few times a week at most.")}
         />
         <SwitchRow
-          label="Updates on my reports"
+          label={t("Updates on my reports")}
           value={push.prefs.report_updates}
           disabled={off || !push.prefs.enabled}
           onChange={(v) => void setPushTopic("report_updates", v)}
-          hint={token ? "When our team asks you something or decides on a report you sent." : "Sign in so we know which reports are yours."}
+          hint={token ? t("When our team asks you something or decides on a report you sent.") : t("Sign in so we know which reports are yours.")}
         />
       </Card>
-      {!token ? <Button tone="secondary" label="Sign in" onPress={() => router.push("/sign-in")} /> : null}
+      {!token ? <Button tone="secondary" label={t("Sign in")} onPress={() => router.push("/sign-in")} /> : null}
     </Screen>
   );
 }

@@ -14,6 +14,7 @@ use Illuminate\Validation\ValidationException;
  */
 class OpeningHours
 {
+    /** English day names; shown through __() so Bahasa Melayu readers see Ahad, Isnin… (lang/ms.json). */
     public const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
     /** Checks and tidies hours sent by a form. @return array<int, array{day: int, opens: string, closes: string}> */
@@ -29,7 +30,7 @@ class OpeningHours
                 && is_string($closes) && preg_match('/^(([01]\d|2[0-3]):[0-5]\d|24:00)$/', $closes)
                 && $opens !== $closes;
             if (! $valid) {
-                throw ValidationException::withMessages(["{$field}.{$i}" => 'Please check the opening and closing times.']);
+                throw ValidationException::withMessages(["{$field}.{$i}" => __('Please check the opening and closing times.')]);
             }
             $clean[] = ['day' => (int) $day, 'opens' => $opens, 'closes' => $closes];
         }
@@ -72,6 +73,7 @@ class OpeningHours
 
     /**
      * Short line for cards: "Open until 10:00 pm", "Closed · opens 8:00 am Tue", "Open 24 hours".
+     * In Bahasa Melayu: "Buka hingga 22:00", "Tutup · buka 08:00 hari Selasa", "Buka 24 jam".
      * Returns null open/label when no hours were entered.
      *
      * @return array{open: bool|null, label: string|null}
@@ -89,10 +91,10 @@ class OpeningHours
             $current = $hours->first(fn ($h) => $h['day'] === $today && $h['opens'] <= $time && ($h['closes'] <= $h['opens'] || $h['closes'] > $time))
                 ?? $hours->first(fn ($h) => $h['day'] === ($today + 6) % 7 && $h['closes'] <= $h['opens']);
             if ($current['opens'] === '00:00' && $current['closes'] === '24:00') {
-                return ['open' => true, 'label' => 'Open 24 hours'];
+                return ['open' => true, 'label' => __('Open 24 hours')];
             }
 
-            return ['open' => true, 'label' => 'Open until '.self::clock($current['closes'])];
+            return ['open' => true, 'label' => __('Open until :time', ['time' => self::clock($current['closes'])])];
         }
 
         // next opening in the coming week
@@ -103,13 +105,19 @@ class OpeningHours
                 if ($offset === 0 && $p['opens'] <= $at->format('H:i')) {
                     continue;
                 }
-                $when = $offset === 0 ? '' : ($offset === 1 ? ' tomorrow' : ' '.substr(self::DAYS[$date->dayOfWeek], 0, 3));
+                $time = self::clock($p['opens']);
+                $label = match ($offset) {
+                    0 => __('Closed · opens :time', ['time' => $time]),
+                    1 => __('Closed · opens :time tomorrow', ['time' => $time]),
+                    // short day name in English ("Tue"); lang/ms.json gives the full Malay name ("Selasa")
+                    default => __('Closed · opens :time :day', ['time' => $time, 'day' => __(substr(self::DAYS[$date->dayOfWeek], 0, 3))]),
+                };
 
-                return ['open' => false, 'label' => 'Closed · opens '.self::clock($p['opens']).$when];
+                return ['open' => false, 'label' => $label];
             }
         }
 
-        return ['open' => false, 'label' => 'Closed'];
+        return ['open' => false, 'label' => __('Closed')];
     }
 
     /** The whole week for a branch page: [{day, name, periods: [{opens, closes, label}]}], Monday first. */
@@ -119,22 +127,23 @@ class OpeningHours
 
         return collect([1, 2, 3, 4, 5, 6, 0])->map(fn (int $day) => [
             'day' => $day,
-            'name' => self::DAYS[$day],
+            'name' => __(self::DAYS[$day]),
             'periods' => $hours->where('day', $day)->sortBy('opens')->values()->map(fn ($p) => [
                 'opens' => $p['opens'],
                 'closes' => $p['closes'],
-                'label' => $p['opens'] === '00:00' && $p['closes'] === '24:00' ? 'Open 24 hours' : self::clock($p['opens']).' – '.self::clock($p['closes']),
+                'label' => $p['opens'] === '00:00' && $p['closes'] === '24:00' ? __('Open 24 hours') : self::clock($p['opens']).' – '.self::clock($p['closes']),
             ])->all(),
         ])->all();
     }
 
+    /** "5:30 pm" in English; Malaysian Malay uses the 24-hour clock, "17:30" ("24:00" is "tengah malam"). */
     public static function clock(string $time): string
     {
         if ($time === '24:00') {
-            return 'midnight';
+            return __('midnight');
         }
 
-        return Carbon::createFromFormat('H:i', $time)->format('g:i a');
+        return Carbon::createFromFormat('H:i', $time)->format(app()->getLocale() === 'ms' ? 'H:i' : 'g:i a');
     }
 
     /** Great-circle distance in metres. */

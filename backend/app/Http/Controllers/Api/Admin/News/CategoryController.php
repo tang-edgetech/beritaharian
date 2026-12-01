@@ -6,6 +6,7 @@ use App\Exceptions\FriendlyException;
 use App\Http\Controllers\Controller;
 use App\Models\Area;
 use App\Models\News\Category;
+use App\Support\Translations;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -82,6 +83,7 @@ class CategoryController extends Controller
     {
         $category->setTranslation('name', 'en', $data['name']);
         $category->setTranslation('description', 'en', $data['description'] ?? '');
+        Translations::apply($category, $data, ['name', 'description']);
         $category->slug = $data['slug'];
         $category->color = $data['color'];
         $category->is_active = $data['is_active'] ?? true;
@@ -99,6 +101,7 @@ class CategoryController extends Controller
             'description' => ['nullable', 'string', 'max:300'],
             'color' => ['required', Rule::in(Category::COLORS)],
             'is_active' => ['boolean'],
+            ...Translations::rules(['name' => 60, 'description' => 300]),
         ], [
             'name.required' => 'Please give the category a name.',
             'slug.unique' => 'Another category already uses this web address.',
@@ -115,6 +118,7 @@ class CategoryController extends Controller
             'is_active' => $c->is_active,
             'position' => $c->position,
             'articles_count' => $c->articles_count ?? null,
+            'translations' => Translations::present($c, ['name', 'description']),
         ];
     }
 }

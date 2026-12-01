@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 import { AppText, Button, TextField } from "@/components/ui";
+import { useT } from "@/i18n";
 import { radius, space, useColors } from "@/lib/theme";
 
 /**
@@ -12,7 +13,7 @@ export function PasswordConfirm({
   title,
   message,
   confirmLabel,
-  cancelLabel = "Cancel",
+  cancelLabel,
   busy,
   error,
   onConfirm,
@@ -29,6 +30,8 @@ export function PasswordConfirm({
   onCancel: () => void;
 }) {
   const colors = useColors();
+  const t = useT();
+  const cancelText = cancelLabel ?? t("Cancel");
   const [password, setPassword] = useState("");
 
   function cancel() {
@@ -40,14 +43,14 @@ export function PasswordConfirm({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={cancel}>
       <KeyboardAvoidingView style={styles.backdropHolder} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <Pressable style={styles.backdrop} onPress={cancel} accessibilityRole="button" accessibilityLabel={cancelLabel} />
+        <Pressable style={styles.backdrop} onPress={cancel} accessibilityRole="button" accessibilityLabel={cancelText} />
         <View style={[styles.sheet, { backgroundColor: colors.surface }]} accessibilityViewIsModal accessibilityRole="alert">
           <AppText variant="heading" accessibilityRole="header">
             {title}
           </AppText>
           <AppText muted>{message}</AppText>
           <TextField
-            label="Your password"
+            label={t("Your password")}
             value={password}
             onChangeText={setPassword}
             secureTextEntry
@@ -59,7 +62,7 @@ export function PasswordConfirm({
           />
           <View style={styles.actions}>
             <Button label={confirmLabel} tone="danger" icon="trash-outline" busy={busy} onPress={() => onConfirm(password)} />
-            <Button label={cancelLabel} tone="secondary" disabled={busy} onPress={cancel} />
+            <Button label={cancelText} tone="secondary" disabled={busy} onPress={cancel} />
           </View>
         </View>
       </KeyboardAvoidingView>

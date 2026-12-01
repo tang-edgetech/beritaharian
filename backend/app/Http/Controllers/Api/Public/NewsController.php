@@ -44,7 +44,7 @@ class NewsController extends Controller
             $items = $live()->where('category_id', $category->id)->whereNotIn('id', $shown)->latest('published_at')->limit(4)->get();
 
             return $items->isEmpty() ? null : [
-                'category' => ['slug' => $category->slug, 'name' => $category->getTranslation('name', 'en'), 'color' => $category->color],
+                'category' => ['slug' => $category->slug, 'name' => $category->getTranslation('name', app()->getLocale()), 'color' => $category->color],
                 'articles' => PublicArticleResource::collection($items),
             ];
         })->filter()->values();
@@ -129,8 +129,8 @@ class NewsController extends Controller
 
         return response()->json(['data' => $districts->map(fn (Area $d) => [
             'slug' => $d->slug,
-            'name' => $d->getTranslation('name', 'en'),
-            'children' => $d->children->map(fn (Area $c) => ['slug' => $c->slug, 'name' => $c->getTranslation('name', 'en')])->all(),
+            'name' => $d->getTranslation('name', app()->getLocale()),
+            'children' => $d->children->map(fn (Area $c) => ['slug' => $c->slug, 'name' => $c->getTranslation('name', app()->getLocale())])->all(),
         ])]);
     }
 
@@ -145,8 +145,8 @@ class NewsController extends Controller
     {
         return Category::ordered()->where('is_active', true)->get()->map(fn (Category $c) => [
             'slug' => $c->slug,
-            'name' => $c->getTranslation('name', 'en'),
-            'description' => $c->getTranslation('description', 'en', false) ?: null,
+            'name' => $c->getTranslation('name', app()->getLocale()),
+            'description' => $c->getTranslation('description', app()->getLocale()) ?: null,
             'color' => $c->color,
         ])->all();
     }

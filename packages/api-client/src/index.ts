@@ -37,6 +37,10 @@ export interface ApiClientOptions {
   getToken: () => string | null;
   /** Called when the server says the sign-in is no longer valid. */
   onUnauthenticated?: () => void;
+  /** The reader's language ("en" or "ms"), sent as X-Locale so names, stories and messages come back in it. */
+  getLocale?: () => string | null;
+  /** Translates the client's own messages (no connection, server error) into the reader's language. */
+  translate?: (english: string) => string;
 }
 
 export interface RequestOptions {
@@ -60,8 +64,13 @@ export function toSearchParams(query: Query = {}): URLSearchParams {
 }
 
 export function createApiClient(options: ApiClientOptions) {
+  const say = (english: string) => options.translate?.(english) ?? english;
+  const localeHeader = (): Record<string, string> => {
+    const locale = options.getLocale?.();
+    return locale ? { "X-Locale": locale } : {};
+  };
   const offlineError = new ApiError(0, {
-    message: "We can't reach the server. Please check your connection and try again.",
+    message: say("We can't reach the server. Please check your connection and try again."),
     code: "NETWORK_ERROR",
   });
 
@@ -77,6 +86,7 @@ export function createApiClient(options: ApiClientOptions) {
         signal,
         headers: {
           Accept: "application/json",
+          ...localeHeader(),
           ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
@@ -95,7 +105,7 @@ export function createApiClient(options: ApiClientOptions) {
         response.status,
         data && typeof data.message === "string"
           ? data
-          : { message: "Something went wrong on our side. Please try again in a moment.", code: "SERVER_ERROR" },
+          : { message: say("Something went wrong on our side. Please try again in a moment."), code: "SERVER_ERROR" },
       );
     }
 
@@ -109,7 +119,7 @@ export function createApiClient(options: ApiClientOptions) {
 
   function authHeaders(): Record<string, string> {
     const token = options.getToken();
-    return { Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+    return { Accept: "application/json", ...localeHeader(), ...(token ? { Authorization: `Bearer ${token}` } : {}) };
   }
 
   async function failure(response: Response): Promise<never> {
@@ -119,7 +129,7 @@ export function createApiClient(options: ApiClientOptions) {
       response.status,
       data && typeof data.message === "string"
         ? data
-        : { message: "Something went wrong on our side. Please try again in a moment.", code: "SERVER_ERROR" },
+        : { message: say("Something went wrong on our side. Please try again in a moment."), code: "SERVER_ERROR" },
     );
   }
 

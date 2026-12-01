@@ -6,6 +6,7 @@ import { AlertRow, alertRoute } from "@/components/civic";
 import { MapView } from "@/components/map/map-view";
 import type { MapPinData } from "@/components/map/map-types";
 import { AppText, Button, EmptyState, FilterChip, FormMessage } from "@/components/ui";
+import { plural, useT } from "@/i18n";
 import { locateMe, type Point } from "@/lib/location";
 import { space, useColors } from "@/lib/theme";
 import { useApi } from "@/lib/use-api";
@@ -16,6 +17,7 @@ const alertId = (a: AlertCard) => a.ref;
 /** Verified alerts: pins on a map and a list, active or resolved, nearest first on request. */
 export default function AlertsScreen() {
   const colors = useColors();
+  const t = useT();
   const [state, setState] = useState<"active" | "resolved">("active");
   const [me, setMe] = useState<Point | null>(null);
   const [focus, setFocus] = useState<(Point & { zoom?: number; at: number }) | null>(null);
@@ -33,8 +35,8 @@ export default function AlertsScreen() {
   );
 
   const mapPins = useMemo<MapPinData[]>(
-    () => (pins.data?.data ?? []).map((p) => ({ id: p.ref, latitude: p.latitude, longitude: p.longitude, label: p.state === "resolved" ? `${p.title} (resolved)` : p.title, tone: p.state === "resolved" ? "santan" : (p.color ?? "satay") })),
-    [pins.data],
+    () => (pins.data?.data ?? []).map((p) => ({ id: p.ref, latitude: p.latitude, longitude: p.longitude, label: p.state === "resolved" ? t("{title} (resolved)", { title: p.title }) : p.title, tone: p.state === "resolved" ? "santan" : (p.color ?? "satay") })),
+    [pins.data, t],
   );
 
   async function toggleNearMe() {
@@ -56,12 +58,12 @@ export default function AlertsScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <MapView label="Map of alerts in Melaka" pins={mapPins} onSelect={(ref) => router.push(alertRoute(ref))} userLocation={me} focus={focus} fitToPins={!me} style={styles.map} />
+      <MapView label={t("Map of alerts in Melaka")} pins={mapPins} onSelect={(ref) => router.push(alertRoute(ref))} userLocation={me} focus={focus} fitToPins={!me} style={styles.map} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters} style={styles.filterBar}>
-        <FilterChip label="Active" active={state === "active"} onPress={() => setState("active")} />
-        <FilterChip label="Resolved" active={state === "resolved"} onPress={() => setState("resolved")} />
-        <FilterChip label={locating ? "Finding you…" : "Near me"} icon="locate" active={Boolean(me)} onPress={() => void toggleNearMe()} />
-        <FilterChip label="Report something" icon="megaphone-outline" active={false} onPress={() => router.push("/report")} />
+        <FilterChip label={t("Active")} active={state === "active"} onPress={() => setState("active")} />
+        <FilterChip label={t("Resolved")} active={state === "resolved"} onPress={() => setState("resolved")} />
+        <FilterChip label={locating ? t("Finding you…") : t("Near me")} icon="locate" active={Boolean(me)} onPress={() => void toggleNearMe()} />
+        <FilterChip label={t("Report something")} icon="megaphone-outline" active={false} onPress={() => router.push("/report")} />
       </ScrollView>
       {locateError ? (
         <View style={styles.padded}>
@@ -73,6 +75,7 @@ export default function AlertsScreen() {
         keyExtractor={(a) => a.ref}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => <AlertRow alert={item} />}
+        extraData={t}
         onEndReachedThreshold={0.4}
         onEndReached={() => {
           list.loadMore();
@@ -80,16 +83,19 @@ export default function AlertsScreen() {
         ListHeaderComponent={
           list.meta ? (
             <AppText variant="small" muted>
-              {list.meta.total} {state} {list.meta.total === 1 ? "alert" : "alerts"}
-              {me ? ", nearest first" : ""}
+              {(() => {
+                const count =
+                  state === "active" ? plural(t, list.meta.total, "{count} active alert", "{count} active alerts") : plural(t, list.meta.total, "{count} resolved alert", "{count} resolved alerts");
+                return me ? t("{list}, nearest first", { list: count }) : count;
+              })()}
             </AppText>
           ) : undefined
         }
         ListEmptyComponent={
           list.loading ? undefined : list.error ? (
-            <EmptyState icon="cloud-offline-outline" title="Alerts are taking a moment" message={list.error} action={<Button small label="Try again" onPress={() => void list.refresh()} />} />
+            <EmptyState icon="cloud-offline-outline" title={t("Alerts are taking a moment")} message={list.error} action={<Button small label={t("Try again")} onPress={() => void list.refresh()} />} />
           ) : (
-            <EmptyState icon="sunny-outline" title={state === "active" ? "All quiet right now" : "No resolved alerts yet"} message="Verified alerts from readers' reports show up here." />
+            <EmptyState icon="sunny-outline" title={state === "active" ? t("All quiet right now") : t("No resolved alerts yet")} message={t("Verified alerts from readers' reports show up here.")} />
           )
         }
         ListFooterComponent={list.loading || list.loadingMore ? <ActivityIndicator style={{ padding: space.lg }} color={colors.accent} /> : undefined}

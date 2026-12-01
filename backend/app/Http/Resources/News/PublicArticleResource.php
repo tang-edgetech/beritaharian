@@ -26,10 +26,14 @@ class PublicArticleResource extends JsonResource
 
     public function toArray(Request $request): array
     {
+        // A story is shown wholly in one language: the reader's when it has been translated, otherwise English.
+        $lang = $this->contentLanguage();
         $data = [
             'slug' => $this->slug,
-            'title' => $this->getTranslation('title', 'en'),
-            'excerpt' => $this->getTranslation('excerpt', 'en', false) ?: null,
+            'lang' => $lang,
+            'languages' => $this->availableLanguages(),
+            'title' => $this->getTranslation('title', $lang),
+            'excerpt' => $this->getTranslation('excerpt', $lang, false) ?: null,
             'truth_label' => $this->truth_label,
             'is_breaking' => $this->is_breaking,
             'reading_minutes' => $this->reading_minutes,
@@ -37,15 +41,15 @@ class PublicArticleResource extends JsonResource
             'corrected_at' => $this->corrected_at?->toIso8601String(),
             'author' => ['name' => $this->author?->name ?? 'Cendol Satay'],
             'category' => $this->category ? [
-                'slug' => $this->category->slug, 'name' => $this->category->getTranslation('name', 'en'), 'color' => $this->category->color,
+                'slug' => $this->category->slug, 'name' => $this->category->getTranslation('name', app()->getLocale()), 'color' => $this->category->color,
             ] : null,
-            'area' => $this->area ? ['slug' => $this->area->slug, 'name' => $this->area->getTranslation('name', 'en')] : null,
+            'area' => $this->area ? ['slug' => $this->area->slug, 'name' => $this->area->getTranslation('name', app()->getLocale())] : null,
             'cover' => $this->cover?->toPublic(),
         ];
 
         if ($this->full) {
             $data += [
-                'body' => $this->getTranslation('body', 'en', false) ?: null,
+                'body' => $this->getTranslation('body', $lang, false) ?: null,
                 'tags' => $this->tags->map(fn ($t) => ['name' => $t->name, 'slug' => $t->slug])->all(),
                 'sources' => $this->sources->map(fn ($s) => [
                     'kind' => ArticleSource::KINDS[$s->kind] ?? $s->kind, 'label' => $s->label, 'url' => $s->url,

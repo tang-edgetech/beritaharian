@@ -5,7 +5,8 @@ import { readerApi } from "@/lib/auth";
 import { downloadAsReader } from "@/lib/downloads";
 import type { InvoiceRef, OwnerInvoiceStatus, PlacementStage, SubscriptionStatus } from "@cendol/api-client";
 import { Check, Copy, Download, Loader2 } from "lucide-react";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useT } from "@/i18n/client";
+import { Fragment, useCallback, useEffect, useState, type ReactNode } from "react";
 
 /* Pieces shared by the owner's Plan, Promote, Invoices and Stats tabs. */
 
@@ -72,6 +73,7 @@ export function PanelSkeleton() {
 
 /** Copies a value (account number, reference) and says so for a moment. */
 export function CopyButton({ value, label }: { value: string; label: string }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -88,13 +90,13 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
           .then(() => setCopied(true))
           .catch(() => undefined);
       }}
-      aria-label={copied ? `${label}: copied` : label}
-      title={copied ? "Copied" : label}
+      aria-label={copied ? t("{label}: copied", { label }) : label}
+      title={copied ? t("Copied") : label}
       className={`copy-button inline-flex size-8 shrink-0 items-center justify-center rounded-full hover:bg-santan-100 dark:hover:bg-santan-800 ${copied ? "is-copied text-pandan-700 dark:text-pandan-300" : ""}`}
     >
       {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
       <span className="sr-only" aria-live="polite">
-        {copied ? "Copied" : ""}
+        {copied ? t("Copied") : ""}
       </span>
     </button>
   );
@@ -164,3 +166,14 @@ export const buttonClass = {
   secondary: "inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-santan-300 px-4 text-sm font-bold hover:bg-santan-100 disabled:opacity-60 dark:border-santan-700 dark:hover:bg-santan-800",
   quiet: "inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60 dark:text-red-300 dark:hover:bg-red-950",
 };
+
+/**
+ * Puts elements into a translated sentence, e.g. a bold date into "Paid until {date}.": withNodes(translated, { date: <strong>…</strong> }).
+ * Call t() without the vars you pass here, so the {placeholders} are still in the text.
+ */
+export function withNodes(text: string, nodes: Record<string, ReactNode>): ReactNode {
+  return text.split(/(\{\w+\})/g).map((part, i) => {
+    const key = /^\{(\w+)\}$/.exec(part)?.[1];
+    return <Fragment key={i}>{key && key in nodes ? nodes[key] : part}</Fragment>;
+  });
+}

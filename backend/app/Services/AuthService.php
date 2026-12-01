@@ -57,7 +57,7 @@ class AuthService
         if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
             $minutes = (int) ceil(RateLimiter::availableIn($key) / 60);
             $this->record($request, $login, null, false, 'locked');
-            throw new FriendlyException("Too many sign-in attempts. Please try again in {$minutes} minute(s).", 'LOGIN_LOCKED', 429);
+            throw new FriendlyException(trans_choice('Too many sign-in attempts. Please try again in :count minute.|Too many sign-in attempts. Please try again in :count minutes.', $minutes), 'LOGIN_LOCKED', 429);
         }
 
         $user = $this->findByLogin($login);
@@ -78,7 +78,7 @@ class AuthService
         if (! $user->isVerified()) {
             return [
                 'status' => 'verification_required',
-                'message' => 'Please confirm your account to continue.',
+                'message' => __('Please confirm your account to continue.'),
                 'token' => $user->createToken($device, [self::ABILITY_VERIFY], now()->addHour())->plainTextToken,
                 'destination' => $this->maskEmail($user->email),
             ];
@@ -87,7 +87,7 @@ class AuthService
         if ($user->hasTwoFactorEnabled()) {
             return [
                 'status' => 'two_factor_required',
-                'message' => 'Enter the code from your authenticator app.',
+                'message' => __('Enter the code from your authenticator app.'),
                 'token' => $user->createToken($device, [self::ABILITY_TWO_FACTOR], now()->addMinutes(10))->plainTextToken,
             ];
         }
@@ -107,7 +107,7 @@ class AuthService
 
         return [
             'status' => 'authenticated',
-            'message' => 'Welcome back, '.$user->name.'.',
+            'message' => __('Welcome back, :name.', ['name' => $user->name]),
             'token' => $user->createToken($device, ['*'], now()->addHours($hours))->plainTextToken,
             'two_factor_setup_required' => ! $user->hasTwoFactorEnabled() && $user->hasAnyRole($required),
             'user' => new UserResource($user->load(['profile', 'roles'])),

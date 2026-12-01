@@ -1,4 +1,5 @@
 import { Platform } from "react-native";
+import { currentLang, localePath } from "@/i18n";
 
 /** The same Laravel API the website uses. See .env.example. */
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "http://127.0.0.1:8000/api/v1").replace(/\/$/, "");
@@ -21,9 +22,9 @@ export function mediaUrl(url: string | null | undefined): string | null {
   return url.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i, apiOrigin);
 }
 
-/** Address of a page on the public site (for sharing), or null when no site is configured. */
+/** Address of a page on the public site (for sharing), in the app's language (/ms/... for Bahasa Melayu), or null when no site is configured. */
 export function siteLink(path: string): string | null {
-  return SITE_URL ? `${SITE_URL}${path}` : null;
+  return SITE_URL ? `${SITE_URL}${localePath(currentLang(), path)}` : null;
 }
 
 export const isWeb = Platform.OS === "web";

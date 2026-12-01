@@ -11,6 +11,8 @@ use App\Models\Directory\Sector;
 use App\Models\Media;
 use App\Models\User;
 use App\Services\MediaService;
+use App\Services\SiteCache;
+use App\Support\Translations;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -33,6 +35,8 @@ class BusinessService
             $business->sector_id = $sector->id;
             $business->setTranslation('name', 'en', $data['name']);
             $business->setTranslation('description', 'en', $data['description'] ?? '');
+            // staff may add a Bahasa Melayu description; left out, the saved one is kept
+            Translations::apply($business, $data, ['description']);
             $business->slug = $this->uniqueSlug($data['slug'] ?? null ?: $data['name'], $business);
             $business->ssm_number = $data['ssm_number'] ?? null;
             $business->details = DetailSchema::cleanValues($sector, $data['details'] ?? []);
@@ -176,7 +180,7 @@ class BusinessService
             'rating_avg' => $stats->n ? round((float) $stats->avg, 2) : 0,
         ])->saveQuietly();
         // saveQuietly skips the cache event, so refresh by hand
-        app(\App\Services\SiteCache::class)->refresh(['places', "place-{$business->slug}"]);
+        app(SiteCache::class)->refresh(['places', "place-{$business->slug}"]);
     }
 
     private function syncLocations(Business $business, array $rows): void
@@ -247,6 +251,7 @@ class BusinessService
             $business->displayName(),
             $business->sector?->getTranslation('name', 'en'),
             strip_tags((string) $business->getTranslation('description', 'en', false)),
+            strip_tags((string) $business->getTranslation('description', 'ms', false)),
             ...$business->locations->flatMap(fn (BusinessLocation $l) => [$l->label, $l->address, $l->area?->getTranslation('name', 'en')]),
             ...collect($business->details ?? [])->flatten()->filter(fn ($v) => is_string($v)),
         ])->filter()->implode(' ');

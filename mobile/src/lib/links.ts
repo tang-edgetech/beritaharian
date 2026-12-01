@@ -1,4 +1,5 @@
 import { Alert, Linking } from "react-native";
+import { t } from "@/i18n";
 
 /* Phone, WhatsApp, web and map links, the same rules as the website's lib/place-links.ts. */
 
@@ -26,6 +27,6 @@ export async function openLink(url: string) {
   try {
     await Linking.openURL(url);
   } catch {
-    Alert.alert("Can't open that", "Your phone doesn't have an app for this link.");
+    Alert.alert(t("Can't open that"), t("Your phone doesn't have an app for this link."));
   }
 }

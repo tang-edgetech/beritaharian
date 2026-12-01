@@ -1,5 +1,6 @@
 import type { AreaGroup, HomeData, NewsCategory, Paginated, PublicArticle } from "@cendol/api-client";
 import { cacheLife, cacheTag } from "next/cache";
+import { getLang } from "@/i18n/server";
 
 /*
   News for the public site, fetched on the server and cached.
@@ -13,7 +14,8 @@ type Result<T> = { ok: true; data: T } | { ok: false; status: number };
 
 async function getJson<T>(path: string): Promise<Result<T>> {
   try {
-    const response = await fetch(`${API}/${path}`, { headers: { Accept: "application/json" } });
+    // the reader's language goes into the request, and into this cache entry's key
+    const response = await fetch(`${API}/${path}`, { headers: { Accept: "application/json", "X-Locale": await getLang() } });
     if (!response.ok) return { ok: false, status: response.status };
     return { ok: true, data: (await response.json()) as T };
   } catch {

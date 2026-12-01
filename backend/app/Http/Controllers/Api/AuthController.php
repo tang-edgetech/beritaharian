@@ -41,9 +41,9 @@ class AuthController extends Controller
             'accept_terms' => ['accepted'],
             'device_name' => ['nullable', 'string', 'max:100'],
         ], [
-            'email.unique' => 'This email already has an account. Try signing in instead.',
-            'phone.unique' => 'This phone number already has an account.',
-            'accept_terms.accepted' => 'Please accept the terms and privacy notice to continue.',
+            'email.unique' => __('This email already has an account. Try signing in instead.'),
+            'phone.unique' => __('This phone number already has an account.'),
+            'accept_terms.accepted' => __('Please accept the terms and privacy notice to continue.'),
         ]);
 
         $user = DB::transaction(function () use ($data) {
@@ -53,7 +53,8 @@ class AuthController extends Controller
                 'phone' => $data['phone'] ?? null,
                 'password' => $data['password'],
             ]);
-            $user->profile()->update(['user_type' => $data['user_type'] ?? null]);
+            // emails and app notifications follow the language they signed up in, until they change it
+            $user->profile()->update(['user_type' => $data['user_type'] ?? null, 'preferred_locale' => app()->getLocale()]);
             $user->assignRole('member');
 
             return $user;
@@ -63,7 +64,7 @@ class AuthController extends Controller
 
         return response()->json([
             'status' => 'verification_required',
-            'message' => 'Account created. We sent a 6-digit code to your email.',
+            'message' => __('Account created. We sent a 6-digit code to your email.'),
             'token' => $user->createToken($data['device_name'] ?? 'web', [AuthService::ABILITY_VERIFY], now()->addHour())->plainTextToken,
             'destination' => $this->auth->maskEmail($user->email),
         ], 201);
@@ -86,12 +87,12 @@ class AuthController extends Controller
         $user = $request->user();
 
         if ($user->isVerified()) {
-            return response()->json(['message' => 'Your account is already confirmed.']);
+            return response()->json(['message' => __('Your account is already confirmed.')]);
         }
 
         $this->otp->issue($user, OtpCode::PURPOSE_VERIFY_ACCOUNT, $data['channel'] ?? 'email');
 
-        return response()->json(['message' => 'We sent a new code. It expires in 10 minutes.']);
+        return response()->json(['message' => __('We sent a new code. It expires in 10 minutes.')]);
     }
 
     public function verify(Request $request): JsonResponse
@@ -108,7 +109,7 @@ class AuthController extends Controller
         $user->currentAccessToken()->delete();
 
         $result = $this->auth->complete($request, $user, $device);
-        $result['message'] = 'Your account is confirmed. Welcome to '.config('app.name').'!';
+        $result['message'] = __('Your account is confirmed. Welcome to :app!', ['app' => config('app.name')]);
 
         return response()->json($result);
     }
@@ -152,7 +153,7 @@ class AuthController extends Controller
         }
 
         // same answer whether or not the account exists, so this can't be used to check who has an account
-        return response()->json(['message' => 'If that account exists, we sent a code to its email.']);
+        return response()->json(['message' => __('If that account exists, we sent a code to its email.')]);
     }
 
     public function resetPassword(Request $request): JsonResponse
@@ -174,7 +175,7 @@ class AuthController extends Controller
         $user->tokens()->delete();
         activity('auth')->performedOn($user)->causedBy($user)->event('password_reset')->log('Password reset with an emailed code');
 
-        return response()->json(['message' => 'Your password is changed. Please sign in with the new one.']);
+        return response()->json(['message' => __('Your password is changed. Please sign in with the new one.')]);
     }
 
     public function me(Request $request): JsonResponse
@@ -196,6 +197,6 @@ class AuthController extends Controller
             PushDevice::where('token', $push)->where('user_id', $request->user()->id)->update(['user_id' => null]);
         }
 
-        return response()->json(['message' => 'You are signed out.']);
+        return response()->json(['message' => __('You are signed out.')]);
     }
 }

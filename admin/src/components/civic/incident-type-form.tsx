@@ -12,6 +12,7 @@ import { api } from "@/lib/api";
 import { INCIDENT_ICON_SUGGESTIONS, SEVERITIES, SEVERITY } from "@/lib/civic";
 import { CATEGORY_COLORS } from "@/lib/news";
 import { notify } from "@/lib/notify";
+import { TranslationFields, malayFrom, malayPayload } from "@/components/translation-fields";
 import { ApiError, type AdminIncidentType, type CategoryColor, type IncidentSeverity, type IncidentTypeInput } from "@cendol/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -37,6 +38,7 @@ export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; 
     default_severity: (type?.default_severity ?? "medium") as IncidentSeverity,
     is_active: type?.is_active ?? true,
   });
+  const [malay, setMalay] = useState(() => malayFrom(type?.translations));
   const [slugTouched, setSlugTouched] = useState(Boolean(type));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -49,7 +51,7 @@ export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; 
     }
     setBusy(true);
     setErrors({});
-    const payload: IncidentTypeInput = { ...values, description: values.description.trim() || undefined, slug: values.slug || undefined };
+    const payload: IncidentTypeInput = { ...values, description: values.description.trim() || undefined, slug: values.slug || undefined, translations: malayPayload(malay) };
     try {
       const result = type
         ? await api.put<{ message: string; data: AdminIncidentType }>(`admin/incident-types/${type.slug}`, payload)
@@ -169,6 +171,15 @@ export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; 
           <Switch id="incident-type-active" checked={values.is_active} onCheckedChange={(v) => setValues((s) => ({ ...s, is_active: v }))} />
         </div>
       </section>
+
+      <TranslationFields
+        idPrefix="incident-type"
+        value={malay}
+        onChange={setMalay}
+        english={{ name: values.name, description: values.description }}
+        errors={errors}
+        descriptionMax={300}
+      />
 
       <div className="flex justify-end">
         <Button type="submit" disabled={busy}>

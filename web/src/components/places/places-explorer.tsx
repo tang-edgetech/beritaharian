@@ -3,8 +3,10 @@
 import type { AreaGroup, PlaceCard, PlacePin, Sector, SimplePage } from "@cendol/api-client";
 import { MapView, type MapPin as MapPinData, type MapPoint } from "@cendol/map";
 import { ChevronLeft, ChevronRight, Loader2, LocateFixed, Plus, Search, X } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/site/link";
+import { useLang, useT } from "@/i18n/client";
+import { useRouter } from "@/i18n/navigation";
+import { plural } from "@/i18n/translate";
 import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { pageAddress, placeQuery, SORTS, type PlaceFilters, type PlaceSort } from "@/lib/place-links";
 import { PlaceCardItem, SectorIcon } from "./place-bits";
@@ -29,6 +31,8 @@ interface ExplorerProps {
  */
 export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters, page, pins, sponsored }: ExplorerProps) {
   const router = useRouter();
+  const t = useT();
+  const lang = useLang();
   const [pending, startTransition] = useTransition();
   // controls show the new choice at once while the page loads the matching places
   const [filters, setOptimisticFilters] = useOptimistic(serverFilters);
@@ -46,14 +50,14 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
   useEffect(() => {
     if (!nearKey) return;
     const controller = new AbortController();
-    fetch(`${API}/public/places?${nearKey}`, { headers: { Accept: "application/json" }, signal: controller.signal })
+    fetch(`${API}/public/places?${nearKey}`, { headers: { Accept: "application/json", "X-Locale": lang }, signal: controller.signal })
       .then((r) => (r.ok ? (r.json() as Promise<SimplePage<PlaceCard>>) : null))
       .then((data) => setNear({ key: nearKey, data }))
       .catch(() => {
         if (!controller.signal.aborted) setNear({ key: nearKey, data: null });
       });
     return () => controller.abort();
-  }, [nearKey]);
+  }, [nearKey, lang]);
 
   const nearLoading = nearKey !== null && near?.key !== nearKey;
   const list = me ? (near?.data ?? null) : page;
@@ -84,7 +88,7 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
       return;
     }
     if (!("geolocation" in navigator)) {
-      setLocationError("This browser can't share your location.");
+      setLocationError(t("This browser can't share your location."));
       return;
     }
     setLocating(true);
@@ -97,7 +101,7 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
       },
       () => {
         setLocating(false);
-        setLocationError("We couldn't get your location. Check that location is allowed for this site, then try again.");
+        setLocationError(t("We couldn't get your location. Check that location is allowed for this site, then try again."));
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     );
@@ -119,7 +123,7 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
       {/* map first on phones, beside the list on bigger screens */}
       <div className="places-map-column order-first lg:sticky lg:top-4 lg:order-last">
         <MapView
-          label={sector ? `Map of ${sector.name.toLowerCase()} places` : "Map of places in Melaka"}
+          label={sector ? t("Map of {sector} places", { sector: sector.name.toLowerCase() }) : t("Map of places in Melaka")}
           pins={mapPins}
           cluster
           fitToPins
@@ -130,14 +134,14 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
           className="places-map h-[42vh] min-h-64 rounded-card border border-santan-200 lg:h-[calc(100dvh-8rem)] dark:border-santan-800"
         />
         <p className="places-map-note mt-1.5 text-xs text-santan-500">
-          {pins.length === 1 ? "1 place on the map" : `${pins.length} places on the map`}. Tap a pin to see the place.
+          {plural(t, pins.length, "{count} place on the map. Tap a pin to see the place.", "{count} places on the map. Tap a pin to see the place.")}
         </p>
       </div>
 
       <div className="places-list-column flex min-w-0 flex-col gap-4">
         <form className="places-search flex gap-2" role="search" onSubmit={search}>
           <label htmlFor="places-query" className="sr-only">
-            Search places
+            {t("Search places")}
           </label>
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-santan-400" aria-hidden />
@@ -146,24 +150,24 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Name, food, street…"
+              placeholder={t("Name, food, street…")}
               className="h-11 w-full rounded-full border border-santan-300 bg-white pr-4 pl-10 outline-none focus:border-pandan-500 focus:ring-2 focus:ring-pandan-200 dark:border-santan-700 dark:bg-santan-950"
             />
           </div>
           <button type="submit" className="inline-flex h-11 items-center rounded-full bg-gula-900 px-5 font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900">
-            Search
+            {t("Search")}
           </button>
         </form>
 
-        <nav className="sector-chips -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Kinds of places">
-          <SectorLink href={pageAddress({ q: filters.q, area: filters.area, open_now: filters.open_now })} active={!sector} label="All" icon="store" />
+        <nav className="sector-chips -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label={t("Kinds of places")}>
+          <SectorLink href={pageAddress({ q: filters.q, area: filters.area, open_now: filters.open_now })} active={!sector} label={t("All")} icon="store" />
           {sectors.map((s) => (
             <SectorLink key={s.slug} href={pageAddress({ sector: s.slug, q: filters.q, area: filters.area, open_now: filters.open_now })} active={sector?.slug === s.slug} label={s.name} icon={s.icon} tone={s.color} />
           ))}
         </nav>
 
         <fieldset className="places-filters flex flex-wrap items-center gap-2" disabled={pending}>
-          <legend className="sr-only">Filters</legend>
+          <legend className="sr-only">{t("Filters")}</legend>
           <button
             type="button"
             onClick={nearMe}
@@ -171,20 +175,20 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
             className={`filter-near-me inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-bold ${me ? "border-pandan-600 bg-pandan-600 text-white" : "border-santan-300 hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800"}`}
           >
             {locating ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
-            {me ? "Near me ✓" : "Near me"}
+            {me ? t("Near me ✓") : t("Near me")}
           </button>
           <label className={`filter-open-now inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-bold ${filters.open_now ? "border-pandan-600 bg-pandan-50 text-pandan-800 dark:bg-pandan-950 dark:text-pandan-100" : "border-santan-300 dark:border-santan-700"}`}>
             <input type="checkbox" className="size-4 accent-pandan-600" checked={Boolean(filters.open_now)} onChange={(e) => go({ open_now: e.target.checked })} />
-            Open now
+            {t("Open now")}
           </label>
           <label htmlFor="places-area" className="sr-only">
-            Area
+            {t("Area")}
           </label>
           <select id="places-area" value={filters.area ?? ""} onChange={(e) => go({ area: e.target.value || undefined })} className="filter-select h-9 max-w-44 rounded-full border border-santan-300 bg-white px-3 text-sm font-semibold dark:border-santan-700 dark:bg-santan-950">
-            <option value="">All of Melaka</option>
+            <option value="">{t("All of Melaka")}</option>
             {areas.map((d) => (
               <optgroup key={d.slug} label={d.name}>
-                <option value={d.slug}>All of {d.name}</option>
+                <option value={d.slug}>{t("All of {area}", { area: d.name })}</option>
                 {d.children.map((c) => (
                   <option key={c.slug} value={c.slug}>
                     {c.name}
@@ -215,7 +219,7 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
                   onChange={(e) => go({ details: { ...filters.details, [field.key]: e.target.value } })}
                   className="filter-select h-9 max-w-44 rounded-full border border-santan-300 bg-white px-3 text-sm font-semibold dark:border-santan-700 dark:bg-santan-950"
                 >
-                  <option value="">{field.label}: any</option>
+                  <option value="">{t("{field}: any", { field: field.label })}</option>
                   {(field.options ?? []).map((o) => (
                     <option key={o} value={o}>
                       {o}
@@ -228,7 +232,7 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
           {activeCount ? (
             <button type="button" onClick={() => go({ area: undefined, open_now: false, details: {} })} className="filter-clear inline-flex h-9 items-center gap-1 rounded-full px-2 text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
               <X className="size-4" aria-hidden />
-              Clear filters
+              {t("Clear filters")}
             </button>
           ) : null}
         </fieldset>
@@ -242,17 +246,23 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
 
         <div className="places-list-head flex items-center justify-between gap-3">
           <p className="text-sm text-santan-600 dark:text-santan-300" aria-live="polite">
-            {listLoading ? "Looking…" : list ? `${list.meta.total} ${list.meta.total === 1 ? "place" : "places"}${me ? ", nearest first" : ""}` : ""}
+            {listLoading
+              ? t("Looking…")
+              : list
+                ? me
+                  ? plural(t, list.meta.total, "{count} place, nearest first", "{count} places, nearest first")
+                  : plural(t, list.meta.total, "{count} place", "{count} places")
+                : ""}
           </p>
           {me ? null : (
             <span className="inline-flex">
               <label htmlFor="places-sort" className="sr-only">
-                Sort
+                {t("Sort")}
               </label>
               <select id="places-sort" value={filters.sort ?? "recommended"} onChange={(e) => go({ sort: e.target.value as PlaceSort })} className="filter-select h-9 rounded-full border border-santan-300 bg-white px-3 text-sm font-semibold dark:border-santan-700 dark:bg-santan-950">
                 {SORTS.map((s) => (
                   <option key={s.value} value={s.value}>
-                    {s.label}
+                    {t(s.label)}
                   </option>
                 ))}
               </select>
@@ -262,12 +272,12 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
 
         <div className={`places-list flex flex-col gap-3 transition-opacity ${listLoading ? "opacity-60" : ""}`} aria-busy={listLoading}>
           {!list && !listLoading ? (
-            <p className="places-list-error rounded-card bg-marigold-50 p-5 text-sm dark:bg-gula-900">We couldn&apos;t load places. Please try again in a minute.</p>
+            <p className="places-list-error rounded-card bg-marigold-50 p-5 text-sm dark:bg-gula-900">{t("We couldn't load places. Please try again in a minute.")}</p>
           ) : list && list.data.length === 0 ? (
             <div className="places-list-empty flex flex-col items-start gap-3 rounded-card bg-santan-100 p-6 text-santan-600 dark:bg-santan-900 dark:text-santan-300">
-              <p>No places match these filters yet.</p>
+              <p>{t("No places match these filters yet.")}</p>
               <Link href="/places/add" className="font-bold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
-                Know one? Add it to the map
+                {t("Know one? Add it to the map")}
               </Link>
             </div>
           ) : (
@@ -280,7 +290,7 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
         </div>
 
         {lastPage > 1 ? (
-          <nav className="places-pager flex items-center justify-between gap-4 border-t border-santan-200 pt-4 dark:border-santan-800" aria-label="More places">
+          <nav className="places-pager flex items-center justify-between gap-4 border-t border-santan-200 pt-4 dark:border-santan-800" aria-label={t("More places")}>
             <button
               type="button"
               disabled={currentPage <= 1}
@@ -288,10 +298,10 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
               className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:invisible dark:border-santan-700 dark:hover:bg-santan-800"
             >
               <ChevronLeft className="size-4" aria-hidden />
-              Previous
+              {t("Previous")}
             </button>
             <span className="text-sm text-santan-500 tabular-nums">
-              Page {currentPage} of {lastPage}
+              {t("Page {page} of {pages}", { page: currentPage, pages: lastPage })}
             </span>
             <button
               type="button"
@@ -299,7 +309,7 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
               onClick={() => toPage(currentPage + 1)}
               className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:invisible dark:border-santan-700 dark:hover:bg-santan-800"
             >
-              Next
+              {t("Next")}
               <ChevronRight className="size-4" aria-hidden />
             </button>
           </nav>
@@ -307,7 +317,7 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
 
         <Link href="/places/add" className="places-add-link inline-flex items-center gap-1.5 self-start text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300">
           <Plus className="size-4" aria-hidden />
-          Add a place to the map
+          {t("Add a place to the map")}
         </Link>
       </div>
 
@@ -321,7 +331,7 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
               <div className="rounded-card border border-pandan-500 bg-white p-4 shadow-lg dark:bg-santan-900">
                 <p className="font-display text-lg font-black">{selectedPin.name}</p>
                 <Link href={`/places/${selectedPin.sector ?? "all"}/${selectedPin.slug}`} className="text-sm font-bold text-pandan-700 underline dark:text-pandan-300">
-                  Open this place
+                  {t("Open this place")}
                 </Link>
               </div>
             )}
@@ -329,8 +339,8 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
               type="button"
               onClick={() => setSelectedId(null)}
               className="place-sheet-close absolute -top-3 -right-1 z-10 inline-flex size-8 items-center justify-center rounded-full bg-gula-900 text-coconut shadow"
-              aria-label="Close"
-              title="Close"
+              aria-label={t("Close")}
+              title={t("Close")}
             >
               <X className="size-4" aria-hidden />
             </button>
@@ -342,7 +352,7 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
 }
 
 function SectorLink({ href, active, label, icon, tone }: { href: string; active: boolean; label: string; icon: string; tone?: Sector["color"] }) {
-  const t = toneFor(tone ?? "pandan");
+  const colors = toneFor(tone ?? "pandan");
   return (
     <Link
       href={href}
@@ -350,7 +360,7 @@ function SectorLink({ href, active, label, icon, tone }: { href: string; active:
       aria-current={active ? "page" : undefined}
       className={[
         "sector-chip-link inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold whitespace-nowrap",
-        active ? "is-active bg-gula-900 text-coconut dark:bg-marigold-400 dark:text-gula-900" : `${t.chip} hover:opacity-80`,
+        active ? "is-active bg-gula-900 text-coconut dark:bg-marigold-400 dark:text-gula-900" : `${colors.chip} hover:opacity-80`,
       ].join(" ")}
     >
       <SectorIcon icon={icon} className="size-4" />

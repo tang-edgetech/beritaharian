@@ -4,27 +4,30 @@ import { FormMessage } from "@/components/account/auth-ui";
 import { formatDate } from "@/lib/format";
 import type { OwnerStats } from "@cendol/api-client";
 import { BarChart3, Eye, MousePointerClick, PhoneCall } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/site/link";
 import type { ReactNode } from "react";
+import { useLang, useT } from "@/i18n/client";
+import { intlLocale } from "@/i18n/config";
 import { buttonClass, PanelSection, PanelSkeleton, useOwnerData } from "./sales-bits";
 
 /** Stats tab: page views and contact taps over the last 30 days (a Pro and Premium perk), plus promotion clicks. */
 export function StatsPanel({ placeId }: { placeId: string }) {
+  const t = useT();
   const { data, error, loading } = useOwnerData<OwnerStats>(`me/businesses/${placeId}/stats`);
 
   if (loading) return <PanelSkeleton />;
-  if (error || !data) return <FormMessage>{error ?? "We couldn't load your stats."}</FormMessage>;
+  if (error || !data) return <FormMessage>{error ?? t("We couldn't load your stats.")}</FormMessage>;
 
   if (!data.available || !data.totals) {
     return (
       <div className="stats-locked flex flex-col items-start gap-3 rounded-card border border-santan-200 bg-white p-5 dark:border-santan-800 dark:bg-santan-900">
         <BarChart3 className="size-8 text-santan-400" aria-hidden />
-        <h2 className="font-display text-lg font-black">See how many people find you</h2>
+        <h2 className="font-display text-lg font-black">{t("See how many people find you")}</h2>
         <p className="text-sm text-santan-600 dark:text-santan-300">
-          Page views and taps on your call, WhatsApp, website and directions buttons come with the Pro and Premium plans.
+          {t("Page views and taps on your call, WhatsApp, website and directions buttons come with the Pro and Premium plans.")}
         </p>
         <Link href={`/business/${placeId}/plan`} className={buttonClass.primary}>
-          See the plans
+          {t("See the plans")}
         </Link>
       </div>
     );
@@ -33,28 +36,29 @@ export function StatsPanel({ placeId }: { placeId: string }) {
   return (
     <div className="stats-panel flex flex-col gap-8">
       <ul className="stats-totals grid gap-3 sm:grid-cols-3">
-        <Total icon={<Eye className="size-5" aria-hidden />} label="Page views" value={data.totals.views} note="last 30 days" />
-        <Total icon={<PhoneCall className="size-5" aria-hidden />} label="Contact taps" value={data.totals.contact_clicks} note="last 30 days" />
-        <Total icon={<MousePointerClick className="size-5" aria-hidden />} label="Promotion clicks" value={data.promotion_clicks ?? 0} note="all your promotions" />
+        <Total icon={<Eye className="size-5" aria-hidden />} label={t("Page views")} value={data.totals.views} note={t("last 30 days")} />
+        <Total icon={<PhoneCall className="size-5" aria-hidden />} label={t("Contact taps")} value={data.totals.contact_clicks} note={t("last 30 days")} />
+        <Total icon={<MousePointerClick className="size-5" aria-hidden />} label={t("Promotion clicks")} value={data.promotion_clicks ?? 0} note={t("all your promotions")} />
       </ul>
-      <PanelSection name="stats-views" scope={placeId} title="Page views per day">
-        <DayBars days={data.days} field="views" label="Page views" tone="fill-pandan-600 dark:fill-pandan-400" />
+      <PanelSection name="stats-views" scope={placeId} title={t("Page views per day")}>
+        <DayBars days={data.days} field="views" label={t("Page views")} tone="fill-pandan-600 dark:fill-pandan-400" />
       </PanelSection>
-      <PanelSection name="stats-contacts" scope={placeId} title="Contact taps per day" lead="Taps on call, WhatsApp, email, website and directions on your page.">
-        <DayBars days={data.days} field="contact_clicks" label="Contact taps" tone="fill-marigold-500 dark:fill-marigold-400" />
+      <PanelSection name="stats-contacts" scope={placeId} title={t("Contact taps per day")} lead={t("Taps on call, WhatsApp, email, website and directions on your page.")}>
+        <DayBars days={data.days} field="contact_clicks" label={t("Contact taps")} tone="fill-marigold-500 dark:fill-marigold-400" />
       </PanelSection>
     </div>
   );
 }
 
 function Total({ icon, label, value, note }: { icon: ReactNode; label: string; value: number; note: string }) {
+  const lang = useLang();
   return (
     <li className="stats-total flex flex-col gap-1 rounded-card border border-santan-200 bg-white p-4 dark:border-santan-800 dark:bg-santan-900">
       <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-santan-600 dark:text-santan-300">
         {icon}
         {label}
       </span>
-      <span className="font-display text-3xl font-black tabular-nums">{value.toLocaleString("en-MY")}</span>
+      <span className="font-display text-3xl font-black tabular-nums">{value.toLocaleString(intlLocale(lang))}</span>
       <span className="text-xs text-santan-500">{note}</span>
     </li>
   );
@@ -62,6 +66,8 @@ function Total({ icon, label, value, note }: { icon: ReactNode; label: string; v
 
 /** A plain bar chart: the bars are a picture, and the same numbers sit in a table for screen readers. */
 function DayBars({ days, field, label, tone }: { days: OwnerStats["days"]; field: "views" | "contact_clicks"; label: string; tone: string }) {
+  const t = useT();
+  const lang = useLang();
   const max = Math.max(1, ...days.map((d) => d[field]));
   const width = 10;
   const height = 100;
@@ -77,28 +83,28 @@ function DayBars({ days, field, label, tone }: { days: OwnerStats["days"]; field
             const h = (d[field] / max) * (height - 4);
             return (
               <rect key={d.day} x={i * width + 1.5} y={height - h} width={width - 3} height={h} className={tone}>
-                <title>{`${formatDate(d.day)}: ${d[field]}`}</title>
+                <title>{`${formatDate(d.day, lang)}: ${d[field]}`}</title>
               </rect>
             );
           })}
         </svg>
       </div>
       <figcaption className="flex justify-between pl-6 text-xs text-santan-500">
-        <span>{formatDate(days[0]?.day)}</span>
-        <span>{formatDate(days[days.length - 1]?.day)}</span>
+        <span>{formatDate(days[0]?.day, lang)}</span>
+        <span>{formatDate(days[days.length - 1]?.day, lang)}</span>
       </figcaption>
       <table className="sr-only">
-        <caption>{label} per day, last 30 days</caption>
+        <caption>{t("{label} per day, last 30 days", { label })}</caption>
         <thead>
           <tr>
-            <th scope="col">Day</th>
+            <th scope="col">{t("Day")}</th>
             <th scope="col">{label}</th>
           </tr>
         </thead>
         <tbody>
           {days.map((d) => (
             <tr key={d.day}>
-              <th scope="row">{formatDate(d.day)}</th>
+              <th scope="row">{formatDate(d.day, lang)}</th>
               <td>{d[field]}</td>
             </tr>
           ))}

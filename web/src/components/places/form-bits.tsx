@@ -1,7 +1,9 @@
 "use client";
 
 import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/site/link";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/translate";
 import type { ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 /* Form pieces for the place pages, matching the sign-in forms (auth-ui). */
@@ -81,8 +83,11 @@ export function FormPage({ back, backLabel, title, lead, children }: { back: str
 }
 
 /** A choice of 1 to 5 stars, as radio buttons so it works with the keyboard. */
+const STAR_WORDS = ["", msg("Poor"), msg("Not great"), msg("OK"), msg("Good"), msg("Excellent")];
+
 export function StarPicker({ name, label, value, onChange, error, small = false }: { name: string; label: string; value: number; onChange: (n: number) => void; error?: string; small?: boolean }) {
-  const words = ["", "Poor", "Not great", "OK", "Good", "Excellent"];
+  const t = useT();
+  const words = STAR_WORDS.map((w) => (w ? t(w) : ""));
   return (
     <fieldset className="star-picker flex flex-col gap-1.5" aria-invalid={Boolean(error)}>
       <legend className={`mb-1 font-semibold text-gula-900 dark:text-coconut ${small ? "text-sm" : ""}`}>{label}</legend>
@@ -101,7 +106,7 @@ export function StarPicker({ name, label, value, onChange, error, small = false 
               ★
             </span>
             <span className="sr-only">
-              {n} {n === 1 ? "star" : "stars"}, {words[n]}
+              {n === 1 ? t("{count} star, {word}", { count: n, word: words[n] }) : t("{count} stars, {word}", { count: n, word: words[n] })}
             </span>
           </label>
         ))}

@@ -5,9 +5,11 @@ import { AuthScreen, deviceName } from "@/components/auth";
 import { AppText, Button, FormMessage, TextField, TextLink } from "@/components/ui";
 import { api, errorMessage, fieldErrors } from "@/lib/api";
 import { continueAfter } from "@/lib/auth-flow";
+import { useT } from "@/i18n";
 
 /** Email (or phone) and password. The API may then ask for an email code or a two-step code. */
 export default function SignInScreen() {
+  const t = useT();
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -31,19 +33,19 @@ export default function SignInScreen() {
 
   return (
     <AuthScreen
-      title="Sign in"
-      lead="To report what's happening near you and follow what our team does with it."
+      title={t("Sign in")}
+      lead={t("To report what's happening near you and follow what our team does with it.")}
       footer={
         <AppText muted>
-          New here? <TextLink label="Create an account" onPress={() => router.replace("/register")} />
+          {t("New here?")} <TextLink label={t("Create an account")} onPress={() => router.replace("/register")} />
         </AppText>
       }
     >
       {message ? <FormMessage>{message}</FormMessage> : null}
-      <TextField label="Email or phone" value={login} onChangeText={setLogin} autoCapitalize="none" autoCorrect={false} autoComplete="username" keyboardType="email-address" textContentType="username" error={errors.login} />
-      <TextField label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" textContentType="password" error={errors.password} onSubmitEditing={() => void submit()} />
-      <TextLink label="Forgot your password?" onPress={() => router.push("/forgot-password")} />
-      <Button label="Sign in" busy={busy} onPress={() => void submit()} />
+      <TextField label={t("Email or phone")} value={login} onChangeText={setLogin} autoCapitalize="none" autoCorrect={false} autoComplete="username" keyboardType="email-address" textContentType="username" error={errors.login} />
+      <TextField label={t("Password")} value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" textContentType="password" error={errors.password} onSubmitEditing={() => void submit()} />
+      <TextLink label={t("Forgot your password?")} onPress={() => router.push("/forgot-password")} />
+      <Button label={t("Sign in")} busy={busy} onPress={() => void submit()} />
     </AuthScreen>
   );
 }

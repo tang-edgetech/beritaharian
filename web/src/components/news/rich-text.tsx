@@ -5,9 +5,10 @@ import type { ReactNode } from "react";
  * Turns the stored story document into page elements. Only the node types the API allows are drawn,
  * and no HTML string is ever injected, so nothing in a story can run code on the reader's phone.
  */
-export function RichText({ doc }: { doc: RichTextNode | null | undefined }) {
+/** `lang` is set when the text is in another language than the page (a story not translated yet). */
+export function RichText({ doc, lang }: { doc: RichTextNode | null | undefined; lang?: string }) {
   if (!doc?.content?.length) return null;
-  return <div className="article-body">{doc.content.map((node, i) => renderNode(node, i))}</div>;
+  return <div lang={lang} className="article-body">{doc.content.map((node, i) => renderNode(node, i))}</div>;
 }
 
 function renderMarks(text: string, marks: RichTextNode["marks"], key: number): ReactNode {

@@ -5,7 +5,8 @@ import { readerApi } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import type { OwnerInvoice } from "@cendol/api-client";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/site/link";
+import { useLang, useT } from "@/i18n/client";
 import { useEffect, useState } from "react";
 import { invoiceTone, PanelSection, PanelSkeleton, StatusPill } from "./sales-bits";
 
@@ -16,6 +17,8 @@ interface InvoicePage {
 
 /** Invoices tab: every invoice for this place, newest first. Each opens on its own page. */
 export function InvoicesPanel({ placeId }: { placeId: string }) {
+  const t = useT();
+  const lang = useLang();
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<{ key: string; data: InvoicePage | null; error: string | null } | null>(null);
   const key = `${placeId}:${page}`;
@@ -33,11 +36,11 @@ export function InvoicesPanel({ placeId }: { placeId: string }) {
 
   const current = result?.key === key ? result : null;
   if (!current) return <PanelSkeleton />;
-  if (current.error || !current.data) return <FormMessage>{current.error ?? "We couldn't load your invoices."}</FormMessage>;
+  if (current.error || !current.data) return <FormMessage>{current.error ?? t("We couldn't load your invoices.")}</FormMessage>;
   const { data: invoices, meta } = current.data;
 
   return (
-    <PanelSection name="invoices-list" scope={placeId} title="Invoices" lead="Invoices for your plan and promotions. Open one to see how to pay, upload a bank slip or download the PDF.">
+    <PanelSection name="invoices-list" scope={placeId} title={t("Invoices")} lead={t("Invoices for your plan and promotions. Open one to see how to pay, upload a bank slip or download the PDF.")}>
       {invoices.length ? (
         <ul className="invoice-list flex flex-col gap-2">
           {invoices.map((inv) => {
@@ -51,15 +54,15 @@ export function InvoicesPanel({ placeId }: { placeId: string }) {
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="font-bold text-gula-900 dark:text-coconut">{inv.number}</span>
                     <span className="text-santan-500">
-                      {formatDate(inv.issue_date)}
-                      {owing && inv.due_date ? ` · due ${formatDate(inv.due_date)}` : ""}
+                      {formatDate(inv.issue_date, lang)}
+                      {owing && inv.due_date ? ` · ${t("due {date}", { date: formatDate(inv.due_date, lang) })}` : ""}
                     </span>
                   </span>
                   <span className="flex flex-col items-end tabular-nums">
                     <span className="font-bold">{inv.total}</span>
-                    {owing ? <span className={inv.is_overdue ? "font-semibold text-red-700 dark:text-red-300" : "text-santan-500"}>{inv.balance} to pay</span> : null}
+                    {owing ? <span className={inv.is_overdue ? "font-semibold text-red-700 dark:text-red-300" : "text-santan-500"}>{t("{balance} to pay", { balance: inv.balance })}</span> : null}
                   </span>
-                  <StatusPill tone={invoiceTone(inv)}>{inv.is_overdue ? `Overdue · ${inv.status_label}` : inv.status_label}</StatusPill>
+                  <StatusPill tone={invoiceTone(inv)}>{inv.is_overdue ? t("Overdue · {status}", { status: inv.status_label }) : inv.status_label}</StatusPill>
                   <ChevronRight className="size-5 shrink-0 text-santan-400" aria-hidden />
                 </Link>
               </li>
@@ -68,21 +71,21 @@ export function InvoicesPanel({ placeId }: { placeId: string }) {
         </ul>
       ) : (
         <p className="rounded-card bg-santan-100 p-5 text-sm text-santan-600 dark:bg-santan-900 dark:text-santan-300">
-          No invoices yet. When you choose a paid plan or book a promotion, its invoice shows here.
+          {t("No invoices yet. When you choose a paid plan or book a promotion, its invoice shows here.")}
         </p>
       )}
 
       {meta.last_page > 1 ? (
-        <nav className="invoice-pager flex items-center justify-between gap-4 border-t border-santan-200 pt-4 dark:border-santan-800" aria-label="More invoices">
+        <nav className="invoice-pager flex items-center justify-between gap-4 border-t border-santan-200 pt-4 dark:border-santan-800" aria-label={t("More invoices")}>
           <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:invisible dark:border-santan-700 dark:hover:bg-santan-800">
             <ChevronLeft className="size-4" aria-hidden />
-            Newer
+            {t("Newer")}
           </button>
           <span className="text-sm text-santan-500 tabular-nums">
-            Page {meta.current_page} of {meta.last_page}
+            {t("Page {page} of {pages}", { page: meta.current_page, pages: meta.last_page })}
           </span>
           <button type="button" disabled={page >= meta.last_page} onClick={() => setPage(page + 1)} className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:invisible dark:border-santan-700 dark:hover:bg-santan-800">
-            Older
+            {t("Older")}
             <ChevronRight className="size-4" aria-hidden />
           </button>
         </nav>

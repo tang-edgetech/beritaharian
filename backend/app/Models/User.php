@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Push\PushDevice;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -16,7 +17,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, LogsActivity, Notifiable, SoftDeletes;
@@ -64,6 +65,14 @@ class User extends Authenticatable
     public function profile(): HasOne
     {
         return $this->hasOne(UserProfile::class);
+    }
+
+    /** Emails and push messages go out in the language the reader chose on the site or in the app. */
+    public function preferredLocale(): string
+    {
+        $locale = $this->profile?->preferred_locale;
+
+        return in_array($locale, config('app.locales'), true) ? $locale : config('app.fallback_locale', 'en');
     }
 
     public function pushDevices(): HasMany

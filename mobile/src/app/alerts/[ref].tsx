@@ -6,6 +6,7 @@ import { AlertStateBadge, IncidentTypeChip, SeverityBadge } from "@/components/c
 import { MapView } from "@/components/map/map-view";
 import { MediaImage } from "@/components/media";
 import { AppText, Button, Card, EmptyState, Loading, Screen } from "@/components/ui";
+import { useLang, useT } from "@/i18n";
 import { siteLink } from "@/lib/config";
 import { formatDateTime } from "@/lib/format";
 import { directionsUrl, openLink } from "@/lib/links";
@@ -16,18 +17,20 @@ import { useApi } from "@/lib/use-api";
 export default function AlertScreen() {
   const { ref } = useLocalSearchParams<{ ref: string }>();
   const colors = useColors();
+  const t = useT();
+  const lang = useLang();
   const page = useApi<{ data: AlertDetail }>(ref ? `public/alerts/${encodeURIComponent(ref)}` : null);
   const alert = page.data?.data;
 
-  if (page.loading && !alert) return <Loading label="Loading the alert" />;
+  if (page.loading && !alert) return <Loading label={t("Loading the alert")} />;
   if (!alert) {
     return (
       <Screen>
         <EmptyState
           icon={page.notFound ? "document-outline" : "cloud-offline-outline"}
-          title={page.notFound ? "Alert not found" : "This alert is taking a moment"}
-          message={page.notFound ? "It may have been taken down." : (page.error ?? undefined)}
-          action={page.notFound ? <Button label="See all alerts" onPress={() => router.replace("/alerts")} /> : <Button label="Try again" onPress={() => void page.refresh()} />}
+          title={page.notFound ? t("Alert not found") : t("This alert is taking a moment")}
+          message={page.notFound ? t("It may have been taken down.") : (page.error ?? undefined)}
+          action={page.notFound ? <Button label={t("See all alerts")} onPress={() => router.replace("/alerts")} /> : <Button label={t("Try again")} onPress={() => void page.refresh()} />}
         />
       </Screen>
     );
@@ -57,7 +60,7 @@ export default function AlertScreen() {
       ) : null}
 
       <MapView
-        label="Map showing where the alert is"
+        label={t("Map showing where the alert is")}
         pins={[{ id: alert.ref, latitude: alert.latitude, longitude: alert.longitude, label: alert.title, tone: alert.state === "resolved" ? "santan" : (alert.type?.color ?? "satay") }]}
         center={{ latitude: alert.latitude, longitude: alert.longitude }}
         zoom={16}
@@ -73,33 +76,33 @@ export default function AlertScreen() {
         ) : null}
         <View style={styles.row}>
           <Ionicons name="time-outline" size={18} color={colors.textMuted} />
-          <AppText style={{ flex: 1 }}>Happened {formatDateTime(alert.occurred_at)}</AppText>
+          <AppText style={{ flex: 1 }}>{t("Happened {date}", { date: formatDateTime(alert.occurred_at, lang) })}</AppText>
         </View>
         {alert.resolved_at ? (
           <View style={styles.row}>
             <Ionicons name="checkmark-circle-outline" size={18} color={colors.textMuted} />
-            <AppText style={{ flex: 1 }}>Resolved {formatDateTime(alert.resolved_at)}</AppText>
+            <AppText style={{ flex: 1 }}>{t("Resolved {date}", { date: formatDateTime(alert.resolved_at, lang) })}</AppText>
           </View>
         ) : null}
         <View style={styles.row}>
           <Ionicons name="person-outline" size={18} color={colors.textMuted} />
-          <AppText style={{ flex: 1 }}>Reported by {alert.reported_by}, checked by our team</AppText>
+          <AppText style={{ flex: 1 }}>{t("Reported by {name}, checked by our team", { name: alert.reported_by })}</AppText>
         </View>
         <AppText variant="small" faint>
-          Last updated {formatDateTime(alert.updated_at)}
+          {t("Last updated {date}", { date: formatDateTime(alert.updated_at, lang) })}
         </AppText>
       </Card>
 
       <View style={styles.actions}>
-        <Button small tone="secondary" icon="navigate-outline" label="Directions" onPress={() => void openLink(directionsUrl(alert.latitude, alert.longitude))} />
+        <Button small tone="secondary" icon="navigate-outline" label={t("Directions")} onPress={() => void openLink(directionsUrl(alert.latitude, alert.longitude))} />
         <Button
           small
           tone="secondary"
           icon="share-social-outline"
-          label="Share"
+          label={t("Share")}
           onPress={() => void Share.share({ title: alert.title, message: link ? `${alert.title} ${link}` : `${alert.title}: ${alert.summary}` }).catch(() => undefined)}
         />
-        <Button small tone="accent" icon="megaphone-outline" label="Report something" onPress={() => router.push("/report")} />
+        <Button small tone="accent" icon="megaphone-outline" label={t("Report something")} onPress={() => router.push("/report")} />
       </View>
     </Screen>
   );

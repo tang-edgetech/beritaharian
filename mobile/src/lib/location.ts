@@ -1,4 +1,5 @@
 import * as Location from "expo-location";
+import { t } from "@/i18n";
 
 export interface Point {
   latitude: number;
@@ -16,7 +17,7 @@ export async function locateMe(precise = false): Promise<LocateResult> {
   try {
     const permission = await Location.requestForegroundPermissionsAsync();
     if (permission.status !== "granted") {
-      return { ok: false, message: "Location is turned off for Cendol Satay. You can allow it in your phone's settings." };
+      return { ok: false, message: t("Location is turned off for Cendol Satay. You can allow it in your phone's settings.") };
     }
     const position = await Location.getCurrentPositionAsync({ accuracy: precise ? Location.Accuracy.High : Location.Accuracy.Balanced });
     return {
@@ -24,6 +25,6 @@ export async function locateMe(precise = false): Promise<LocateResult> {
       point: { latitude: Math.round(position.coords.latitude * 1e6) / 1e6, longitude: Math.round(position.coords.longitude * 1e6) / 1e6 },
     };
   } catch {
-    return { ok: false, message: "We couldn't find where you are. Check that location is on, or try again outside." };
+    return { ok: false, message: t("We couldn't find where you are. Check that location is on, or try again outside.") };
   }
 }

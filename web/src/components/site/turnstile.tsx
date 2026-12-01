@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/translate";
 import { useCaptchaConfig } from "@/lib/captcha";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -70,11 +72,12 @@ export interface TurnstileProps {
   className?: string;
 }
 
-export function Turnstile({ siteKey, action, theme = "auto", onToken, resetSignal = 0, label = "Quick check that you're a person", className }: TurnstileProps) {
+export function Turnstile({ siteKey, action, theme = "auto", onToken, resetSignal = 0, label, className }: TurnstileProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<string | null>(null);
   const onTokenRef = useRef(onToken);
   const labelId = useId();
+  const t = useT();
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
 
   useEffect(() => {
@@ -119,17 +122,17 @@ export function Turnstile({ siteKey, action, theme = "auto", onToken, resetSigna
     <div className={`turnstile-check flex flex-col gap-1.5 ${className ?? ""}`} role="group" aria-labelledby={labelId}>
       <span id={labelId} className="inline-flex items-center gap-1.5 text-sm font-semibold text-gula-900 dark:text-coconut">
         <ShieldCheck className="size-4" aria-hidden />
-        {label}
+        {label ?? t("Quick check that you're a person")}
       </span>
       {state === "loading" ? (
         <span className="turnstile-loading inline-flex items-center gap-2 text-sm text-santan-500">
           <Loader2 className="size-4 animate-spin" aria-hidden />
-          Loading the check…
+          {t("Loading the check…")}
         </span>
       ) : null}
       {state === "failed" ? (
         <p className="turnstile-failed text-sm text-red-700 dark:text-red-400" role="alert">
-          The check didn&apos;t load. Please check your connection, then refresh the page.
+          {t("The check didn't load. Please check your connection, then refresh the page.")}
         </p>
       ) : null}
       <div ref={boxRef} className="turnstile-box min-h-[65px] w-full max-w-sm empty:min-h-0" />
@@ -167,4 +170,5 @@ export function useCaptcha(action: string): {
   };
 }
 
-export const CAPTCHA_MISSING_MESSAGE = "Please wait for the “I am human” check to finish (or tick it), then try again.";
+/** Shown in the reader's language with t(CAPTCHA_MISSING_MESSAGE). */
+export const CAPTCHA_MISSING_MESSAGE = msg("Please wait for the “I am human” check to finish (or tick it), then try again.");

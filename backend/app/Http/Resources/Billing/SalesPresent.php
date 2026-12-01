@@ -4,6 +4,7 @@ namespace App\Http\Resources\Billing;
 
 use App\Http\Resources\Directory\Present;
 use App\Models\Billing\AdSlot;
+use App\Models\Billing\Customer;
 use App\Models\Billing\Invoice;
 use App\Models\Billing\Payment;
 use App\Models\Billing\Placement;
@@ -47,8 +48,8 @@ class SalesPresent
     {
         $data = [
             'slug' => $p->slug,
-            'name' => $p->getTranslation('name', 'en'),
-            'description' => $p->getTranslation('description', 'en', false) ?: null,
+            'name' => $p->getTranslation('name', app()->getLocale()),
+            'description' => $p->getTranslation('description', app()->getLocale()) ?: null,
             'price_sen' => $p->price_sen,
             'price' => Money::format($p->price_sen),
             'interval' => $p->interval,
@@ -101,8 +102,8 @@ class SalesPresent
     {
         $data = [
             'slug' => $s->slug,
-            'name' => $s->getTranslation('name', 'en'),
-            'description' => $s->getTranslation('description', 'en', false) ?: null,
+            'name' => $s->getTranslation('name', app()->getLocale()),
+            'description' => $s->getTranslation('description', app()->getLocale()) ?: null,
             'kind' => $s->kind,
             'scope' => $s->scope,
             'price_per_day_sen' => $s->price_per_day_sen,
@@ -126,9 +127,9 @@ class SalesPresent
             'status' => $p->status,
             'stage' => $stage,
             'status_label' => self::PLACEMENT_LABELS[$stage] ?? $stage,
-            'slot' => $p->slot ? ['slug' => $p->slot->slug, 'name' => $p->slot->getTranslation('name', 'en'), 'kind' => $p->slot->kind, 'scope' => $p->slot->scope] : null,
-            'sector' => $p->sector ? ['slug' => $p->sector->slug, 'name' => $p->sector->getTranslation('name', 'en')] : null,
-            'area' => $p->area ? ['slug' => $p->area->slug, 'name' => $p->area->getTranslation('name', 'en')] : null,
+            'slot' => $p->slot ? ['slug' => $p->slot->slug, 'name' => $p->slot->getTranslation('name', app()->getLocale()), 'kind' => $p->slot->kind, 'scope' => $p->slot->scope] : null,
+            'sector' => $p->sector ? ['slug' => $p->sector->slug, 'name' => $p->sector->getTranslation('name', app()->getLocale())] : null,
+            'area' => $p->area ? ['slug' => $p->area->slug, 'name' => $p->area->getTranslation('name', app()->getLocale())] : null,
             'headline' => $p->headline,
             'starts_on' => $p->starts_on?->toDateString(),
             'ends_on' => $p->ends_on?->toDateString(),
@@ -172,7 +173,7 @@ class SalesPresent
                 'slug' => $b->slug,
                 'name' => $b->displayName(),
                 'sector' => Present::sectorRef($b->sector),
-                'area' => $primary?->area ? ['slug' => $primary->area->slug, 'name' => $primary->area->getTranslation('name', 'en')] : null,
+                'area' => $primary?->area ? ['slug' => $primary->area->slug, 'name' => $primary->area->getTranslation('name', app()->getLocale())] : null,
                 'rating_avg' => $b->rating_avg,
                 'rating_count' => $b->rating_count,
                 'cover' => $cover instanceof Media ? $cover->toPublic() : null,
@@ -182,7 +183,7 @@ class SalesPresent
 
     private static function customerRef(int $businessId): ?array
     {
-        $c = \App\Models\Billing\Customer::where('business_id', $businessId)->first(['ulid', 'name']);
+        $c = Customer::where('business_id', $businessId)->first(['ulid', 'name']);
 
         return $c ? ['id' => $c->ulid, 'name' => $c->name] : null;
     }

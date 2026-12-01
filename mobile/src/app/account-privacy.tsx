@@ -4,6 +4,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { PasswordConfirm } from "@/components/password-confirm";
 import { AppText, Button, Card, FormMessage, Screen, TextLink } from "@/components/ui";
+import { msg, useT } from "@/i18n";
 import { api, downloadText, errorMessage, fieldErrors } from "@/lib/api";
 import { siteLink } from "@/lib/config";
 import { notice } from "@/lib/dialogs";
@@ -14,14 +15,15 @@ import { space } from "@/lib/theme";
 
 /** Account › Privacy: a copy of your data, and closing your account (PDPA; app stores require deleting in the app). */
 export default function AccountPrivacyScreen() {
+  const t = useT();
   const { token } = useSession();
   const privacy = siteLink("/privacy");
   if (!token) return <Redirect href="/account" />;
 
   return (
     <Screen>
-      <AppText muted>Get a copy of what we hold about you, or close your account.</AppText>
-      {privacy ? <TextLink label="Read our privacy notice" onPress={() => void openLink(privacy)} /> : null}
+      <AppText muted>{t("Get a copy of what we hold about you, or close your account.")}</AppText>
+      {privacy ? <TextLink label={t("Read our privacy notice")} onPress={() => void openLink(privacy)} /> : null}
       <DownloadCard />
       <CloseCard />
     </Screen>
@@ -29,6 +31,7 @@ export default function AccountPrivacyScreen() {
 }
 
 function DownloadCard() {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
 
@@ -40,8 +43,8 @@ function DownloadCard() {
       const shared = await saveTextFile(text, filename, "application/json");
       setMessage(
         shared
-          ? { tone: "success", text: "Your file is ready. It's a JSON file you can open in any text editor." }
-          : { tone: "error", text: "This phone can't share files. Please try on the Cendol Satay website instead." },
+          ? { tone: "success", text: t("Your file is ready. It's a JSON file you can open in any text editor.") }
+          : { tone: "error", text: t("This phone can't share files. Please try on the Cendol Satay website instead.") },
       );
     } catch (error) {
       setMessage({ tone: "error", text: errorMessage(error) });
@@ -53,24 +56,25 @@ function DownloadCard() {
   return (
     <Card>
       <AppText variant="heading" accessibilityRole="header">
-        Download a copy of my data
+        {t("Download a copy of my data")}
       </AppText>
-      <AppText muted>One file with your account details, profile, reviews, reports and the messages our team sent you, place claims, recent sign-ins and the devices you use.</AppText>
+      <AppText muted>{t("One file with your account details, profile, reviews, reports and the messages our team sent you, place claims, recent sign-ins and the devices you use.")}</AppText>
       {message ? <FormMessage tone={message.tone}>{message.text}</FormMessage> : null}
-      <Button label="Download my data" icon="download-outline" busy={busy} onPress={() => void download()} />
+      <Button label={t("Download my data")} icon="download-outline" busy={busy} onPress={() => void download()} />
     </Card>
   );
 }
 
 const WHAT_HAPPENS = [
-  "Your name, email, phone, password and two-step sign-in are wiped, and you can't sign in again.",
-  "Your reviews come off the app and website, and the places' ratings are worked out again without them.",
-  "Reports our team hasn't started on are withdrawn and their files deleted.",
-  "Reports our team is already working on stay with them (and with the police, if they were handed over) until our normal clean-up, but no longer show who sent them.",
-  "Place claims still waiting are dropped with their documents, and your phones and sign-ins are removed.",
+  msg("Your name, email, phone, password and two-step sign-in are wiped, and you can't sign in again."),
+  msg("Your reviews come off the app and website, and the places' ratings are worked out again without them."),
+  msg("Reports our team hasn't started on are withdrawn and their files deleted."),
+  msg("Reports our team is already working on stay with them (and with the police, if they were handed over) until our normal clean-up, but no longer show who sent them."),
+  msg("Place claims still waiting are dropped with their documents, and your phones and sign-ins are removed."),
 ];
 
 function CloseCard() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [passwordError, setPasswordError] = useState<string | undefined>();
@@ -78,7 +82,7 @@ function CloseCard() {
 
   async function close(password: string) {
     if (!password) {
-      setPasswordError("Please type your password to confirm.");
+      setPasswordError(t("Please type your password to confirm."));
       return;
     }
     setBusy(true);
@@ -90,7 +94,7 @@ function CloseCard() {
       // for notifications again without the account (see lib/push.ts)
       router.replace("/");
       session.clear();
-      notice("Account closed", result.message);
+      notice(t("Account closed"), result.message);
     } catch (error) {
       const field = fieldErrors(error).password;
       if (field) {
@@ -107,25 +111,25 @@ function CloseCard() {
   return (
     <Card>
       <AppText variant="heading" accessibilityRole="header">
-        Close my account
+        {t("Close my account")}
       </AppText>
-      <AppText muted>This is for good. You may want to download your data first. When you close your account:</AppText>
+      <AppText muted>{t("This is for good. You may want to download your data first. When you close your account:")}</AppText>
       <View style={styles.list}>
         {WHAT_HAPPENS.map((line) => (
           <AppText key={line} variant="small">
-            {`• ${line}`}
+            {`• ${t(line)}`}
           </AppText>
         ))}
       </View>
       <AppText variant="small" muted>
-        If you manage a place on Cendol Satay, or you work for us, please contact us instead.
+        {t("If you manage a place on Cendol Satay, or you work for us, please contact us instead.")}
       </AppText>
       {message ? <FormMessage>{message}</FormMessage> : null}
       <Button
-        label="Close my account"
+        label={t("Close my account")}
         icon="person-remove-outline"
         tone="danger"
-        accessibilityHint="Asks for your password before anything is deleted"
+        accessibilityHint={t("Asks for your password before anything is deleted")}
         onPress={() => {
           setMessage(null);
           setPasswordError(undefined);
@@ -134,10 +138,10 @@ function CloseCard() {
       />
       <PasswordConfirm
         visible={open}
-        title="Close your account for good?"
-        message="This can't be undone. Type your password to confirm it's you."
-        confirmLabel="Close my account"
-        cancelLabel="Keep my account"
+        title={t("Close your account for good?")}
+        message={t("This can't be undone. Type your password to confirm it's you.")}
+        confirmLabel={t("Close my account")}
+        cancelLabel={t("Keep my account")}
         busy={busy}
         error={passwordError}
         onConfirm={(password) => void close(password)}

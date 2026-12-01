@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/i18n/client";
 import { ImagePlaceholder, MediaImage } from "@/components/news/media-image";
 import { SectorChip, SponsoredLabel, Stars } from "@/components/places/place-bits";
 import { placeHref } from "@/lib/place-links";
@@ -9,7 +12,7 @@ import { SponsoredLink } from "./sponsored-link";
 /*
   Paid placements. They always carry a "Sponsored" label and sit in their own box,
   never inside the normal list of places or on the map, so paying never changes the order.
-  Safe on the server and in the browser (the owner's Promote tab uses them as a preview).
+  Client components, so the owner's Promote tab can use them as a preview; server pages render them as usual.
 */
 
 function PlaceLink({ item, preview, className, children }: { item: SponsoredItem; preview: boolean; className: string; children: ReactNode }) {
@@ -76,9 +79,10 @@ export function SponsoredCards({ items, label, className }: { items: SponsoredIt
 
 /** Short paid shout-outs from local businesses, one line each. */
 export function ShoutoutStrip({ items, className, preview = false }: { items: SponsoredItem[]; className?: string; preview?: boolean }) {
+  const t = useT();
   if (!items.length) return null;
   return (
-    <section className={`shoutout-strip ${className ?? ""}`} aria-label={preview ? "Preview of your shout-out" : "Sponsored shout-outs from local businesses"}>
+    <section className={`shoutout-strip ${className ?? ""}`} aria-label={preview ? t("Preview of your shout-out") : t("Sponsored shout-outs from local businesses")}>
       <div className="shoutout-strip-box flex flex-col gap-2 rounded-card border border-marigold-300 bg-marigold-50 px-4 py-3 sm:flex-row sm:items-start sm:gap-4 dark:border-gula-700 dark:bg-gula-900">
         <span className="shoutout-strip-label inline-flex shrink-0 items-center gap-1.5">
           <Megaphone className="size-4 text-gula-700 dark:text-marigold-300" aria-hidden />

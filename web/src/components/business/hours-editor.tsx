@@ -2,21 +2,16 @@
 
 import type { HoursRow } from "@cendol/api-client";
 import { Copy, Plus, X } from "lucide-react";
+import { useT } from "@/i18n/client";
+import { DAY_NAMES } from "@/lib/place-links";
 
 /*
   Opening hours for one branch, day by day. Each day is closed, open 24 hours, or one or more
   periods. A closing time earlier than the opening time means it runs past midnight (6pm–2am).
 */
 
-const DAYS = [
-  { day: 1, name: "Monday" },
-  { day: 2, name: "Tuesday" },
-  { day: 3, name: "Wednesday" },
-  { day: 4, name: "Thursday" },
-  { day: 5, name: "Friday" },
-  { day: 6, name: "Saturday" },
-  { day: 0, name: "Sunday" },
-];
+// Monday first, as owners think of their week
+const DAYS = [1, 2, 3, 4, 5, 6, 0].map((day) => ({ day, name: DAY_NAMES[day] }));
 
 type Mode = "closed" | "allday" | "times";
 
@@ -27,6 +22,7 @@ function modeOf(rows: HoursRow[]): Mode {
 }
 
 export function HoursEditor({ id, value, onChange }: { id: string; value: HoursRow[]; onChange: (rows: HoursRow[]) => void }) {
+  const t = useT();
   const byDay = (day: number) => value.filter((r) => r.day === day);
   const setDay = (day: number, rows: HoursRow[]) => onChange([...value.filter((r) => r.day !== day), ...rows].sort((a, b) => a.day - b.day || a.opens.localeCompare(b.opens)));
 
@@ -44,13 +40,14 @@ export function HoursEditor({ id, value, onChange }: { id: string; value: HoursR
   return (
     <fieldset className="hours-editor flex flex-col gap-2">
       <legend className="mb-1 flex w-full flex-wrap items-center justify-between gap-2 text-sm font-semibold text-gula-900 dark:text-coconut">
-        Opening hours
-        <button type="button" onClick={copyMondayToWeekdays} title="Use Monday's hours for Tuesday to Friday" className="inline-flex h-8 items-center gap-1 rounded-full border border-santan-300 px-3 text-xs font-bold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
+        {t("Opening hours")}
+        <button type="button" onClick={copyMondayToWeekdays} title={t("Use Monday's hours for Tuesday to Friday")} className="inline-flex h-8 items-center gap-1 rounded-full border border-santan-300 px-3 text-xs font-bold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
           <Copy className="size-3.5" aria-hidden />
-          Copy Monday to weekdays
+          {t("Copy Monday to weekdays")}
         </button>
       </legend>
-      {DAYS.map(({ day, name }) => {
+      {DAYS.map(({ day, name: english }) => {
+        const name = t(english);
         const rows = byDay(day);
         const mode = modeOf(rows);
         return (
@@ -60,16 +57,16 @@ export function HoursEditor({ id, value, onChange }: { id: string; value: HoursR
               {name}
             </label>
             <select id={`${id}-${day}-mode`} value={mode} onChange={(e) => setMode(day, e.target.value as Mode)} className="h-9 rounded-lg border border-santan-300 bg-white px-2 text-sm dark:border-santan-700 dark:bg-santan-950">
-              <option value="closed">Closed</option>
-              <option value="times">Open</option>
-              <option value="allday">Open 24 hours</option>
+              <option value="closed">{t("Closed")}</option>
+              <option value="times">{t("Open")}</option>
+              <option value="allday">{t("Open 24 hours")}</option>
             </select>
             {mode === "times" ? (
               <div className="flex flex-col gap-1.5">
                 {rows.map((row, i) => (
                   <div key={i} className="flex flex-wrap items-center gap-1.5 text-sm">
                     <label className="sr-only" htmlFor={`${id}-${day}-${i}-opens`}>
-                      {name} opens
+                      {t("{day} opens", { day: name })}
                     </label>
                     <input
                       id={`${id}-${day}-${i}-opens`}
@@ -78,9 +75,9 @@ export function HoursEditor({ id, value, onChange }: { id: string; value: HoursR
                       onChange={(e) => setDay(day, rows.map((r, j) => (j === i ? { ...r, opens: e.target.value } : r)))}
                       className="h-9 rounded-lg border border-santan-300 bg-white px-2 dark:border-santan-700 dark:bg-santan-950"
                     />
-                    <span aria-hidden>to</span>
+                    <span aria-hidden>{t("to")}</span>
                     <label className="sr-only" htmlFor={`${id}-${day}-${i}-closes`}>
-                      {name} closes
+                      {t("{day} closes", { day: name })}
                     </label>
                     <input
                       id={`${id}-${day}-${i}-closes`}
@@ -90,12 +87,12 @@ export function HoursEditor({ id, value, onChange }: { id: string; value: HoursR
                       className="h-9 rounded-lg border border-santan-300 bg-white px-2 dark:border-santan-700 dark:bg-santan-950"
                     />
                     {rows.length > 1 ? (
-                      <button type="button" onClick={() => setDay(day, rows.filter((_, j) => j !== i))} className="inline-flex size-8 items-center justify-center rounded-full hover:bg-santan-100 dark:hover:bg-santan-800" aria-label={`Remove this ${name} period`} title="Remove this period">
+                      <button type="button" onClick={() => setDay(day, rows.filter((_, j) => j !== i))} className="inline-flex size-8 items-center justify-center rounded-full hover:bg-santan-100 dark:hover:bg-santan-800" aria-label={t("Remove this {day} period", { day: name })} title={t("Remove this period")}>
                         <X className="size-4" aria-hidden />
                       </button>
                     ) : null}
                     {i === rows.length - 1 ? (
-                      <button type="button" onClick={() => setDay(day, [...rows, { day, opens: "18:00", closes: "22:00" }])} className="inline-flex size-8 items-center justify-center rounded-full hover:bg-santan-100 dark:hover:bg-santan-800" aria-label={`Add another ${name} period`} title="Add a break or a second period">
+                      <button type="button" onClick={() => setDay(day, [...rows, { day, opens: "18:00", closes: "22:00" }])} className="inline-flex size-8 items-center justify-center rounded-full hover:bg-santan-100 dark:hover:bg-santan-800" aria-label={t("Add another {day} period", { day: name })} title={t("Add a break or a second period")}>
                         <Plus className="size-4" aria-hidden />
                       </button>
                     ) : null}
@@ -108,7 +105,7 @@ export function HoursEditor({ id, value, onChange }: { id: string; value: HoursR
           </div>
         );
       })}
-      <p className="text-xs text-santan-500">If you close after midnight, put the closing time as it is (e.g. 6:00 pm to 2:00 am).</p>
+      <p className="text-xs text-santan-500">{t("If you close after midnight, put the closing time as it is (e.g. 6:00 pm to 2:00 am).")}</p>
     </fieldset>
   );
 }

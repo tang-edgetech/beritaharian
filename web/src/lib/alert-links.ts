@@ -1,6 +1,7 @@
 import type { AlertState, IncidentSeverity, IncidentStatus } from "@cendol/api-client";
+import { msg } from "@/i18n/translate";
 
-/* Filters, addresses and plain-word labels for civic alerts and reports. Safe on the server and in the browser. */
+/* Filters, addresses and plain-word labels for civic alerts and reports. Safe on the server and in the browser. Labels are English: show them with t(label). */
 
 export type AlertStateFilter = "active" | "resolved";
 
@@ -53,15 +54,15 @@ export const alertHref = (ref: string) => `/alerts/${encodeURIComponent(ref)}`;
 export const myReportHref = (ref: string) => `/account/reports/${encodeURIComponent(ref)}`;
 
 export const SEVERITY: Record<IncidentSeverity, { label: string; tone: string }> = {
-  low: { label: "Low", tone: "bg-santan-100 text-santan-700 dark:bg-santan-800 dark:text-santan-100" },
-  medium: { label: "Medium", tone: "bg-marigold-100 text-marigold-800 dark:bg-marigold-900 dark:text-marigold-100" },
-  high: { label: "High", tone: "bg-satay-500 text-white" },
-  critical: { label: "Critical", tone: "bg-red-700 text-white" },
+  low: { label: msg("Low severity"), tone: "bg-santan-100 text-santan-700 dark:bg-santan-800 dark:text-santan-100" },
+  medium: { label: msg("Medium severity"), tone: "bg-marigold-100 text-marigold-800 dark:bg-marigold-900 dark:text-marigold-100" },
+  high: { label: msg("High severity"), tone: "bg-satay-500 text-white" },
+  critical: { label: msg("Critical severity"), tone: "bg-red-700 text-white" },
 };
 
 export const ALERT_STATE: Record<AlertState, { label: string; tone: string }> = {
-  active: { label: "Active", tone: "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200" },
-  resolved: { label: "Resolved", tone: "bg-pandan-100 text-pandan-800 dark:bg-pandan-900 dark:text-pandan-100" },
+  active: { label: msg("Active"), tone: "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200" },
+  resolved: { label: msg("Resolved"), tone: "bg-pandan-100 text-pandan-800 dark:bg-pandan-900 dark:text-pandan-100" },
 };
 
 /** Colour for the reader's own report status (the words themselves come from the API). */

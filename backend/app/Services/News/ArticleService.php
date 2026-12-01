@@ -82,9 +82,9 @@ class ArticleService
     // ---------------------------------------------------------------- content
 
     /**
-     * @param  array{title: string, excerpt?: ?string, body?: ?array, category?: ?string, area?: ?string, tags?: array,
+     * @param  array{title?: string, excerpt?: ?string, body?: ?array, category?: ?string, area?: ?string, tags?: array,
      *     sources?: array, cover?: ?string, cover_alt?: ?string, cover_caption?: ?string, cover_credit?: ?string,
-     *     is_breaking?: bool, change_note?: ?string, is_correction?: bool}  $data
+     *     is_breaking?: bool, change_note?: ?string, is_correction?: bool, translations?: array}  $data  without title, only the translations are saved
      */
     public function save(?Article $article, array $data, User $user): Article
     {
@@ -96,29 +96,34 @@ class ArticleService
             throw new FriendlyException('This story is live. Please write a short note saying what you changed.', 'VALIDATION_FAILED');
         }
 
-        return DB::transaction(function () use ($article, $data, $user, $live) {
+        // a save from the Bahasa Melayu tab sends only the translation and leaves the English as it is
+        $english = ! $article || array_key_exists('title', $data);
+
+        return DB::transaction(function () use ($article, $data, $user, $live, $english) {
             $article ??= new Article(['author_id' => $user->id]);
             if (! $article->exists) {
                 $article->status = Article::DRAFT;
             }
 
-            $body = RichText::clean($data['body'] ?? null, $this->media->baseUrl());
-            $text = RichText::toText($body);
-            $title = trim($data['title']);
+            if ($english) {
+                $body = RichText::clean($data['body'] ?? null, $this->media->baseUrl());
+                $title = trim($data['title']);
 
-            $article->setTranslation('title', 'en', $title);
-            $article->setTranslation('excerpt', 'en', trim((string) ($data['excerpt'] ?? '')));
-            $article->setTranslation('body', 'en', $body);
-            $article->category_id = isset($data['category']) ? Category::where('slug', $data['category'])->value('id') : null;
-            $article->area_id = isset($data['area']) ? Area::where('slug', $data['area'])->value('id') : null;
-            $article->is_breaking = (bool) ($data['is_breaking'] ?? false);
-            $article->search_text = $title."\n".($data['excerpt'] ?? '')."\n".$text;
-            $article->reading_minutes = max(1, (int) ceil(RichText::wordCount($text) / 200));
+                $article->setTranslation('title', 'en', $title);
+                $article->setTranslation('excerpt', 'en', trim((string) ($data['excerpt'] ?? '')));
+                $article->setTranslation('body', 'en', $body);
+                $article->category_id = isset($data['category']) ? Category::where('slug', $data['category'])->value('id') : null;
+                $article->area_id = isset($data['area']) ? Area::where('slug', $data['area'])->value('id') : null;
+                $article->is_breaking = (bool) ($data['is_breaking'] ?? false);
+                $article->reading_minutes = max(1, (int) ceil(RichText::wordCount(RichText::toText($body)) / 200));
 
-            // the link stays the same once readers have seen it
-            if (! $article->published_at) {
-                $article->slug = $this->uniqueSlug($title, $article->id);
+                // the link stays the same once readers have seen it
+                if (! $article->published_at) {
+                    $article->slug = $this->uniqueSlug($title, $article->id);
+                }
             }
+            $this->applyTranslations($article, $data['translations'] ?? null);
+            $article->search_text = $this->searchText($article);
 
             if ($live && ($data['is_correction'] ?? false)) {
                 $article->truth_label = Article::LABEL_CORRECTED;
@@ -127,17 +132,19 @@ class ArticleService
 
             $article->save();
 
-            $article->tags()->sync(Tag::idsFor($data['tags'] ?? []));
-            $article->sources()->delete();
-            foreach (array_values($data['sources'] ?? []) as $position => $source) {
-                $article->sources()->create([
-                    'kind' => $source['kind'],
-                    'label' => $source['label'],
-                    'url' => $source['url'] ?? null,
-                    'position' => $position,
-                ]);
+            if ($english) {
+                $article->tags()->sync(Tag::idsFor($data['tags'] ?? []));
+                $article->sources()->delete();
+                foreach (array_values($data['sources'] ?? []) as $position => $source) {
+                    $article->sources()->create([
+                        'kind' => $source['kind'],
+                        'label' => $source['label'],
+                        'url' => $source['url'] ?? null,
+                        'position' => $position,
+                    ]);
+                }
+                $this->attachCover($article, $data);
             }
-            $this->attachCover($article, $data);
 
             $article->revisions()->create([
                 'editor_id' => $user->id,
@@ -148,6 +155,49 @@ class ArticleService
 
             return $article->fresh();
         });
+    }
+
+    /**
+     * Translations sent as { ms: { title, excerpt, body } }. Languages left out are kept as they are;
+     * a language sent with everything blank removes that translation, so readers get the English.
+     */
+    private function applyTranslations(Article $article, ?array $translations): void
+    {
+        foreach (array_diff(config('app.locales'), ['en']) as $locale) {
+            if (! is_array($translations[$locale] ?? null)) {
+                continue;
+            }
+            $sent = $translations[$locale];
+            $title = trim((string) ($sent['title'] ?? ''));
+            $excerpt = trim((string) ($sent['excerpt'] ?? ''));
+            $body = is_array($sent['body'] ?? null) ? RichText::clean($sent['body'], $this->media->baseUrl()) : null;
+            $hasBody = $body && trim(RichText::toText($body)) !== '';
+
+            if ($hasBody && $title === '') {
+                throw new FriendlyException('Please write the Bahasa Melayu headline, or clear the Bahasa Melayu story.', 'VALIDATION_FAILED');
+            }
+
+            foreach (['title' => $title, 'excerpt' => $excerpt, 'body' => $hasBody ? $body : null] as $field => $value) {
+                if (blank($value)) {
+                    $article->forgetTranslation($field, $locale);
+                } else {
+                    $article->setTranslation($field, $locale, $value);
+                }
+            }
+        }
+    }
+
+    /** What admin and public search look through: every language the story is written in. */
+    private function searchText(Article $article): string
+    {
+        $parts = [];
+        foreach (config('app.locales') as $locale) {
+            $parts[] = $article->getTranslation('title', $locale, false);
+            $parts[] = $article->getTranslation('excerpt', $locale, false);
+            $parts[] = RichText::toText($article->getTranslation('body', $locale, false) ?: null);
+        }
+
+        return implode("\n", array_filter(array_map(fn ($p) => trim((string) $p), $parts), fn ($p) => $p !== ''));
     }
 
     private function attachCover(Article $article, array $data): void
@@ -202,6 +252,11 @@ class ArticleService
             'tags' => $article->tags->pluck('name')->all(),
             'sources' => $article->sources->map->only(['kind', 'label', 'url'])->all(),
             'is_breaking' => $article->is_breaking,
+            'translations' => collect(array_diff(config('app.locales'), ['en']))->mapWithKeys(fn ($locale) => [$locale => [
+                'title' => $article->getTranslation('title', $locale, false) ?: null,
+                'excerpt' => $article->getTranslation('excerpt', $locale, false) ?: null,
+                'body' => $article->getTranslation('body', $locale, false) ?: null,
+            ]])->all(),
         ];
     }
 
@@ -251,9 +306,14 @@ class ArticleService
         // breaking news goes to every phone that asked for it
         if ($breaking && ! $when->isFuture()) {
             $article->loadMissing('category');
-            SendPush::dispatch('breaking_news', 'Breaking: '.$article->title, (string) ($article->excerpt ?: 'Developing story. Tap to read.'), [
-                'type' => 'article', 'slug' => $article->slug, 'category' => $article->category?->slug,
-            ])->afterCommit();
+            // each phone gets its own language; title and summary come from the same version of the story
+            SendPush::dispatch(
+                'breaking_news',
+                SendPush::perLocale(fn (string $l) => __('Breaking: :title', ['title' => $article->getTranslation('title', $article->contentLanguage($l))], $l)),
+                SendPush::perLocale(fn (string $l) => (string) ($article->getTranslation('excerpt', $article->contentLanguage($l), false) ?: __('Developing story. Tap to read.', [], $l))),
+                [
+                    'type' => 'article', 'slug' => $article->slug, 'category' => $article->category?->slug,
+                ])->afterCommit();
         }
 
         return $article;

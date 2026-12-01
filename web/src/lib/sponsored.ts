@@ -1,5 +1,6 @@
 import type { SponsoredItem } from "@cendol/api-client";
 import { cacheLife, cacheTag } from "next/cache";
+import { getLang } from "@/i18n/server";
 
 /*
   Paid placements for the public site, fetched on the server. Only what is paid and running today comes back.
@@ -17,7 +18,7 @@ export async function getSponsored(slot: SponsoredSlot, scope: { sector?: string
   if (scope.sector) params.set("sector", scope.sector);
   if (scope.area) params.set("area", scope.area);
   try {
-    const response = await fetch(`${API}/public/sponsored?${params.toString()}`, { headers: { Accept: "application/json" } });
+    const response = await fetch(`${API}/public/sponsored?${params.toString()}`, { headers: { Accept: "application/json", "X-Locale": await getLang() } });
     if (!response.ok) throw new Error(String(response.status));
     const body = (await response.json()) as { data: SponsoredItem[] };
     // bookings start and end at midnight, so a short life keeps the slots honest without the API's nudge

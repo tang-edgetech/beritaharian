@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import type { ComponentProps } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ping } from "@/lib/api";
+import { useLang, useT } from "@/i18n";
 import { distanceLabel, ratingText } from "@/lib/format";
 import { fonts, palette, radius, space, toneFor, useColors, useIsDark } from "@/lib/theme";
 import { MediaImage } from "./media";
@@ -42,9 +43,10 @@ export function BrandIcon({ name, size = 16, color }: { name: string | null | un
 }
 
 export function Stars({ value, size = 14 }: { value: number; size?: number }) {
+  const t = useT();
   const rounded = Math.round(value * 2) / 2;
   return (
-    <View style={styles.stars} accessible accessibilityLabel={`${value.toFixed(1)} out of 5 stars`}>
+    <View style={styles.stars} accessible accessibilityLabel={t("{rating} out of 5 stars", { rating: value.toFixed(1) })}>
       {[1, 2, 3, 4, 5].map((n) => (
         <Ionicons key={n} name={rounded >= n ? "star" : rounded >= n - 0.5 ? "star-half" : "star-outline"} size={size} color={palette.marigold[400]} />
       ))}
@@ -54,10 +56,11 @@ export function Stars({ value, size = 14 }: { value: number; size?: number }) {
 
 export function OpenNowLine({ open, label }: { open: boolean | null; label: string | null }) {
   const isDark = useIsDark();
+  const t = useT();
   if (open === null || !label) {
     return (
       <AppText variant="small" faint>
-        Hours not given
+        {t("Hours not given")}
       </AppText>
     );
   }
@@ -81,10 +84,11 @@ export function SectorChip({ sector }: { sector: SectorRef | null }) {
 }
 
 export function SupporterBadge() {
+  const t = useT();
   return (
-    <View style={[styles.chip, { backgroundColor: palette.pandan[100] }]} accessible accessibilityLabel="Supporting business. They pay for a plan; it never changes the order or the reviews.">
+    <View style={[styles.chip, { backgroundColor: palette.pandan[100] }]} accessible accessibilityLabel={t("Supporting business. They pay for a plan; it never changes the order or the reviews.")}>
       <Ionicons name="heart" size={12} color={palette.pandan[800]} />
-      <Text style={[styles.chipText, { color: palette.pandan[800] }]}>Supporting business</Text>
+      <Text style={[styles.chipText, { color: palette.pandan[800] }]}>{t("Supporting business")}</Text>
     </View>
   );
 }
@@ -92,13 +96,14 @@ export function SupporterBadge() {
 /** The "Sponsored" label every paid card carries. */
 export function SponsoredLabel() {
   const isDark = useIsDark();
+  const t = useT();
   return (
     <View
       style={[styles.sponsored, { backgroundColor: isDark ? palette.marigold[400] : palette.gula[900] }]}
       accessible
-      accessibilityLabel="Sponsored. Paid for by the business. Sponsored spots never change rankings or reviews."
+      accessibilityLabel={t("Sponsored. Paid for by the business. Sponsored spots never change rankings or reviews.")}
     >
-      <Text style={[styles.sponsoredText, { color: isDark ? palette.gula[900] : palette.coconut }]}>Sponsored</Text>
+      <Text style={[styles.sponsoredText, { color: isDark ? palette.gula[900] : palette.coconut }]}>{t("Sponsored")}</Text>
     </View>
   );
 }
@@ -106,6 +111,7 @@ export function SponsoredLabel() {
 /** One place in a list. */
 export function PlaceRow({ place, selected, onPress }: { place: PlaceCard; selected?: boolean; onPress?: () => void }) {
   const colors = useColors();
+  useLang(); // re-render ratings and distance when the language changes
   const distance = distanceLabel(place.distance_m);
   return (
     <Pressable
@@ -142,6 +148,7 @@ export function PlaceRow({ place, selected, onPress }: { place: PlaceCard; selec
 /** A paid spot. Always labelled Sponsored and kept in its own box. Taps are counted like on the website. */
 export function SponsoredCard({ item }: { item: SponsoredItem }) {
   const colors = useColors();
+  const t = useT();
   return (
     <Pressable
       onPress={() => {
@@ -149,7 +156,7 @@ export function SponsoredCard({ item }: { item: SponsoredItem }) {
         router.push(placeRoute(item.place.slug));
       }}
       accessibilityRole="link"
-      accessibilityLabel={`Sponsored: ${item.place.name}${item.headline ? `. ${item.headline}` : ""}`}
+      accessibilityLabel={`${t("Sponsored: {name}", { name: item.place.name })}${item.headline ? `. ${item.headline}` : ""}`}
       style={({ pressed }) => [styles.sponsoredCard, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.8 }]}
     >
       <MediaImage media={item.place.cover} size="thumb" style={styles.rowImage} />

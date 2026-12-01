@@ -14,6 +14,7 @@ use App\Services\Billing\NumberSequence;
 use App\Services\MediaService;
 use App\Services\SettingService;
 use App\Services\SiteCache;
+use App\Support\Translations;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -48,7 +49,7 @@ class IncidentService
             throw new FriendlyException('Please choose what kind of incident this is.', 'TYPE_NEEDED');
         }
         if (count($files) > $this->evidence->maxFiles()) {
-            throw new FriendlyException("You can add up to {$this->evidence->maxFiles()} files.", 'TOO_MANY_FILES');
+            throw new FriendlyException(__('You can add up to :max files.', ['max' => $this->evidence->maxFiles()]), 'TOO_MANY_FILES');
         }
 
         $lat = (float) $data['latitude'];
@@ -183,14 +184,14 @@ class IncidentService
             $incident->fill([
                 'severity' => $data['severity'] ?? $incident->severity,
                 'checklist' => $this->checklist($data['checklist'] ?? []),
-                'public_title' => $data['public_title'] ?? $incident->public_title,
-                'public_summary' => $data['public_summary'] ?? $incident->public_summary,
                 'public_address' => $data['public_address'] ?? $incident->public_address,
                 'decided_by' => $actor->id,
                 'decided_at' => now(),
                 'decision_note' => null,
                 'alert_published_at' => $publish ? now() : null,
             ]);
+            // left out (null) keeps what was written before
+            $this->fillAlertText($incident, array_filter(array_intersect_key($data, array_flip(['public_title', 'public_summary'])), fn ($v) => $v !== null) + ['translations' => $data['translations'] ?? null]);
             if ($data['note'] ?? null) {
                 $this->log($incident, $actor, 'note', ['body' => trim($data['note'])]);
             }
@@ -276,10 +277,11 @@ class IncidentService
         if (! in_array($incident->status, [Incident::VERIFIED, Incident::CLOSED], true)) {
             throw new FriendlyException('Only confirmed reports can have a public alert.', 'NOT_VERIFIED');
         }
-        $incident->fill(array_intersect_key($data, array_flip(['public_title', 'public_summary', 'public_address', 'severity'])));
+        $incident->fill(array_intersect_key($data, array_flip(['public_address', 'severity'])));
+        $this->fillAlertText($incident, $data);
         $publish = $data['published'] ?? null;
         if ($publish === true && ! $incident->alert_published_at) {
-            if (! trim((string) $incident->public_title) || ! trim((string) $incident->public_summary)) {
+            if (! trim((string) $incident->getTranslation('public_title', 'en', false)) || ! trim((string) $incident->getTranslation('public_summary', 'en', false))) {
                 throw new FriendlyException('Please write the alert title and summary before publishing.', 'ALERT_TEXT_NEEDED');
             }
             $incident->alert_published_at = now();
@@ -292,6 +294,26 @@ class IncidentService
         }
         $incident->save();
         $this->refreshAlerts($incident);
+    }
+
+    /**
+     * The alert title and summary: English from public_title / public_summary (when sent; blank clears it),
+     * Bahasa Melayu from translations.ms.public_title / public_summary (blank means readers get the English).
+     */
+    private function fillAlertText(Incident $incident, array $data): void
+    {
+        foreach (['public_title', 'public_summary'] as $field) {
+            if (! array_key_exists($field, $data)) {
+                continue;
+            }
+            $value = trim((string) $data[$field]);
+            if ($value === '') {
+                $incident->forgetTranslation($field, 'en');
+            } else {
+                $incident->setTranslation($field, 'en', $value);
+            }
+        }
+        Translations::apply($incident, $data, ['public_title', 'public_summary']);
     }
 
     /** An internal note, or (to_reporter) a message the reporter sees and gets by email. */

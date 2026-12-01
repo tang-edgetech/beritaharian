@@ -18,8 +18,8 @@ class EmailOtpChannel implements OtpChannel
         return $user->email;
     }
 
-    public function send(string $destination, string $code, string $purpose): void
+    public function send(string $destination, string $code, string $purpose, ?string $locale = null): void
     {
-        Notification::route('mail', $destination)->notify(new OtpCodeNotification($code, $purpose));
+        Notification::route('mail', $destination)->notify((new OtpCodeNotification($code, $purpose))->locale($locale ?? app()->getLocale()));
     }
 }

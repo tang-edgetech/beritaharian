@@ -9,14 +9,18 @@ import { readerApi } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import type { AdSlot, AreaGroup, BookingInput, BusinessFull, OwnerPromotionsPage, Placement, PlacementQuote, Sector, SponsoredItem } from "@cendol/api-client";
 import { Loader2, MousePointerClick } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/site/link";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { buttonClass, PanelSection, PanelSkeleton, placementTone, StatusPill, todayInMelaka, useOwnerData } from "./sales-bits";
+import { useLang, useT } from "@/i18n/client";
+import { plural } from "@/i18n/translate";
+import { buttonClass, PanelSection, PanelSkeleton, placementTone, StatusPill, todayInMelaka, useOwnerData, withNodes } from "./sales-bits";
 
 const HEADLINE_MAX = 120;
 
 /** Promote tab: what the paid spots are, a booking form with a live price, and this place's bookings. */
 export function PromotePanel({ place }: { place: BusinessFull }) {
+  const t = useT();
+  const lang = useLang();
   const { data, error, loading, reload } = useOwnerData<OwnerPromotionsPage>(`me/businesses/${place.id}/promotions`);
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [cancelling, setCancelling] = useState<Placement | null>(null);
@@ -38,7 +42,7 @@ export function PromotePanel({ place }: { place: BusinessFull }) {
   }
 
   if (loading) return <PanelSkeleton />;
-  if (error || !data) return <FormMessage>{error ?? "We couldn't load your promotions."}</FormMessage>;
+  if (error || !data) return <FormMessage>{error ?? t("We couldn't load your promotions.")}</FormMessage>;
 
   return (
     <div className="promote-panel flex flex-col gap-8">
@@ -47,12 +51,10 @@ export function PromotePanel({ place }: { place: BusinessFull }) {
       <PanelSection
         name="promote-slots"
         scope={place.id}
-        title="Paid spots"
-        lead={
-          <>
-            Promotions show in their own box marked <SponsoredLabel className="mx-0.5 align-middle" />. They never change your place in the list, on the map or in reviews.
-          </>
-        }
+        title={t("Paid spots")}
+        lead={withNodes(t("Promotions show in their own box marked {label}. They never change your place in the list, on the map or in reviews."), {
+          label: <SponsoredLabel className="mx-0.5 align-middle" />,
+        })}
       >
         {data.slots.length ? (
           <ul className="promote-slot-list grid gap-3 sm:grid-cols-2">
@@ -61,13 +63,14 @@ export function PromotePanel({ place }: { place: BusinessFull }) {
                 <span className="font-bold text-gula-900 dark:text-coconut">{slot.name}</span>
                 {slot.description ? <span className="text-sm text-santan-600 dark:text-santan-300">{slot.description}</span> : null}
                 <span className="text-sm">
-                  <strong>{slot.price_per_day}</strong> a day · {slot.min_days === slot.max_days ? `${slot.min_days} days` : `${slot.min_days} to ${slot.max_days} days`}
+                  {withNodes(t("{price} a day"), { price: <strong>{slot.price_per_day}</strong> })} ·{" "}
+                  {slot.min_days === slot.max_days ? plural(t, slot.min_days, "{count} day", "{count} days") : t("{min} to {max} days", { min: slot.min_days, max: slot.max_days })}
                 </span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="rounded-card bg-santan-100 p-5 text-sm text-santan-600 dark:bg-santan-900 dark:text-santan-300">No paid spots are open for booking right now.</p>
+          <p className="rounded-card bg-santan-100 p-5 text-sm text-santan-600 dark:bg-santan-900 dark:text-santan-300">{t("No paid spots are open for booking right now.")}</p>
         )}
       </PanelSection>
 
@@ -75,18 +78,18 @@ export function PromotePanel({ place }: { place: BusinessFull }) {
         <PanelSection
           name="promote-book"
           scope={place.id}
-          title="Book a promotion"
-          lead={data.discount_percent ? `Your plan gives you ${data.discount_percent}% off.` : "Pro and Premium plans get a discount on promotions."}
+          title={t("Book a promotion")}
+          lead={data.discount_percent ? t("Your plan gives you {percent}% off.", { percent: data.discount_percent }) : t("Pro and Premium plans get a discount on promotions.")}
         >
           {place.status === "active" ? (
             <BookingForm place={place} slots={data.slots} onBooked={(text) => { setMessage({ tone: "success", text }); reload(); }} />
           ) : (
-            <p className="rounded-card bg-marigold-50 p-4 text-sm dark:bg-gula-900">Promotions can be booked once your listing is live on the map.</p>
+            <p className="rounded-card bg-marigold-50 p-4 text-sm dark:bg-gula-900">{t("Promotions can be booked once your listing is live on the map.")}</p>
           )}
         </PanelSection>
       ) : null}
 
-      <PanelSection name="promote-bookings" scope={place.id} title="Your bookings">
+      <PanelSection name="promote-bookings" scope={place.id} title={t("Your bookings")}>
         {data.bookings.length ? (
           <ul className="promote-booking-list flex flex-col gap-3">
             {data.bookings.map((b) => (
@@ -94,15 +97,15 @@ export function PromotePanel({ place }: { place: BusinessFull }) {
             ))}
           </ul>
         ) : (
-          <p className="rounded-card bg-santan-100 p-5 text-sm text-santan-600 dark:bg-santan-900 dark:text-santan-300">No bookings yet.</p>
+          <p className="rounded-card bg-santan-100 p-5 text-sm text-santan-600 dark:bg-santan-900 dark:text-santan-300">{t("No bookings yet.")}</p>
         )}
       </PanelSection>
 
-      <ConfirmDialog open={cancelling !== null} title="Cancel this booking?" confirmLabel="Cancel booking" cancelLabel="Keep it" busy={busy} onConfirm={cancelBooking} onCancel={() => setCancelling(null)}>
+      <ConfirmDialog open={cancelling !== null} title={t("Cancel this booking?")} confirmLabel={t("Cancel booking")} cancelLabel={t("Keep it")} busy={busy} onConfirm={cancelBooking} onCancel={() => setCancelling(null)}>
         {cancelling ? (
           <p>
-            {cancelling.slot?.name ?? "Promotion"}, {formatDate(cancelling.starts_on)} to {formatDate(cancelling.ends_on)}.
-            {cancelling.invoice ? ` Its invoice ${cancelling.invoice.number} is cancelled too, so don't pay it.` : ""}
+            {t("{slot}, {start} to {end}.", { slot: cancelling.slot?.name ?? t("Promotion"), start: formatDate(cancelling.starts_on, lang), end: formatDate(cancelling.ends_on, lang) })}
+            {cancelling.invoice ? ` ${t("Its invoice {number} is cancelled too, so don't pay it.", { number: cancelling.invoice.number })}` : ""}
           </p>
         ) : null}
       </ConfirmDialog>
@@ -113,6 +116,8 @@ export function PromotePanel({ place }: { place: BusinessFull }) {
 const CANCELLABLE = new Set(["review", "awaiting_payment"]);
 
 function BookingRow({ booking: b, placeId, onCancel }: { booking: Placement; placeId: string; onCancel: () => void }) {
+  const t = useT();
+  const lang = useLang();
   const where = b.sector?.name ?? b.area?.name;
   const showClicks = b.stage === "live" || b.stage === "ended";
   return (
@@ -120,11 +125,11 @@ function BookingRow({ booking: b, placeId, onCancel }: { booking: Placement; pla
       <div className="flex flex-wrap items-start justify-between gap-2">
         <span className="flex min-w-0 flex-col">
           <span className="font-bold text-gula-900 dark:text-coconut">
-            {b.slot?.name ?? "Promotion"}
+            {b.slot?.name ?? t("Promotion")}
             {where ? <span className="font-normal text-santan-500"> · {where}</span> : null}
           </span>
           <span className="text-santan-600 dark:text-santan-300">
-            {formatDate(b.starts_on)} to {formatDate(b.ends_on)} ({b.days} {b.days === 1 ? "day" : "days"})
+            {t("{start} to {end}", { start: formatDate(b.starts_on, lang), end: formatDate(b.ends_on, lang) })} ({plural(t, b.days, "{count} day", "{count} days")})
           </span>
         </span>
         <StatusPill tone={placementTone(b.stage)}>{b.status_label}</StatusPill>
@@ -133,25 +138,25 @@ function BookingRow({ booking: b, placeId, onCancel }: { booking: Placement; pla
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <span>
           <strong>{b.price}</strong>
-          {b.discount ? <span className="text-santan-500"> (includes {b.discount} plan discount)</span> : null}
+          {b.discount ? <span className="text-santan-500"> {t("(includes {amount} plan discount)", { amount: b.discount })}</span> : null}
         </span>
         {b.invoice ? (
           <Link href={`/business/${placeId}/invoices/${encodeURIComponent(b.invoice.number)}`} className="font-semibold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
-            Invoice {b.invoice.number}: {b.invoice.status_label}
+            {t("Invoice {number}: {status}", { number: b.invoice.number, status: b.invoice.status_label })}
           </Link>
         ) : null}
         {showClicks ? (
           <span className="inline-flex items-center gap-1 text-santan-600 dark:text-santan-300">
             <MousePointerClick className="size-4" aria-hidden />
-            {b.clicks} {b.clicks === 1 ? "click" : "clicks"}
+            {plural(t, b.clicks, "{count} click", "{count} clicks")}
           </span>
         ) : null}
       </div>
-      {(b.status === "rejected" || b.status === "cancelled") && b.review_note ? <p className="rounded-xl bg-red-50 px-3 py-2 text-red-800 dark:bg-red-950 dark:text-red-200">Note from our team: {b.review_note}</p> : null}
-      {b.status === "review" ? <p className="text-santan-500">Our team checks bookings within a working day, then sends the invoice.</p> : null}
+      {(b.status === "rejected" || b.status === "cancelled") && b.review_note ? <p className="rounded-xl bg-red-50 px-3 py-2 text-red-800 dark:bg-red-950 dark:text-red-200">{t("Note from our team: {note}", { note: b.review_note })}</p> : null}
+      {b.status === "review" ? <p className="text-santan-500">{t("Our team checks bookings within a working day, then sends the invoice.")}</p> : null}
       {CANCELLABLE.has(b.status) ? (
         <button type="button" onClick={onCancel} className={`${buttonClass.quiet} self-start`}>
-          Cancel booking
+          {t("Cancel booking")}
         </button>
       ) : null}
     </li>
@@ -159,6 +164,8 @@ function BookingRow({ booking: b, placeId, onCancel }: { booking: Placement; pla
 }
 
 function BookingForm({ place, slots, onBooked }: { place: BusinessFull; slots: AdSlot[]; onBooked: (message: string) => void }) {
+  const t = useT();
+  const lang = useLang();
   const tomorrow = todayInMelaka(1);
   const [slotSlug, setSlotSlug] = useState(slots[0]?.slug ?? "");
   const slot = slots.find((s) => s.slug === slotSlug) ?? slots[0];
@@ -214,7 +221,7 @@ function BookingForm({ place, slots, onBooked }: { place: BusinessFull; slots: A
   const preview: SponsoredItem = {
     id: "preview",
     kind: slot?.kind ?? "card",
-    headline: headline.trim() || (slot?.kind === "shoutout" ? "Your message shows here" : null),
+    headline: headline.trim() || (slot?.kind === "shoutout" ? t("Your message shows here") : null),
     place: {
       slug: place.slug,
       name: place.name,
@@ -228,11 +235,11 @@ function BookingForm({ place, slots, onBooked }: { place: BusinessFull; slots: A
 
   function check(): boolean {
     const next: Record<string, string> = {};
-    if (slot?.kind === "shoutout" && !headline.trim()) next.headline = "Please write the shout-out text.";
-    if (startsOn < tomorrow) next.starts_on = `Bookings start tomorrow (${formatDate(tomorrow)}) at the earliest.`;
-    if (endsOn < startsOn) next.ends_on = "The last day can't be before the first day.";
-    if (slot?.scope === "sector" && !sector) next.sector = "Please choose the section of Places.";
-    if (slot?.scope === "area" && !area) next.area = "Please choose the area.";
+    if (slot?.kind === "shoutout" && !headline.trim()) next.headline = t("Please write the shout-out text.");
+    if (startsOn < tomorrow) next.starts_on = t("Bookings start tomorrow ({date}) at the earliest.", { date: formatDate(tomorrow, lang) });
+    if (endsOn < startsOn) next.ends_on = t("The last day can't be before the first day.");
+    if (slot?.scope === "sector" && !sector) next.sector = t("Please choose the section of Places.");
+    if (slot?.scope === "area" && !area) next.area = t("Please choose the area.");
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -242,7 +249,7 @@ function BookingForm({ place, slots, onBooked }: { place: BusinessFull; slots: A
     setFormError(null);
     if (!check()) return;
     if (currentQuote?.data && !currentQuote.data.available) {
-      setFormError(currentQuote.data.message ?? "Those dates aren't available.");
+      setFormError(currentQuote.data.message ?? t("Those dates aren't available."));
       return;
     }
     setConfirming(true);
@@ -271,7 +278,7 @@ function BookingForm({ place, slots, onBooked }: { place: BusinessFull; slots: A
       {formError ? <FormMessage>{formError}</FormMessage> : null}
       <SelectField
         id={`${ids}-slot`}
-        label="Where should it show?"
+        label={t("Where should it show?")}
         value={slot?.slug ?? ""}
         onChange={(e) => {
           const next = slots.find((s) => s.slug === e.target.value);
@@ -282,14 +289,14 @@ function BookingForm({ place, slots, onBooked }: { place: BusinessFull; slots: A
       >
         {slots.map((s) => (
           <option key={s.slug} value={s.slug}>
-            {s.name} ({s.price_per_day} a day)
+            {t("{slot} ({price} a day)", { slot: s.name, price: s.price_per_day })}
           </option>
         ))}
       </SelectField>
 
       {slot?.scope === "sector" ? (
-        <SelectField id={`${ids}-sector`} label="Which section of Places?" value={sector} onChange={(e) => setSector(e.target.value)} error={errors.sector} hint="Shows at the top of that section's list.">
-          <option value="">Choose a section</option>
+        <SelectField id={`${ids}-sector`} label={t("Which section of Places?")} value={sector} onChange={(e) => setSector(e.target.value)} error={errors.sector} hint={t("Shows at the top of that section's list.")}>
+          <option value="">{t("Choose a section")}</option>
           {(sectors.length ? sectors : place.sector ? [place.sector] : []).map((s) => (
             <option key={s.slug} value={s.slug}>
               {s.name}
@@ -299,12 +306,12 @@ function BookingForm({ place, slots, onBooked }: { place: BusinessFull; slots: A
       ) : null}
 
       {slot?.scope === "area" ? (
-        <SelectField id={`${ids}-area`} label="Which area?" value={area} onChange={(e) => setArea(e.target.value)} error={errors.area} hint="Shows when readers look at places in that area.">
-          <option value="">Choose an area</option>
+        <SelectField id={`${ids}-area`} label={t("Which area?")} value={area} onChange={(e) => setArea(e.target.value)} error={errors.area} hint={t("Shows when readers look at places in that area.")}>
+          <option value="">{t("Choose an area")}</option>
           {areas.length ? (
             areas.map((d) => (
               <optgroup key={d.slug} label={d.name}>
-                <option value={d.slug}>All of {d.name}</option>
+                <option value={d.slug}>{t("All of {area}", { area: d.name })}</option>
                 {d.children.map((c) => (
                   <option key={c.slug} value={c.slug}>
                     {c.name}
@@ -319,26 +326,26 @@ function BookingForm({ place, slots, onBooked }: { place: BusinessFull; slots: A
       ) : null}
 
       <div className="booking-dates grid gap-4 sm:grid-cols-2">
-        <Field id={`${ids}-starts`} label="First day" type="date" min={tomorrow} value={startsOn} onChange={(e) => { setStartsOn(e.target.value); if (endsOn < e.target.value) setEndsOn(e.target.value); }} error={errors.starts_on} hint="Tomorrow at the earliest." required />
-        <Field id={`${ids}-ends`} label="Last day" type="date" min={startsOn || tomorrow} value={endsOn} onChange={(e) => setEndsOn(e.target.value)} error={errors.ends_on} hint={slot ? `${slot.min_days} to ${slot.max_days} days.` : undefined} required />
+        <Field id={`${ids}-starts`} label={t("First day")} type="date" min={tomorrow} value={startsOn} onChange={(e) => { setStartsOn(e.target.value); if (endsOn < e.target.value) setEndsOn(e.target.value); }} error={errors.starts_on} hint={t("Tomorrow at the earliest.")} required />
+        <Field id={`${ids}-ends`} label={t("Last day")} type="date" min={startsOn || tomorrow} value={endsOn} onChange={(e) => setEndsOn(e.target.value)} error={errors.ends_on} hint={slot ? t("{min} to {max} days.", { min: slot.min_days, max: slot.max_days }) : undefined} required />
       </div>
 
       {slot ? (
         <TextAreaField
           id={`${ids}-headline`}
-          label={slot.kind === "shoutout" ? "Shout-out text" : "Short line under your name (optional)"}
+          label={slot.kind === "shoutout" ? t("Shout-out text") : t("Short line under your name (optional)")}
           value={headline}
           onChange={(e) => setHeadline(e.target.value.slice(0, HEADLINE_MAX))}
           maxLength={HEADLINE_MAX}
           rows={2}
           error={errors.headline}
-          hint={`${headline.length} of ${HEADLINE_MAX} characters. Our team checks it before it goes up.`}
+          hint={t("{count} of {max} characters. Our team checks it before it goes up.", { count: headline.length, max: HEADLINE_MAX })}
           className="booking-headline"
         />
       ) : null}
 
       <div className="booking-preview flex flex-col gap-2">
-        <span className="text-sm font-semibold">Preview</span>
+        <span className="text-sm font-semibold">{t("Preview")}</span>
         {slot?.kind === "shoutout" ? <ShoutoutStrip items={[preview]} preview /> : <SponsoredCard item={preview} preview />}
       </div>
 
@@ -346,54 +353,57 @@ function BookingForm({ place, slots, onBooked }: { place: BusinessFull; slots: A
         {quoting ? (
           <span className="inline-flex items-center gap-2 text-santan-600 dark:text-santan-300">
             <Loader2 className="size-4 animate-spin" aria-hidden />
-            Working out the price…
+            {t("Working out the price…")}
           </span>
         ) : currentQuote?.error ? (
           <span className="text-red-800 dark:text-red-200">{currentQuote.error}</span>
         ) : currentQuote?.data ? (
           <QuoteLines quote={currentQuote.data} />
         ) : (
-          <span className="text-santan-600 dark:text-santan-300">Choose the dates to see the price.</span>
+          <span className="text-santan-600 dark:text-santan-300">{t("Choose the dates to see the price.")}</span>
         )}
       </div>
 
       <button type="submit" disabled={busy || quoting || (currentQuote?.data ? !currentQuote.data.available : false)} className={`${buttonClass.primary} self-start`}>
-        Book
+        {t("Book")}
       </button>
 
-      <ConfirmDialog open={confirming} title="Book this promotion?" confirmLabel="Yes, book it" danger={false} busy={busy} onConfirm={book} onCancel={() => setConfirming(false)}>
+      <ConfirmDialog open={confirming} title={t("Book this promotion?")} confirmLabel={t("Yes, book it")} danger={false} busy={busy} onConfirm={book} onCancel={() => setConfirming(false)}>
         <p>
-          {slot?.name}, {formatDate(startsOn)} to {formatDate(endsOn)}
-          {currentQuote?.data ? <>, <strong>{currentQuote.data.total}</strong></> : null}.
+          {currentQuote?.data
+            ? withNodes(t("{slot}, {start} to {end}, {total}.", { slot: slot?.name ?? "", start: formatDate(startsOn, lang), end: formatDate(endsOn, lang) }), { total: <strong>{currentQuote.data.total}</strong> })
+            : t("{slot}, {start} to {end}.", { slot: slot?.name ?? "", start: formatDate(startsOn, lang), end: formatDate(endsOn, lang) })}
         </p>
-        <p>Our team checks the booking first (usually within a working day). Then we email the invoice; the promotion shows once it&apos;s paid. You can cancel any time before paying.</p>
+        <p>{t("Our team checks the booking first (usually within a working day). Then we email the invoice; the promotion shows once it's paid. You can cancel any time before paying.")}</p>
       </ConfirmDialog>
     </form>
   );
 }
 
 function QuoteLines({ quote }: { quote: PlacementQuote }) {
+  const t = useT();
+  const lang = useLang();
   if (!quote.available) {
     return (
       <div className="quote-unavailable flex flex-col gap-1 text-red-800 dark:text-red-200" role="status">
-        <span className="font-semibold">{quote.message ?? "Those dates aren't available."}</span>
-        {quote.full_days.length ? <span>Fully booked: {quote.full_days.map((d) => formatDate(d)).join(", ")}</span> : null}
+        <span className="font-semibold">{quote.message ?? t("Those dates aren't available.")}</span>
+        {quote.full_days.length ? <span>{t("Fully booked: {days}", { days: quote.full_days.map((d) => formatDate(d, lang)).join(", ") })}</span> : null}
       </div>
     );
   }
   return (
     <dl className="quote-lines grid max-w-xs grid-cols-[1fr_auto] gap-x-4 gap-y-1">
       <dt>
-        {quote.days} {quote.days === 1 ? "day" : "days"}
+        {plural(t, quote.days, "{count} day", "{count} days")}
       </dt>
       <dd className="text-right tabular-nums">{quote.price}</dd>
       {quote.discount ? (
         <>
-          <dt>Plan discount ({quote.discount_percent}%)</dt>
+          <dt>{t("Plan discount ({percent}%)", { percent: quote.discount_percent })}</dt>
           <dd className="text-right tabular-nums">−{quote.discount}</dd>
         </>
       ) : null}
-      <dt className="font-bold">Total</dt>
+      <dt className="font-bold">{t("Total")}</dt>
       <dd className="text-right font-bold tabular-nums">{quote.total}</dd>
     </dl>
   );

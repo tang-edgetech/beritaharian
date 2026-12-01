@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureTwoFactorWhenRequired;
 use App\Http\Middleware\RequireCaptcha;
 use App\Http\Middleware\ScanUploads;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -26,8 +27,9 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /** One JSON shape for every API error: { message, code } (+ errors for forms). Messages are for people, not developers. */
+// __() looks the English message up in lang/ms.json for Bahasa Melayu readers, and keeps the English when there is no translation.
 $friendly = fn (string $message, string $code, int $status, array $extra = []) => response()->json(
-    ['message' => $message, 'code' => $code] + $extra,
+    ['message' => __($message), 'code' => $code] + $extra,
     $status,
 );
 
@@ -49,7 +51,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'captcha' => RequireCaptcha::class,
             'scan.uploads' => ScanUploads::class,
         ]);
-        $middleware->api(append: [SecurityHeaders::class]);
+        $middleware->api(prepend: [SetLocale::class], append: [SecurityHeaders::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) use ($friendly): void {
         $exceptions->shouldRenderJsonWhen(

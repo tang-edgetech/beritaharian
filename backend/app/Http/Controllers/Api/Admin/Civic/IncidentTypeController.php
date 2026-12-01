@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Civic\IncidentPresent;
 use App\Models\Civic\Incident;
 use App\Models\Civic\IncidentType;
+use App\Support\Translations;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -17,12 +18,12 @@ class IncidentTypeController extends Controller
 {
     public function index(): JsonResponse
     {
-        return response()->json(['data' => IncidentType::withCount('incidents')->ordered()->get()->map(fn ($t) => IncidentPresent::type($t, true))]);
+        return response()->json(['data' => IncidentType::withCount('incidents')->ordered()->get()->map(fn ($t) => $this->present($t))]);
     }
 
     public function show(IncidentType $type): JsonResponse
     {
-        return response()->json(['data' => IncidentPresent::type($type->loadCount('incidents'), true)]);
+        return response()->json(['data' => $this->present($type->loadCount('incidents'))]);
     }
 
     public function store(Request $request): JsonResponse
@@ -33,16 +34,18 @@ class IncidentTypeController extends Controller
             'slug' => $this->uniqueSlug($data['slug'] ?? $data['name']),
             'position' => (int) IncidentType::max('position') + 1,
         ]);
+        $this->translate($type, $data);
 
-        return response()->json(['message' => 'Incident type added.', 'data' => IncidentPresent::type($type->loadCount('incidents'), true)], 201);
+        return response()->json(['message' => 'Incident type added.', 'data' => $this->present($type->loadCount('incidents'))], 201);
     }
 
     public function update(Request $request, IncidentType $type): JsonResponse
     {
         $data = $this->validated($request, $type);
         $type->update([...$this->fields($data), 'slug' => isset($data['slug']) && $data['slug'] !== $type->slug ? $this->uniqueSlug($data['slug']) : $type->slug]);
+        $this->translate($type, $data);
 
-        return response()->json(['message' => 'Incident type saved.', 'data' => IncidentPresent::type($type->loadCount('incidents'), true)]);
+        return response()->json(['message' => 'Incident type saved.', 'data' => $this->present($type->loadCount('incidents'))]);
     }
 
     public function destroy(IncidentType $type): JsonResponse
@@ -76,7 +79,22 @@ class IncidentTypeController extends Controller
             'color' => ['required', Rule::in(IncidentType::COLORS)],
             'default_severity' => ['required', Rule::in(Incident::SEVERITIES)],
             'is_active' => ['sometimes', 'boolean'],
+            ...Translations::rules(['name' => 80, 'description' => 300]),
         ]);
+    }
+
+    /** Bahasa Melayu name and description; blank keeps the English. */
+    private function translate(IncidentType $type, array $data): void
+    {
+        Translations::apply($type, $data, ['name', 'description']);
+        if ($type->isDirty()) {
+            $type->save();
+        }
+    }
+
+    private function present(IncidentType $type): array
+    {
+        return IncidentPresent::type($type, true) + ['translations' => Translations::present($type, ['name', 'description'])];
     }
 
     private function fields(array $data): array

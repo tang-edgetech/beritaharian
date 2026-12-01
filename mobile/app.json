@@ -61,7 +61,16 @@
         }
       ],
       "expo-font",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": [
+            "en",
+            "ms"
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false,

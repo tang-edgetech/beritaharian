@@ -11,6 +11,7 @@ import { api } from "@/lib/api";
 import { senToInput, toSen } from "@/lib/billing";
 import { notify } from "@/lib/notify";
 import { INTERVAL_LABEL } from "@/lib/sales";
+import { TranslationFields, malayFrom, malayPayload } from "@/components/translation-fields";
 import { ApiError, type AdminPlan, type PlanFeatureField, type PlanFeatures, type PlanInput, type PlanInterval } from "@cendol/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -51,6 +52,7 @@ export function PlanForm({ plan, fields, onSaved }: PlanFormProps) {
     is_default: plan?.is_default ?? false,
   });
   const [features, setFeatures] = useState<Partial<PlanFeatures>>(() => ({ ...(plan?.features ?? { max_photos: 5, badge: false, stats: false, slot_discount_percent: 0 }) }));
+  const [malay, setMalay] = useState(() => malayFrom(plan?.translations));
   const [slugTouched, setSlugTouched] = useState(Boolean(plan));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -77,6 +79,7 @@ export function PlanForm({ plan, fields, onSaved }: PlanFormProps) {
       features,
       is_active: values.is_active,
       is_default: values.is_default,
+      translations: malayPayload(malay),
     };
     try {
       const result = plan
@@ -147,6 +150,15 @@ export function PlanForm({ plan, fields, onSaved }: PlanFormProps) {
           </Select>
         </FormField>
       </section>
+
+      <TranslationFields
+        idPrefix="plan"
+        value={malay}
+        onChange={setMalay}
+        english={{ name: values.name, description: values.description }}
+        errors={errors}
+        descriptionMax={300}
+      />
 
       <section className="plan-form-perks panel-card flex flex-col gap-4" aria-labelledby="plan-perks-title">
         <div>

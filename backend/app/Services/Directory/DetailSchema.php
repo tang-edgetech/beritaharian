@@ -59,7 +59,7 @@ class DetailSchema
             if ($value === null || $value === '' || $value === []) {
                 continue;
             }
-            $error = fn () => throw ValidationException::withMessages(["{$prefix}.{$key}" => "Please check “{$field['label']}”."]);
+            $error = fn () => throw ValidationException::withMessages(["{$prefix}.{$key}" => __('Please check “:label”.', ['label' => $field['label']])]);
             $clean[$key] = match ($field['type']) {
                 'boolean' => is_bool($value) || in_array($value, [0, 1, '0', '1', 'true', 'false'], true) ? filter_var($value, FILTER_VALIDATE_BOOLEAN) : $error(),
                 'number' => is_numeric($value) ? $value + 0 : $error(),
@@ -82,7 +82,7 @@ class DetailSchema
             }
             $value = $values[$field['key']];
             $display = match ($field['type']) {
-                'boolean' => $value ? 'Yes' : 'No',
+                'boolean' => $value ? __('Yes') : __('No'),
                 'multiselect' => implode(', ', (array) $value),
                 'number' => trim($value.' '.($field['unit'] ?? '')),
                 default => (string) $value,

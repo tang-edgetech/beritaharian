@@ -7,6 +7,7 @@ import { MediaImage } from "@/components/media";
 import { CategoryLabel, StoryRow, TruthBadge } from "@/components/news";
 import { RichText } from "@/components/rich-text";
 import { AppText, Button, Card, EmptyState, IconButton, Loading, Screen, SectionTitle } from "@/components/ui";
+import { msg, t as translateNow, useLang, useT } from "@/i18n";
 import { ping } from "@/lib/api";
 import { siteLink } from "@/lib/config";
 import { notice } from "@/lib/dialogs";
@@ -32,12 +33,21 @@ function useViewCounter(slug: string | undefined) {
   }, [slug]);
 }
 
+/** The API sends the English name of each kind of source; shown in the reader's language. */
+const SOURCE_KINDS: Record<string, string> = {
+  "Official statement": msg("Official statement"),
+  Witness: msg("Witness"),
+  Document: msg("Document"),
+  "Other media": msg("Other media"),
+};
+
 async function shareStory(article: PublicArticle) {
+  const t = translateNow;
   const link = siteLink(`/news/${article.category?.slug ?? "local"}/${article.slug}`);
   try {
     await Share.share({ title: article.title, message: link ? `${article.title} ${link}` : article.title, url: link ?? undefined });
   } catch {
-    notice("Can't share right now", "Your phone didn't open the share menu. Please try again.");
+    notice(t("Can't share right now"), t("Your phone didn't open the share menu. Please try again."));
   }
 }
 
@@ -46,19 +56,21 @@ export default function ArticleScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const colors = useColors();
   const isDark = useIsDark();
+  const t = useT();
+  const lang = useLang();
   const page = useApi<{ data: PublicArticle; related: PublicArticle[] }>(slug ? `public/articles/${encodeURIComponent(slug)}` : null);
   const article = page.data?.data;
   useViewCounter(article?.slug);
 
-  if (page.loading && !article) return <Loading label="Loading the story" />;
+  if (page.loading && !article) return <Loading label={t("Loading the story")} />;
   if (!article) {
     return (
       <Screen>
         <EmptyState
           icon={page.notFound ? "document-outline" : "cloud-offline-outline"}
-          title={page.notFound ? "Story not found" : "This story is taking a moment"}
-          message={page.notFound ? "It may have been moved or taken down." : (page.error ?? undefined)}
-          action={page.notFound ? undefined : <Button label="Try again" onPress={() => void page.refresh()} />}
+          title={page.notFound ? t("Story not found") : t("This story is taking a moment")}
+          message={page.notFound ? t("It may have been moved or taken down.") : (page.error ?? undefined)}
+          action={page.notFound ? undefined : <Button label={t("Try again")} onPress={() => void page.refresh()} />}
         />
       </Screen>
     );
@@ -68,11 +80,19 @@ export default function ArticleScreen() {
     <>
       <Stack.Screen
         options={{
-          title: article.category?.name ?? "Story",
-          headerRight: () => <IconButton icon="share-outline" label="Share this story" onPress={() => void shareStory(article)} />,
+          title: article.category?.name ?? t("Story"),
+          headerRight: () => <IconButton icon="share-outline" label={t("Share this story")} onPress={() => void shareStory(article)} />,
         }}
       />
       <Screen refreshControl={<RefreshControl refreshing={page.refreshing} onRefresh={() => void page.refresh()} tintColor={colors.accent} />}>
+        {lang === "ms" && article.lang === "en" ? (
+          <View style={[styles.onlyEnglish, { backgroundColor: colors.surfaceMuted }]} accessibilityRole="summary">
+            <Ionicons name="language-outline" size={16} color={colors.textMuted} />
+            <AppText variant="small" muted style={{ flex: 1 }}>
+              {t("This story is only in English for now.")}
+            </AppText>
+          </View>
+        ) : null}
         <View style={styles.header}>
           <CategoryLabel article={article} />
           <TruthBadge label={article.truth_label} breaking={article.is_breaking} />
@@ -85,9 +105,9 @@ export default function ArticleScreen() {
             </AppText>
           ) : null}
           <View style={[styles.byline, { borderColor: colors.border }]}>
-            <AppText variant="bodyStrong">By {article.author.name}</AppText>
+            <AppText variant="bodyStrong">{t("By {name}", { name: article.author.name })}</AppText>
             <AppText variant="small" faint>
-              {formatLongDate(article.published_at)} · {article.reading_minutes} min read
+              {formatLongDate(article.published_at, lang)} · {t("{count} min read", { count: article.reading_minutes })}
             </AppText>
           </View>
         </View>
@@ -98,7 +118,7 @@ export default function ArticleScreen() {
             {article.cover.caption || article.cover.credit ? (
               <AppText variant="small" faint>
                 {article.cover.caption}
-                {article.cover.credit ? ` Photo: ${article.cover.credit}` : ""}
+                {article.cover.credit ? ` ${t("Photo: {credit}", { credit: article.cover.credit })}` : ""}
               </AppText>
             ) : null}
           </View>
@@ -107,8 +127,8 @@ export default function ArticleScreen() {
         {article.truth_label === "developing" ? (
           <View style={[styles.developing, { backgroundColor: isDark ? palette.gula[900] : palette.gula[50] }]}>
             <AppText variant="small">
-              <AppText variant="smallStrong">This story is developing. </AppText>
-              It was published quickly because it matters now. Our verifiers are still checking the facts, and we will update it.
+              <AppText variant="smallStrong">{t("This story is developing.")} </AppText>
+              {t("It was published quickly because it matters now. Our verifiers are still checking the facts, and we will update it.")}
             </AppText>
           </View>
         ) : null}
@@ -118,12 +138,12 @@ export default function ArticleScreen() {
         {article.corrections?.length ? (
           <Card style={{ backgroundColor: colors.surfaceMuted }}>
             <AppText variant="subheading" accessibilityRole="header">
-              Corrections
+              {t("Corrections")}
             </AppText>
             {article.corrections.map((c, i) => (
               <AppText key={i} variant="small">
                 <AppText variant="small" faint>
-                  {formatDateTime(c.at)}:{" "}
+                  {formatDateTime(c.at, lang)}:{" "}
                 </AppText>
                 {c.note}
               </AppText>
@@ -134,12 +154,12 @@ export default function ArticleScreen() {
         {article.sources?.length ? (
           <View style={styles.block}>
             <AppText variant="subheading" accessibilityRole="header">
-              Sources
+              {t("Sources")}
             </AppText>
             {article.sources.map((s, i) => (
               <View key={i} style={styles.source}>
                 <AppText variant="caps" faint>
-                  {s.kind}
+                  {SOURCE_KINDS[s.kind] ? t(SOURCE_KINDS[s.kind]) : s.kind}
                 </AppText>
                 {s.url ? (
                   <Pressable onPress={() => void openLink(s.url as string)} accessibilityRole="link" style={styles.sourceLink}>
@@ -157,11 +177,11 @@ export default function ArticleScreen() {
         ) : null}
 
         {article.tags?.length ? (
-          <View style={styles.tags} accessibilityLabel="Topics">
-            {article.tags.map((t) => (
-              <View key={t.slug} style={[styles.tag, { backgroundColor: colors.surfaceMuted }]}>
+          <View style={styles.tags} accessibilityLabel={t("Topics")}>
+            {article.tags.map((tag) => (
+              <View key={tag.slug} style={[styles.tag, { backgroundColor: colors.surfaceMuted }]}>
                 <AppText variant="small" muted>
-                  #{t.name}
+                  #{tag.name}
                 </AppText>
               </View>
             ))}
@@ -169,13 +189,13 @@ export default function ArticleScreen() {
         ) : null}
 
         <View style={[styles.shareEnd, { borderColor: colors.border }]}>
-          <AppText variant="subheading">Know someone who should see this?</AppText>
-          <Button label="Share this story" icon="share-social-outline" tone="accent" onPress={() => void shareStory(article)} />
+          <AppText variant="subheading">{t("Know someone who should see this?")}</AppText>
+          <Button label={t("Share this story")} icon="share-social-outline" tone="accent" onPress={() => void shareStory(article)} />
         </View>
 
         {page.data?.related.length ? (
           <View>
-            <SectionTitle>More like this</SectionTitle>
+            <SectionTitle>{t("More like this")}</SectionTitle>
             {page.data.related.map((r) => (
               <StoryRow key={r.slug} article={r} />
             ))}
@@ -188,6 +208,7 @@ export default function ArticleScreen() {
 
 const styles = StyleSheet.create({
   header: { gap: space.sm },
+  onlyEnglish: { flexDirection: "row", alignItems: "center", gap: space.sm, borderRadius: radius.control, paddingHorizontal: space.md, paddingVertical: space.sm },
   excerpt: { fontSize: 18, lineHeight: 26 },
   byline: { borderTopWidth: 1, borderBottomWidth: 1, paddingVertical: space.sm, marginTop: space.xs },
   cover: { gap: space.xs },

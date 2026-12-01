@@ -5,15 +5,17 @@ import { CheckField, SelectField, TextAreaField } from "@/components/places/form
 import { readerApi } from "@/lib/auth";
 import type { BusinessFull, ContactKey, DetailValue, HoursRow, SectorField } from "@cendol/api-client";
 import { Lock } from "lucide-react";
+import { useT } from "@/i18n/client";
+import { msg } from "@/i18n/translate";
 import { useState, type FormEvent } from "react";
 import { HoursEditor } from "./hours-editor";
 
 const CONTACTS: { key: ContactKey; label: string; hint?: string; type?: string }[] = [
-  { key: "whatsapp", label: "WhatsApp number", hint: "Shown as the first button on your page.", type: "tel" },
-  { key: "phone", label: "Phone", type: "tel" },
-  { key: "email", label: "Email", type: "email" },
-  { key: "website", label: "Website" },
-  { key: "facebook", label: "Facebook page" },
+  { key: "whatsapp", label: msg("WhatsApp number"), hint: msg("Shown as the first button on your page."), type: "tel" },
+  { key: "phone", label: msg("Phone"), type: "tel" },
+  { key: "email", label: msg("Email"), type: "email" },
+  { key: "website", label: msg("Website") },
+  { key: "facebook", label: msg("Facebook page") },
   { key: "instagram", label: "Instagram" },
   { key: "tiktok", label: "TikTok" },
 ];
@@ -29,6 +31,7 @@ interface BranchState {
 
 /** What an owner can change: description, details, contacts and each branch's phone and hours. */
 export function ListingForm({ place, onSaved }: { place: BusinessFull; onSaved: () => void }) {
+  const t = useT();
   const fields: SectorField[] = place.sector_fields ?? [];
   const [description, setDescription] = useState(place.description ?? "");
   const [details, setDetails] = useState<Record<string, DetailValue>>({ ...place.details });
@@ -71,19 +74,19 @@ export function ListingForm({ place, onSaved }: { place: BusinessFull; onSaved: 
       <section className="listing-fixed flex flex-col gap-2 rounded-xl bg-santan-100 p-4 text-sm dark:bg-santan-800" aria-labelledby="fixed-title">
         <h2 id="fixed-title" className="inline-flex items-center gap-1.5 font-bold">
           <Lock className="size-4" aria-hidden />
-          Name, kind of place and address
+          {t("Name, kind of place and address")}
         </h2>
         <p>
           <span className="font-semibold">{place.name}</span> · {place.sector?.name}
         </p>
-        <p className="text-santan-600 dark:text-santan-300">To change these, ask us using the contact details at the bottom of the page. We check them so listings can&apos;t be taken over.</p>
+        <p className="text-santan-600 dark:text-santan-300">{t("To change these, ask us using the contact details at the bottom of the page. We check them so listings can't be taken over.")}</p>
       </section>
 
-      <TextAreaField id="listing-description" label="About your place" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={3000} rows={5} error={errors.description} hint="What you're known for, what to order, anything visitors should know." />
+      <TextAreaField id="listing-description" label={t("About your place")} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={3000} rows={5} error={errors.description} hint={t("What you're known for, what to order, anything visitors should know.")} />
 
       {fields.length ? (
         <fieldset className="listing-details flex flex-col gap-4">
-          <legend className="mb-2 font-display text-lg font-black">Details</legend>
+          <legend className="mb-2 font-display text-lg font-black">{t("Details")}</legend>
           {fields.map((field) => {
             const id = `detail-${field.key}`;
             const value = details[field.key];
@@ -94,7 +97,7 @@ export function ListingForm({ place, onSaved }: { place: BusinessFull; onSaved: 
             if (field.type === "select") {
               return (
                 <SelectField key={field.key} id={id} label={field.label} value={typeof value === "string" ? value : ""} onChange={(e) => setDetails((d) => ({ ...d, [field.key]: e.target.value }))} error={error}>
-                  <option value="">Not set</option>
+                  <option value="">{t("Not set")}</option>
                   {(field.options ?? []).map((o) => (
                     <option key={o} value={o}>
                       {o}
@@ -141,19 +144,19 @@ export function ListingForm({ place, onSaved }: { place: BusinessFull; onSaved: 
       ) : null}
 
       <fieldset className="listing-contacts grid gap-4 sm:grid-cols-2">
-        <legend className="mb-2 font-display text-lg font-black">How to reach you</legend>
+        <legend className="mb-2 font-display text-lg font-black">{t("How to reach you")}</legend>
         {CONTACTS.map((c) => (
-          <Field key={c.key} id={`contact-${c.key}`} label={c.label} type={c.type ?? "text"} value={contacts[c.key] ?? ""} onChange={(e) => setContacts((v) => ({ ...v, [c.key]: e.target.value }))} maxLength={190} error={errors[`contacts.${c.key}`]} hint={c.hint} />
+          <Field key={c.key} id={`contact-${c.key}`} label={t(c.label)} type={c.type ?? "text"} value={contacts[c.key] ?? ""} onChange={(e) => setContacts((v) => ({ ...v, [c.key]: e.target.value }))} maxLength={190} error={errors[`contacts.${c.key}`]} hint={c.hint ? t(c.hint) : undefined} />
         ))}
       </fieldset>
 
       {branches.map((branch, i) => (
         <fieldset key={branch.id} className="listing-branch flex flex-col gap-4 rounded-card border border-santan-200 p-4 dark:border-santan-800">
-          <legend className="px-1 font-display text-lg font-black">{branch.label ?? (branches.length > 1 ? `Branch ${i + 1}` : "Your shop")}</legend>
+          <legend className="px-1 font-display text-lg font-black">{branch.label ?? (branches.length > 1 ? t("Branch {number}", { number: i + 1 }) : t("Your shop"))}</legend>
           <p className="text-sm text-santan-600 dark:text-santan-300">{branch.address}</p>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id={`branch-${i}-phone`} label="Phone for this branch" type="tel" value={branch.phone} onChange={(e) => setBranch(i, { phone: e.target.value })} maxLength={30} error={errors[`locations.${i}.phone`]} />
-            <Field id={`branch-${i}-note`} label="Note about hours" value={branch.hours_note} onChange={(e) => setBranch(i, { hours_note: e.target.value })} maxLength={200} placeholder="e.g. Closed on public holidays" error={errors[`locations.${i}.hours_note`]} />
+            <Field id={`branch-${i}-phone`} label={t("Phone for this branch")} type="tel" value={branch.phone} onChange={(e) => setBranch(i, { phone: e.target.value })} maxLength={30} error={errors[`locations.${i}.phone`]} />
+            <Field id={`branch-${i}-note`} label={t("Note about hours")} value={branch.hours_note} onChange={(e) => setBranch(i, { hours_note: e.target.value })} maxLength={200} placeholder={t("e.g. Closed on public holidays")} error={errors[`locations.${i}.hours_note`]} />
           </div>
           <HoursEditor id={`branch-${i}-hours`} value={branch.hours} onChange={(hours) => setBranch(i, { hours })} />
           {Object.entries(errors)
@@ -167,7 +170,7 @@ export function ListingForm({ place, onSaved }: { place: BusinessFull; onSaved: 
       ))}
 
       <div className="sticky bottom-20 z-10 md:bottom-4">
-        <SubmitButton busy={busy}>Save changes</SubmitButton>
+        <SubmitButton busy={busy}>{t("Save changes")}</SubmitButton>
       </div>
     </form>
   );

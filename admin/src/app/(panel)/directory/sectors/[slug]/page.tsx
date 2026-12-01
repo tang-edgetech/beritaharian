@@ -4,7 +4,7 @@ import { SectorForm } from "@/components/directory/sector-form";
 import { PageHeader } from "@/components/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
-import type { Sector } from "@cendol/api-client";
+import type { AdminSector } from "@cendol/api-client";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
 
@@ -13,7 +13,7 @@ export default function EditSectorPage() {
   const router = useRouter();
   const query = useQuery({
     queryKey: ["directory-sector", slug],
-    queryFn: () => api.get<{ data: Sector }>(`admin/directory/sectors/${slug}`).then((r) => r.data),
+    queryFn: () => api.get<{ data: AdminSector }>(`admin/directory/sectors/${slug}`).then((r) => r.data),
   });
 
   return (

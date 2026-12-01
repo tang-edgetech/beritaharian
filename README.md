@@ -153,6 +153,14 @@ php artisan db:seed --class=DemoSalesSeeder
 
 See [`mobile/README.md`](mobile/README.md). The app uses the same API. Push notifications go through Expo; set `EXPO_ACCESS_TOKEN` in `backend/.env` when "enhanced push security" is turned on in the Expo account. Phones register at `POST /api/v1/devices`. Breaking news goes to every phone that asked for it, and report updates go to the reporter's own phones.
 
+## Languages (English and Bahasa Melayu)
+
+- **Addresses:** English pages are at the plain address (`/news/food`), Bahasa Melayu at `/ms/news/food`. `web/src/proxy.ts` handles this and sends `/en/...` to the plain address. The **BM / EN** button in the header switches the page, remembers the choice for plain links, and saves it to the reader's account so emails and app notifications follow. The app follows the phone's language unless the reader picks one under Account › Language / Bahasa.
+- **Interface text:** written in English in the code as `t("Sign in")` (`useT()` in client components, `await getServerT()` on the server). The Bahasa Melayu lives in `web/src/i18n/ms/*.ts` and `mobile/src/i18n/ms/*.ts`, keyed by the English sentence; a sentence without a translation shows in English. `npm run i18n:check -w web` and `npm run i18n:check` in `mobile/` list anything missing. Use the words in [`docs/glossary-ms.md`](docs/glossary-ms.md).
+- **API messages, emails and pushes:** the site and app send `X-Locale: ms`. Error, validation and success messages come from `backend/lang/ms.json` and `backend/lang/ms/` (also keyed by the English), and emails and pushes go out in the reader's saved language. The admin always talks to the API in English.
+- **Content:** staff write the English first, then optionally the Bahasa Melayu: a story's **Bahasa Melayu** tab (headline, summary, body), and BM fields on categories, sectors, report types, plans, promotion slots, place descriptions and public alerts. A story shows in BM only when it has a BM headline and body; until then BM readers see the English with a short note, and search engines are pointed to the English page. `php artisan db:seed --class=MalayNamesSeeder` fills BM names for the built-in categories, sectors and report types (it never overwrites).
+- **Not translated yet:** the detail fields staff set per sector (e.g. "Halal", "Cuisine"), notes already saved on report timelines, invoice PDFs, and the admin itself.
+
 ## Going live on cPanel
 
 Three apps, each on its own subdomain with HTTPS (cPanel › SSL/TLS Status › Run AutoSSL):
@@ -192,9 +200,9 @@ The API script pauses the API for a few seconds, installs packages, runs migrati
 - **Uptime:** point a free monitor (UptimeRobot, Better Stack) at `https://api.yourdomain.my/api/v1/health` and at the site's home page. Health answers `ok`, `warn` (the cron job, job queue or backups need a look) or `fail` (HTTP 503). With the `X-Health-Token: <HEALTH_TOKEN>` header it lists each check.
 - **Errors:** crashes in the API, site, admin and app are written to `backend/storage/logs/` (`laravel-*.log` and `client-errors-*.log`). Set `SENTRY_LARAVEL_DSN` (free Sentry plan) to get them by email with details. Personal details and address query strings are never sent.
 - **Search engines:** `/sitemap.xml`, `/news-sitemap.xml` (stories from the last two days, for Google News) and `/robots.txt` are made automatically. Add the site in Google Search Console and Bing Webmaster Tools and submit both sitemaps. Stories, places and the site itself carry schema.org data. Account and form pages are kept out of search.
-- **Policies:** `/about`, `/standards`, `/privacy` and `/terms` are linked from the footer, the sign-up forms and the app's Account tab. Before launch:
-  - have a lawyer review them;
-  - add a Bahasa Melayu version of the privacy notice, which the PDPA requires;
+- **Policies:** `/about`, `/standards`, `/privacy` and `/terms` (and their `/ms/...` versions) are linked from the footer, the sign-up forms and the app's Account tab. Before launch:
+  - have a lawyer review both language versions (the PDPA requires the privacy notice in Bahasa Melayu as well as English);
+  - have a native speaker read through the Bahasa Melayu across the site, app and emails;
   - check the promises in them still match how you work (a reply to corrections within two working days, how anonymous sources are handled).
 - **Email:** set up SPF, DKIM and DMARC for the sending domain (cPanel › Email Deliverability), then send yourself a sign-up code to check.
 - **App stores:** use `https://yourdomain.my/privacy` as the privacy policy link. The app's Account tab also offers "close my account", which Apple requires.

@@ -1,5 +1,6 @@
 import type { CaptchaConfig, PublicSettings } from "@cendol/api-client";
 import { useEffect, useState } from "react";
+import { msg } from "@/i18n";
 import { api } from "./api";
 
 /*
@@ -39,4 +40,5 @@ export function useCaptchaConfig(): CaptchaConfig | null | undefined {
   return config;
 }
 
-export const CAPTCHA_MISSING_MESSAGE = "Please wait for the “I am human” check to finish (or tick it), then try again.";
+/** English: show it with t(CAPTCHA_MISSING_MESSAGE). */
+export const CAPTCHA_MISSING_MESSAGE = msg("Please wait for the “I am human” check to finish (or tick it), then try again.");

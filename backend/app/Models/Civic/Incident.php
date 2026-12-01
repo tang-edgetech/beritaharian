@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Translatable\HasTranslations;
 
 /**
  * An incident a reader reported. The reporter's own words and files stay private; the public
@@ -21,7 +22,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  */
 class Incident extends Model
 {
-    use HasUlids, LogsActivity, SoftDeletes;
+    use HasTranslations, HasUlids, LogsActivity, SoftDeletes;
 
     public const NEW = 'new';
 
@@ -55,6 +56,9 @@ class Incident extends Model
         'no_accusation' => 'Public alert describes the event, not who is to blame',
         'faces_blurred' => 'Faces and number plates are blurred in public photos',
     ];
+
+    /** The public alert, in English and optionally Bahasa Melayu. Readers get their language, or the English. */
+    public array $translatable = ['public_title', 'public_summary'];
 
     protected $fillable = [
         'reference_no', 'reporter_id', 'incident_type_id', 'area_id', 'latitude', 'longitude', 'address', 'occurred_at',
@@ -158,7 +162,7 @@ class Incident extends Model
 
     public function reporterPublicName(): string
     {
-        return $this->is_anonymous_public ? 'A Cendol Satay reader' : (string) ($this->reporter?->name ?? 'A Cendol Satay reader');
+        return $this->is_anonymous_public ? __('A Cendol Satay reader') : (string) ($this->reporter?->name ?? __('A Cendol Satay reader'));
     }
 
     public function getActivitylogOptions(): LogOptions

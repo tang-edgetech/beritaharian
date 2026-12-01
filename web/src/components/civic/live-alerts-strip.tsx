@@ -1,22 +1,23 @@
 import { alertHref } from "@/lib/alert-links";
 import { getAlerts } from "@/lib/alerts";
+import { getServerT } from "@/i18n/server";
 import { ArrowRight, Siren } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/site/link";
 import { IncidentIcon } from "./alert-bits";
 
 /** Up to three active alerts for the Kopitiam Board. Draws nothing when all is quiet. */
 export async function LiveAlertsStrip() {
-  const page = await getAlerts({ state: "active" }, 3);
+  const [page, t] = await Promise.all([getAlerts({ state: "active" }, 3), getServerT()]);
   const alerts = page?.data ?? [];
   if (!alerts.length) return null;
   const total = page?.meta.total ?? alerts.length;
 
   return (
-    <section className="live-alerts-strip site-container" aria-label="Live alerts">
+    <section className="live-alerts-strip site-container" aria-label={t("Live alerts")}>
       <div className="flex flex-col gap-2 rounded-card border border-satay-500/40 bg-gula-50 px-4 py-3 sm:flex-row sm:items-center sm:gap-4 dark:bg-gula-900">
         <Link href="/alerts" className="live-alerts-label inline-flex shrink-0 items-center gap-1.5 text-xs font-black tracking-widest text-satay-700 uppercase hover:underline dark:text-satay-400">
           <Siren className="size-4" aria-hidden />
-          Live alerts
+          {t("Live alerts")}
         </Link>
         <ul className="live-alerts-list flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:gap-5">
           {alerts.map((a) => (
@@ -30,7 +31,7 @@ export async function LiveAlertsStrip() {
           ))}
         </ul>
         <Link href="/alerts" className="live-alerts-more inline-flex shrink-0 items-center gap-1 text-sm font-bold text-satay-700 hover:underline dark:text-satay-400">
-          {total > alerts.length ? `All ${total}` : "See all"}
+          {total > alerts.length ? t("All {count}", { count: total }) : t("See all")}
           <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>

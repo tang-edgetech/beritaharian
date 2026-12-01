@@ -1,6 +1,6 @@
 /* Monetisation: listing plans, promotion slots and bookings, and the invoices business owners see. */
 
-import type { MediaItem } from "./types";
+import type { AdminTranslations, MediaItem, TranslationsInput } from "./types";
 import type { SectorRef } from "./directory";
 
 export type PlanInterval = "month" | "year";
@@ -46,6 +46,7 @@ export interface AdminPlan extends Plan {
   is_active: boolean;
   position: number;
   live_count: number | null;
+  translations: AdminTranslations<"name" | "description">;
 }
 
 export interface InvoiceRef {
@@ -103,6 +104,7 @@ export interface AdminAdSlot extends AdSlot {
   is_active: boolean;
   position: number;
   live_count: number | null;
+  translations: AdminTranslations<"name" | "description">;
 }
 
 export interface Placement {
@@ -256,6 +258,7 @@ export interface PlanInput {
   features: Partial<PlanFeatures>;
   is_active?: boolean;
   is_default?: boolean;
+  translations?: TranslationsInput<"name" | "description">;
 }
 
 export interface AdSlotInput {
@@ -270,6 +273,7 @@ export interface AdSlotInput {
   min_days: number;
   max_days: number;
   is_active?: boolean;
+  translations?: TranslationsInput<"name" | "description">;
 }
 
 export interface BookingInput {

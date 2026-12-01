@@ -5,10 +5,12 @@ import { AuthScreen } from "@/components/auth";
 import { Button, EmptyState, FormMessage, Screen, TextField } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
 import { continueAfter } from "@/lib/auth-flow";
+import { useT } from "@/i18n";
 import { useSession } from "@/lib/session";
 
 /** The authenticator-app code (or a recovery code) for readers who turned on two-step sign-in. */
 export default function TwoFactorScreen() {
+  const t = useT();
   const { pending } = useSession();
   const [useRecovery, setUseRecovery] = useState(false);
   const [code, setCode] = useState("");
@@ -18,7 +20,7 @@ export default function TwoFactorScreen() {
   if (!pending || pending.status !== "two_factor_required") {
     return (
       <Screen>
-        <EmptyState icon="key-outline" title="Nothing to confirm right now" message="Please sign in again." action={<Button label="Go to sign in" onPress={() => router.replace("/sign-in")} />} />
+        <EmptyState icon="key-outline" title={t("Nothing to confirm right now")} message={t("Please sign in again.")} action={<Button label={t("Go to sign in")} onPress={() => router.replace("/sign-in")} />} />
       </Screen>
     );
   }
@@ -37,10 +39,10 @@ export default function TwoFactorScreen() {
   }
 
   return (
-    <AuthScreen title="Two-step sign-in" lead={useRecovery ? "Type one of the recovery codes you saved." : "Open your authenticator app and type the 6-digit code."}>
+    <AuthScreen title={t("Two-step sign-in")} lead={useRecovery ? t("Type one of the recovery codes you saved.") : t("Open your authenticator app and type the 6-digit code.")}>
       {message ? <FormMessage>{message}</FormMessage> : null}
       <TextField
-        label={useRecovery ? "Recovery code" : "Code"}
+        label={useRecovery ? t("Recovery code") : t("Code")}
         value={code}
         onChangeText={(v) => setCode(v.trim())}
         autoCapitalize="none"
@@ -49,10 +51,10 @@ export default function TwoFactorScreen() {
         keyboardType={useRecovery ? "default" : "number-pad"}
         onSubmitEditing={() => void submit()}
       />
-      <Button label="Continue" busy={busy} onPress={() => void submit()} />
+      <Button label={t("Continue")} busy={busy} onPress={() => void submit()} />
       <Button
         tone="ghost"
-        label={useRecovery ? "Use the app code instead" : "Lost your phone? Use a recovery code"}
+        label={useRecovery ? t("Use the app code instead") : t("Lost your phone? Use a recovery code")}
         onPress={() => {
           setUseRecovery((v) => !v);
           setCode("");

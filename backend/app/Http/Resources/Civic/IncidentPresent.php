@@ -8,6 +8,8 @@ use App\Models\Civic\IncidentEvidence;
 use App\Models\Civic\IncidentType;
 use App\Models\Civic\IncidentUpdate;
 use App\Models\Media;
+use App\Services\Civic\IncidentService;
+use App\Support\Translations;
 use Illuminate\Support\Str;
 
 /**
@@ -46,8 +48,8 @@ class IncidentPresent
     {
         $data = [
             'slug' => $t->slug,
-            'name' => $t->getTranslation('name', 'en'),
-            'description' => $t->getTranslation('description', 'en', false) ?: null,
+            'name' => $t->getTranslation('name', app()->getLocale()),
+            'description' => $t->getTranslation('description', app()->getLocale()) ?: null,
             'icon' => $t->icon,
             'color' => $t->color,
         ];
@@ -65,15 +67,27 @@ class IncidentPresent
 
     public static function typeRef(?IncidentType $t): ?array
     {
-        return $t ? ['slug' => $t->slug, 'name' => $t->getTranslation('name', 'en'), 'icon' => $t->icon, 'color' => $t->color] : null;
+        return $t ? ['slug' => $t->slug, 'name' => $t->getTranslation('name', app()->getLocale()), 'icon' => $t->icon, 'color' => $t->color] : null;
     }
 
     private static function area(Incident $i): ?array
     {
-        return $i->area ? ['slug' => $i->area->slug, 'name' => $i->area->getTranslation('name', 'en')] : null;
+        return $i->area ? ['slug' => $i->area->slug, 'name' => $i->area->getTranslation('name', app()->getLocale())] : null;
     }
 
     // ---- public ---------------------------------------------------------
+
+    /** The alert is shown wholly in one language: the reader's when staff wrote both its title and summary in it, otherwise English. */
+    private static function alertText(Incident $i, string $field): ?string
+    {
+        $locale = app()->getLocale();
+        if ($locale !== 'en' && (blank($i->getTranslation('public_title', $locale, false)) || blank($i->getTranslation('public_summary', $locale, false)))) {
+            $locale = 'en';
+        }
+        $value = $i->getTranslation($field, $locale, false);
+
+        return filled($value) ? $value : null;
+    }
 
     /** An alert in a list or on a map card. */
     public static function alert(Incident $i, ?float $lat = null, ?float $lng = null): array
@@ -82,8 +96,8 @@ class IncidentPresent
 
         return [
             'ref' => $i->reference_no,
-            'title' => $i->public_title,
-            'summary' => Str::limit((string) $i->public_summary, 180),
+            'title' => self::alertText($i, 'public_title'),
+            'summary' => Str::limit((string) self::alertText($i, 'public_summary'), 180),
             'type' => self::typeRef($i->type),
             'severity' => $i->severity,
             'state' => $i->status === Incident::CLOSED ? 'resolved' : 'active',
@@ -91,7 +105,7 @@ class IncidentPresent
             'place' => $i->public_address,
             'latitude' => $i->latitude,
             'longitude' => $i->longitude,
-            'distance_m' => $lat !== null && $lng !== null ? \App\Services\Civic\IncidentService::distance($lat, $lng, $i->latitude, $i->longitude) : null,
+            'distance_m' => $lat !== null && $lng !== null ? IncidentService::distance($lat, $lng, $i->latitude, $i->longitude) : null,
             'cover' => $cover?->toPublic(),
             'occurred_at' => $i->occurred_at?->toIso8601String(),
             'published_at' => $i->alert_published_at?->toIso8601String(),
@@ -104,7 +118,7 @@ class IncidentPresent
     {
         return [
             'ref' => $i->reference_no,
-            'title' => $i->public_title,
+            'title' => self::alertText($i, 'public_title'),
             'type' => $i->type?->slug,
             'color' => $i->type?->color,
             'icon' => $i->type?->icon,
@@ -118,7 +132,7 @@ class IncidentPresent
     public static function alertDetail(Incident $i): array
     {
         return array_merge(self::alert($i), [
-            'summary' => $i->public_summary,
+            'summary' => self::alertText($i, 'public_summary'),
             'photos' => $i->publicPhotos->map(fn (Media $m) => $m->toPublic())->all(),
             'reported_by' => $i->reporterPublicName(),
         ]);
@@ -224,8 +238,10 @@ class IncidentPresent
             'submitted_ip' => $i->submitted_ip,
             'consented_at' => $i->consented_at?->toIso8601String(),
             'alert' => [
-                'title' => $i->public_title,
-                'summary' => $i->public_summary,
+                // staff edit the English here and the Bahasa Melayu in translations.ms
+                'title' => $i->getTranslation('public_title', 'en', false) ?: null,
+                'summary' => $i->getTranslation('public_summary', 'en', false) ?: null,
+                'translations' => Translations::present($i, ['public_title', 'public_summary']),
                 'place' => $i->public_address,
                 'published_at' => $i->alert_published_at?->toIso8601String(),
                 'resolved_at' => $i->resolved_at?->toIso8601String(),
