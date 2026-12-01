@@ -10,7 +10,8 @@ export interface MessageResponse {
   message: string;
 }
 
-export type UserStatus = "active" | "suspended" | "banned";
+/** "closed": the reader closed their own account (their details are wiped and the account is soft-deleted). */
+export type UserStatus = "active" | "suspended" | "banned" | "closed";
 
 export interface RoleSummary {
   name: string;
@@ -128,6 +129,38 @@ export interface TwoFactorSetup {
 
 export type SettingsGroup = "general" | "security" | "company" | "billing" | "directory" | "reports" | "extra";
 export type SettingsValues = Record<string, unknown>;
+
+/** The "are you a person" check (Cloudflare Turnstile). Null in public settings when it is switched off. */
+export interface CaptchaConfig {
+  provider: "turnstile";
+  site_key: string;
+}
+
+/**
+ * GET settings/public: the public values of each settings group, plus the captcha set-up.
+ * Forms protected by the captcha (sign-up, forgotten password, reports, new places) send the
+ * passed token as `captcha_token`; a missing or failed one comes back as 422 CAPTCHA_FAILED.
+ */
+export type PublicSettings = { captcha?: CaptchaConfig | null } & Partial<Record<SettingsGroup, SettingsValues>>;
+
+/** DELETE account: closes the reader's own account for good. The sign-in token stops working afterwards. */
+export interface CloseAccountInput {
+  password: string;
+}
+
+/** GET account/export: a copy of everything held about the reader (downloaded as a JSON file). */
+export interface AccountExport {
+  exported_at: string;
+  account: Record<string, unknown>;
+  profile: Record<string, unknown> | null;
+  reviews: Record<string, unknown>[];
+  reports: Record<string, unknown>[];
+  place_claims: Record<string, unknown>[];
+  places_managed: string[];
+  sign_ins: Record<string, unknown>[];
+  devices: Record<string, unknown>[];
+  notification_phones: Record<string, unknown>[];
+}
 
 /* ------------------------------------------------------------------ billing
    Money is always whole sen (RM 12.50 = 1250). */

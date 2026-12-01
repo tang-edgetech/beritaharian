@@ -259,7 +259,7 @@ function SecuritySettings() {
           key: "require_two_factor_roles",
           label: "Roles that must use two-step sign-in",
           type: "checklist",
-          hint: "People with these roles are asked to set it up before they can use the admin panel.",
+          hint: "Every staff role is ticked by default. People with a ticked role are asked to set it up before they can use the admin panel.",
           options: (roles.data ?? []).map((r) => ({ value: r.name, label: r.label })),
         },
       ],

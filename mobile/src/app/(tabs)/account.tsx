@@ -72,6 +72,7 @@ function SignedIn({ firstName }: { firstName: string | null }) {
       <View style={styles.links}>
         <LinkRow icon="megaphone-outline" label="Your reports" detail="What you sent and what our team said" onPress={() => router.push("/my-reports")} />
         <LinkRow icon="notifications-outline" label="Notifications" detail="Breaking news and report updates" onPress={() => router.push("/notifications")} />
+        <LinkRow icon="shield-checkmark-outline" label="Privacy and your data" detail="Download your data or delete your account" onPress={() => router.push("/account-privacy")} />
       </View>
       <Button label="Sign out" icon="log-out-outline" tone="danger" onPress={() => void signOut()} />
     </Screen>

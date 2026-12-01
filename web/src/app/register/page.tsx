@@ -1,6 +1,7 @@
 "use client";
 
 import { AuthCard, errorMessage, Field, fieldErrors, FormMessage, SubmitButton, TextLink } from "@/components/account/auth-ui";
+import { CAPTCHA_MISSING_MESSAGE, useCaptcha } from "@/components/site/turnstile";
 import { nextStepAfter, readerApi } from "@/lib/auth";
 import type { AuthResult } from "@cendol/api-client";
 import { useRouter } from "next/navigation";
@@ -12,6 +13,7 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const captcha = useCaptcha("register");
   const set = (key: keyof typeof values, value: string | boolean) => setValues((v) => ({ ...v, [key]: value }));
 
   async function submit(event: FormEvent) {
@@ -23,15 +25,20 @@ export default function RegisterPage() {
       setErrors(local);
       return;
     }
+    if (captcha.missing) {
+      setMessage(CAPTCHA_MISSING_MESSAGE);
+      return;
+    }
     setBusy(true);
     setMessage(null);
     setErrors({});
     try {
-      const result = await readerApi.post<AuthResult>("auth/register", { ...values, phone: values.phone || null, device_name: "Website" });
+      const result = await readerApi.post<AuthResult>("auth/register", { ...values, phone: values.phone || null, device_name: "Website", ...captcha.fields });
       router.push(nextStepAfter(result));
     } catch (error) {
       setErrors(fieldErrors(error));
       setMessage(errorMessage(error));
+      captcha.reset();
     } finally {
       setBusy(false);
     }
@@ -106,6 +113,7 @@ export default function RegisterPage() {
           </label>
           {errors.accept_terms ? <p className="text-sm text-red-700 dark:text-red-400">{errors.accept_terms}</p> : null}
         </div>
+        {captcha.widget}
         <SubmitButton busy={busy}>Create account</SubmitButton>
       </form>
     </AuthCard>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Exceptions\FriendlyException;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\AdminIpAllowlist;
+use App\Services\Security\Captcha;
 use App\Services\SettingService;
 use App\Services\SiteCache;
 use Illuminate\Http\JsonResponse;
@@ -54,7 +55,7 @@ class SettingController extends Controller
     /** Public, no sign-in: only values marked public in config/settings.php */
     public function public(): JsonResponse
     {
-        return response()->json(['data' => $this->settings->publicValues()]);
+        return response()->json(['data' => $this->settings->publicValues() + ['captcha' => app(Captcha::class)->publicConfig()]]);
     }
 
     /** Admin IP list: every line must be an IP or CIDR range, and it must include the address saving it, so nobody locks themselves out. */

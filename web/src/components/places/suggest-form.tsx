@@ -8,6 +8,7 @@ import { Loader2, LocateFixed } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { setFlash } from "../site/flash-message";
+import { CAPTCHA_MISSING_MESSAGE, useCaptcha } from "../site/turnstile";
 import { CheckField, FormPage, SelectField, TextAreaField } from "./form-bits";
 
 export function SuggestForm({ sectors, areas }: { sectors: Sector[]; areas: AreaGroup[] }) {
@@ -28,7 +29,7 @@ export function SuggestForm({ sectors, areas }: { sectors: Sector[]; areas: Area
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
+  const captcha = useCaptcha("suggest_place");
 
   function locateMe() {
     if (!("geolocation" in navigator)) return;
@@ -57,6 +58,10 @@ export function SuggestForm({ sectors, areas }: { sectors: Sector[]; areas: Area
     if (!point) local.latitude = "Please tap the map where the place is.";
     setErrors(local);
     if (Object.keys(local).length || !point) return;
+    if (captcha.missing) {
+      setMessage(CAPTCHA_MISSING_MESSAGE);
+      return;
+    }
     setBusy(true);
     setMessage(null);
     try {
@@ -72,12 +77,14 @@ export function SuggestForm({ sectors, areas }: { sectors: Sector[]; areas: Area
         website: website.trim() || null,
         is_owner: isOwner,
         note: note.trim() || null,
+        ...captcha.fields,
       });
       setFlash(result.message);
       router.push(isOwner ? "/business" : "/places");
     } catch (error) {
       setErrors(fieldErrors(error));
       setMessage(errorMessage(error));
+      captcha.reset();
       setBusy(false);
     }
   }
@@ -136,6 +143,7 @@ export function SuggestForm({ sectors, areas }: { sectors: Sector[]; areas: Area
         </div>
         <CheckField id="suggest-owner" label="This is my business" checked={isOwner} onChange={setIsOwner} hint="Once it's approved you can manage the listing and reply to reviews." />
         <TextAreaField id="suggest-note" label="Note for our moderators (optional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={2} />
+        {captcha.widget}
         <SubmitButton busy={busy}>Send for checking</SubmitButton>
       </form>
     </FormPage>

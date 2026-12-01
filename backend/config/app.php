@@ -65,6 +65,9 @@ return [
     |
     */
 
+    // Load balancer / proxy / CDN addresses whose X-Forwarded-For can be trusted: "*" or a comma list. Empty = none.
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     'timezone' => env('APP_TIMEZONE', 'Asia/Kuala_Lumpur'),
 
     /*

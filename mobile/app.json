@@ -34,7 +34,9 @@
           "backgroundColor": "#FFFAF0",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76,
-          "dark": { "backgroundColor": "#171411" }
+          "dark": {
+            "backgroundColor": "#171411"
+          }
         }
       ],
       "expo-secure-store",
@@ -58,7 +60,8 @@
           "color": "#1F6B4A"
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": false,

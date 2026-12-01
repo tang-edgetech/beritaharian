@@ -138,12 +138,15 @@ php artisan db:seed --class=DemoSalesSeeder
 
 ## Security
 
-- **Sign-in:** passwords (minimum length set in Settings › Security), an email code for new devices, and two-step sign-in (authenticator app with recovery codes). Two-step is required for the roles listed in Settings › Security. Failed sign-ins lock the account for a while.
+- **Sign-in:** passwords (minimum length set in Settings › Security), an email code for new devices, and two-step sign-in (authenticator app with recovery codes). Every staff role needs two-step sign-in by default (Settings › Security). Failed sign-ins lock the account for a while.
+- **"I am human" check:** Cloudflare Turnstile on sign-up, forgotten password, reports and new places. It is free; set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in `backend/.env` to switch it on (`.env.example` lists Cloudflare's test keys).
+- **Virus scan:** files the public uploads are checked by ClamAV when `CLAMAV_SOCKET` is set. If the scanner is down, uploads wait rather than go through unchecked (`CLAMAV_FAIL_OPEN=false`). Ask your host whether ClamAV is available, or run it on a small VPS.
+- **Readers' data (PDPA):** Account › Privacy lets readers download a copy of their data and close their account. Closing wipes their details and takes their reviews off the site. Reports already being handled stay with the team, without their name, until the normal clean-up. Staff and place managers are asked to contact an admin instead.
 - **Sessions:** each device gets its own token that expires (12 hours by default). People can see and sign out their devices; admins can sign out anyone.
-- **Admin access:** the admin API can be limited to office IP addresses (Settings › Security › Admin access). Your own address must be on the list, so you can't lock yourself out. Behind a proxy or CDN, set Laravel's trusted proxies so the real address is seen.
+- **Admin access:** the admin API can be limited to office IP addresses (Settings › Security › Admin access). Your own address must be on the list, so you can't lock yourself out. Behind a proxy, load balancer or CDN, set `TRUSTED_PROXIES` in `backend/.env` so the real address is seen.
 - **Records:** settings, roles, money and evidence actions go into the audit log. Every time staff open evidence it is logged.
 - **Data:** report evidence is kept private and unchanged, with a SHA-256 fingerprint. Public photos are re-saved as new WebP copies, which drops camera and location details. Receipt photos and old report files are deleted on a timer.
-- **Headers:** the API and both sites send `nosniff`, framing limits and a referrer policy, plus HSTS on HTTPS. A full Content-Security-Policy comes once map, font and analytics hosts are final.
+- **Headers:** the API and both sites send `nosniff`, framing limits, a referrer policy and HSTS on HTTPS. Both sites also send a Content-Security-Policy that allows only the site, the API and its photos, OpenStreetMap tiles and Cloudflare Turnstile. Add a CDN or analytics host with `NEXT_PUBLIC_CSP_EXTRA_HOSTS`.
 - **Checks:** run `composer audit` and `npm audit --omit=dev` before each release.
 
 ## Mobile app

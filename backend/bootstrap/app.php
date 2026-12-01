@@ -3,6 +3,8 @@
 use App\Exceptions\FriendlyException;
 use App\Http\Middleware\AdminIpAllowlist;
 use App\Http\Middleware\EnsureTwoFactorWhenRequired;
+use App\Http\Middleware\RequireCaptcha;
+use App\Http\Middleware\ScanUploads;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -43,6 +45,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
             'two-factor.enforced' => EnsureTwoFactorWhenRequired::class,
             'admin.ip' => AdminIpAllowlist::class,
+            'captcha' => RequireCaptcha::class,
+            'scan.uploads' => ScanUploads::class,
         ]);
         $middleware->api(append: [SecurityHeaders::class]);
     })

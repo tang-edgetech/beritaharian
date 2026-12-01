@@ -80,3 +80,29 @@ export function fieldErrors(error: unknown): Record<string, string> {
 }
 
 export const isNotFound = (error: unknown) => error instanceof ApiError && error.status === 404;
+
+/**
+ * Fetches a text file the API sends as a download (e.g. the reader's data as JSON), with the sign-in token,
+ * and the file name the server gave it. Read as text so it works the same on a phone and in a browser.
+ */
+export async function downloadText(path: string, fallbackName: string): Promise<{ text: string; filename: string }> {
+  const token = session.requestToken();
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/${path.replace(/^\//, "")}`, {
+      headers: { Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    });
+  } catch {
+    throw new ApiError(0, offline);
+  }
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    if (response.status === 401) session.clear();
+    throw new ApiError(response.status, data && typeof data.message === "string" ? data : serverTrouble);
+  }
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+  // keep the name safe to use as a file on the phone
+  const filename = (match ? decodeURIComponent(match[1]) : fallbackName).replace(/[^\w.-]+/g, "-");
+  return { text: await response.text(), filename };
+}

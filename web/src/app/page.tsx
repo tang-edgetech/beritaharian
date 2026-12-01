@@ -1,4 +1,5 @@
 import { LiveAlertsStrip } from "@/components/civic/live-alerts-strip";
+import { FlashMessage } from "@/components/site/flash-message";
 import { SponsoredSlotBlock } from "@/components/sponsored/sponsored-bits";
 import { LeadStory, RankedList, StoryCard } from "@/components/news/article-cards";
 import { toneFor } from "@/components/news/category-tone";
@@ -16,6 +17,7 @@ export default async function HomePage() {
   if (!home) {
     return (
       <div className="site-container flex flex-col items-start gap-3 py-16">
+        <FlashMessage className="self-stretch" />
         <h1 className="page-heading">The news is taking a moment</h1>
         <p className="page-lead">We couldn&apos;t load today&apos;s stories. Please refresh in a minute.</p>
       </div>
@@ -25,6 +27,7 @@ export default async function HomePage() {
   if (!home.lead) {
     return (
       <div className="site-container flex flex-col items-start gap-3 py-16">
+        <FlashMessage className="self-stretch" />
         <h1 className="page-heading">Apa cerita, Melaka?</h1>
         <p className="page-lead">The first stories are being written and checked. Check back soon.</p>
       </div>
@@ -34,6 +37,10 @@ export default async function HomePage() {
   return (
     <div className="kopitiam-board flex flex-col gap-12 pt-6">
       <h1 className="sr-only">Cendol Satay: today&apos;s news from Melaka</h1>
+      {/* one-time notes carried here, e.g. after closing an account */}
+      <div className="board-flash site-container empty:hidden">
+        <FlashMessage />
+      </div>
       {/* breaking news and live alerts sit together; the wrapper hides itself when both are empty */}
       <div className="board-urgent hidden flex-col gap-3 has-[section]:flex">
         {home.breaking.length ? (

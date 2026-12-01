@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -18,6 +19,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Behind a load balancer, proxy or CDN: trust its X-Forwarded-* headers so rate limits,
+        // sign-in logs and the admin IP list see the visitor's real address (TRUSTED_PROXIES).
+        if ($proxies = config('app.trusted_proxies')) {
+            TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
+
         // Super admins pass every permission check.
         Gate::before(fn (User $user) => $user->hasRole('super-admin') ? true : null);
 

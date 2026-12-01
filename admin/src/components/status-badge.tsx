@@ -21,10 +21,12 @@ const userStatus: Record<string, { tone: StatusTone; label: string }> = {
   active: { tone: "good", label: "Active" },
   suspended: { tone: "warning", label: "Suspended" },
   banned: { tone: "danger", label: "Banned" },
+  closed: { tone: "neutral", label: "Closed by the reader" },
 };
 
 export function UserStatusBadge({ status, deleted }: { status: string; deleted?: boolean }) {
-  if (deleted) return <StatusBadge tone="neutral">In the bin</StatusBadge>;
+  // a reader who closed their own account is also in the bin; say why instead
+  if (deleted && status !== "closed") return <StatusBadge tone="neutral">In the bin</StatusBadge>;
   const item = userStatus[status] ?? { tone: "neutral" as const, label: status };
   return <StatusBadge tone={item.tone}>{item.label}</StatusBadge>;
 }

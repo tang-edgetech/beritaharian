@@ -26,7 +26,7 @@ const schema = z.object({
   email: z.string().trim().min(1, "Please enter an email.").email("That email doesn't look right."),
   phone: z.string().trim().max(20).optional(),
   password: z.string().optional(),
-  status: z.enum(["active", "suspended", "banned"]),
+  status: z.enum(["active", "suspended", "banned", "closed"]),
   user_type: z.enum(["none", "local", "tourist"]),
   roles: z.array(z.string()),
   mark_verified: z.boolean(),
@@ -47,7 +47,9 @@ export function UserForm({ section, user, onSaved }: UserFormProps) {
   const creating = section === "create";
   const showProfile = creating || section === "profile";
   const showAccess = creating || section === "access";
-  const readOnly = !creating && !can("users.update");
+  // a reader who closed their own account has had their details wiped: nothing left to edit
+  const closed = user?.status === "closed";
+  const readOnly = (!creating && !can("users.update")) || closed;
 
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -168,7 +170,7 @@ export function UserForm({ section, user, onSaved }: UserFormProps) {
             <h2 className="panel-card-title">Access</h2>
             <p className="panel-card-description">Roles decide what this person can do. A person can have several.</p>
           </div>
-          <FormField id="user-status" label="Account status" hint={isSelf ? "You can't suspend your own account." : "Suspended and banned people are signed out and can't sign in."}>
+          <FormField id="user-status" label="Account status" hint={closed ? "This reader closed their own account. Their details were removed and it can't be reopened." : isSelf ? "You can't suspend your own account." : "Suspended and banned people are signed out and can't sign in."}>
             <Controller
               control={control}
               name="status"
@@ -181,6 +183,7 @@ export function UserForm({ section, user, onSaved }: UserFormProps) {
                     <SelectItem value="active">Active</SelectItem>
                     <SelectItem value="suspended">Suspended</SelectItem>
                     <SelectItem value="banned">Banned</SelectItem>
+                    {closed ? <SelectItem value="closed">Closed by the reader</SelectItem> : null}
                   </SelectContent>
                 </Select>
               )}

@@ -15,6 +15,7 @@ import { CheckField, TextAreaField } from "../places/form-bits";
 import { setFlash } from "../site/flash-message";
 import { EmergencyBanner, IncidentIcon } from "./alert-bits";
 import { EvidencePicker, filesError } from "./evidence-picker";
+import { CAPTCHA_MISSING_MESSAGE, useCaptcha } from "../site/turnstile";
 
 const noop = () => () => {};
 
@@ -125,6 +126,7 @@ function ReportForm({ types, limits }: { types: IncidentType[]; limits: ReportLi
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const captcha = useCaptcha("report");
 
   function placePin(p: MapPoint) {
     setPoint(p);
@@ -170,6 +172,10 @@ function ReportForm({ types, limits }: { types: IncidentType[]; limits: ReportLi
       setMessage("Please check the highlighted parts of the form.");
       return;
     }
+    if (captcha.missing) {
+      setMessage(CAPTCHA_MISSING_MESSAGE);
+      return;
+    }
 
     setBusy(true);
     setMessage(null);
@@ -183,6 +189,7 @@ function ReportForm({ types, limits }: { types: IncidentType[]; limits: ReportLi
       description: description.trim(),
       is_anonymous: anonymous,
       consent: true,
+      ...captcha.fields,
     };
     files.forEach((f, i) => (fields[`files[${i}]`] = f));
 
@@ -194,6 +201,7 @@ function ReportForm({ types, limits }: { types: IncidentType[]; limits: ReportLi
       const found = fieldErrors(error);
       setErrors({ ...found, latitude: found.latitude ?? found.longitude ?? "" });
       setMessage(errorMessage(error));
+      captcha.reset();
       setBusy(false);
     }
   }
@@ -314,6 +322,7 @@ function ReportForm({ types, limits }: { types: IncidentType[]; limits: ReportLi
         <CheckField id="report-consent" label="I have read how my report is used and agree to it." checked={consent} onChange={setConsent} error={errors.consent} />
       </section>
 
+      {captcha.widget}
       <SubmitButton busy={busy}>{busy ? "Sending…" : "Send report"}</SubmitButton>
     </form>
   );

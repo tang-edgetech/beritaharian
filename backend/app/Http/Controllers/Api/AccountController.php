@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Exceptions\FriendlyException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
+use App\Services\AccountClosure;
 use App\Services\SettingService;
 use App\Services\TwoFactorService;
 use Illuminate\Http\JsonResponse;
@@ -15,6 +16,28 @@ use Illuminate\Validation\Rule;
 class AccountController extends Controller
 {
     public function __construct(private TwoFactorService $twoFactor) {}
+
+    /** GET /account/export: a copy of everything we hold about you, as a JSON file (PDPA). */
+    public function export(Request $request, AccountClosure $closure): JsonResponse
+    {
+        activity('account')->causedBy($request->user())->event('exported')->log('Downloaded a copy of their data');
+
+        return response()->json($closure->export($request->user()), 200, [
+            'Content-Disposition' => 'attachment; filename="cendol-satay-my-data-'.now()->format('Y-m-d').'.json"',
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /** DELETE /account { password }: close your account for good (PDPA). */
+    public function close(Request $request, AccountClosure $closure): JsonResponse
+    {
+        $request->validate(['password' => ['required', 'current_password']], [
+            'password.required' => 'Please type your password to confirm.',
+            'password.current_password' => 'That password is not right.',
+        ]);
+        $closure->close($request->user());
+
+        return response()->json(['message' => 'Your account is closed and your personal details have been removed. Thank you for being part of Cendol Satay.']);
+    }
 
     public function updateProfile(Request $request): JsonResponse
     {

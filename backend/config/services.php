@@ -35,6 +35,19 @@ return [
         ],
     ],
 
+    // "I am human" check (Cloudflare Turnstile) on sign-up, forgotten password, reports and new places. Empty keys = off.
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+        'fail_open' => (bool) env('TURNSTILE_FAIL_OPEN', false),
+    ],
+
+    // Virus scan of files the public uploads, through a ClamAV daemon. Empty socket = off.
+    'clamav' => [
+        'socket' => env('CLAMAV_SOCKET'),
+        'fail_open' => (bool) env('CLAMAV_FAIL_OPEN', false),
+    ],
+
     // Push notifications to the mobile app through Expo. The access token is optional (Expo > Access tokens, "enhanced push security").
     'expo' => [
         'push_enabled' => (bool) env('EXPO_PUSH_ENABLED', true),

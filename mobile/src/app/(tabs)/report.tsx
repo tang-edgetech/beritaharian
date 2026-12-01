@@ -5,10 +5,12 @@ import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { EmergencyBanner, myReportRoute } from "@/components/civic";
 import { EvidencePicker, filesError } from "@/components/evidence-picker";
+import { useCaptcha } from "@/components/turnstile/use-captcha";
 import { MapView } from "@/components/map/map-view";
 import { BrandIcon } from "@/components/places";
 import { AppText, Button, Card, FilterChip, FormMessage, Loading, Screen, SwitchRow, TextField } from "@/components/ui";
 import { errorMessage, fieldErrors, uploadForm, type LocalFile } from "@/lib/api";
+import { CAPTCHA_MISSING_MESSAGE } from "@/lib/captcha";
 import { formatDateTime, insideMelaka, localIso } from "@/lib/format";
 import { locateMe, type Point } from "@/lib/location";
 import { session, useSession } from "@/lib/session";
@@ -129,6 +131,7 @@ function ReportForm({ types, limits, typesError }: { types: IncidentType[]; limi
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<{ ref: string; message: string } | null>(null);
+  const captcha = useCaptcha("report");
 
   function placePin(p: Point) {
     setPoint(p);
@@ -160,6 +163,10 @@ function ReportForm({ types, limits, typesError }: { types: IncidentType[]; limi
       setMessage("Please check the highlighted parts of the form.");
       return;
     }
+    if (captcha.missing) {
+      setMessage(CAPTCHA_MISSING_MESSAGE);
+      return;
+    }
     setBusy(true);
     setMessage(null);
     try {
@@ -175,6 +182,7 @@ function ReportForm({ types, limits, typesError }: { types: IncidentType[]; limi
           description: description.trim(),
           is_anonymous: anonymous,
           consent: true,
+          ...captcha.fields,
         },
         files,
       );
@@ -194,6 +202,8 @@ function ReportForm({ types, limits, typesError }: { types: IncidentType[]; limi
       setErrors({ ...found, latitude: found.latitude ?? found.longitude ?? "" });
       setMessage(errorMessage(error));
     } finally {
+      // a check only works once, passed or not
+      captcha.reset();
       setBusy(false);
     }
   }
@@ -343,6 +353,7 @@ function ReportForm({ types, limits, typesError }: { types: IncidentType[]; limi
         <SwitchRow label="I have read how my report is used and agree to it." value={consent} onChange={setConsent} error={errors.consent} />
       </View>
 
+      {captcha.widget}
       <Button label={busy ? "Sending…" : "Send report"} icon="send" busy={busy} onPress={() => void submit()} />
     </View>
   );

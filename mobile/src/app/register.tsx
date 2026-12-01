@@ -3,9 +3,11 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { AuthScreen, deviceName } from "@/components/auth";
+import { useCaptcha } from "@/components/turnstile/use-captcha";
 import { AppText, Button, FilterChip, FormMessage, SwitchRow, TextField, TextLink } from "@/components/ui";
 import { api, errorMessage, fieldErrors } from "@/lib/api";
 import { continueAfter } from "@/lib/auth-flow";
+import { CAPTCHA_MISSING_MESSAGE } from "@/lib/captcha";
 import { siteLink } from "@/lib/config";
 import { openLink } from "@/lib/links";
 import { space } from "@/lib/theme";
@@ -16,6 +18,7 @@ export default function RegisterScreen() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const captcha = useCaptcha("register");
   const set = (key: keyof typeof values, value: string | boolean) => setValues((v) => ({ ...v, [key]: value }));
   const privacy = siteLink("/privacy");
 
@@ -27,15 +30,20 @@ export default function RegisterScreen() {
       setErrors(local);
       return;
     }
+    if (captcha.missing) {
+      setMessage(CAPTCHA_MISSING_MESSAGE);
+      return;
+    }
     setBusy(true);
     setMessage(null);
     setErrors({});
     try {
-      const result = await api.post<AuthResult>("auth/register", { ...values, phone: values.phone || null, device_name: deviceName() });
+      const result = await api.post<AuthResult>("auth/register", { ...values, phone: values.phone || null, device_name: deviceName(), ...captcha.fields });
       continueAfter(result);
     } catch (error) {
       setErrors(fieldErrors(error));
       setMessage(errorMessage(error));
+      captcha.reset();
     } finally {
       setBusy(false);
     }
@@ -66,6 +74,7 @@ export default function RegisterScreen() {
       <TextField label="Type the password again" value={values.password_confirmation} onChangeText={(v) => set("password_confirmation", v)} secureTextEntry autoComplete="new-password" error={errors.password_confirmation} />
       <SwitchRow label="I agree to how Cendol Satay uses my details, as explained in the privacy notice." value={values.accept_terms} onChange={(v) => set("accept_terms", v)} error={errors.accept_terms} />
       {privacy ? <TextLink label="Read the privacy notice" onPress={() => void openLink(privacy)} /> : null}
+      {captcha.widget}
       <Button label="Create account" busy={busy} onPress={() => void submit()} />
     </AuthScreen>
   );

@@ -77,9 +77,9 @@ Route::post('devices', [PushDeviceController::class, 'store'])->middleware('thro
 Route::delete('devices/{token}', [PushDeviceController::class, 'destroy'])->middleware('throttle:20,1,push-device');
 
 Route::prefix('auth')->middleware('throttle:auth')->group(function () {
-    Route::post('register', [AuthController::class, 'register']);
+    Route::post('register', [AuthController::class, 'register'])->middleware('captcha');
     Route::post('login', [AuthController::class, 'login']);
-    Route::post('password/forgot', [AuthController::class, 'forgotPassword']);
+    Route::post('password/forgot', [AuthController::class, 'forgotPassword'])->middleware('captcha');
     Route::post('password/reset', [AuthController::class, 'resetPassword']);
 
     Route::middleware(['auth:sanctum', 'abilities:'.AuthService::ABILITY_VERIFY])->group(function () {
@@ -103,16 +103,18 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
         Route::delete('two-factor', [AccountController::class, 'twoFactorDisable']);
         Route::post('two-factor/recovery-codes', [AccountController::class, 'recoveryCodes']);
         Route::get('sessions', [AccountController::class, 'sessions']);
+        Route::get('export', [AccountController::class, 'export'])->middleware('throttle:5,60,account-export');
+        Route::delete('/', [AccountController::class, 'close'])->middleware('throttle:5,1,account-close');
         Route::delete('sessions/others', [AccountController::class, 'revokeOtherSessions']);
         Route::delete('sessions/{id}', [AccountController::class, 'revokeSession'])->whereNumber('id');
     });
 
     // Readers and owners: reviews, claims, suggestions and the owner's own listings.
-    Route::prefix('me')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('me')->middleware(['throttle:60,1', 'scan.uploads'])->group(function () {
         Route::get('places/{slug}', [PlaceAccountController::class, 'status']);
         Route::post('places/{slug}/reviews', [PlaceAccountController::class, 'writeReview'])->middleware('throttle:10,1,write-review');
         Route::post('places/{slug}/claims', [PlaceAccountController::class, 'claim'])->middleware('throttle:5,1,claim-place');
-        Route::post('places', [PlaceAccountController::class, 'suggest'])->middleware('throttle:5,1,suggest-place');
+        Route::post('places', [PlaceAccountController::class, 'suggest'])->middleware(['throttle:5,1,suggest-place', 'captcha']);
         Route::get('reviews', [PlaceAccountController::class, 'myReviews']);
         Route::delete('reviews/{review}', [PlaceAccountController::class, 'deleteReview']);
         Route::post('reviews/{review}/helpful', [PlaceAccountController::class, 'helpful']);
@@ -145,7 +147,7 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
 
         // Civic reports the reader sent
         Route::get('reports', [ReportAccountController::class, 'index']);
-        Route::post('reports', [ReportAccountController::class, 'store'])->middleware('throttle:5,1,submit-report');
+        Route::post('reports', [ReportAccountController::class, 'store'])->middleware(['throttle:5,1,submit-report', 'captcha']);
         Route::get('reports/{ref}', [ReportAccountController::class, 'show']);
         Route::post('reports/{ref}/updates', [ReportAccountController::class, 'update'])->middleware('throttle:20,1,report-reply');
         Route::post('reports/{ref}/withdraw', [ReportAccountController::class, 'withdraw']);

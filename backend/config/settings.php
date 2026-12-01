@@ -23,7 +23,7 @@ return [
         'maintenance_message' => ['default' => 'We are making some improvements. Please check back soon.', 'rules' => 'nullable|string|max:200', 'public' => true],
     ],
     'security' => [
-        'require_two_factor_roles' => ['default' => ['super-admin', 'admin'], 'rules' => 'array', 'public' => false],
+        'require_two_factor_roles' => ['default' => ['super-admin', 'admin', 'finance', 'editor', 'journalist', 'verifier', 'moderator'], 'rules' => 'array', 'public' => false],
         'password_min_length' => ['default' => 10, 'rules' => 'required|integer|min:8|max:64', 'public' => true],
         'max_login_attempts' => ['default' => 5, 'rules' => 'required|integer|min:3|max:20', 'public' => false],
         'lockout_minutes' => ['default' => 15, 'rules' => 'required|integer|min:1|max:1440', 'public' => false],

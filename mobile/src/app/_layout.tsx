@@ -68,6 +68,7 @@ export default function RootLayout() {
         <Stack.Screen name="forgot-password" options={{ title: "Forgot password" }} />
         <Stack.Screen name="reset-password" options={{ title: "New password" }} />
         <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
+        <Stack.Screen name="account-privacy" options={{ title: "Privacy and your data" }} />
         <Stack.Screen name="+not-found" options={{ title: "Not found" }} />
       </Stack>
       <PushIntro />
