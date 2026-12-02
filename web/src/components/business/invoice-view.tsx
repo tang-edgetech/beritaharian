@@ -12,6 +12,8 @@ import { useLang, useT } from "@/i18n/client";
 import { useParams, useRouter } from "@/i18n/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { CopyButton, DownloadButton, invoiceTone, PanelSkeleton, StatusPill } from "./sales-bits";
+import { PayOnline, paymentOutcome } from "./pay-online";
+import { useSearchParams } from "next/navigation";
 
 /** /business/{id}/invoices/{number}: one invoice with its lines, payments, how to pay and the bank-slip upload. Linked from emails. */
 export function InvoiceView() {
@@ -23,6 +25,8 @@ export function InvoiceView() {
   const [place, setPlace] = useState<BusinessFull | null>(null);
   const [state, setState] = useState<{ key: string; invoice: OwnerInvoiceDetail | null; error: string | null } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // back from Billplz or PayPal with ?payment=paid|failed|cancelled
+  const outcome = paymentOutcome(useSearchParams()?.get("payment") ?? null);
   const key = `${id}:${number}`;
 
   useEffect(() => {
@@ -74,6 +78,7 @@ export function InvoiceView() {
           </header>
 
           {notice ? <FormMessage tone="success">{notice}</FormMessage> : null}
+          {outcome && !notice ? <FormMessage tone={outcome.tone}>{t(outcome.key)}</FormMessage> : null}
 
           <section className="invoice-lines flex flex-col gap-3 rounded-card border border-santan-200 bg-white p-4 sm:p-5 dark:border-santan-800 dark:bg-santan-900" aria-label={t("What this invoice is for")}>
             <ul className="flex flex-col divide-y divide-santan-200 dark:divide-santan-800">
@@ -155,7 +160,10 @@ export function InvoiceView() {
 
           {invoice.can_pay ? (
             <>
-              <HowToPay options={invoice.pay_options} scope={invoice.number} />
+              {invoice.pay_online?.length ? (
+                <PayOnline options={invoice.pay_online} amount={invoice.balance} path={`${base}/invoices/${encodeURIComponent(invoice.number)}/checkout`} scope={invoice.number} />
+              ) : null}
+              <HowToPay options={invoice.pay_options} scope={invoice.number} afterOnline={Boolean(invoice.pay_online?.length)} />
               <SlipForm
                 key={invoice.balance}
                 invoice={invoice}
@@ -176,13 +184,13 @@ export function InvoiceView() {
   );
 }
 
-function HowToPay({ options, scope }: { options: PayOption[]; scope: string }) {
+function HowToPay({ options, scope, afterOnline = false }: { options: PayOption[]; scope: string; afterOnline?: boolean }) {
   const t = useT();
   if (!options.length) return null;
   return (
     <section className="how-to-pay flex flex-col gap-3" aria-labelledby={`how-to-pay-${scope}-title`}>
       <h2 id={`how-to-pay-${scope}-title`} className="font-display text-lg font-black">
-        {t("How to pay")}
+        {afterOnline ? t("Or pay by bank transfer") : t("How to pay")}
       </h2>
       {options.map((o) => (
         <div key={o.driver} className="pay-option flex flex-col gap-3 rounded-card border border-pandan-300 bg-pandan-50 p-4 text-sm dark:border-pandan-800 dark:bg-pandan-950">

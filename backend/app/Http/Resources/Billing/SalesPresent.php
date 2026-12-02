@@ -12,6 +12,7 @@ use App\Models\Billing\Plan;
 use App\Models\Billing\Subscription;
 use App\Models\Media;
 use App\Services\Billing\PaymentDrivers;
+use App\Services\Payments\OnlinePayments;
 use App\Support\Money;
 
 /** Shapes for plans, promotion slots and bookings, and the invoices business owners see. */
@@ -238,6 +239,7 @@ class SalesPresent
                 ])->values()->all(),
                 'can_pay' => in_array($i->status, Invoice::OPEN, true) && ! $i->payments->where('status', Payment::PENDING)->count(),
                 'pay_options' => in_array($i->status, Invoice::OPEN, true) ? app(PaymentDrivers::class)->options($i) : [],
+                'pay_online' => app(OnlinePayments::class)->options($i),
             ];
         }
 

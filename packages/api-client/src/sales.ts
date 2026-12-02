@@ -173,6 +173,16 @@ export interface SponsoredItem {
   };
 }
 
+/** One way to pay online, e.g. FPX with a list of banks. Start it with POST me/businesses/{id}/invoices/{number}/checkout. */
+export interface OnlinePayOption {
+  key: "fpx" | "card" | "duitnow_qr" | "ewallet" | "paypal";
+  label: string;
+  gateway: "billplz" | "paypal";
+  /** banks for FPX, wallets for e-wallet; null when there is nothing to pick */
+  choices: { value: string; label: string }[] | null;
+  choice_label: string | null;
+}
+
 export interface PayOption {
   driver: string;
   label: string;
@@ -214,6 +224,8 @@ export interface OwnerInvoiceDetail extends OwnerInvoice {
   /** false while a slip is being checked, or when nothing is owed */
   can_pay: boolean;
   pay_options: PayOption[];
+  /** online ways to pay the whole balance; empty when online payment is off or nothing is owed */
+  pay_online?: OnlinePayOption[];
 }
 
 export interface OwnerPlanPage {

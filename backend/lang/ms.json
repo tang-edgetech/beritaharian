@@ -250,5 +250,22 @@
     "Confirmed": "Disahkan",
     "Could not be confirmed": "Tidak dapat disahkan",
     "Withdrawn": "Ditarik balik",
-    "Report closed": "Laporan ditutup"
+    "Report closed": "Laporan ditutup",
+    "FPX online banking": "Perbankan dalam talian FPX",
+    "Credit or debit card": "Kad kredit atau debit",
+    "DuitNow QR": "DuitNow QR",
+    "E-wallet": "E-dompet",
+    "PayPal": "PayPal",
+    "Your bank": "Bank anda",
+    "Your e-wallet": "E-dompet anda",
+    "That way of paying is not available just now. Please choose another.": "Cara bayaran itu tidak tersedia buat masa ini. Sila pilih cara lain.",
+    "This invoice has nothing left to pay online.": "Tiada baki untuk dibayar dalam talian bagi invois ini.",
+    "Please choose your bank.": "Sila pilih bank anda.",
+    "Please choose your e-wallet.": "Sila pilih e-dompet anda.",
+    "Invoice :number": "Invois :number",
+    "Paid online through :gateway (:method).": "Dibayar dalam talian melalui :gateway (:method).",
+    "We could not start the online payment just now. Please try again in a moment, or pay by bank transfer.": "Kami tidak dapat memulakan bayaran dalam talian sekarang. Sila cuba lagi sebentar, atau bayar melalui pindahan bank.",
+    "We could not start the PayPal payment just now. Please try again in a moment, or choose another way to pay.": "Kami tidak dapat memulakan bayaran PayPal sekarang. Sila cuba lagi sebentar, atau pilih cara bayaran lain.",
+    "PayPal is not available just now. Please choose another way to pay.": "PayPal tidak tersedia buat masa ini. Sila pilih cara bayaran lain.",
+    "Or pay online from the invoice page: FPX online banking, card, DuitNow QR, e-wallet or PayPal, depending on what is offered there.": "Atau bayar dalam talian di halaman invois: perbankan dalam talian FPX, kad, DuitNow QR, e-dompet atau PayPal, mengikut pilihan yang ditawarkan di sana."
 }

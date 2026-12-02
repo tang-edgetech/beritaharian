@@ -300,4 +300,20 @@ export const business: Record<string, string> = {
   "Taps on call, WhatsApp, email, website and directions on your page.": "您页面上电话、WhatsApp、电邮、网站和导航按钮的点击。",
   "{label} per day, last 30 days": "过去30天每日{label}",
   "Day": "日期",
+
+  // paying invoices online
+  "Pay online": "在线付款",
+  "How would you like to pay?": "您想用什么方式付款？",
+  "Choose one": "请选择",
+  "Pay {amount}": "支付 {amount}",
+  "Or pay by bank transfer": "或通过银行转账付款",
+  "Please choose your bank.": "请选择您的银行。",
+  "Please choose your e-wallet.": "请选择您的电子钱包。",
+  "You'll pay on Billplz's secure page or your bank's, then come back here.": "您将在 Billplz 或您银行的安全页面付款，然后返回这里。",
+  "You'll pay on PayPal's secure page, then come back here.": "您将在 PayPal 的安全页面付款，然后返回这里。",
+  "Thank you. Your payment went through, and your receipt is below.": "谢谢。您的付款已成功，收据在下方。",
+  "We received your payment and will apply it to this invoice shortly.": "我们已收到您的付款，稍后会记入这张发票。",
+  "We're waiting for your bank to confirm the payment. Refresh this page in a minute.": "正在等待您的银行确认付款。请一分钟后刷新此页面。",
+  "The payment didn't go through, and no money was taken. Please try again or choose another way to pay.": "付款未成功，也没有扣款。请重试或选择其他付款方式。",
+  "You cancelled the payment. Nothing was charged.": "您已取消付款，没有任何扣款。",
 };

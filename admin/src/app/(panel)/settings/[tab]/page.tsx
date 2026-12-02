@@ -4,6 +4,7 @@ import { AuditListing } from "@/components/logs/audit-listing";
 import { LoginListing } from "@/components/logs/login-listing";
 import { PageHeader } from "@/components/page-header";
 import { RouteTabs } from "@/components/route-tabs";
+import { PaymentGateways } from "@/components/settings/payment-gateways";
 import { SettingsForm, type SettingSection } from "@/components/settings/settings-form";
 import { useAuth } from "@/lib/auth";
 import { useRoles } from "@/lib/queries";
@@ -17,6 +18,7 @@ const TABS = [
   { key: "billing", label: "Billing", permission: "settings.manage" },
   { key: "directory", label: "Places", permission: "settings.manage" },
   { key: "reports", label: "Reports", permission: "settings.manage" },
+  { key: "payments", label: "Payments", permission: "settings.manage" },
   { key: "logs", label: "Logs", permission: "logs.view" },
   { key: "audit", label: "Audit log", permission: "audit.view" },
   { key: "extra", label: "Extra", permission: "settings.manage" },
@@ -230,6 +232,28 @@ const BILLING: SettingSection[] = [
   },
 ];
 
+const PAYMENTS: SettingSection[] = [
+  {
+    title: "Paying invoices online",
+    description: "Places and advertisers see a Pay online box on their invoices, beside bank transfer. A payment is recorded and receipted automatically once the gateway confirms it.",
+    fields: [
+      { key: "online_enabled", label: "Offer online payment", type: "switch", hint: "Only methods whose gateway has its keys set are shown." },
+      {
+        key: "methods",
+        label: "Ways to pay",
+        type: "checklist",
+        options: [
+          { value: "fpx", label: "FPX online banking" },
+          { value: "card", label: "Credit or debit card" },
+          { value: "duitnow_qr", label: "DuitNow QR" },
+          { value: "ewallet", label: "E-wallets (Touch 'n Go, GrabPay, ShopeePay, Boost)" },
+          { value: "paypal", label: "PayPal" },
+        ],
+      },
+    ],
+  },
+];
+
 const EXTRA: SettingSection[] = [
   {
     title: "Admin panel",
@@ -244,7 +268,7 @@ const EXTRA: SettingSection[] = [
   },
   {
     title: "Integrations",
-    description: "Payment gateways, maps and WhatsApp keys are added in later phases. Secret keys live in the server's .env file, never here.",
+    description: "Maps and WhatsApp keys are added in later phases. Payment gateways are under Settings › Payments. Secret keys live in the server's .env file, never here.",
     fields: [{ key: "google_analytics_id", label: "Google Analytics ID", type: "text", placeholder: "G-XXXXXXXXXX" }],
   },
 ];
@@ -347,6 +371,11 @@ export default function SettingsTabPage() {
         <SettingsForm group="directory" sections={DIRECTORY} />
       ) : tab === "reports" ? (
         <SettingsForm group="reports" sections={REPORTS} />
+      ) : tab === "payments" ? (
+        <div className="payment-settings flex flex-col gap-6">
+          <SettingsForm group="payments" sections={PAYMENTS} />
+          <PaymentGateways />
+        </div>
       ) : tab === "logs" ? (
         <LoginListing />
       ) : tab === "audit" ? (

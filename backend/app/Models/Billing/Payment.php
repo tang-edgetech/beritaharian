@@ -31,6 +31,8 @@ class Payment extends Model
         'cheque' => 'Cheque',
         'card' => 'Card',
         'ewallet' => 'E-wallet',
+        'fpx' => 'FPX online banking',
+        'paypal' => 'PayPal',
         'other' => 'Other',
     ];
 

@@ -6,6 +6,7 @@ use App\Models\Civic\Incident;
 use App\Models\Directory\Business;
 use App\Models\News\Article;
 use App\Models\User;
+use App\Services\Payments\OnlinePayments;
 use App\Services\Security\Captcha;
 use App\Services\Security\UploadScanner;
 use Database\Seeders\PrimaryAdminSeeder;
@@ -86,6 +87,16 @@ class LaunchCheck
         // Content and company details
         $add('Company', 'SSM number filled in', filled($this->settings->get('company', 'registration_no')), 'Fill in Settings › Company (it shows on invoices and the About page).', self::WARN);
         $add('Company', 'Bank account filled in', filled($this->settings->get('company', 'bank_account_no')), 'Fill in Settings › Company › bank account before taking orders.', self::WARN);
+        // Online payments: only checked once they are switched on in Settings › Payments
+        if ($this->settings->get('payments', 'online_enabled')) {
+            $online = app(OnlinePayments::class);
+            $add('Payments', 'Online payment keys set', $online->gatewayReady('billplz') || $online->gatewayReady('paypal'),
+                'Set the Billplz and/or PayPal keys in .env, or turn off online payments in Settings › Payments.');
+            $add('Payments', 'Billplz takes real money', ! $online->gatewayReady('billplz') || ! config('payments.billplz.sandbox'),
+                'Billplz is still in sandbox mode: set BILLPLZ_SANDBOX=false with the live account keys.');
+            $add('Payments', 'PayPal takes real money', ! $online->gatewayReady('paypal') || ! config('payments.paypal.sandbox'),
+                'PayPal is still in sandbox mode: set PAYPAL_SANDBOX=false with the live app keys.');
+        }
         $add('Company', 'Contact email filled in', filled($this->settings->get('general', 'contact_email')), 'Fill in Settings › General › contact email (shown on the About and Privacy pages).', self::WARN);
         try {
             $samples = Article::withTrashed()->whereHas('tags', fn ($q) => $q->where('slug', 'sample'))->count()

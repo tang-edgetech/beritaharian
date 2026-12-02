@@ -300,4 +300,20 @@ export const business: Record<string, string> = {
   "Taps on call, WhatsApp, email, website and directions on your page.": "Ketikan pada telefon, WhatsApp, e-mel, laman web dan arah di halaman anda.",
   "{label} per day, last 30 days": "{label} sehari, 30 hari lepas",
   "Day": "Hari",
+
+  // paying invoices online
+  "Pay online": "Bayar dalam talian",
+  "How would you like to pay?": "Bagaimana anda mahu membayar?",
+  "Choose one": "Pilih satu",
+  "Pay {amount}": "Bayar {amount}",
+  "Or pay by bank transfer": "Atau bayar melalui pindahan bank",
+  "Please choose your bank.": "Sila pilih bank anda.",
+  "Please choose your e-wallet.": "Sila pilih e-dompet anda.",
+  "You'll pay on Billplz's secure page or your bank's, then come back here.": "Anda akan membayar di halaman selamat Billplz atau bank anda, kemudian kembali ke sini.",
+  "You'll pay on PayPal's secure page, then come back here.": "Anda akan membayar di halaman selamat PayPal, kemudian kembali ke sini.",
+  "Thank you. Your payment went through, and your receipt is below.": "Terima kasih. Bayaran anda berjaya, dan resit anda ada di bawah.",
+  "We received your payment and will apply it to this invoice shortly.": "Kami telah menerima bayaran anda dan akan merekodkannya pada invois ini sebentar lagi.",
+  "We're waiting for your bank to confirm the payment. Refresh this page in a minute.": "Kami sedang menunggu bank anda mengesahkan bayaran. Muat semula halaman ini dalam seminit.",
+  "The payment didn't go through, and no money was taken. Please try again or choose another way to pay.": "Bayaran tidak berjaya, dan tiada wang diambil. Sila cuba lagi atau pilih cara bayaran lain.",
+  "You cancelled the payment. Nothing was charged.": "Anda membatalkan bayaran. Tiada caj dikenakan.",
 };

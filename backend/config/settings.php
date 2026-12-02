@@ -85,6 +85,15 @@ return [
         'reference_prefix' => ['default' => 'MLK', 'rules' => 'required|string|max:8|regex:/^[A-Z0-9]+$/', 'public' => false],
         'default_agency' => ['default' => 'PDRM IPD Melaka Tengah', 'rules' => 'nullable|string|max:150', 'public' => false],
     ],
+    // Paying invoices online. Gateway keys are in .env (config/payments.php), never here.
+    'payments' => [
+        'online_enabled' => ['default' => false, 'rules' => 'boolean', 'public' => false],
+        'methods' => [
+            'default' => ['fpx', 'card', 'duitnow_qr', 'ewallet', 'paypal'],
+            'rules' => 'array',
+            'public' => false,
+        ],
+    ],
     'extra' => [
         'google_analytics_id' => ['default' => null, 'rules' => 'nullable|string|max:30', 'public' => true],
         'items_per_page_default' => ['default' => 25, 'rules' => 'required|in:10,25,50,100', 'public' => false],

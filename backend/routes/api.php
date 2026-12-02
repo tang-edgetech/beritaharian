@@ -26,6 +26,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BusinessSalesController;
 use App\Http\Controllers\Api\ClientErrorController;
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\PaymentGatewayController;
 use App\Http\Controllers\Api\PlaceAccountController;
 use App\Http\Controllers\Api\Public\AlertController;
 use App\Http\Controllers\Api\Public\NewsController;
@@ -46,6 +47,14 @@ use Illuminate\Support\Facades\Route;
 Route::get('settings/public', [SettingController::class, 'public']);
 Route::get('health', HealthController::class)->middleware('throttle:30,1,health');
 Route::post('client-errors', ClientErrorController::class)->middleware('throttle:20,1,client-errors');
+
+// Payment gateways coming back: no sign-in; each request is checked (Billplz signature, PayPal captured with our own keys).
+Route::prefix('payments')->name('payments.')->middleware('throttle:60,1,payment-gateways')->group(function () {
+    Route::post('billplz/callback', [PaymentGatewayController::class, 'billplzCallback'])->name('billplz.callback');
+    Route::get('billplz/return/{checkout}', [PaymentGatewayController::class, 'billplzReturn'])->name('billplz.return');
+    Route::get('paypal/return/{checkout}', [PaymentGatewayController::class, 'paypalReturn'])->name('paypal.return');
+    Route::get('paypal/cancel/{checkout}', [PaymentGatewayController::class, 'paypalCancel'])->name('paypal.cancel');
+});
 
 // Public news for the website and the mobile app: no sign-in, read-only.
 Route::prefix('public')->middleware('throttle:public')->group(function () {
@@ -151,6 +160,7 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
         Route::get('businesses/{business}/invoices/{number}', [BusinessSalesController::class, 'invoice']);
         Route::get('businesses/{business}/invoices/{number}/pdf', [BusinessSalesController::class, 'invoicePdf']);
         Route::post('businesses/{business}/invoices/{number}/payments', [BusinessSalesController::class, 'pay'])->middleware('throttle:10,1,upload-slip');
+        Route::post('businesses/{business}/invoices/{number}/checkout', [BusinessSalesController::class, 'checkout'])->middleware('throttle:10,1,pay-online');
         Route::get('businesses/{business}/receipts/{payment}/pdf', [BusinessSalesController::class, 'receiptPdf']);
         Route::get('businesses/{business}/stats', [BusinessSalesController::class, 'stats']);
 
@@ -190,6 +200,7 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
         });
 
         Route::middleware('permission:settings.manage')->group(function () {
+            Route::get('payment-gateways', [SettingController::class, 'paymentGateways']);
             Route::get('settings/{group}', [SettingController::class, 'show']);
             Route::put('settings/{group}', [SettingController::class, 'update']);
         });

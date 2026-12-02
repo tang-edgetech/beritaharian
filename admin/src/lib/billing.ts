@@ -54,6 +54,8 @@ export const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
   { value: "cheque", label: "Cheque" },
   { value: "card", label: "Card" },
   { value: "ewallet", label: "E-wallet" },
+  { value: "fpx", label: "FPX online banking" },
+  { value: "paypal", label: "PayPal" },
   { value: "other", label: "Other" },
 ];
 

@@ -137,7 +137,7 @@ export interface TwoFactorSetup {
   otpauth_url: string;
 }
 
-export type SettingsGroup = "general" | "security" | "company" | "billing" | "directory" | "reports" | "extra";
+export type SettingsGroup = "general" | "security" | "company" | "billing" | "directory" | "reports" | "payments" | "extra";
 export type SettingsValues = Record<string, unknown>;
 
 /** The "are you a person" check (Cloudflare Turnstile). Null in public settings when it is switched off. */
@@ -207,7 +207,7 @@ export interface AccountExport {
 export type InvoiceStatus = "draft" | "issued" | "partially_paid" | "paid" | "credited" | "void";
 export type PaymentStatus = "pending" | "confirmed" | "rejected";
 export type PaymentKind = "payment" | "refund";
-export type PaymentMethod = "bank_transfer" | "duitnow" | "cash" | "cheque" | "card" | "ewallet" | "other";
+export type PaymentMethod = "bank_transfer" | "duitnow" | "cash" | "cheque" | "card" | "ewallet" | "fpx" | "paypal" | "other";
 
 export interface Address {
   line1: string | null;

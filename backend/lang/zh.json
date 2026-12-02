@@ -250,5 +250,22 @@
     "Confirmed": "已证实",
     "Could not be confirmed": "无法证实",
     "Withdrawn": "已撤回",
-    "Report closed": "报告已结案"
+    "Report closed": "报告已结案",
+    "FPX online banking": "FPX 网上银行",
+    "Credit or debit card": "信用卡或借记卡",
+    "DuitNow QR": "DuitNow QR",
+    "E-wallet": "电子钱包",
+    "PayPal": "PayPal",
+    "Your bank": "您的银行",
+    "Your e-wallet": "您的电子钱包",
+    "That way of paying is not available just now. Please choose another.": "这种付款方式目前无法使用，请选择其他方式。",
+    "This invoice has nothing left to pay online.": "这张发票没有需要在线支付的余额。",
+    "Please choose your bank.": "请选择您的银行。",
+    "Please choose your e-wallet.": "请选择您的电子钱包。",
+    "Invoice :number": "发票 :number",
+    "Paid online through :gateway (:method).": "通过 :gateway 在线支付（:method）。",
+    "We could not start the online payment just now. Please try again in a moment, or pay by bank transfer.": "暂时无法开始在线付款。请稍后再试，或通过银行转账付款。",
+    "We could not start the PayPal payment just now. Please try again in a moment, or choose another way to pay.": "暂时无法开始 PayPal 付款。请稍后再试，或选择其他付款方式。",
+    "PayPal is not available just now. Please choose another way to pay.": "PayPal 目前无法使用，请选择其他付款方式。",
+    "Or pay online from the invoice page: FPX online banking, card, DuitNow QR, e-wallet or PayPal, depending on what is offered there.": "或在发票页面在线付款：FPX 网上银行、银行卡、DuitNow QR、电子钱包或 PayPal（以页面提供的方式为准）。"
 }

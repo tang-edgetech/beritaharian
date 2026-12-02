@@ -121,6 +121,19 @@ In the admin under **Finance**. Fill in **Settings › Company** (name, SSM numb
 - Expense bills are stored privately in `backend/storage/app/private/billing/`. Back this folder up with the database.
 - The **Finance** role prepares and prints. Confirming payments, voiding and credit notes need the `billing.approve` permission.
 
+### Online payments (Billplz and PayPal)
+
+Invoices can be paid online next to bank transfer: FPX online banking (the payer picks their bank), cards, DuitNow QR and e-wallets (Touch 'n Go, GrabPay, ShopeePay, Boost) through **Billplz**, and **PayPal**. Both start in sandbox mode, which takes test money only.
+
+1. Sandbox accounts: sign up at [billplz-sandbox.com](https://www.billplz-sandbox.com) (a separate account from live Billplz) and create a collection; for PayPal, create a sandbox app at [developer.paypal.com](https://developer.paypal.com) › Apps & Credentials.
+2. Put the keys in `backend/.env` (`BILLPLZ_*`, `PAYPAL_*`, see `.env.example`). Leave `BILLPLZ_SANDBOX` and `PAYPAL_SANDBOX` as `true`.
+3. In the admin, **Settings › Payments**: turn on online payment, tick the ways to pay, and check each gateway shows "Sandbox · test money".
+4. Billplz must be able to reach the callback address shown there. On localhost it can't, but paying still works, because the payer's return to the site is signed and recorded too.
+
+Going live needs your registered business: apply for live Billplz and PayPal business accounts, then swap in the live keys and set both `*_SANDBOX=false`. The launch check fails while online payment is on and a gateway is still in sandbox.
+
+How it works: each "Pay online" press opens a checkout (`payment_checkouts`). The payment and its receipt are only recorded when the gateway confirms the money: Billplz with its signed callback or return, PayPal by being captured from the server. A repeat confirmation does nothing, and an abandoned checkout never blocks the invoice. If money arrives for an invoice that was voided in the meantime, the checkout is marked `review` and logged instead of being applied.
+
 ## Plans and promotions
 
 - **Plans** (Admin › Finance › Plans): Free, Basic, Pro, Premium. Perks are more photos, a "Supporting business" badge, page-view and contact-tap stats, and a discount on promotions. Perks never change the order of places or reviews.

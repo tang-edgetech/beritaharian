@@ -19,6 +19,7 @@ use App\Services\Billing\BillingService;
 use App\Services\Billing\DocumentService;
 use App\Services\Billing\PlacementService;
 use App\Services\Billing\SubscriptionService;
+use App\Services\Payments\OnlinePayments;
 use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -223,6 +224,28 @@ class BusinessSalesController extends Controller
             'message' => __('Thank you. We’ll check your slip and confirm the payment, usually within one working day.'),
             'data' => SalesPresent::ownerInvoice($invoice->fresh(['lines', 'payments']), true),
         ], 201);
+    }
+
+    /**
+     * POST /me/businesses/{business}/invoices/{number}/checkout { method, choice? }: opens an online payment for
+     * the whole balance and answers with the gateway page to send the payer to.
+     */
+    public function checkout(Request $request, Business $business, string $number, OnlinePayments $online): JsonResponse
+    {
+        $this->ensureManager($request, $business);
+        $invoice = $this->findInvoice($business, $number);
+        $data = $request->validate([
+            'method' => ['required', 'string', Rule::in(array_keys(OnlinePayments::METHODS))],
+            'choice' => ['nullable', 'string', 'max:40'],
+        ]);
+
+        // back to the same invoice page, in the payer's language
+        $locale = app()->getLocale();
+        $returnPath = ($locale === 'en' ? '' : '/'.$locale).'/business/'.$business->getRouteKey().'/invoices/'.rawurlencode($invoice->number);
+
+        return response()->json([
+            'redirect_url' => $online->start($invoice, $request->user(), $data['method'], $data['choice'] ?? null, $returnPath),
+        ]);
     }
 
     // ---- stats ----------------------------------------------------------------

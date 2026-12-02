@@ -2,6 +2,7 @@
 
 namespace App\Services\Billing;
 
+use App\Events\InvoicePaid;
 use App\Exceptions\FriendlyException;
 use App\Models\Billing\CreditNote;
 use App\Models\Billing\Customer;
@@ -179,12 +180,16 @@ class BillingService
     /**
      * @param  array{kind: string, method: string, reference?: ?string, amount: float|string, paid_on: string, notes?: ?string, slip_path?: ?string}  $data
      */
-    public function recordPayment(Invoice $invoice, array $data, User $user, bool $confirmNow): Payment
+    /**
+     * $received: money a gateway has already taken. It is always recorded, even when it is more than the
+     * balance (paid twice, or paid by bank transfer as well); the extra shows as owed back, ready to refund.
+     */
+    public function recordPayment(Invoice $invoice, array $data, ?User $user, bool $confirmNow, bool $received = false): Payment
     {
-        return DB::transaction(function () use ($invoice, $data, $user, $confirmNow) {
+        return DB::transaction(function () use ($invoice, $data, $user, $confirmNow, $received) {
             $invoice = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
             $amount = Money::toSen($data['amount']);
-            $this->guardAmount($invoice, $data['kind'], $amount);
+            $this->guardAmount($invoice, $data['kind'], $amount, $received);
 
             $payment = $invoice->payments()->create([
                 'customer_id' => $invoice->customer_id,
@@ -196,28 +201,29 @@ class BillingService
                 'status' => Payment::PENDING,
                 'slip_path' => $data['slip_path'] ?? null,
                 'notes' => $data['notes'] ?? null,
-                'recorded_by' => $user->id,
+                'recorded_by' => $user?->id,
             ]);
 
-            return $confirmNow ? $this->confirm($payment, $user) : $payment;
+            return $confirmNow ? $this->confirm($payment, $user, $received) : $payment;
         });
     }
 
-    public function confirm(Payment $payment, User $user): Payment
+    /** $user is null when a payment gateway confirmed it. */
+    public function confirm(Payment $payment, ?User $user, bool $received = false): Payment
     {
-        return DB::transaction(function () use ($payment, $user) {
+        return DB::transaction(function () use ($payment, $user, $received) {
             $payment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
             if ($payment->status !== Payment::PENDING) {
                 throw new FriendlyException('This payment has already been checked.', 'PAYMENT_CHECKED');
             }
             $invoice = Invoice::whereKey($payment->invoice_id)->lockForUpdate()->firstOrFail();
-            $this->guardAmount($invoice, $payment->kind, $payment->amount_sen);
+            $this->guardAmount($invoice, $payment->kind, $payment->amount_sen, $received);
 
             $prefix = $this->settings->get('billing', $payment->isRefund() ? 'refund_prefix' : 'receipt_prefix');
             $payment->forceFill([
                 'status' => Payment::CONFIRMED,
                 'receipt_number' => $this->numbers->next($payment->isRefund() ? 'refund' : 'receipt', $prefix, $payment->paid_on),
-                'confirmed_by' => $user->id,
+                'confirmed_by' => $user?->id,
                 'confirmed_at' => now(),
             ])->save();
 
@@ -237,7 +243,7 @@ class BillingService
         return $payment;
     }
 
-    private function guardAmount(Invoice $invoice, string $kind, int $amount): void
+    private function guardAmount(Invoice $invoice, string $kind, int $amount, bool $received = false): void
     {
         if (in_array($invoice->status, [Invoice::DRAFT, Invoice::VOID], true)) {
             throw new FriendlyException('Payments can only be recorded on issued invoices.', 'INVOICE_NOT_OPEN');
@@ -246,7 +252,7 @@ class BillingService
             throw new FriendlyException('The amount must be more than zero.', 'VALIDATION_FAILED');
         }
         $balance = $invoice->balanceSen();
-        if ($kind === Payment::KIND_PAYMENT && $amount > $balance) {
+        if ($kind === Payment::KIND_PAYMENT && ! $received && $amount > $balance) {
             throw new FriendlyException($balance > 0
                 ? 'That is more than the '.Money::format($balance).' still owed on this invoice.'
                 : 'Nothing is owed on this invoice.', 'AMOUNT_TOO_HIGH');
@@ -332,7 +338,7 @@ class BillingService
 
         // a plan or promotion on this invoice switches on once it is fully paid
         if ($invoice->status === Invoice::PAID && $before !== Invoice::PAID) {
-            event(new \App\Events\InvoicePaid($invoice));
+            event(new InvoicePaid($invoice));
         }
 
         return $invoice;

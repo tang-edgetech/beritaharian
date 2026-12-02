@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Exceptions\FriendlyException;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\AdminIpAllowlist;
+use App\Services\Payments\BillplzClient;
+use App\Services\Payments\OnlinePayments;
+use App\Services\Payments\PayPalClient;
 use App\Services\Security\Captcha;
 use App\Services\SettingService;
 use App\Services\SiteCache;
@@ -50,6 +53,34 @@ class SettingController extends Controller
             'message' => $changes ? Str::headline($group).' settings saved.' : 'Nothing changed.',
             'data' => $this->settings->group($group),
         ]);
+    }
+
+    /**
+     * GET /admin/payment-gateways: whether each gateway's keys are set and whether it is in sandbox mode,
+     * for Settings › Payments. Never returns the keys themselves.
+     */
+    public function paymentGateways(OnlinePayments $online, BillplzClient $billplz, PayPalClient $paypal): JsonResponse
+    {
+        return response()->json(['data' => [
+            [
+                'key' => 'billplz',
+                'label' => 'Billplz',
+                'methods' => ['fpx', 'card', 'duitnow_qr', 'ewallet'],
+                'configured' => $online->gatewayReady('billplz'),
+                'sandbox' => $billplz->sandbox(),
+                'env' => ['BILLPLZ_SANDBOX', 'BILLPLZ_API_KEY', 'BILLPLZ_COLLECTION_ID', 'BILLPLZ_X_SIGNATURE_KEY'],
+                'callback_url' => route('payments.billplz.callback'),
+            ],
+            [
+                'key' => 'paypal',
+                'label' => 'PayPal',
+                'methods' => ['paypal'],
+                'configured' => $online->gatewayReady('paypal'),
+                'sandbox' => $paypal->sandbox(),
+                'env' => ['PAYPAL_SANDBOX', 'PAYPAL_CLIENT_ID', 'PAYPAL_CLIENT_SECRET'],
+                'callback_url' => null,
+            ],
+        ]]);
     }
 
     /** Public, no sign-in: only values marked public in config/settings.php */
