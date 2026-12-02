@@ -20,6 +20,9 @@ const origin = (url: string | undefined) => {
   }
 };
 const api = origin(process.env.NEXT_PUBLIC_API_URL);
+// HTTPS-only rules (upgrade every request, remember HTTPS for a year) only when the site really runs on HTTPS:
+// a plain-http preview such as http://cendolsatay.local would otherwise be pushed to an https:// that does not exist.
+const httpsOnly = !isDev && (!api || api.startsWith("https://"));
 const extra = process.env.NEXT_PUBLIC_CSP_EXTRA_HOSTS ?? "";
 const turnstile = "https://challenges.cloudflare.com";
 const tiles = "https://tile.openstreetmap.org https://*.tile.openstreetmap.org";
@@ -38,7 +41,7 @@ const contentSecurityPolicy = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  ...(httpsOnly ? ["upgrade-insecure-requests"] : []),
 ]
   .map((directive) => directive.replace(/\s+/g, " ").trim())
   .join("; ");
@@ -49,7 +52,7 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
-  ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }]),
+  ...(!httpsOnly ? [] : [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }]),
 ];
 
 const nextConfig: NextConfig = {
