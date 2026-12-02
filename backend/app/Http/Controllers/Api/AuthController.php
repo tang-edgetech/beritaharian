@@ -186,6 +186,7 @@ class AuthController extends Controller
         return response()->json([
             'user' => (new UserResource($user))->withPermissions(),
             'two_factor_setup_required' => ! $user->hasTwoFactorEnabled() && $user->hasAnyRole($required),
+            'password_change_required' => $user->password_change_required,
         ]);
     }
 

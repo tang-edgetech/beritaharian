@@ -29,9 +29,15 @@ class AuthService
     {
         $login = trim($login);
 
-        return str_contains($login, '@')
-            ? User::where('email', mb_strtolower($login))->first()
-            : User::where('phone', $this->normalisePhone($login))->first();
+        if (str_contains($login, '@')) {
+            return User::where('email', mb_strtolower($login))->first();
+        }
+        // a username always starts with a letter; anything else is treated as a phone number
+        if (preg_match('/^[a-z]/i', $login)) {
+            return User::where('username', mb_strtolower($login))->first();
+        }
+
+        return User::where('phone', $this->normalisePhone($login))->first();
     }
 
     /** Malaysian numbers stored as +60XXXXXXXXX. */
@@ -101,7 +107,7 @@ class AuthService
         $hours = (int) $this->settings->get('security', 'token_lifetime_hours', 12);
 
         $user->forceFill(['last_login_at' => now(), 'last_login_ip' => $request->ip()])->saveQuietly();
-        $this->record($request, $login ?? ($user->email ?? $user->phone), $user, true);
+        $this->record($request, $login ?? ($user->email ?? $user->phone ?? $user->username), $user, true);
 
         $required = $this->settings->get('security', 'require_two_factor_roles', []);
 
@@ -110,6 +116,7 @@ class AuthService
             'message' => __('Welcome back, :name.', ['name' => $user->name]),
             'token' => $user->createToken($device, ['*'], now()->addHours($hours))->plainTextToken,
             'two_factor_setup_required' => ! $user->hasTwoFactorEnabled() && $user->hasAnyRole($required),
+            'password_change_required' => $user->password_change_required,
             'user' => new UserResource($user->load(['profile', 'roles'])),
         ];
     }

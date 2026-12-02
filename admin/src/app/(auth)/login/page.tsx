@@ -58,12 +58,13 @@ function LoginForm() {
 
   return (
     <form className="login-form flex flex-col gap-5" onSubmit={submit} noValidate>
-      <FormField id="login-email" label="Email or phone" error={errors.login}>
+      <FormField id="login-email" label="Email, phone or username" error={errors.login}>
         <Input
           id="login-email"
           name="login"
           autoComplete="username"
-          inputMode="email"
+          autoCapitalize="none"
+          spellCheck={false}
           value={login}
           onChange={(e) => setLogin(e.target.value)}
           aria-invalid={Boolean(errors.login)}
@@ -100,7 +101,7 @@ export default function LoginPage() {
     <section className="login-page flex flex-col gap-6">
       <div className="login-page-heading">
         <h1 className="page-title">Sign in</h1>
-        <p className="page-description">Use the email or phone number on your staff account.</p>
+        <p className="page-description">Use the email, phone number or username on your staff account.</p>
       </div>
       <Suspense>
         <LoginForm />

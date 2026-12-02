@@ -23,6 +23,12 @@ export type UserFormSection = "create" | "profile" | "access";
 
 const schema = z.object({
   name: z.string().trim().min(1, "Please enter a name.").max(120),
+  username: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^([a-z][a-z0-9._-]{2,39})?$/, "Use 3 to 40 lowercase letters, numbers, dots, dashes or underscores, starting with a letter.")
+    .optional(),
   email: z.string().trim().min(1, "Please enter an email.").email("That email doesn't look right."),
   phone: z.string().trim().max(20).optional(),
   password: z.string().optional(),
@@ -55,6 +61,7 @@ export function UserForm({ section, user, onSaved }: UserFormProps) {
     resolver: zodResolver(schema),
     defaultValues: {
       name: user?.name ?? "",
+      username: user?.username ?? "",
       email: user?.email ?? "",
       phone: user?.phone ?? "",
       password: "",
@@ -75,6 +82,7 @@ export function UserForm({ section, user, onSaved }: UserFormProps) {
     const payload = {
       ...values,
       phone: values.phone || null,
+      username: values.username || null,
       password: values.password || null,
       user_type: values.user_type === "none" ? null : values.user_type,
     };
@@ -114,6 +122,9 @@ export function UserForm({ section, user, onSaved }: UserFormProps) {
           <div className="user-form-grid grid gap-5 sm:grid-cols-2">
             <FormField id="user-name" label="Full name" error={errors.name?.message}>
               <Input id="user-name" autoComplete="off" aria-invalid={Boolean(errors.name)} {...register("name")} />
+            </FormField>
+            <FormField id="user-username" label="Username (optional)" error={errors.username?.message} hint="Staff can sign in with it instead of their email, e.g. aisyah.editor.">
+              <Input id="user-username" autoComplete="off" autoCapitalize="none" spellCheck={false} aria-invalid={Boolean(errors.username)} {...register("username")} />
             </FormField>
             <FormField id="user-email" label="Email" error={errors.email?.message}>
               <Input id="user-email" type="email" autoComplete="off" aria-invalid={Boolean(errors.email)} {...register("email")} />

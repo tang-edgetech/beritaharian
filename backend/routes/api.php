@@ -162,7 +162,7 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
         Route::post('reports/{ref}/withdraw', [ReportAccountController::class, 'withdraw']);
     });
 
-    Route::prefix('admin')->middleware(['admin.ip', 'permission:admin.access', 'two-factor.enforced'])->group(function () {
+    Route::prefix('admin')->middleware(['admin.ip', 'permission:admin.access', 'password.changed', 'two-factor.enforced'])->group(function () {
         Route::middleware('permission:users.view')->group(function () {
             Route::get('users', [UserController::class, 'index']);
             Route::get('users/{user}', [UserController::class, 'show'])->withTrashed();

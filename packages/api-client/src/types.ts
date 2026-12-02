@@ -35,6 +35,8 @@ export interface UserProfile {
 export interface User {
   id: string;
   name: string;
+  /** Staff can sign in with it instead of an email or phone, e.g. "super-admin". */
+  username?: string | null;
   email: string | null;
   phone: string | null;
   status: UserStatus;
@@ -53,11 +55,13 @@ export interface User {
 export type AuthResult =
   | { status: "verification_required"; message: string; token: string; destination: string | null }
   | { status: "two_factor_required"; message: string; token: string }
-  | { status: "authenticated"; message: string; token: string; two_factor_setup_required: boolean; user: User };
+  | { status: "authenticated"; message: string; token: string; two_factor_setup_required: boolean; password_change_required?: boolean; user: User };
 
 export interface MeResponse {
   user: User;
   two_factor_setup_required: boolean;
+  /** Signed in with a password that must be replaced first (e.g. the primary account's default). */
+  password_change_required?: boolean;
 }
 
 /** Laravel resource-collection pagination */

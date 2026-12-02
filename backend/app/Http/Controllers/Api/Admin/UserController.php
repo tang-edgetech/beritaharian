@@ -32,6 +32,7 @@ class UserController extends Controller
             ->allowedFilters(
                 AllowedFilter::callback('q', fn (Builder $q, $value) => $q->where(fn (Builder $w) => $w
                     ->where('name', 'like', "%{$value}%")
+                    ->orWhere('username', 'like', "%{$value}%")
                     ->orWhere('email', 'like', "%{$value}%")
                     ->orWhere('phone', 'like', "%{$value}%"))),
                 AllowedFilter::exact('status'),
@@ -66,6 +67,7 @@ class UserController extends Controller
         $user = DB::transaction(function () use ($data, $request) {
             $user = User::create([
                 'name' => $data['name'],
+                'username' => $data['username'] ?? null,
                 'email' => $data['email'],
                 'phone' => $data['phone'] ?? null,
                 'password' => $data['password'],
@@ -95,7 +97,7 @@ class UserController extends Controller
         }
 
         DB::transaction(function () use ($data, $user, $request) {
-            $user->fill(collect($data)->only(['name', 'email', 'phone', 'status'])->all());
+            $user->fill(collect($data)->only(['name', 'username', 'email', 'phone', 'status'])->all());
             if (! empty($data['password'])) {
                 $user->password = $data['password'];
             }
@@ -239,6 +241,10 @@ class UserController extends Controller
 
     private function validated(Request $request, ?User $user, SettingService $settings): array
     {
+        // a form that doesn't send the username leaves it as it is
+        if ($request->has('username')) {
+            $request->merge(['username' => $request->filled('username') ? mb_strtolower(trim($request->input('username'))) : null]);
+        }
         $request->merge([
             'email' => $request->filled('email') ? mb_strtolower(trim($request->input('email'))) : null,
             'phone' => $this->auth->normalisePhone($request->input('phone')),
@@ -246,6 +252,7 @@ class UserController extends Controller
 
         return $request->validate([
             'name' => ['required', 'string', 'max:120'],
+            'username' => ['nullable', 'string', 'regex:'.User::USERNAME_PATTERN, Rule::unique('users', 'username')->ignore($user?->id)],
             'email' => ['required', 'email:rfc', 'max:190', Rule::unique('users', 'email')->ignore($user?->id)],
             'phone' => ['nullable', 'string', 'max:20', Rule::unique('users', 'phone')->ignore($user?->id)],
             'password' => [$user ? 'nullable' : 'required', 'string', 'min:'.$settings->get('security', 'password_min_length', 10)],
@@ -255,6 +262,8 @@ class UserController extends Controller
             'roles.*' => ['string', 'exists:roles,name'],
             'mark_verified' => ['boolean'],
         ], [
+            'username.regex' => 'Use 3 to 40 lowercase letters, numbers, dots, dashes or underscores, starting with a letter.',
+            'username.unique' => 'Someone already uses this username.',
             'email.unique' => 'Someone already uses this email.',
             'phone.unique' => 'Someone already uses this phone number.',
         ]);

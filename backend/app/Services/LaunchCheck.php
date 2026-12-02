@@ -8,6 +8,8 @@ use App\Models\News\Article;
 use App\Models\User;
 use App\Services\Security\Captcha;
 use App\Services\Security\UploadScanner;
+use Database\Seeders\PrimaryAdminSeeder;
+use Illuminate\Support\Facades\Hash;
 use Spatie\Backup\Notifications\Notifications\BackupHasFailedNotification;
 use Throwable;
 
@@ -64,6 +66,13 @@ class LaunchCheck
             $noTwoFactor = 0;
         }
         $add('Protection', 'Super admins use two-step sign-in', $noTwoFactor === 0, "{$noTwoFactor} super admin(s) haven't turned on two-step sign-in yet.");
+        try {
+            $defaultPassword = User::role('super-admin')->get(['id', 'password', 'password_change_required'])
+                ->filter(fn (User $u) => $u->password_change_required || Hash::check(PrimaryAdminSeeder::DEFAULT_PASSWORD, $u->password))->count();
+        } catch (Throwable) {
+            $defaultPassword = 0;
+        }
+        $add('Protection', 'Default admin password changed', $defaultPassword === 0, "{$defaultPassword} super admin(s) still use the default password. Sign in and choose a new one.");
 
         // Backups and monitoring
         $disks = (array) config('backup.backup.destination.disks');

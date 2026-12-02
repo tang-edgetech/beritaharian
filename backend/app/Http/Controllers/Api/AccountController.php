@@ -83,7 +83,7 @@ class AccountController extends Controller
         ]);
         $user = $request->user();
 
-        $user->update(['password' => $data['password']]);
+        $user->forceFill(['password' => $data['password'], 'password_change_required' => false])->save();
         // stay signed in here, sign out everywhere else
         $user->tokens()->where('id', '!=', $user->currentAccessToken()->id)->delete();
         activity('auth')->performedOn($user)->causedBy($user)->event('password_changed')->log('Changed own password');

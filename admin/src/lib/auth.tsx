@@ -11,6 +11,8 @@ interface AuthContextValue {
   isLoading: boolean;
   hasToken: boolean;
   twoFactorSetupRequired: boolean;
+  /** Must choose a new password before using the admin (e.g. still on the default one). */
+  passwordChangeRequired: boolean;
   /** Takes the API's sign-in answer and moves to the right next step. Returns the page to open. */
   handleAuthResult: (result: AuthResult, login?: string) => string;
   signOut: (options?: { silent?: boolean }) => Promise<void>;
@@ -57,10 +59,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         queryClient.setQueryData<MeResponse>(["auth", "me"], {
           user: result.user,
           two_factor_setup_required: result.two_factor_setup_required,
+          password_change_required: result.password_change_required ?? false,
         });
         // the sign-in answer has no permission list; load the full profile
         void queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
-        return result.two_factor_setup_required ? "/account/security?setup=1" : "/dashboard";
+        return result.password_change_required || result.two_factor_setup_required ? "/account/security?setup=1" : "/dashboard";
       }
       pendingStore.set({ status: result.status, token: result.token, destination: "destination" in result ? result.destination : null, login });
       return result.status === "verification_required" ? "/verify" : "/two-factor";
@@ -87,6 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoading: !ready || (hasToken && me.isPending),
       hasToken,
       twoFactorSetupRequired: me.data?.two_factor_setup_required ?? false,
+      passwordChangeRequired: me.data?.password_change_required ?? false,
       handleAuthResult,
       signOut,
       refresh: () => me.refetch(),

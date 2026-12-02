@@ -2,6 +2,7 @@
 
 use App\Exceptions\FriendlyException;
 use App\Http\Middleware\AdminIpAllowlist;
+use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureTwoFactorWhenRequired;
 use App\Http\Middleware\RequireCaptcha;
 use App\Http\Middleware\ScanUploads;
@@ -47,6 +48,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'role' => RoleMiddleware::class,
             'two-factor.enforced' => EnsureTwoFactorWhenRequired::class,
+            'password.changed' => EnsurePasswordChanged::class,
             'admin.ip' => AdminIpAllowlist::class,
             'captcha' => RequireCaptcha::class,
             'scan.uploads' => ScanUploads::class,

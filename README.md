@@ -24,7 +24,7 @@ copy .env.example .env
 php artisan key:generate
 ```
 
-Create a database called `cendol_satay` (phpMyAdmin or `mysql -uroot -e "CREATE DATABASE cendol_satay CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"`), then in `backend/.env` set the `DB_*` values and the first super admin:
+Create a database called `cendol_satay` (phpMyAdmin or `mysql -uroot -e "CREATE DATABASE cendol_satay CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"`), then in `backend/.env` set the `DB_*` values. The seeder creates the primary account, which signs in with the username **super-admin** and the default password **Admin@1234**. That password is only for the first sign-in: the admin asks for a new one straight away, then for two-step sign-in, and the launch check fails until it is changed. To start with your own instead, set these before seeding:
 
 ```
 SEED_ADMIN_EMAIL=you@example.com
@@ -51,7 +51,7 @@ npm run dev:admin
 npm run dev:web
 ```
 
-Sign in at http://localhost:3001 with the `SEED_ADMIN_*` account. Super admins must turn on two-step sign-in first (any authenticator app).
+Sign in at http://localhost:3001 with `super-admin` (or the `SEED_ADMIN_*` email). Staff can sign in with their email, phone or username (set on their account in Admin › Users). Super admins must turn on two-step sign-in first (any authenticator app).
 
 Locally, emails (sign-up codes, password resets) are written to `backend/storage/logs/laravel.log` instead of being sent. Set `MAIL_*` in `backend/.env` to send real email.
 

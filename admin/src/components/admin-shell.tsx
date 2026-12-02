@@ -283,7 +283,9 @@ function NoAccess() {
 
 /** Wraps every signed-in admin page: checks the sign-in, then draws the sidebar and top bar. */
 export function AdminShell({ children }: { children: ReactNode }) {
-  const { user, isLoading, hasToken, can, twoFactorSetupRequired } = useAuth();
+  const { user, isLoading, hasToken, can, twoFactorSetupRequired, passwordChangeRequired } = useAuth();
+  // a new password (then two-step sign-in, if the role needs it) comes before anything else
+  const setupNeeded = twoFactorSetupRequired || passwordChangeRequired;
   const router = useRouter();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -294,12 +296,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }, [isLoading, hasToken, router, pathname]);
 
   useEffect(() => {
-    if (twoFactorSetupRequired && !pathname.startsWith("/account/security")) {
+    if (setupNeeded && !pathname.startsWith("/account/security")) {
       router.replace("/account/security?setup=1");
     }
-  }, [twoFactorSetupRequired, pathname, router]);
+  }, [setupNeeded, pathname, router]);
 
-  const mustSetUpTwoFactor = twoFactorSetupRequired && !pathname.startsWith("/account/security");
+  const mustSetUpTwoFactor = setupNeeded && !pathname.startsWith("/account/security");
   if (isLoading || !user || mustSetUpTwoFactor) return <ShellLoading />;
   if (!can("admin.access")) return <NoAccess />;
 

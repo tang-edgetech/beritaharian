@@ -30,7 +30,10 @@ class User extends Authenticatable implements HasLocalePreference
 
     public const STATUSES = [self::STATUS_ACTIVE, self::STATUS_SUSPENDED, self::STATUS_BANNED];
 
-    protected $fillable = ['name', 'email', 'phone', 'password', 'status'];
+    protected $fillable = ['name', 'username', 'email', 'phone', 'password', 'status'];
+
+    /** Usernames: 3 to 40 lowercase letters, numbers, dots, dashes or underscores, starting with a letter (so they never look like a phone number). */
+    public const USERNAME_PATTERN = '/^[a-z][a-z0-9._-]{2,39}$/';
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
@@ -42,6 +45,7 @@ class User extends Authenticatable implements HasLocalePreference
             'two_factor_confirmed_at' => 'datetime',
             'last_login_at' => 'datetime',
             'password' => 'hashed',
+            'password_change_required' => 'boolean',
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
         ];
