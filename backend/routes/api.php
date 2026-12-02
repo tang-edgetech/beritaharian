@@ -70,6 +70,7 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     Route::get('sectors', [PlaceController::class, 'sectors']);
     Route::get('places', [PlaceController::class, 'index']);
     Route::get('places/pins', [PlaceController::class, 'pins']);
+    Route::get('places/suggest', [PlaceController::class, 'suggest'])->middleware('throttle:120,1');
     Route::get('places/{slug}', [PlaceController::class, 'show']);
     Route::get('places/{slug}/reviews', [PlaceController::class, 'reviews']);
 
@@ -202,6 +203,8 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
 
         Route::middleware('permission:settings.manage')->group(function () {
             Route::get('payment-gateways', [SettingController::class, 'paymentGateways']);
+            Route::get('alert-channels', [SettingController::class, 'alertChannels']);
+            Route::post('alert-channels/test', [SettingController::class, 'testAlert'])->middleware('throttle:5,1');
             Route::get('settings/{group}', [SettingController::class, 'show']);
             Route::put('settings/{group}', [SettingController::class, 'update']);
         });
@@ -415,6 +418,9 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
         });
 
         Route::get('audit-logs', [LogController::class, 'audit'])->middleware('permission:audit.view');
+        Route::get('audit-logs/export', [LogController::class, 'auditExport'])->middleware('permission:audit.view');
         Route::get('login-history', [LogController::class, 'logins'])->middleware('permission:logs.view');
+        Route::get('login-history/export', [LogController::class, 'loginExport'])->middleware('permission:logs.view');
+        Route::post('login-history/review', [LogController::class, 'reviewLogins'])->middleware('permission:logs.view');
     });
 });

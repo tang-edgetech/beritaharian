@@ -3,7 +3,7 @@
 import { FormField } from "@/components/form-field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { TRANSLATION_LANGUAGES, type TranslationLanguage } from "@/lib/languages";
+import { TRANSLATION_LANGUAGES, useEnabledLanguages, type TranslationLanguage } from "@/lib/languages";
 import type { TranslatedLocale } from "@cendol/api-client";
 
 type Field = "name" | "description";
@@ -107,9 +107,10 @@ function LanguageCard({ language, idPrefix, value, onChange, english, fields, er
  * English stays the source text; anything left blank is shown to those readers in English.
  */
 export function TranslationFields({ value, onChange, fields = ["name", "description"], errors = {}, descriptionRows = 2, ...rest }: TranslationFieldsProps) {
+  const languages = useEnabledLanguages();
   return (
     <>
-      {TRANSLATION_LANGUAGES.map((language) => (
+      {languages.map((language) => (
         <LanguageCard
           key={language.code}
           {...rest}

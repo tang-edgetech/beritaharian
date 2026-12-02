@@ -1,6 +1,8 @@
 import { getAreas } from "@/lib/news";
 import { filtersFromSearch } from "@/lib/place-links";
-import { getPins, getPlaces, getSectors } from "@/lib/places";
+import { getPins, getPlaces, getQuickPicks, getSectors } from "@/lib/places";
+import Link from "@/components/site/link";
+import { ChevronRight } from "lucide-react";
 import type { SearchParams } from "@/types/routes";
 import { getServerT } from "@/i18n/server";
 import { notFound } from "next/navigation";
@@ -11,10 +13,11 @@ import { Suspense } from "react";
 
 /** The Peta Melaka list page, shared by /places and /places/[sector]. The first page is rendered here for search engines. */
 export async function PlacesPageBody({ sectorSlug, searchParams }: { sectorSlug: string | null; searchParams: SearchParams }) {
-  const [sectors, areas, search, t] = await Promise.all([getSectors(), getAreas(), searchParams, getServerT()]);
+  const [sectors, quickPicks, areas, search, t] = await Promise.all([getSectors(), getQuickPicks(), getAreas(), searchParams, getServerT()]);
   const sector = sectorSlug ? (sectors.find((s) => s.slug === sectorSlug) ?? null) : null;
   if (sectorSlug && !sector) notFound();
 
+  const main = sector?.parent ? (sectors.find((s) => s.slug === sector.parent) ?? null) : null;
   const filters = filtersFromSearch(search, sector);
   const [page, pins] = await Promise.all([getPlaces(filters), getPins(filters)]);
 
@@ -22,6 +25,21 @@ export async function PlacesPageBody({ sectorSlug, searchParams }: { sectorSlug:
     <div className="places-page site-container flex flex-col gap-5 pt-6">
       <FlashMessage />
       <header className="places-header flex flex-col gap-1">
+        {sector ? (
+          <nav className="places-breadcrumb flex flex-wrap items-center gap-1 text-sm text-santan-500" aria-label={t("Breadcrumb")}>
+            <Link href="/places" className="hover:underline">
+              {t("Places")}
+            </Link>
+            {main ? (
+              <>
+                <ChevronRight className="size-3.5" aria-hidden />
+                <Link href={`/places/${main.slug}`} className="hover:underline">
+                  {main.name}
+                </Link>
+              </>
+            ) : null}
+          </nav>
+        ) : null}
         <h1 className="page-heading">{sector ? sector.name : t("Places in Melaka")}</h1>
         <p className="page-lead">
           {sector?.description ?? t("Hawker stalls, cafés, stays and services across Melaka. Reviews come only from people who really visited.")}
@@ -29,6 +47,7 @@ export async function PlacesPageBody({ sectorSlug, searchParams }: { sectorSlug:
       </header>
       <PlacesExplorer
         sectors={sectors}
+        quickPicks={quickPicks}
         areas={areas}
         sector={sector}
         filters={filters}

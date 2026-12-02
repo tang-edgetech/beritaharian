@@ -9,6 +9,7 @@ use App\Models\Area;
 use App\Models\Directory\Business;
 use App\Models\Directory\BusinessClaim;
 use App\Models\Directory\Review;
+use App\Models\Directory\Sector;
 use App\Models\User;
 use App\Services\Directory\BusinessService;
 use App\Services\Directory\Geocoder;
@@ -24,9 +25,9 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 class BusinessController extends Controller
 {
-    private const WITH = ['sector', 'logo', 'locations.area', 'creator'];
+    private const WITH = ['sector.parent', 'logo', 'locations.area', 'creator'];
 
-    private const WITH_FULL = ['sector', 'logo', 'photos', 'locations.area', 'locations.hours', 'members', 'creator'];
+    private const WITH_FULL = ['sector.parent', 'logo', 'photos', 'locations.area', 'locations.hours', 'members', 'creator'];
 
     public function __construct(private BusinessService $businesses) {}
 
@@ -38,7 +39,8 @@ class BusinessController extends Controller
                 AllowedFilter::callback('q', fn (Builder $q, $value) => $q->where(fn (Builder $w) => $w
                     ->where('search_text', 'like', "%{$value}%")->orWhere('slug', 'like', '%'.str($value)->slug().'%')->orWhere('ssm_number', 'like', "%{$value}%"))),
                 AllowedFilter::callback('status', fn (Builder $q, $value) => $q->whereIn('status', (array) $value)),
-                AllowedFilter::callback('sector', fn (Builder $q, $value) => $q->whereHas('sector', fn (Builder $s) => $s->where('slug', $value))),
+                // a main category includes its sub-categories
+                AllowedFilter::callback('sector', fn (Builder $q, $value) => $q->whereIn('sector_id', Sector::where('slug', $value)->first()?->selfAndChildIds() ?? [0])),
                 AllowedFilter::callback('area', function (Builder $q, $value) {
                     $area = Area::where('slug', $value)->first();
                     $q->whereHas('locations', fn (Builder $l) => $l->whereIn('area_id', $area ? $area->selfAndChildIds() : [0]));
@@ -241,7 +243,7 @@ class BusinessController extends Controller
             ...Translations::rules(['description' => 3000]),
         ], [
             'name.required' => 'Please give the place a name.',
-            'sector.required' => 'Please choose a sector.',
+            'sector.required' => 'Please choose a category.',
             'locations.required' => 'Please add at least one address.',
             'locations.*.address.required' => 'Please fill in the address.',
             'locations.*.latitude.required' => 'Please put the pin on the map.',

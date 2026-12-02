@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useConfirm } from "@/components/confirm-dialog";
 import { api } from "@/lib/api";
-import { CONTACT_FIELDS, useSectors } from "@/lib/directory";
+import { CONTACT_FIELDS, groupSectors, sectorFields, useSectors } from "@/lib/directory";
 import { notify } from "@/lib/notify";
 import { TranslationFields, translationsFrom, translationsPayload, type TranslatedTexts } from "@/components/translation-fields";
 import { ApiError, type AdminBusinessFull, type BusinessInput, type ContactKey, type DetailValue, type SectorField } from "@cendol/api-client";
@@ -178,6 +178,7 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
   }, [dirty]);
 
   const sector = sectors.data?.find((s) => s.slug === values.sector);
+  const detailFields = sectorFields(sector);
   const set = (changes: Partial<Values>) => {
     setDirty(true);
     setValues((v) => ({ ...v, ...changes }));
@@ -207,7 +208,7 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
       return;
     }
 
-    const fields = new Set((sector?.fields ?? []).map((f) => f.key));
+    const fields = new Set(detailFields.map((f) => f.key));
     const payload: BusinessInput = {
       sector: values.sector,
       name: values.name.trim(),
@@ -273,17 +274,22 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
             onChange={(e) => set({ name: e.target.value, slug: slugTouched ? values.slug : toSlug(e.target.value) })}
           />
         </FormField>
-        <FormField id="business-sector" label="Sector" error={errors.sector}>
+        <FormField id="business-sector" label="Category" error={errors.sector}>
           <Select value={values.sector || undefined} onValueChange={(v) => set({ sector: v })}>
             <SelectTrigger id="business-sector" className="w-full">
-              <SelectValue placeholder={sectors.isPending ? "Loading…" : "Choose a sector"} />
+              <SelectValue placeholder={sectors.isPending ? "Loading…" : "Choose a category"} />
             </SelectTrigger>
             <SelectContent>
-              {(sectors.data ?? []).map((s) => (
-                <SelectItem key={s.slug} value={s.slug}>
-                  {s.name}
-                  {s.is_active ? "" : " (hidden)"}
-                </SelectItem>
+              {groupSectors(sectors.data ?? []).map(({ main, children }) => (
+                <SelectGroup key={main.slug}>
+                  <SelectLabel>{main.name}</SelectLabel>
+                  {[main, ...children].map((s) => (
+                    <SelectItem key={s.slug} value={s.slug} className={s.parent ? "pl-6" : "font-medium"}>
+                      {s.parent ? s.name : `${s.name} (general)`}
+                      {s.is_active ? "" : " (hidden)"}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               ))}
             </SelectContent>
           </Select>
@@ -331,11 +337,11 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
           <h2 id="business-details-title" className="panel-card-title">
             Details
           </h2>
-          <p className="panel-card-description">{sector ? `What the ${sector.name} sector asks for. Readers can filter by some of these.` : "Choose a sector first."}</p>
+          <p className="panel-card-description">{sector ? `What places in ${sector.name} fill in. Readers can filter by some of these.` : "Choose a category first."}</p>
         </div>
-        {sector?.fields.length ? (
+        {detailFields.length ? (
           <div className="grid gap-5 sm:grid-cols-2">
-            {sector.fields.map((field) => (
+            {detailFields.map((field) => (
               <DetailInput
                 key={field.key}
                 field={field}

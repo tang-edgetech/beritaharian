@@ -1,6 +1,8 @@
 "use client";
 
 import type {
+  AdminSector,
+  SectorField,
   AreaPointGroup,
   BusinessStatus,
   ClaimStatus,
@@ -75,7 +77,7 @@ export const FIELD_TYPES: { value: SectorFieldType; label: string; hint: string 
 ];
 
 /** Common lucide icon names for sectors; any lucide name works. */
-export const SECTOR_ICON_SUGGESTIONS = ["utensils", "coffee", "bed-double", "landmark", "shopping-bag", "wrench", "stethoscope", "car", "graduation-cap", "church", "trees", "store"];
+export const SECTOR_ICON_SUGGESTIONS = ["utensils", "coffee", "chef-hat", "croissant", "bed-double", "landmark", "shopping-bag", "wrench", "zap", "car", "stethoscope", "pill", "scissors", "graduation-cap", "book-open", "store"];
 
 /** The public site's address for a place. */
 export function publicPlaceUrl(sector: string | null | undefined, slug: string): string {
@@ -86,9 +88,21 @@ export function publicPlaceUrl(sector: string | null | undefined, slug: string):
 export function useSectors() {
   return useQuery({
     queryKey: ["directory-sectors"],
-    queryFn: () => api.get<{ data: Sector[] }>("admin/directory/sectors").then((r) => r.data),
+    queryFn: () => api.get<{ data: AdminSector[] }>("admin/directory/sectors").then((r) => r.data),
     staleTime: 60_000,
   });
+}
+
+/** Main categories in order, each with its sub-categories, for grouped pickers and the Categories page. */
+export function groupSectors<T extends Pick<Sector, "slug" | "parent">>(list: T[]): { main: T; children: T[] }[] {
+  return list.filter((s) => !s.parent).map((main) => ({ main, children: list.filter((s) => s.parent === main.slug) }));
+}
+
+/** The details a place in this category fills in: the main category's, then its own (its own win on the same key). */
+export function sectorFields(sector: Pick<AdminSector, "fields" | "inherited_fields"> | undefined): SectorField[] {
+  if (!sector) return [];
+  const own = new Set(sector.fields.map((f) => f.key));
+  return [...(sector.inherited_fields ?? []).filter((f) => !own.has(f.key)), ...sector.fields];
 }
 
 export function useDirectoryAreas() {

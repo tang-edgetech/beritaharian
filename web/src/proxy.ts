@@ -13,7 +13,29 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const COOKIE = "lang";
 
-export function proxy(request: NextRequest) {
+const API = (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1").replace(/\/$/, "");
+
+/*
+  Languages switched on in Admin › Settings › General, kept in memory for a minute so page visits don't each ask the API.
+  If the API can't be reached, every language stays open.
+*/
+let enabledCache: { languages: string[]; until: number } | null = null;
+
+async function enabledLanguages(): Promise<string[]> {
+  if (enabledCache && enabledCache.until > Date.now()) return enabledCache.languages;
+  let languages = ["en", "ms", "zh"];
+  try {
+    const response = await fetch(`${API}/settings/public`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(2000) });
+    const list = response.ok ? ((await response.json()) as { data?: { general?: { enabled_locales?: unknown } } }).data?.general?.enabled_locales : null;
+    if (Array.isArray(list)) languages = ["en", ...list.filter((l): l is string => l === "ms" || l === "zh")];
+  } catch {
+    /* keep every language open */
+  }
+  enabledCache = { languages, until: Date.now() + 60_000 };
+  return languages;
+}
+
+export async function proxy(request: NextRequest) {
   const url = request.nextUrl;
   const { pathname } = url;
 
@@ -22,14 +44,19 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
-  // Bahasa Melayu (/ms) and Chinese (/zh) pages are served as they are
-  if (/^\/(ms|zh)(\/|$)/.test(pathname)) {
-    return NextResponse.next();
+  // Bahasa Melayu (/ms) and Chinese (/zh) pages are served as they are, unless that language is switched off
+  const prefixed = /^\/(ms|zh)(\/|$)/.exec(pathname);
+  if (prefixed) {
+    if ((await enabledLanguages()).includes(prefixed[1])) return NextResponse.next();
+    url.pathname = pathname.slice(3) || "/";
+    const response = NextResponse.redirect(url, 307);
+    response.cookies.delete(COOKIE);
+    return response;
   }
 
   const isPageVisit = request.method === "GET" && request.headers.get("sec-fetch-dest") === "document";
   const chosen = request.cookies.get(COOKIE)?.value;
-  if (isPageVisit && (chosen === "ms" || chosen === "zh")) {
+  if (isPageVisit && (chosen === "ms" || chosen === "zh") && (await enabledLanguages()).includes(chosen)) {
     url.pathname = pathname === "/" ? `/${chosen}` : `/${chosen}${pathname}`;
     return NextResponse.redirect(url, 307);
   }

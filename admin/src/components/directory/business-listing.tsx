@@ -5,7 +5,7 @@ import { IconAction } from "@/components/icon-action";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { publicPlaceUrl, ratingText, useDirectoryAreas, useSectors } from "@/lib/directory";
+import { groupSectors, publicPlaceUrl, ratingText, useDirectoryAreas, useSectors } from "@/lib/directory";
 import { formatRelative } from "@/lib/format";
 import type { BusinessListItem, MessageResponse } from "@cendol/api-client";
 import { BadgeCheck, CircleCheck, ExternalLink, EyeOff, MapPin, Pencil, Star, Trash2 } from "lucide-react";
@@ -32,7 +32,7 @@ export function BusinessListing() {
           { value: "suspended", label: "Taken off the map" },
         ],
       },
-      { key: "sector", label: "Sector", type: "select", options: (sectors.data ?? []).map((s) => ({ value: s.slug, label: s.name })) },
+      { key: "sector", label: "Category", type: "select", options: groupSectors(sectors.data ?? []).flatMap(({ main, children }) => [{ value: main.slug, label: main.name }, ...children.map((c) => ({ value: c.slug, label: `— ${c.name}` }))]) },
       {
         key: "area",
         label: "Area",
@@ -65,7 +65,7 @@ export function BusinessListing() {
             <span className="flex min-w-0 flex-col">
               <span className="place-cell-name line-clamp-2 font-medium hover:underline">{b.name}</span>
               <span className="truncate text-xs text-muted-foreground">
-                {b.sector?.name ?? "No sector"}
+                {b.sector?.name ?? "No category"}
                 {b.area ? ` · ${b.area.name}` : ""}
                 {b.branch_count > 1 ? ` · ${b.branch_count} branches` : ""}
               </span>

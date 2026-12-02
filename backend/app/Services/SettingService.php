@@ -71,8 +71,9 @@ class SettingService
 
     public function rules(string $group): array
     {
+        // "each" checks every item of a list setting, e.g. each chat ID
         return collect($this->definitions()[$group] ?? [])
-            ->mapWithKeys(fn ($definition, $key) => [$key => $definition['rules']])
+            ->flatMap(fn ($definition, $key) => [$key => $definition['rules']] + (isset($definition['each']) ? [$key.'.*' => $definition['each']] : []))
             ->all();
     }
 

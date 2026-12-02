@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, createElement, useContext, useMemo, type ReactNode } from "react";
-import { DEFAULT_LANG, type Lang } from "./config";
+import { DEFAULT_LANG, LOCALES, type Lang } from "./config";
 import { getT, type Translate } from "./translate";
 
 /*
@@ -10,9 +10,15 @@ import { getT, type Translate } from "./translate";
   segments wait for the request, so the layout passes it instead.)
 */
 const LangContext = createContext<Lang>(DEFAULT_LANG);
+const EnabledContext = createContext<readonly Lang[]>(LOCALES);
 
-export function LangProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
-  return createElement(LangContext.Provider, { value: lang }, children);
+export function LangProvider({ lang, enabled = LOCALES, children }: { lang: Lang; enabled?: readonly Lang[]; children: ReactNode }) {
+  return createElement(EnabledContext.Provider, { value: enabled }, createElement(LangContext.Provider, { value: lang }, children));
+}
+
+/** Languages readers can switch to (Admin › Settings › General). */
+export function useEnabledLangs(): readonly Lang[] {
+  return useContext(EnabledContext);
 }
 
 /** The reader's language in a client component. */

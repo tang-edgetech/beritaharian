@@ -116,6 +116,8 @@ export interface AuditEntry {
   created_at: string;
 }
 
+export type LoginReviewStatus = "noted" | "fixed" | "no_action";
+
 export interface LoginEntry {
   id: number;
   identifier: string;
@@ -124,6 +126,8 @@ export interface LoginEntry {
   reason: string | null;
   ip: string | null;
   user_agent: string | null;
+  /** set when staff looked at a failed sign-in */
+  review: { status: LoginReviewStatus; label: string; note: string | null; by: string | null; at: string | null } | null;
   created_at: string;
 }
 
@@ -142,7 +146,7 @@ export interface TwoFactorSetup {
   otpauth_url: string;
 }
 
-export type SettingsGroup = "general" | "security" | "company" | "billing" | "directory" | "reports" | "payments" | "extra";
+export type SettingsGroup = "general" | "security" | "company" | "billing" | "directory" | "reports" | "payments" | "deploy" | "extra";
 export type SettingsValues = Record<string, unknown>;
 
 /** The "are you a person" check (Cloudflare Turnstile). Null in public settings when it is switched off. */

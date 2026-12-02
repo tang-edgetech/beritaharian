@@ -45,6 +45,23 @@ class Sector extends Model
         return $this->belongsTo(self::class, 'parent_id');
     }
 
+    /** Sub-categories, e.g. Bakery and Cafe under Food & drink. Only one level deep. */
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
+    }
+
+    public function isMain(): bool
+    {
+        return $this->parent_id === null;
+    }
+
+    /** This category and its sub-categories, so a main category's page also lists places in its sub-categories. */
+    public function selfAndChildIds(): array
+    {
+        return [$this->id, ...self::where('parent_id', $this->id)->pluck('id')->all()];
+    }
+
     public function businesses(): HasMany
     {
         return $this->hasMany(Business::class);
@@ -55,8 +72,25 @@ class Sector extends Model
         return $query->orderBy('position')->orderBy('id');
     }
 
-    /** @return array<int, array{key: string, label: string, type: string, options?: array, unit?: string, filterable?: bool}> */
+    /**
+     * Detail fields places fill in: a sub-category uses its main category's fields plus its own
+     * (its own win when both use the same key).
+     *
+     * @return array<int, array{key: string, label: string, type: string, options?: array, unit?: string, filterable?: bool}>
+     */
     public function fields(): array
+    {
+        if (! $this->parent_id) {
+            return $this->ownFields();
+        }
+        $own = collect($this->ownFields())->keyBy('key');
+        $inherited = collect($this->parent?->ownFields() ?? [])->reject(fn (array $f) => $own->has($f['key']));
+
+        return [...$inherited->values()->all(), ...$own->values()->all()];
+    }
+
+    /** Only the fields saved on this category, for its edit form. */
+    public function ownFields(): array
     {
         return $this->attribute_schema ?? [];
     }
@@ -70,7 +104,7 @@ class Sector extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->useLogName('directory')
-            ->logOnly(['name', 'slug', 'is_active', 'attribute_schema'])->logOnlyDirty()->dontSubmitEmptyLogs()
-            ->setDescriptionForEvent(fn (string $event) => "Sector {$event}");
+            ->logOnly(['name', 'slug', 'parent_id', 'is_active', 'attribute_schema'])->logOnlyDirty()->dontSubmitEmptyLogs()
+            ->setDescriptionForEvent(fn (string $event) => "Category {$event}");
     }
 }

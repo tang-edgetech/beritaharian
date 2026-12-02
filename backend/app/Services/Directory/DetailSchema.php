@@ -125,7 +125,7 @@ class DetailSchema
     public static function fillMissingTranslations(Sector $sector, string $locale, array $byKey): bool
     {
         $changed = false;
-        $fields = $sector->fields();
+        $fields = $sector->ownFields();
         foreach ($fields as &$field) {
             $want = $byKey[$field['key']] ?? null;
             if (! $want) {

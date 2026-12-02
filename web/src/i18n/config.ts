@@ -58,3 +58,9 @@ export function alternatesFor(lang: Lang, path: string, options: { onlyEnglish?:
     languages: { en: english, ms: localePath("ms", path), "zh-Hans": localePath("zh", path), "x-default": english },
   };
 }
+
+/** The switched-on languages from the public settings, in menu order, always with English. */
+export function enabledFrom(value: unknown): Lang[] {
+  if (!Array.isArray(value)) return [...LOCALES];
+  return LOCALES.filter((lang) => lang === DEFAULT_LANG || value.includes(lang));
+}

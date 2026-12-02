@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
-import { TRANSLATION_LANGUAGES } from "@/lib/languages";
+import { TRANSLATION_LANGUAGES, useEnabledLanguages } from "@/lib/languages";
 import type { AdminArticle, ArticleRevision } from "@cendol/api-client";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
@@ -79,6 +79,7 @@ export default function ArticleDetailPage() {
   const { id, tab } = useParams<{ id: string; tab: string }>();
   const { can } = useAuth();
   const [dirty, setDirty] = useState(false);
+  const languages = useEnabledLanguages();
 
   const query = useQuery({
     queryKey: ["article", id],
@@ -91,7 +92,8 @@ export default function ArticleDetailPage() {
   const article = query.data;
   const tabs = [
     { href: `/news/${id}/edit`, label: article?.actions?.includes("edit") === false ? "Story" : "Edit" },
-    ...TRANSLATION_LANGUAGES.map((l) => ({ href: `/news/${id}/${l.tab}`, label: l.tabLabel })),
+    // only languages switched on in Settings › General get a tab (a turned-off one still opens from its address)
+    ...languages.map((l) => ({ href: `/news/${id}/${l.tab}`, label: l.tabLabel })),
     { href: `/news/${id}/history`, label: "Versions" },
     ...(can("audit.view") ? [{ href: `/news/${id}/activity`, label: "Activity" }] : []),
   ];

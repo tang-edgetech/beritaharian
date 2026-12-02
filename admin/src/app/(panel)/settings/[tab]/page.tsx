@@ -1,28 +1,13 @@
 "use client";
 
-import { AuditListing } from "@/components/logs/audit-listing";
-import { LoginListing } from "@/components/logs/login-listing";
-import { PageHeader } from "@/components/page-header";
-import { RouteTabs } from "@/components/route-tabs";
+import { DeploySettings } from "@/components/settings/deploy-settings";
 import { PaymentGateways } from "@/components/settings/payment-gateways";
+import { SETTINGS_TABS, SettingsFrame, useCanAny } from "@/components/settings/settings-frame";
 import { SettingsForm, type SettingSection } from "@/components/settings/settings-form";
-import { useAuth } from "@/lib/auth";
+import { groupSectors, useSectors } from "@/lib/directory";
 import { useRoles } from "@/lib/queries";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
-
-const TABS = [
-  { key: "general", label: "General", permission: "settings.manage" },
-  { key: "security", label: "Security", permission: "settings.manage" },
-  { key: "company", label: "Company", permission: "settings.manage" },
-  { key: "billing", label: "Billing", permission: "settings.manage" },
-  { key: "directory", label: "Places", permission: "settings.manage" },
-  { key: "reports", label: "Reports", permission: "settings.manage" },
-  { key: "payments", label: "Payments", permission: "settings.manage" },
-  { key: "logs", label: "Logs", permission: "logs.view" },
-  { key: "audit", label: "Audit log", permission: "audit.view" },
-  { key: "extra", label: "Extra", permission: "settings.manage" },
-] as const;
 
 const DIRECTORY: SettingSection[] = [
   {
@@ -106,9 +91,9 @@ const GENERAL: SettingSection[] = [
         key: "enabled_locales",
         label: "Languages visitors can choose",
         type: "checklist",
-        hint: "Bahasa Melayu and Chinese can be turned on once their translations are ready.",
+        hint: "Turning a language off hides it from the site's language menu and from the translation boxes here. Saved translations are kept. English is always on.",
         options: [
-          { value: "en", label: "English" },
+          { value: "en", label: "English (always on)", disabled: true },
           { value: "ms", label: "Bahasa Melayu" },
           { value: "zh", label: "中文" },
         ],
@@ -294,7 +279,8 @@ function SecuritySettings() {
         { key: "password_min_length", label: "Shortest password allowed", type: "number", hint: "Characters. 10 or more is recommended." },
         { key: "max_login_attempts", label: "Wrong passwords before a pause", type: "number" },
         { key: "lockout_minutes", label: "Pause length (minutes)", type: "number" },
-        { key: "token_lifetime_hours", label: "Stay signed in for (hours)", type: "number" },
+        { key: "token_lifetime_hours", label: "Sign out after (hours)", type: "number", hint: "When \"Stay signed in\" is not ticked on the sign-in page." },
+        { key: "remember_days", label: "\"Stay signed in\" lasts (days)", type: "number", hint: "Up to 90. Only on the device where it was ticked." },
       ],
     },
     {
@@ -344,22 +330,45 @@ function SecuritySettings() {
   );
 }
 
+
+/** Places settings, with the quick-pick buttons chosen from the live list of categories. */
+function DirectorySettings() {
+  const sectors = useSectors();
+  const options = groupSectors((sectors.data ?? []).filter((s) => s.is_active)).flatMap(({ main, children }) => [
+    { value: main.slug, label: main.name },
+    ...children.map((c) => ({ value: c.slug, label: `${c.name} (${main.name})` })),
+  ]);
+  const sections: SettingSection[] = [
+    {
+      title: "Search page",
+      description: "The buttons under “What are you looking for?” on the Places page, like a yellow-pages index. 4 or 5 to a row on a computer, 2 on a phone.",
+      fields: [
+        {
+          key: "quick_picks",
+          label: "Quick picks",
+          type: "picks",
+          max: 10,
+          options,
+          hint: "Up to 10, in the order shown. 8 or 10 fill the rows evenly. Hidden categories are left out on the site.",
+        },
+      ],
+    },
+    ...DIRECTORY,
+  ];
+  return <SettingsForm group="directory" sections={sections} />;
+}
+
 export default function SettingsTabPage() {
   const { tab } = useParams<{ tab: string }>();
-  const { can } = useAuth();
-  const current = TABS.find((t) => t.key === tab);
+  const canAny = useCanAny();
+  // Logs has its own routes (/settings/logs/...)
+  const current = SETTINGS_TABS.find((t) => t.key === tab && t.key !== "logs");
 
   if (!current) notFound();
 
-  const visible = TABS.filter((t) => can(t.permission));
-
   return (
-    <>
-      <PageHeader title="Settings" description="Changes here are saved for everyone and recorded in the audit log." />
-      <RouteTabs label="Settings sections" tabs={visible.map((t) => ({ href: `/settings/${t.key}`, label: t.label }))} />
-      {!can(current.permission) ? (
-        <p className="panel-card">You don&apos;t have permission to see this section.</p>
-      ) : tab === "general" ? (
+    <SettingsFrame allowed={canAny(current.permission)}>
+      {tab === "general" ? (
         <SettingsForm group="general" sections={GENERAL} />
       ) : tab === "security" ? (
         <SecuritySettings />
@@ -368,7 +377,7 @@ export default function SettingsTabPage() {
       ) : tab === "billing" ? (
         <SettingsForm group="billing" sections={BILLING} />
       ) : tab === "directory" ? (
-        <SettingsForm group="directory" sections={DIRECTORY} />
+        <DirectorySettings />
       ) : tab === "reports" ? (
         <SettingsForm group="reports" sections={REPORTS} />
       ) : tab === "payments" ? (
@@ -376,13 +385,11 @@ export default function SettingsTabPage() {
           <SettingsForm group="payments" sections={PAYMENTS} />
           <PaymentGateways />
         </div>
-      ) : tab === "logs" ? (
-        <LoginListing />
-      ) : tab === "audit" ? (
-        <AuditListing />
+      ) : tab === "deploy" ? (
+        <DeploySettings />
       ) : (
         <SettingsForm group="extra" sections={EXTRA} />
       )}
-    </>
+    </SettingsFrame>
   );
 }

@@ -1,4 +1,4 @@
-import type { PlaceCard, PlaceDetail, PlacePin, PublicReview, Sector, SimplePage } from "@cendol/api-client";
+import type { PlaceCard, PlaceDetail, PlacePin, PublicReview, Sector, SectorsMeta, SimplePage } from "@cendol/api-client";
 import { cacheLife, cacheTag } from "next/cache";
 import { placeQuery, type PlaceFilters } from "./place-links";
 import { getLang } from "@/i18n/server";
@@ -29,12 +29,23 @@ function lifetime(ok: boolean) {
   else cacheLife("seconds");
 }
 
-export async function getSectors(): Promise<Sector[]> {
+/** Every active category, main ones and their sub-categories, plus the quick-pick slugs chosen in the admin. */
+async function getSectorIndex(): Promise<{ data: Sector[]; meta: SectorsMeta }> {
   "use cache";
-  cacheTag("places", "sectors");
-  const result = await getJson<{ data: Sector[] }>("public/sectors");
+  cacheTag("places", "sectors", "settings");
+  const result = await getJson<{ data: Sector[]; meta?: SectorsMeta }>("public/sectors");
   lifetime(result.ok);
-  return result.ok ? result.data.data : [];
+  return result.ok ? { data: result.data.data, meta: result.data.meta ?? { quick_picks: [] } } : { data: [], meta: { quick_picks: [] } };
+}
+
+export async function getSectors(): Promise<Sector[]> {
+  return (await getSectorIndex()).data;
+}
+
+/** The categories for the quick-pick buttons under the search box, in the admin's order. */
+export async function getQuickPicks(): Promise<Sector[]> {
+  const { data, meta } = await getSectorIndex();
+  return meta.quick_picks.map((slug) => data.find((s) => s.slug === slug)).filter((s): s is Sector => Boolean(s));
 }
 
 export async function getPlaces(filters: PlaceFilters): Promise<SimplePage<PlaceCard> | null> {

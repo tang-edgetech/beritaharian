@@ -88,7 +88,7 @@ const NAV: NavSection[] = [
     title: "Places",
     items: [
       { href: "/directory/businesses", label: "Places", icon: MapPinned, permission: ["directory.manage", "directory.claims", "reviews.moderate"], count: (s) => s.directory?.new_places },
-      { href: "/directory/sectors", label: "Sectors", icon: Shapes, permission: "directory.manage" },
+      { href: "/directory/categories", label: "Categories", icon: Shapes, permission: "directory.manage" },
       { href: "/directory/claims", label: "Ownership claims", icon: BadgeCheck, permission: "directory.claims", count: (s) => s.directory?.claims },
       { href: "/reviews", label: "Reviews", icon: MessageSquareText, permission: "reviews.moderate", count: (s) => (s.directory ? s.directory.reviews_to_check + s.directory.reported_reviews : undefined) },
     ],

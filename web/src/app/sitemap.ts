@@ -1,19 +1,26 @@
 import type { MetadataRoute } from "next";
 import { alertHref } from "@/lib/alert-links";
 import { placeHref } from "@/lib/place-links";
-import { getSitemapData, SITE_URL } from "@/lib/site-info";
+import { getEnabledLanguages, getSitemapData, SITE_URL } from "@/lib/site-info";
 
 /** /sitemap.xml: every public page, so search engines find new stories, places and alerts quickly. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const data = await getSitemapData();
+  const enabled = await getEnabledLanguages();
   const url = (path: string) => `${SITE_URL}${path}`;
-  // each English page lists its Bahasa Melayu (/ms/...) and Chinese (/zh/...) copies (hreflang), so search engines index all three
+  // each English page lists its Bahasa Melayu (/ms/...) and Chinese (/zh/...) copies (hreflang), for the languages switched on
   const withTranslations = (entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap =>
     entries.map((entry) => {
       const path = entry.url.slice(SITE_URL.length) || "/";
       return {
         ...entry,
-        alternates: { languages: { en: entry.url, ms: url(path === "/" ? "/ms" : `/ms${path}`), "zh-Hans": url(path === "/" ? "/zh" : `/zh${path}`) } },
+        alternates: {
+          languages: {
+            en: entry.url,
+            ...(enabled.includes("ms") ? { ms: url(path === "/" ? "/ms" : `/ms${path}`) } : {}),
+            ...(enabled.includes("zh") ? { "zh-Hans": url(path === "/" ? "/zh" : `/zh${path}`) } : {}),
+          },
+        },
       };
     });
   const date = (value: string | null | undefined) => (value ? new Date(value) : undefined);

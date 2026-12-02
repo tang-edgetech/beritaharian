@@ -1,22 +1,54 @@
 "use client";
 
-import type { AreaGroup, PlaceCard, PlacePin, Sector, SimplePage } from "@cendol/api-client";
+import type {
+  AreaGroup,
+  PlaceCard,
+  PlacePin,
+  Sector,
+  SimplePage,
+} from "@cendol/api-client";
 import { optionLabel } from "@cendol/api-client";
 import { MapView, type MapPin as MapPinData, type MapPoint } from "@cendol/map";
-import { ChevronLeft, ChevronRight, Loader2, LocateFixed, Plus, Search, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  LocateFixed,
+  Plus,
+  X,
+} from "lucide-react";
 import Link from "@/components/site/link";
 import { useLang, useT } from "@/i18n/client";
 import { useRouter } from "@/i18n/navigation";
 import { plural } from "@/i18n/translate";
-import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
-import { pageAddress, placeQuery, SORTS, type PlaceFilters, type PlaceSort } from "@/lib/place-links";
+import {
+  useEffect,
+  useMemo,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
+import {
+  pageAddress,
+  placeQuery,
+  SORTS,
+  type PlaceFilters,
+  type PlaceSort,
+} from "@/lib/place-links";
 import { PlaceCardItem, SectorIcon } from "./place-bits";
+import { PlaceSearch, QuickPicks } from "./place-search";
 import { toneFor } from "../news/category-tone";
 
-const API = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1").replace(/\/$/, "");
+const API = (
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1"
+).replace(/\/$/, "");
 
 interface ExplorerProps {
   sectors: Sector[];
+  /** the quick-pick buttons under the search box (on /places with no search) */
+  quickPicks: Sector[];
   areas: AreaGroup[];
   sector: Sector | null;
   filters: PlaceFilters;
@@ -30,7 +62,16 @@ interface ExplorerProps {
  * Peta Melaka: the list and the map side by side on a computer, the map on top and the list
  * below on a phone. Filters live in the address (shareable); "Near me" stays in this browser only.
  */
-export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters, page, pins, sponsored }: ExplorerProps) {
+export function PlacesExplorer({
+  sectors,
+  quickPicks,
+  areas,
+  sector,
+  filters: serverFilters,
+  page,
+  pins,
+  sponsored,
+}: ExplorerProps) {
   const router = useRouter();
   const t = useT();
   const lang = useLang();
@@ -44,14 +85,29 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [nearPageNo, setNearPageNo] = useState(1);
-  const [near, setNear] = useState<{ key: string; data: SimplePage<PlaceCard> | null } | null>(null);
-  const nearKey = me ? placeQuery({ ...filters, sort: "distance", page: nearPageNo }, { lat: me.latitude.toFixed(5), lng: me.longitude.toFixed(5), per_page: 20 }) : null;
+  const [near, setNear] = useState<{
+    key: string;
+    data: SimplePage<PlaceCard> | null;
+  } | null>(null);
+  const nearKey = me
+    ? placeQuery(
+        { ...filters, sort: "distance", page: nearPageNo },
+        {
+          lat: me.latitude.toFixed(5),
+          lng: me.longitude.toFixed(5),
+          per_page: 20,
+        },
+      )
+    : null;
 
   // "near me": the list comes straight from the API in this browser, sorted by distance
   useEffect(() => {
     if (!nearKey) return;
     const controller = new AbortController();
-    fetch(`${API}/public/places?${nearKey}`, { headers: { Accept: "application/json", "X-Locale": lang }, signal: controller.signal })
+    fetch(`${API}/public/places?${nearKey}`, {
+      headers: { Accept: "application/json", "X-Locale": lang },
+      signal: controller.signal,
+    })
       .then((r) => (r.ok ? (r.json() as Promise<SimplePage<PlaceCard>>) : null))
       .then((data) => setNear({ key: nearKey, data }))
       .catch(() => {
@@ -64,7 +120,17 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
   const list = me ? (near?.data ?? null) : page;
   const listLoading = pending || nearLoading;
 
-  const mapPins = useMemo<MapPinData[]>(() => pins.map((p) => ({ id: p.id, latitude: p.latitude, longitude: p.longitude, label: p.name, tone: p.color })), [pins]);
+  const mapPins = useMemo<MapPinData[]>(
+    () =>
+      pins.map((p) => ({
+        id: p.id,
+        latitude: p.latitude,
+        longitude: p.longitude,
+        label: p.name,
+        tone: p.color,
+      })),
+    [pins],
+  );
   const selectedCard = list?.data.find((c) => c.id === selectedId) ?? null;
   const selectedPin = pins.find((p) => p.id === selectedId) ?? null;
 
@@ -78,10 +144,11 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
     });
   }
 
-  function search(event: FormEvent) {
-    event.preventDefault();
-    go({ q: query.trim() || undefined });
-  }
+  // main categories as the chips; a main category (or one of its sub-categories) also shows its sub-categories
+  const mains = sectors.filter((s) => !s.parent);
+  const mainSlug = sector ? (sector.parent ?? sector.slug) : null;
+  const mainName = mains.find((s) => s.slug === mainSlug)?.name ?? "";
+  const subs = mainSlug ? sectors.filter((s) => s.parent === mainSlug) : [];
 
   function nearMe() {
     if (me) {
@@ -98,11 +165,18 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
       (pos) => {
         setLocating(false);
         setNearPageNo(1);
-        setMe({ latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+        setMe({
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
+        });
       },
       () => {
         setLocating(false);
-        setLocationError(t("We couldn't get your location. Check that location is allowed for this site, then try again."));
+        setLocationError(
+          t(
+            "We couldn't get your location. Check that location is allowed for this site, then try again.",
+          ),
+        );
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     );
@@ -110,250 +184,442 @@ export function PlacesExplorer({ sectors, areas, sector, filters: serverFilters,
 
   function choose(id: string) {
     setSelectedId(id);
-    rootRef.current?.querySelector(`[id="place-${id}"]`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    rootRef.current
+      ?.querySelector(`[id="place-${id}"]`)
+      ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   const currentPage = me ? nearPageNo : (filters.page ?? 1);
   const lastPage = list?.meta.last_page ?? 1;
   const toPage = (n: number) => (me ? setNearPageNo(n) : go({ page: n }));
   const detailFields = (sector?.fields ?? []).filter((f) => f.filterable);
-  const activeCount = [filters.area, filters.open_now, ...Object.values(filters.details ?? {})].filter(Boolean).length;
+  const activeCount = [
+    filters.area,
+    filters.open_now,
+    ...Object.values(filters.details ?? {}),
+  ].filter(Boolean).length;
 
   return (
-    <div ref={rootRef} className="places-explorer flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-6">
-      {/* map first on phones, beside the list on bigger screens */}
-      <div className="places-map-column order-first lg:sticky lg:top-4 lg:order-last">
-        <MapView
-          loadingLabel={t("Loading map…")}
-          label={sector ? t("Map of {sector} places", { sector: sector.name.toLowerCase() }) : t("Map of places in Melaka")}
-          pins={mapPins}
-          cluster
-          fitToPins
-          selectedId={selectedId}
-          onSelect={choose}
-          userLocation={me}
-          focus={me ? { ...me, zoom: 15 } : null}
-          className="places-map h-[42vh] min-h-64 rounded-card border border-santan-200 lg:h-[calc(100dvh-8rem)] dark:border-santan-800"
-        />
-        <p className="places-map-note mt-1.5 text-xs text-santan-500">
-          {plural(t, pins.length, "{count} place on the map. Tap a pin to see the place.", "{count} places on the map. Tap a pin to see the place.")}
-        </p>
+    <div ref={rootRef} className="places-explorer flex flex-col gap-4">
+      {/* "What are you looking for?": full width, so the quick picks fit 4 or 5 to a row on a computer */}
+      <div className="places-finder flex flex-col gap-4">
+        <div className="lg:max-w-2xl">
+          <PlaceSearch
+            value={query}
+            onChange={setQuery}
+            onSearch={(q) => go({ q: q || undefined })}
+            pending={pending}
+          />
+        </div>
+        {!sector && !filters.q ? <QuickPicks picks={quickPicks} /> : null}
       </div>
+      <div className="places-columns flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-6">
+        {/* map first on phones, beside the list on bigger screens */}
+        <div className="places-map-column order-first lg:sticky lg:top-4 lg:order-last">
+          <MapView
+            loadingLabel={t("Loading map…")}
+            label={
+              sector
+                ? t("Map of {sector} places", {
+                    sector: sector.name.toLowerCase(),
+                  })
+                : t("Map of places in Melaka")
+            }
+            pins={mapPins}
+            cluster
+            fitToPins
+            selectedId={selectedId}
+            onSelect={choose}
+            userLocation={me}
+            focus={me ? { ...me, zoom: 15 } : null}
+            className="places-map h-[42vh] min-h-64 rounded-card border border-santan-200 lg:h-[calc(100dvh-8rem)] dark:border-santan-800"
+          />
+          <p className="places-map-note mt-1.5 text-xs text-santan-500">
+            {plural(
+              t,
+              pins.length,
+              "{count} place on the map. Tap a pin to see the place.",
+              "{count} places on the map. Tap a pin to see the place.",
+            )}
+          </p>
+        </div>
 
-      <div className="places-list-column flex min-w-0 flex-col gap-4">
-        <form className="places-search flex gap-2" role="search" onSubmit={search}>
-          <label htmlFor="places-query" className="sr-only">
-            {t("Search places")}
-          </label>
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-santan-400" aria-hidden />
-            <input
-              id="places-query"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("Name, food, street…")}
-              className="h-11 w-full rounded-full border border-santan-300 bg-white pr-4 pl-10 outline-none focus:border-pandan-500 focus:ring-2 focus:ring-pandan-200 dark:border-santan-700 dark:bg-santan-950"
-            />
-          </div>
-          <button type="submit" className="inline-flex h-11 items-center rounded-full bg-gula-900 px-5 font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900">
-            {t("Search")}
-          </button>
-        </form>
-
-        <nav className="sector-chips -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label={t("Kinds of places")}>
-          <SectorLink href={pageAddress({ q: filters.q, area: filters.area, open_now: filters.open_now })} active={!sector} label={t("All")} icon="store" />
-          {sectors.map((s) => (
-            <SectorLink key={s.slug} href={pageAddress({ sector: s.slug, q: filters.q, area: filters.area, open_now: filters.open_now })} active={sector?.slug === s.slug} label={s.name} icon={s.icon} tone={s.color} />
-          ))}
-        </nav>
-
-        <fieldset className="places-filters flex flex-wrap items-center gap-2" disabled={pending}>
-          <legend className="sr-only">{t("Filters")}</legend>
-          <button
-            type="button"
-            onClick={nearMe}
-            aria-pressed={Boolean(me)}
-            className={`filter-near-me inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-bold ${me ? "border-pandan-600 bg-pandan-600 text-white" : "border-santan-300 hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800"}`}
+        <div className="places-list-column flex min-w-0 flex-col gap-4">
+          <nav
+            className="sector-chips -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+            aria-label={t("Kinds of places")}
           >
-            {locating ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
-            {me ? t("Near me ✓") : t("Near me")}
-          </button>
-          <label className={`filter-open-now inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-bold ${filters.open_now ? "border-pandan-600 bg-pandan-50 text-pandan-800 dark:bg-pandan-950 dark:text-pandan-100" : "border-santan-300 dark:border-santan-700"}`}>
-            <input type="checkbox" className="size-4 accent-pandan-600" checked={Boolean(filters.open_now)} onChange={(e) => go({ open_now: e.target.checked })} />
-            {t("Open now")}
-          </label>
-          <label htmlFor="places-area" className="sr-only">
-            {t("Area")}
-          </label>
-          <select id="places-area" value={filters.area ?? ""} onChange={(e) => go({ area: e.target.value || undefined })} className="filter-select h-9 max-w-44 rounded-full border border-santan-300 bg-white px-3 text-sm font-semibold dark:border-santan-700 dark:bg-santan-950">
-            <option value="">{t("All of Melaka")}</option>
-            {areas.map((d) => (
-              <optgroup key={d.slug} label={d.name}>
-                <option value={d.slug}>{t("All of {area}", { area: d.name })}</option>
-                {d.children.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.name}
-                  </option>
-                ))}
-              </optgroup>
+            <SectorLink
+              href={pageAddress({
+                q: filters.q,
+                area: filters.area,
+                open_now: filters.open_now,
+              })}
+              active={!sector}
+              label={t("All")}
+              icon="store"
+            />
+            {mains.map((s) => (
+              <SectorLink
+                key={s.slug}
+                href={pageAddress({
+                  sector: s.slug,
+                  q: filters.q,
+                  area: filters.area,
+                  open_now: filters.open_now,
+                })}
+                active={mainSlug === s.slug}
+                label={s.name}
+                icon={s.icon}
+                tone={s.color}
+              />
             ))}
-          </select>
-          {detailFields.map((field) =>
-            field.type === "boolean" ? (
-              <label key={field.key} className={`filter-detail inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-bold ${filters.details?.[field.key] ? "border-pandan-600 bg-pandan-50 text-pandan-800 dark:bg-pandan-950 dark:text-pandan-100" : "border-santan-300 dark:border-santan-700"}`}>
-                <input
-                  type="checkbox"
-                  className="size-4 accent-pandan-600"
-                  checked={filters.details?.[field.key] === "1"}
-                  onChange={(e) => go({ details: { ...filters.details, [field.key]: e.target.checked ? "1" : "" } })}
-                />
-                {field.label}
-              </label>
-            ) : (
-              <span key={field.key} className="filter-detail inline-flex">
-                <label htmlFor={`filter-${field.key}`} className="sr-only">
+          </nav>
+
+          {subs.length ? (
+            <nav
+              className="sub-category-chips -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+              aria-label={t("More specific")}
+            >
+              {subs.map((s) => (
+                <Link
+                  key={s.slug}
+                  href={pageAddress({
+                    sector:
+                      sector?.slug === s.slug
+                        ? (mainSlug ?? undefined)
+                        : s.slug,
+                    q: filters.q,
+                    area: filters.area,
+                    open_now: filters.open_now,
+                  })}
+                  scroll={false}
+                  aria-current={sector?.slug === s.slug ? "page" : undefined}
+                  className={[
+                    "sub-category-link inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm whitespace-nowrap",
+                    sector?.slug === s.slug
+                      ? "is-active border-gula-900 bg-gula-900 font-bold text-coconut dark:border-marigold-400 dark:bg-marigold-400 dark:text-gula-900"
+                      : "border-santan-300 hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800",
+                  ].join(" ")}
+                >
+                  <SectorIcon icon={s.icon} className="size-3.5" />
+                  {s.name}
+                  {sector?.slug === s.slug ? (
+                    <X
+                      className="size-3.5"
+                      aria-label={t("Show all of {sector}", {
+                        sector: mainName,
+                      })}
+                    />
+                  ) : null}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
+
+          <fieldset
+            className="places-filters flex flex-wrap items-center gap-2"
+            disabled={pending}
+          >
+            <legend className="sr-only">{t("Filters")}</legend>
+            <button
+              type="button"
+              onClick={nearMe}
+              aria-pressed={Boolean(me)}
+              className={`filter-near-me inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-bold ${me ? "border-pandan-600 bg-pandan-600 text-white" : "border-santan-300 hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800"}`}
+            >
+              {locating ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+              ) : (
+                <LocateFixed className="size-4" aria-hidden />
+              )}
+              {me ? t("Near me ✓") : t("Near me")}
+            </button>
+            <label
+              className={`filter-open-now inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-bold ${filters.open_now ? "border-pandan-600 bg-pandan-50 text-pandan-800 dark:bg-pandan-950 dark:text-pandan-100" : "border-santan-300 dark:border-santan-700"}`}
+            >
+              <input
+                type="checkbox"
+                className="size-4 accent-pandan-600"
+                checked={Boolean(filters.open_now)}
+                onChange={(e) => go({ open_now: e.target.checked })}
+              />
+              {t("Open now")}
+            </label>
+            <label htmlFor="places-area" className="sr-only">
+              {t("Area")}
+            </label>
+            <select
+              id="places-area"
+              value={filters.area ?? ""}
+              onChange={(e) => go({ area: e.target.value || undefined })}
+              className="filter-select h-9 max-w-44 rounded-full border border-santan-300 bg-white px-3 text-sm font-semibold dark:border-santan-700 dark:bg-santan-950"
+            >
+              <option value="">{t("All of Melaka")}</option>
+              {areas.map((d) => (
+                <optgroup key={d.slug} label={d.name}>
+                  <option value={d.slug}>
+                    {t("All of {area}", { area: d.name })}
+                  </option>
+                  {d.children.map((c) => (
+                    <option key={c.slug} value={c.slug}>
+                      {c.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            {detailFields.map((field) =>
+              field.type === "boolean" ? (
+                <label
+                  key={field.key}
+                  className={`filter-detail inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-bold ${filters.details?.[field.key] ? "border-pandan-600 bg-pandan-50 text-pandan-800 dark:bg-pandan-950 dark:text-pandan-100" : "border-santan-300 dark:border-santan-700"}`}
+                >
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-pandan-600"
+                    checked={filters.details?.[field.key] === "1"}
+                    onChange={(e) =>
+                      go({
+                        details: {
+                          ...filters.details,
+                          [field.key]: e.target.checked ? "1" : "",
+                        },
+                      })
+                    }
+                  />
                   {field.label}
                 </label>
+              ) : (
+                <span key={field.key} className="filter-detail inline-flex">
+                  <label htmlFor={`filter-${field.key}`} className="sr-only">
+                    {field.label}
+                  </label>
+                  <select
+                    id={`filter-${field.key}`}
+                    value={filters.details?.[field.key] ?? ""}
+                    onChange={(e) =>
+                      go({
+                        details: {
+                          ...filters.details,
+                          [field.key]: e.target.value,
+                        },
+                      })
+                    }
+                    className="filter-select h-9 max-w-44 rounded-full border border-santan-300 bg-white px-3 text-sm font-semibold dark:border-santan-700 dark:bg-santan-950"
+                  >
+                    <option value="">
+                      {t("{field}: any", { field: field.label })}
+                    </option>
+                    {(field.options ?? []).map((o) => (
+                      <option key={o} value={o}>
+                        {optionLabel(field, o)}
+                      </option>
+                    ))}
+                  </select>
+                </span>
+              ),
+            )}
+            {activeCount ? (
+              <button
+                type="button"
+                onClick={() =>
+                  go({ area: undefined, open_now: false, details: {} })
+                }
+                className="filter-clear inline-flex h-9 items-center gap-1 rounded-full px-2 text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300"
+              >
+                <X className="size-4" aria-hidden />
+                {t("Clear filters")}
+              </button>
+            ) : null}
+          </fieldset>
+          {locationError ? (
+            <p
+              className="places-location-error rounded-xl bg-red-50 px-4 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200"
+              role="alert"
+            >
+              {locationError}
+            </p>
+          ) : null}
+
+          {sponsored ? (
+            <div className="places-sponsored flex flex-col gap-3 empty:hidden">
+              {sponsored}
+            </div>
+          ) : null}
+
+          <div className="places-list-head flex items-center justify-between gap-3">
+            <p
+              className="text-sm text-santan-600 dark:text-santan-300"
+              aria-live="polite"
+            >
+              {listLoading
+                ? t("Looking…")
+                : list
+                  ? me
+                    ? plural(
+                        t,
+                        list.meta.total,
+                        "{count} place, nearest first",
+                        "{count} places, nearest first",
+                      )
+                    : plural(
+                        t,
+                        list.meta.total,
+                        "{count} place",
+                        "{count} places",
+                      )
+                  : ""}
+            </p>
+            {me ? null : (
+              <span className="inline-flex">
+                <label htmlFor="places-sort" className="sr-only">
+                  {t("Sort")}
+                </label>
                 <select
-                  id={`filter-${field.key}`}
-                  value={filters.details?.[field.key] ?? ""}
-                  onChange={(e) => go({ details: { ...filters.details, [field.key]: e.target.value } })}
-                  className="filter-select h-9 max-w-44 rounded-full border border-santan-300 bg-white px-3 text-sm font-semibold dark:border-santan-700 dark:bg-santan-950"
+                  id="places-sort"
+                  value={filters.sort ?? "recommended"}
+                  onChange={(e) => go({ sort: e.target.value as PlaceSort })}
+                  className="filter-select h-9 rounded-full border border-santan-300 bg-white px-3 text-sm font-semibold dark:border-santan-700 dark:bg-santan-950"
                 >
-                  <option value="">{t("{field}: any", { field: field.label })}</option>
-                  {(field.options ?? []).map((o) => (
-                    <option key={o} value={o}>
-                      {optionLabel(field, o)}
+                  {SORTS.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {t(s.label)}
                     </option>
                   ))}
                 </select>
               </span>
-            ),
-          )}
-          {activeCount ? (
-            <button type="button" onClick={() => go({ area: undefined, open_now: false, details: {} })} className="filter-clear inline-flex h-9 items-center gap-1 rounded-full px-2 text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
-              <X className="size-4" aria-hidden />
-              {t("Clear filters")}
-            </button>
-          ) : null}
-        </fieldset>
-        {locationError ? (
-          <p className="places-location-error rounded-xl bg-red-50 px-4 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200" role="alert">
-            {locationError}
-          </p>
-        ) : null}
+            )}
+          </div>
 
-        {sponsored ? <div className="places-sponsored flex flex-col gap-3 empty:hidden">{sponsored}</div> : null}
-
-        <div className="places-list-head flex items-center justify-between gap-3">
-          <p className="text-sm text-santan-600 dark:text-santan-300" aria-live="polite">
-            {listLoading
-              ? t("Looking…")
-              : list
-                ? me
-                  ? plural(t, list.meta.total, "{count} place, nearest first", "{count} places, nearest first")
-                  : plural(t, list.meta.total, "{count} place", "{count} places")
-                : ""}
-          </p>
-          {me ? null : (
-            <span className="inline-flex">
-              <label htmlFor="places-sort" className="sr-only">
-                {t("Sort")}
-              </label>
-              <select id="places-sort" value={filters.sort ?? "recommended"} onChange={(e) => go({ sort: e.target.value as PlaceSort })} className="filter-select h-9 rounded-full border border-santan-300 bg-white px-3 text-sm font-semibold dark:border-santan-700 dark:bg-santan-950">
-                {SORTS.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {t(s.label)}
-                  </option>
-                ))}
-              </select>
-            </span>
-          )}
-        </div>
-
-        <div className={`places-list flex flex-col gap-3 transition-opacity ${listLoading ? "opacity-60" : ""}`} aria-busy={listLoading}>
-          {!list && !listLoading ? (
-            <p className="places-list-error rounded-card bg-marigold-50 p-5 text-sm dark:bg-gula-900">{t("We couldn't load places. Please try again in a minute.")}</p>
-          ) : list && list.data.length === 0 ? (
-            <div className="places-list-empty flex flex-col items-start gap-3 rounded-card bg-santan-100 p-6 text-santan-600 dark:bg-santan-900 dark:text-santan-300">
-              <p>{t("No places match these filters yet.")}</p>
-              <Link href="/places/add" className="font-bold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
-                {t("Know one? Add it to the map")}
-              </Link>
-            </div>
-          ) : (
-            list?.data.map((card) => (
-              <div key={card.id} onMouseEnter={() => setSelectedId(card.id)} className="places-list-item">
-                <PlaceCardItem card={card} selected={card.id === selectedId} />
-              </div>
-            ))
-          )}
-        </div>
-
-        {lastPage > 1 ? (
-          <nav className="places-pager flex items-center justify-between gap-4 border-t border-santan-200 pt-4 dark:border-santan-800" aria-label={t("More places")}>
-            <button
-              type="button"
-              disabled={currentPage <= 1}
-              onClick={() => toPage(currentPage - 1)}
-              className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:invisible dark:border-santan-700 dark:hover:bg-santan-800"
-            >
-              <ChevronLeft className="size-4" aria-hidden />
-              {t("Previous")}
-            </button>
-            <span className="text-sm text-santan-500 tabular-nums">
-              {t("Page {page} of {pages}", { page: currentPage, pages: lastPage })}
-            </span>
-            <button
-              type="button"
-              disabled={currentPage >= lastPage}
-              onClick={() => toPage(currentPage + 1)}
-              className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:invisible dark:border-santan-700 dark:hover:bg-santan-800"
-            >
-              {t("Next")}
-              <ChevronRight className="size-4" aria-hidden />
-            </button>
-          </nav>
-        ) : null}
-
-        <Link href="/places/add" className="places-add-link inline-flex items-center gap-1.5 self-start text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300">
-          <Plus className="size-4" aria-hidden />
-          {t("Add a place to the map")}
-        </Link>
-      </div>
-
-      {/* phone: the chosen pin slides up as a card above the tab bar */}
-      {selectedPin ? (
-        <div className="place-sheet fixed inset-x-3 bottom-20 z-30 lg:hidden" role="dialog" aria-label={selectedPin.name}>
-          <div className="relative">
-            {selectedCard ? (
-              <PlaceCardItem card={selectedCard} selected compact />
-            ) : (
-              <div className="rounded-card border border-pandan-500 bg-white p-4 shadow-lg dark:bg-santan-900">
-                <p className="font-display text-lg font-black">{selectedPin.name}</p>
-                <Link href={`/places/${selectedPin.sector ?? "all"}/${selectedPin.slug}`} className="text-sm font-bold text-pandan-700 underline dark:text-pandan-300">
-                  {t("Open this place")}
+          <div
+            className={`places-list flex flex-col gap-3 transition-opacity ${listLoading ? "opacity-60" : ""}`}
+            aria-busy={listLoading}
+          >
+            {!list && !listLoading ? (
+              <p className="places-list-error rounded-card bg-marigold-50 p-5 text-sm dark:bg-gula-900">
+                {t("We couldn't load places. Please try again in a minute.")}
+              </p>
+            ) : list && list.data.length === 0 ? (
+              <div className="places-list-empty flex flex-col items-start gap-3 rounded-card bg-santan-100 p-6 text-santan-600 dark:bg-santan-900 dark:text-santan-300">
+                <p>{t("No places match these filters yet.")}</p>
+                <Link
+                  href="/places/add"
+                  className="font-bold text-pandan-700 underline underline-offset-4 dark:text-pandan-300"
+                >
+                  {t("Know one? Add it to the map")}
                 </Link>
               </div>
+            ) : (
+              list?.data.map((card) => (
+                <div
+                  key={card.id}
+                  onMouseEnter={() => setSelectedId(card.id)}
+                  className="places-list-item"
+                >
+                  <PlaceCardItem
+                    card={card}
+                    selected={card.id === selectedId}
+                  />
+                </div>
+              ))
             )}
-            <button
-              type="button"
-              onClick={() => setSelectedId(null)}
-              className="place-sheet-close absolute -top-3 -right-1 z-10 inline-flex size-8 items-center justify-center rounded-full bg-gula-900 text-coconut shadow"
-              aria-label={t("Close")}
-              title={t("Close")}
-            >
-              <X className="size-4" aria-hidden />
-            </button>
           </div>
+
+          {lastPage > 1 ? (
+            <nav
+              className="places-pager flex items-center justify-between gap-4 border-t border-santan-200 pt-4 dark:border-santan-800"
+              aria-label={t("More places")}
+            >
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() => toPage(currentPage - 1)}
+                className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:invisible dark:border-santan-700 dark:hover:bg-santan-800"
+              >
+                <ChevronLeft className="size-4" aria-hidden />
+                {t("Previous")}
+              </button>
+              <span className="text-sm text-santan-500 tabular-nums">
+                {t("Page {page} of {pages}", {
+                  page: currentPage,
+                  pages: lastPage,
+                })}
+              </span>
+              <button
+                type="button"
+                disabled={currentPage >= lastPage}
+                onClick={() => toPage(currentPage + 1)}
+                className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:invisible dark:border-santan-700 dark:hover:bg-santan-800"
+              >
+                {t("Next")}
+                <ChevronRight className="size-4" aria-hidden />
+              </button>
+            </nav>
+          ) : null}
+
+          <Link
+            href="/places/add"
+            className="places-add-link inline-flex items-center gap-1.5 self-start text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300"
+          >
+            <Plus className="size-4" aria-hidden />
+            {t("Add a place to the map")}
+          </Link>
         </div>
-      ) : null}
+
+        {/* phone: the chosen pin slides up as a card above the tab bar */}
+        {selectedPin ? (
+          <div
+            className="place-sheet fixed inset-x-3 bottom-20 z-30 lg:hidden"
+            role="dialog"
+            aria-label={selectedPin.name}
+          >
+            <div className="relative">
+              {selectedCard ? (
+                <PlaceCardItem card={selectedCard} selected compact />
+              ) : (
+                <div className="rounded-card border border-pandan-500 bg-white p-4 shadow-lg dark:bg-santan-900">
+                  <p className="font-display text-lg font-black">
+                    {selectedPin.name}
+                  </p>
+                  <Link
+                    href={`/places/${selectedPin.sector ?? "all"}/${selectedPin.slug}`}
+                    className="text-sm font-bold text-pandan-700 underline dark:text-pandan-300"
+                  >
+                    {t("Open this place")}
+                  </Link>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setSelectedId(null)}
+                className="place-sheet-close absolute -top-3 -right-1 z-10 inline-flex size-8 items-center justify-center rounded-full bg-gula-900 text-coconut shadow"
+                aria-label={t("Close")}
+                title={t("Close")}
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
 
-function SectorLink({ href, active, label, icon, tone }: { href: string; active: boolean; label: string; icon: string; tone?: Sector["color"] }) {
+function SectorLink({
+  href,
+  active,
+  label,
+  icon,
+  tone,
+}: {
+  href: string;
+  active: boolean;
+  label: string;
+  icon: string;
+  tone?: Sector["color"];
+}) {
   const colors = toneFor(tone ?? "pandan");
   return (
     <Link
@@ -362,7 +628,9 @@ function SectorLink({ href, active, label, icon, tone }: { href: string; active:
       aria-current={active ? "page" : undefined}
       className={[
         "sector-chip-link inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold whitespace-nowrap",
-        active ? "is-active bg-gula-900 text-coconut dark:bg-marigold-400 dark:text-gula-900" : `${colors.chip} hover:opacity-80`,
+        active
+          ? "is-active bg-gula-900 text-coconut dark:bg-marigold-400 dark:text-gula-900"
+          : `${colors.chip} hover:opacity-80`,
       ].join(" ")}
     >
       <SectorIcon icon={icon} className="size-4" />

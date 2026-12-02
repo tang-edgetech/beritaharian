@@ -1,5 +1,6 @@
 import type { NewsSitemapItem, PublicSettings, SitemapData } from "@cendol/api-client";
 import { cacheLife, cacheTag } from "next/cache";
+import { enabledFrom, type Lang } from "@/i18n/config";
 
 /*
   Site-wide facts for SEO and the About / legal pages: the public settings (contact details,
@@ -73,4 +74,14 @@ export async function getNewsSitemap(): Promise<NewsSitemapItem[]> {
 /** A <script type="application/ld+json"> body that can't break out of the script tag. */
 export function jsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+/** Languages switched on in Admin › Settings › General. English is always on; if the API can't be reached, all are shown. */
+export async function getEnabledLanguages(): Promise<Lang[]> {
+  "use cache";
+  cacheTag("settings");
+  const result = await getJson<{ data: PublicSettings }>("settings/public");
+  if (result) cacheLife("hours");
+  else cacheLife("seconds");
+  return enabledFrom(result?.data.general?.enabled_locales);
 }

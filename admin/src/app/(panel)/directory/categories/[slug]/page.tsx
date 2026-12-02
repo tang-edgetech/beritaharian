@@ -8,7 +8,7 @@ import type { AdminSector } from "@cendol/api-client";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
 
-export default function EditSectorPage() {
+export default function EditCategoryPage() {
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const query = useQuery({
@@ -19,17 +19,17 @@ export default function EditSectorPage() {
   return (
     <>
       <PageHeader
-        back="/directory/sectors"
-        backLabel="Sectors"
+        back="/directory/categories"
+        backLabel="Categories"
         title={query.data ? query.data.name : <Skeleton className="h-8 w-48" />}
-        description={query.data ? `${query.data.places_count ?? 0} places in this sector` : null}
+        description={query.data ? `${query.data.places_count ?? 0} places in this category` : null}
       />
       {query.isPending ? (
         <Skeleton className="h-96 w-full rounded-xl" />
       ) : query.isError ? (
         <p className="panel-card">{query.error.message}</p>
       ) : (
-        <SectorForm key={query.dataUpdatedAt} sector={query.data} onSaved={(saved) => router.replace(`/directory/sectors/${saved.slug}`)} />
+        <SectorForm key={query.dataUpdatedAt} sector={query.data} onSaved={(saved) => router.replace(`/directory/categories/${saved.slug}`)} />
       )}
     </>
   );

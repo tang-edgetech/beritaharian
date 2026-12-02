@@ -99,11 +99,17 @@ export function SuggestForm({ sectors, areas }: { sectors: Sector[]; areas: Area
         {message ? <FormMessage>{message}</FormMessage> : null}
         <SelectField id="suggest-sector" label={t("What kind of place?")} value={sector} onChange={(e) => setSector(e.target.value)} error={errors.sector}>
           <option value="">{t("Choose…")}</option>
-          {sectors.map((s) => (
-            <option key={s.slug} value={s.slug}>
-              {s.name}
-            </option>
-          ))}
+          {sectors
+            .filter((s) => !s.parent)
+            .map((main) => (
+              <optgroup key={main.slug} label={main.name}>
+                {[main, ...sectors.filter((s) => s.parent === main.slug)].map((s) => (
+                  <option key={s.slug} value={s.slug}>
+                    {s.parent ? s.name : t("{sector} (other)", { sector: s.name })}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
         </SelectField>
         <Field id="suggest-name" label={t("Name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} error={errors.name} />
         <TextAreaField id="suggest-description" label={t("What's it like? (optional)")} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} rows={3} />

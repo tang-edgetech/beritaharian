@@ -7,6 +7,9 @@ import { formatDateTime } from "@/lib/format";
 import { LANGUAGE_SHORT } from "@/lib/languages";
 import type { AuditEntry, Query } from "@cendol/api-client";
 import { useMemo } from "react";
+import { exportActions } from "./export-actions";
+
+const EXPORT = exportActions("admin/audit-logs/export");
 
 const AREAS = [
   { value: "users", label: "Users" },
@@ -17,6 +20,7 @@ const AREAS = [
   { value: "news", label: "Newsroom" },
   { value: "directory", label: "Places" },
   { value: "civic", label: "Reports" },
+  { value: "logs", label: "Logs" },
 ];
 
 /** Field names as people say them. */
@@ -98,7 +102,7 @@ interface AuditListingProps {
   showAreaFilter?: boolean;
 }
 
-/** Read-only list of who changed what. */
+/** Read-only list of who changed what. Tick rows to export them as CSV or JSON. */
 export function AuditListing({ name = "audit", extraQuery, showAreaFilter = true }: AuditListingProps) {
   const filters = useMemo<ListingFilter[]>(
     () => [
@@ -129,6 +133,8 @@ export function AuditListing({ name = "audit", extraQuery, showAreaFilter = true
         cell: (e) => <StatusBadge tone="neutral">{AREAS.find((a) => a.value === e.area)?.label ?? e.area}</StatusBadge>,
       },
       { id: "changes", header: "Changes", cell: (e) => <Changes entry={e} /> },
+      // only changes that went through are recorded; a refused change never reaches the log
+      { id: "result", header: "Result", cell: () => <StatusBadge tone="good">Success</StatusBadge> },
     ],
     [],
   );
@@ -141,6 +147,7 @@ export function AuditListing({ name = "audit", extraQuery, showAreaFilter = true
       columns={columns}
       filters={filters}
       extraQuery={extraQuery}
+      bulkActions={EXPORT}
       getRowId={(e) => String(e.id)}
       searchPlaceholder="Search what happened"
       defaultSort="-created_at"

@@ -23,6 +23,9 @@ class AuthService
 
     public const ABILITY_TWO_FACTOR = 'auth:two-factor';
 
+    /** Carried by the unfinished-step tokens when "Stay signed in" was ticked, so the final token gets the long lifetime. */
+    public const ABILITY_REMEMBER = 'auth:remember';
+
     public function __construct(private SettingService $settings) {}
 
     public function findByLogin(string $login): ?User
@@ -54,7 +57,7 @@ class AuthService
         return '+'.$digits;
     }
 
-    public function attempt(Request $request, string $login, string $password, string $device): array
+    public function attempt(Request $request, string $login, string $password, string $device, bool $remember = false): array
     {
         $maxAttempts = (int) $this->settings->get('security', 'max_login_attempts', 5);
         $lockMinutes = (int) $this->settings->get('security', 'lockout_minutes', 15);
@@ -85,7 +88,7 @@ class AuthService
             return [
                 'status' => 'verification_required',
                 'message' => __('Please confirm your account to continue.'),
-                'token' => $user->createToken($device, [self::ABILITY_VERIFY], now()->addHour())->plainTextToken,
+                'token' => $user->createToken($device, $this->stepAbilities(self::ABILITY_VERIFY, $remember), now()->addHour())->plainTextToken,
                 'destination' => $this->maskEmail($user->email),
             ];
         }
@@ -94,17 +97,33 @@ class AuthService
             return [
                 'status' => 'two_factor_required',
                 'message' => __('Enter the code from your authenticator app.'),
-                'token' => $user->createToken($device, [self::ABILITY_TWO_FACTOR], now()->addMinutes(10))->plainTextToken,
+                'token' => $user->createToken($device, $this->stepAbilities(self::ABILITY_TWO_FACTOR, $remember), now()->addMinutes(10))->plainTextToken,
             ];
         }
 
-        return $this->complete($request, $user, $device, $login);
+        return $this->complete($request, $user, $device, $login, $remember);
     }
 
-    /** Final step: full-access token. */
-    public function complete(Request $request, User $user, string $device, ?string $login = null): array
+    /** Abilities for an unfinished-step token, remembering whether "Stay signed in" was ticked. */
+    private function stepAbilities(string $ability, bool $remember): array
     {
-        $hours = (int) $this->settings->get('security', 'token_lifetime_hours', 12);
+        return $remember ? [$ability, self::ABILITY_REMEMBER] : [$ability];
+    }
+
+    /** Whether the unfinished-step token in use was issued with "Stay signed in". */
+    public static function remembered(User $user): bool
+    {
+        return in_array(self::ABILITY_REMEMBER, $user->currentAccessToken()?->abilities ?? [], true);
+    }
+
+    /**
+     * Final step: full-access token. It lasts token_lifetime_hours, or remember_days with "Stay signed in".
+     */
+    public function complete(Request $request, User $user, string $device, ?string $login = null, bool $remember = false): array
+    {
+        $hours = $remember
+            ? 24 * (int) $this->settings->get('security', 'remember_days', 30)
+            : (int) $this->settings->get('security', 'token_lifetime_hours', 12);
 
         $user->forceFill(['last_login_at' => now(), 'last_login_ip' => $request->ip()])->saveQuietly();
         $this->record($request, $login ?? ($user->email ?? $user->phone ?? $user->username), $user, true);

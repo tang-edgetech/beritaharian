@@ -24,6 +24,8 @@ export interface ReasonOptions {
   initial?: string;
   /** Shown when the box is left empty. */
   requiredMessage?: string;
+  /** Allow an empty box; the answer is then "" (null still means cancelled). */
+  optional?: boolean;
   confirmLabel?: string;
   danger?: boolean;
 }
@@ -63,7 +65,7 @@ export function useReasonDialog(): [AskFn, ReactNode] {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!text.trim()) {
+    if (!text.trim() && !options?.optional) {
       setError(options?.requiredMessage ?? "Please write a few words first.");
       return;
     }

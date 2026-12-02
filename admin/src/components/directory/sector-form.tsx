@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
-import { FIELD_TYPES, SECTOR_ICON_SUGGESTIONS } from "@/lib/directory";
+import { FIELD_TYPES, SECTOR_ICON_SUGGESTIONS, useSectors } from "@/lib/directory";
 import { CATEGORY_COLORS } from "@/lib/news";
 import { notify } from "@/lib/notify";
 import { TranslationFields, translationsFrom, translationsPayload } from "@/components/translation-fields";
@@ -55,9 +55,16 @@ const newField = (): FieldDraft => ({
 
 const optionList = (text: string) => [...new Set(text.split("\n").map((o) => o.trim()).filter(Boolean))];
 
-export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved: (sector: AdminSector) => void }) {
+const NO_PARENT = "__main__";
+
+export function SectorForm({ sector, defaultParent, onSaved }: { sector?: AdminSector; defaultParent?: string | null; onSaved: (sector: AdminSector) => void }) {
   const queryClient = useQueryClient();
+  const all = useSectors();
+  // one level only: a sub-category sits under a main category, and a category with sub-categories stays main
+  const mainCategories = (all.data ?? []).filter((s) => !s.parent && s.slug !== sector?.slug);
+  const hasChildren = Boolean(sector?.children_count);
   const [values, setValues] = useState({
+    parent: sector ? sector.parent : (defaultParent ?? null),
     name: sector?.name ?? "",
     slug: sector?.slug ?? "",
     description: sector?.description ?? "",
@@ -88,7 +95,7 @@ export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved:
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!values.name.trim()) {
-      setErrors({ name: "Please give the sector a name." });
+      setErrors({ name: "Please give the category a name." });
       return;
     }
     setBusy(true);
@@ -130,6 +137,42 @@ export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved:
   return (
     <form className="sector-form flex flex-col gap-6" onSubmit={submit} noValidate>
       <section className="panel-card grid gap-5 sm:grid-cols-2">
+        <FormField
+          id="sector-parent"
+          label="Sits under"
+          error={errors.parent}
+          className="sm:col-span-2"
+          hint={
+            hasChildren
+              ? "This category has sub-categories, so it stays a main category."
+              : values.parent
+                ? "A sub-category, e.g. Bakery under Food & drink. Searching or browsing the main category also shows its places."
+                : "A main category shows in the menus. Choose one to make this a sub-category, e.g. Plumber under Services."
+          }
+        >
+          <Select
+            value={values.parent ?? NO_PARENT}
+            disabled={hasChildren}
+            onValueChange={(v) => {
+              const parent = v === NO_PARENT ? null : v;
+              const main = mainCategories.find((s) => s.slug === parent);
+              // a new sub-category takes its main category's pin colour to start with
+              setValues((s) => ({ ...s, parent, color: !sector && main ? main.color : s.color }));
+            }}
+          >
+            <SelectTrigger id="sector-parent" className="w-full sm:w-80">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NO_PARENT}>Nothing: it is a main category</SelectItem>
+              {mainCategories.map((s) => (
+                <SelectItem key={s.slug} value={s.slug}>
+                  {s.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FormField>
         <FormField id="sector-name" label="Name" error={errors.name}>
           <Input id="sector-name" value={values.name} onChange={(e) => setValues((v) => ({ ...v, name: e.target.value, slug: slugTouched ? v.slug : toSlug(e.target.value) }))} />
         </FormField>
@@ -143,7 +186,7 @@ export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved:
             }}
           />
         </FormField>
-        <FormField id="sector-description" label="Description (optional)" hint="Shown at the top of the sector's page." className="sm:col-span-2">
+        <FormField id="sector-description" label="Description (optional)" hint="Shown at the top of the category's page." className="sm:col-span-2">
           <Textarea id="sector-description" rows={2} value={values.description} onChange={(e) => setValues((v) => ({ ...v, description: e.target.value }))} />
         </FormField>
         <FormField
@@ -191,7 +234,7 @@ export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved:
         <div className="flex items-start justify-between gap-4 rounded-lg border p-3 sm:col-span-2">
           <Label htmlFor="sector-active" className="flex flex-col items-start gap-0.5 font-normal">
             <span className="font-medium">Show on the site</span>
-            <span className="text-xs text-muted-foreground">Turn off to hide the sector from menus and filters. Its places stay on the map.</span>
+            <span className="text-xs text-muted-foreground">Turn off to hide the category from menus, search and filters. Its places stay on the map.</span>
           </Label>
           <Switch id="sector-active" checked={values.is_active} onCheckedChange={(v) => setValues((s) => ({ ...s, is_active: v }))} />
         </div>
@@ -213,6 +256,12 @@ export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved:
               Details places fill in
             </h2>
             <p className="panel-card-description">e.g. Halal, Price range. Drag to set the order on the place page. Renaming a detail keeps the answers already given. Open “Translations” under a detail for its Bahasa Melayu and 中文 text.</p>
+            {sector?.inherited_fields.length && values.parent === sector.parent ? (
+              <p className="sector-inherited-fields mt-2 text-sm">
+                <span className="font-medium">Also from the main category:</span> {sector.inherited_fields.map((f) => f.label).join(", ")}.{" "}
+                <span className="text-muted-foreground">Change those on the main category. A detail added here with the same name replaces it for this sub-category.</span>
+              </p>
+            ) : null}
           </div>
           <Button type="button" variant="outline" onClick={() => setFields((list) => [...list, newField()])}>
             <Plus />
@@ -280,7 +329,7 @@ export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved:
             }}
           />
         ) : (
-          <p className="text-sm text-muted-foreground">No extra details. Places in this sector show only their description, contacts and hours.</p>
+          <p className="text-sm text-muted-foreground">No extra details. Places in this category show only their description, contacts and hours.</p>
         )}
         {errors.fields ? (
           <p className="field-error" role="alert">
@@ -292,7 +341,7 @@ export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved:
       <div className="flex justify-end">
         <Button type="submit" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" /> : null}
-          {sector ? "Save sector" : "Add sector"}
+          {sector ? "Save category" : "Add category"}
         </Button>
       </div>
     </form>

@@ -60,6 +60,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // "Sectors" were renamed "Categories": keep old bookmarks working
+  async redirects() {
+    return [
+      { source: "/directory/sectors", destination: "/directory/categories", permanent: true },
+      { source: "/directory/sectors/:path*", destination: "/directory/categories/:path*", permanent: true },
+    ];
+  },
   transpilePackages: ["@cendol/ui", "@cendol/api-client", "@cendol/map"],
   turbopack: {
     rules: {

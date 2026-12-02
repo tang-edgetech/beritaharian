@@ -12,7 +12,8 @@ return [
         'site_name' => ['default' => 'Cendol Satay', 'rules' => 'required|string|max:80', 'public' => true],
         'tagline' => ['default' => 'Melaka news & places', 'rules' => 'nullable|string|max:120', 'public' => true],
         'default_locale' => ['default' => 'en', 'rules' => 'required|in:en,ms,zh', 'public' => true],
-        'enabled_locales' => ['default' => ['en'], 'rules' => 'required|array|min:1', 'public' => true],
+        // English is the source language and is always on
+        'enabled_locales' => ['default' => ['en', 'ms', 'zh'], 'rules' => 'required|array|contains:en', 'each' => 'in:en,ms,zh', 'public' => true],
         'timezone' => ['default' => 'Asia/Kuala_Lumpur', 'rules' => 'required|timezone', 'public' => true],
         'contact_email' => ['default' => null, 'rules' => 'nullable|email', 'public' => true],
         'contact_phone' => ['default' => null, 'rules' => 'nullable|string|max:20', 'public' => true],
@@ -28,6 +29,7 @@ return [
         'max_login_attempts' => ['default' => 5, 'rules' => 'required|integer|min:3|max:20', 'public' => false],
         'lockout_minutes' => ['default' => 15, 'rules' => 'required|integer|min:1|max:1440', 'public' => false],
         'token_lifetime_hours' => ['default' => 12, 'rules' => 'required|integer|min:1|max:720', 'public' => false],
+        'remember_days' => ['default' => 30, 'rules' => 'required|integer|min:1|max:90', 'public' => false],
         'otp_channels' => ['default' => ['email'], 'rules' => 'required|array|min:1', 'public' => true],
         'admin_ip_allowlist' => ['default' => [], 'rules' => 'array', 'public' => false],
     ],
@@ -74,6 +76,8 @@ return [
         'reviews_per_day' => ['default' => 5, 'rules' => 'required|integer|min:1|max:50', 'public' => false],
         'blocked_words' => ['default' => [], 'rules' => 'array', 'public' => false],
         'map_center' => ['default' => ['lat' => 2.1960, 'lng' => 102.2480, 'zoom' => 13], 'rules' => 'required|array', 'public' => true],
+        // the category buttons under the search box on the Places page, in order (up to 10)
+        'quick_picks' => ['default' => ['restaurant', 'cafe', 'bakery', 'buffet-catering', 'plumber', 'electrician', 'aircon-service', 'car-workshop', 'bookstore', 'clinic'], 'rules' => 'array|max:10', 'each' => 'string|exists:sectors,slug', 'public' => false],
     ],
     // Civic reports and public alerts.
     'reports' => [
@@ -86,6 +90,32 @@ return [
         'default_agency' => ['default' => 'PDRM IPD Melaka Tengah', 'rules' => 'nullable|string|max:150', 'public' => false],
     ],
     // Paying invoices online. Gateway keys are in .env (config/payments.php), never here.
+    /*
+    | Deploy & monitoring: read by scripts/server/deploy.sh and watchdog.sh (to be added).
+    | Bot tokens and API keys stay in .env (DEPLOY_* / TELEGRAM_* / WHATSAPP_*), never here.
+    */
+    'deploy' => [
+        'auto_deploy' => ['default' => false, 'rules' => 'boolean', 'public' => false],
+        'branch' => ['default' => 'main', 'rules' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9._\/-]+$/'], 'public' => false],
+        'check_minutes' => ['default' => 5, 'rules' => 'required|integer|min:1|max:1440', 'public' => false],
+        'run_migrations' => ['default' => true, 'rules' => 'boolean', 'public' => false],
+        'rebuild_sites' => ['default' => true, 'rules' => 'boolean', 'public' => false],
+        'notify_channels' => ['default' => [], 'rules' => 'array', 'each' => 'in:telegram,whatsapp', 'public' => false],
+        'telegram_chat_ids' => ['default' => [], 'rules' => 'array|max:10', 'each' => ['string', 'regex:/^-?[0-9]{3,20}$|^@[A-Za-z0-9_]{5,32}$/'], 'public' => false],
+        'whatsapp_numbers' => ['default' => [], 'rules' => 'array|max:10', 'each' => ['string', 'regex:/^\+?[0-9]{8,15}$/'], 'public' => false],
+        'notify_events' => [
+            'default' => ['deploy_done', 'deploy_failed', 'site_down', 'site_up', 'server_warning', 'ssl_expiry', 'domain_expiry'],
+            'rules' => 'array',
+            'each' => 'in:deploy_done,deploy_failed,deploy_waiting,site_down,site_up,server_warning,ssl_expiry,domain_expiry,daily_summary',
+            'public' => false,
+        ],
+        'watch_minutes' => ['default' => 5, 'rules' => 'required|integer|min:1|max:60', 'public' => false],
+        'watch_urls' => ['default' => [], 'rules' => 'array|max:20', 'each' => 'url:http,https', 'public' => false],
+        'disk_warn_percent' => ['default' => 85, 'rules' => 'required|integer|min:50|max:99', 'public' => false],
+        'memory_warn_percent' => ['default' => 90, 'rules' => 'required|integer|min:50|max:99', 'public' => false],
+        'daily_summary_time' => ['default' => null, 'rules' => ['nullable', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'], 'public' => false],
+        'expiry_reminder_days' => ['default' => [30, 7, 1], 'rules' => 'array|max:6', 'each' => 'integer|min:1|max:365', 'public' => false],
+    ],
     'payments' => [
         'online_enabled' => ['default' => false, 'rules' => 'boolean', 'public' => false],
         'methods' => [

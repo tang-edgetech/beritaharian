@@ -23,6 +23,8 @@ class Present
     {
         return [
             'slug' => $s->slug,
+            // the main category's slug for a sub-category, null for a main category
+            'parent' => $s->parent_id ? $s->parent?->slug : null,
             'name' => $s->getTranslation('name', app()->getLocale()),
             'description' => $s->getTranslation('description', app()->getLocale()) ?: null,
             'icon' => $s->icon,
@@ -36,7 +38,14 @@ class Present
 
     public static function sectorRef(?Sector $s): ?array
     {
-        return $s ? ['slug' => $s->slug, 'name' => $s->getTranslation('name', app()->getLocale()), 'color' => $s->color, 'icon' => $s->icon] : null;
+        return $s ? [
+            'slug' => $s->slug,
+            'name' => $s->getTranslation('name', app()->getLocale()),
+            'color' => $s->color,
+            'icon' => $s->icon,
+            // for a sub-category, its main category (for breadcrumbs: Food & drink › Bakery)
+            'parent' => $s->parent_id && $s->parent ? ['slug' => $s->parent->slug, 'name' => $s->parent->getTranslation('name', app()->getLocale())] : null,
+        ] : null;
     }
 
     /** One branch in a list or on the map card. */

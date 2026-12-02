@@ -2,7 +2,9 @@
 
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -19,6 +21,7 @@ function LoginForm() {
   const { handleAuthResult, user } = useAuth();
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   // true once this form has signed someone in; the form then decides where to go next
@@ -38,7 +41,7 @@ function LoginForm() {
     setBusy(true);
     setErrors({});
     try {
-      const result = await api.post<AuthResult>("auth/login", { login, password, device_name: "Admin panel" });
+      const result = await api.post<AuthResult>("auth/login", { login, password, remember, device_name: "Admin panel" });
       submitted.current = true;
       const next = handleAuthResult(result, login);
       if (result.status === "authenticated") notify.success(result.message);
@@ -83,6 +86,13 @@ function LoginForm() {
           required
         />
       </FormField>
+      <div className="login-remember flex items-start gap-2.5">
+        <Checkbox id="login-remember" checked={remember} onCheckedChange={(checked) => setRemember(checked === true)} className="mt-0.5" />
+        <Label htmlFor="login-remember" className="flex flex-col items-start gap-0.5 font-normal">
+          <span className="text-sm font-medium">Stay signed in</span>
+          <span className="text-xs text-muted-foreground">Keeps you signed in on this device for weeks, not hours. Leave it unticked on shared computers.</span>
+        </Label>
+      </div>
       <div className="login-form-actions flex flex-col gap-3">
         <Button type="submit" size="lg" disabled={busy || !login || !password}>
           {busy ? <Loader2 className="animate-spin" /> : null}

@@ -76,9 +76,10 @@ class AuthController extends Controller
             'login' => ['required', 'string', 'max:190'],
             'password' => ['required', 'string'],
             'device_name' => ['nullable', 'string', 'max:100'],
+            'remember' => ['nullable', 'boolean'],
         ]);
 
-        return response()->json($this->auth->attempt($request, $data['login'], $data['password'], $data['device_name'] ?? 'web'));
+        return response()->json($this->auth->attempt($request, $data['login'], $data['password'], $data['device_name'] ?? 'web', (bool) ($data['remember'] ?? false)));
     }
 
     public function sendVerification(Request $request): JsonResponse
@@ -106,9 +107,10 @@ class AuthController extends Controller
         $user->forceFill([$column => now()])->save();
 
         $device = $user->currentAccessToken()->name;
+        $remember = AuthService::remembered($user);
         $user->currentAccessToken()->delete();
 
-        $result = $this->auth->complete($request, $user, $device);
+        $result = $this->auth->complete($request, $user, $device, null, $remember);
         $result['message'] = __('Your account is confirmed. Welcome to :app!', ['app' => config('app.name')]);
 
         return response()->json($result);
@@ -132,9 +134,10 @@ class AuthController extends Controller
         }
 
         $device = $user->currentAccessToken()->name;
+        $remember = AuthService::remembered($user);
         $user->currentAccessToken()->delete();
 
-        return response()->json($this->auth->complete($request, $user, $device));
+        return response()->json($this->auth->complete($request, $user, $device, null, $remember));
     }
 
     public function forgotPassword(Request $request): JsonResponse

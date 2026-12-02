@@ -30,7 +30,11 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
   const [notice, setNotice] = useState<string | null>(null);
   const [layersOpen, setLayersOpen] = useState(false);
 
-  const visible = useMemo(() => pins.filter((p) => !hidden.has(p.sector ?? "")), [pins, hidden]);
+  // the layers are main categories; a sub-category's pins (Bakery) follow their main one (Food & drink)
+  const visible = useMemo(() => {
+    const mainOf = (slug: string) => sectors.find((s) => s.slug === slug)?.parent ?? slug;
+    return pins.filter((p) => !hidden.has(mainOf(p.sector ?? "")));
+  }, [pins, hidden, sectors]);
   const mapPins = useMemo(
     () => [
       ...visible.map((p) => ({ id: p.id, latitude: p.latitude, longitude: p.longitude, label: p.name, tone: p.color })),
@@ -131,7 +135,7 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
           <div id="map-layers" className="map-layers pointer-events-auto w-64 rounded-card bg-white p-4 shadow-lg sm:ml-12 dark:bg-santan-900">
             <p className="mb-2 text-sm font-black">{t("Places")}</p>
             <ul className="flex flex-col gap-1.5">
-              {sectors.map((s) => (
+              {sectors.filter((s) => !s.parent).map((s) => (
                 <li key={s.slug}>
                   <label className="flex cursor-pointer items-center gap-2 text-sm">
                     <input type="checkbox" checked={!hidden.has(s.slug)} onChange={() => toggle(s.slug)} className="size-4 accent-pandan-600" />

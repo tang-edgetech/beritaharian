@@ -61,4 +61,13 @@ return [
         'revalidate_secret' => env('WEB_REVALIDATE_SECRET'),
     ],
 
+    // Server alerts (Settings › Deploy). Telegram: a bot from @BotFather. WhatsApp: the Meta WhatsApp Cloud API.
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+    ],
+    'whatsapp' => [
+        'token' => env('WHATSAPP_TOKEN'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+    ],
+
 ];

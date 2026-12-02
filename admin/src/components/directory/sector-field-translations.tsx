@@ -1,7 +1,7 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import { TRANSLATION_LANGUAGES } from "@/lib/languages";
+import { TRANSLATION_LANGUAGES, useEnabledLanguages } from "@/lib/languages";
 import type { SectorField, SectorFieldTranslation, TranslatedLocale } from "@cendol/api-client";
 import { ChevronRight } from "lucide-react";
 
@@ -53,6 +53,7 @@ interface SectorFieldTranslationsProps {
 
 /** A collapsible "Translations" area under one detail field: its name, unit and choices in Bahasa Melayu and 中文. */
 export function SectorFieldTranslations({ idPrefix, english, options, hasUnit, value, onChange }: SectorFieldTranslationsProps) {
+  const languages = useEnabledLanguages();
   const count = filledCount(value, options, hasUnit);
   const set = (code: TranslatedLocale, changes: Partial<FieldTranslationDraft>) => onChange({ ...value, [code]: { ...value[code], ...changes } });
 
@@ -64,7 +65,7 @@ export function SectorFieldTranslations({ idPrefix, english, options, hasUnit, v
         <span className="text-xs font-normal text-muted-foreground">{count ? `${count} filled in` : "optional · readers see the English until you add them"}</span>
       </summary>
       <div className="sector-field-translations-body grid gap-4 border-t p-3 sm:grid-cols-2">
-        {TRANSLATION_LANGUAGES.map(({ code, title, htmlLang }) => (
+        {languages.map(({ code, title, htmlLang }) => (
           <fieldset key={code} className={`sector-field-translation sector-field-translation-${code} flex flex-col gap-2`}>
             <legend className="mb-1 text-sm font-semibold">{title}</legend>
             <div className="flex flex-col gap-1">

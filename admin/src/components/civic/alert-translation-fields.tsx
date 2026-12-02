@@ -3,7 +3,7 @@
 import { FormField } from "@/components/form-field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { TRANSLATION_LANGUAGES } from "@/lib/languages";
+import { TRANSLATION_LANGUAGES, useEnabledLanguages } from "@/lib/languages";
 import type { AdminTranslations, TranslatedLocale, TranslationsInput } from "@cendol/api-client";
 
 /** A translated alert as the form keeps it: empty text means "use the English". */
@@ -34,9 +34,10 @@ interface AlertTranslationFieldsProps {
  * one of those languages see it once both are written in it; otherwise they see the English.
  */
 export function AlertTranslationFields({ idPrefix, value, onChange, errors = {} }: AlertTranslationFieldsProps) {
+  const languages = useEnabledLanguages();
   return (
     <>
-      {TRANSLATION_LANGUAGES.map(({ code, name, title: heading, htmlLang }) => {
+      {languages.map(({ code, name, title: heading, htmlLang }) => {
         const { title, summary } = value[code];
         const set = (changes: Partial<AlertTexts[TranslatedLocale]>) => onChange({ ...value, [code]: { ...value[code], ...changes } });
         const half = Boolean(title.trim()) !== Boolean(summary.trim());

@@ -173,7 +173,7 @@ class AdminTest extends TestCase
     {
         Sanctum::actingAs($this->boss, ['*']);
         $security = fn (array $list) => [
-            'require_two_factor_roles' => ['super-admin', 'admin'], 'password_min_length' => 10, 'max_login_attempts' => 5,
+            'require_two_factor_roles' => ['super-admin', 'admin'], 'password_min_length' => 10, 'max_login_attempts' => 5, 'remember_days' => 30,
             'lockout_minutes' => 15, 'token_lifetime_hours' => 12, 'otp_channels' => ['email'], 'admin_ip_allowlist' => $list,
         ];
 

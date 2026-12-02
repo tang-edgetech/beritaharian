@@ -1,6 +1,7 @@
 "use client";
 
 import { FormField } from "@/components/form-field";
+import { IconAction } from "@/components/icon-action";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -12,7 +13,7 @@ import { api } from "@/lib/api";
 import { notify } from "@/lib/notify";
 import { ApiError, type SettingsGroup, type SettingsValues } from "@cendol/api-client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Loader2, X } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 
 export type SettingField =
@@ -21,6 +22,8 @@ export type SettingField =
   | { key: string; label: string; hint?: string; type: "select"; options: { value: string; label: string }[] }
   | { key: string; label: string; hint?: string; type: "checklist"; options: { value: string; label: string; disabled?: boolean }[] }
   | { key: string; label: string; hint?: string; type: "lines"; placeholder?: string }
+  /** an ordered choice of up to `max` options, e.g. the quick-pick buttons on the Places page */
+  | { key: string; label: string; hint?: string; type: "picks"; max: number; options: { value: string; label: string }[] }
   | { key: string; label: string; hint?: string; type: "object"; fields: { key: string; label: string }[] };
 
 export interface SettingSection {
@@ -152,6 +155,54 @@ function SettingInput({ field, value, error, onChange }: { field: SettingField; 
               </label>
             ))}
           </div>
+          {error ? <p className="field-error">{error}</p> : null}
+        </fieldset>
+      );
+    }
+    case "picks": {
+      const list = (Array.isArray(value) ? (value as string[]) : []).filter((v) => field.options.some((o) => o.value === v));
+      const labelOf = (v: string) => field.options.find((o) => o.value === v)?.label ?? v;
+      const move = (from: number, to: number) => {
+        const next = [...list];
+        next.splice(to, 0, ...next.splice(from, 1));
+        onChange(next);
+      };
+      const left = field.options.filter((o) => !list.includes(o.value));
+      return (
+        <fieldset className="setting-picks flex flex-col gap-2 sm:col-span-2">
+          <legend className="text-sm font-medium">{field.label}</legend>
+          {field.hint ? <p className="field-hint">{field.hint}</p> : null}
+          {list.length ? (
+            <ol className="setting-picks-list grid gap-2 pt-1 sm:grid-cols-2">
+              {list.map((v, i) => (
+                <li key={v} className="setting-pick flex items-center gap-2 rounded-lg border bg-card py-1 pr-1 pl-3 text-sm">
+                  <span className="w-5 text-xs text-muted-foreground tabular-nums">{i + 1}.</span>
+                  <span className="min-w-0 flex-1 truncate">{labelOf(v)}</span>
+                  <IconAction icon={ArrowUp} label={`Move ${labelOf(v)} up`} disabled={i === 0} onClick={() => move(i, i - 1)} />
+                  <IconAction icon={ArrowDown} label={`Move ${labelOf(v)} down`} disabled={i === list.length - 1} onClick={() => move(i, i + 1)} />
+                  <IconAction icon={X} label={`Remove ${labelOf(v)}`} danger onClick={() => onChange(list.filter((x) => x !== v))} />
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="text-sm text-muted-foreground">Nothing chosen yet.</p>
+          )}
+          {list.length < field.max && left.length ? (
+            <Select value="" onValueChange={(v) => onChange([...list, v])}>
+              <SelectTrigger id={id} className="w-full sm:w-80" aria-label={`Add to ${field.label}`}>
+                <SelectValue placeholder={`Add one (${list.length} of ${field.max})`} />
+              </SelectTrigger>
+              <SelectContent>
+                {left.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : list.length >= field.max ? (
+            <p className="field-hint">That is the most there is room for. Remove one to add another.</p>
+          ) : null}
           {error ? <p className="field-error">{error}</p> : null}
         </fieldset>
       );

@@ -1,4 +1,6 @@
-import type { TranslatedLocale } from "@cendol/api-client";
+import { api } from "@/lib/api";
+import type { PublicSettings, TranslatedLocale } from "@cendol/api-client";
+import { useQuery } from "@tanstack/react-query";
 
 /** A language staff can translate content into. English is the source and is edited on its own. */
 export interface TranslationLanguage {
@@ -31,3 +33,17 @@ export const LANGUAGE_SHORT: Record<string, string> = {
   en: "EN",
   ...Object.fromEntries(TRANSLATION_LANGUAGES.map((l) => [l.code, l.short])),
 };
+
+/**
+ * Languages switched on in Settings › General (English is always on). Until the setting loads, all are shown.
+ * Turning a language off hides its boxes and tabs here and on the public site; saved translations are kept.
+ */
+export function useEnabledLanguages(): TranslationLanguage[] {
+  const settings = useQuery({
+    queryKey: ["public-settings"],
+    queryFn: () => api.get<{ data: PublicSettings }>("settings/public").then((r) => r.data),
+    staleTime: 5 * 60_000,
+  });
+  const enabled = settings.data?.general?.enabled_locales;
+  return Array.isArray(enabled) ? TRANSLATION_LANGUAGES.filter((l) => enabled.includes(l.code)) : TRANSLATION_LANGUAGES;
+}

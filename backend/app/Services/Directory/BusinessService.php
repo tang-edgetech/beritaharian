@@ -246,10 +246,12 @@ class BusinessService
 
     public function refreshSearchText(Business $business): void
     {
-        $business->load(['sector', 'locations.area']);
+        $business->load(['sector.parent', 'locations.area']);
         $text = collect([
             $business->displayName(),
-            $business->sector?->getTranslation('name', 'en'),
+            // the category and its main category in every language, so "kedai roti" or "面包" finds bakeries
+            ...array_values($business->sector?->getTranslations('name') ?? []),
+            ...array_values($business->sector?->parent?->getTranslations('name') ?? []),
             ...collect(config('app.locales'))->map(fn (string $locale) => strip_tags((string) $business->getTranslation('description', $locale, false))),
             ...$business->locations->flatMap(fn (BusinessLocation $l) => [$l->label, $l->address, $l->area?->getTranslation('name', 'en')]),
             ...collect($business->details ?? [])->flatten()->filter(fn ($v) => is_string($v)),

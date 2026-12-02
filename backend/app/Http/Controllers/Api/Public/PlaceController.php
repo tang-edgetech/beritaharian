@@ -12,6 +12,7 @@ use App\Models\Directory\Review;
 use App\Models\Directory\Sector;
 use App\Services\Directory\DetailSchema;
 use App\Services\Directory\OpeningHours;
+use App\Services\SettingService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,13 +21,61 @@ use Illuminate\Support\Facades\DB;
 /** Read-only places for Peta Melaka (public site and, later, the app). No sign-in needed. */
 class PlaceController extends Controller
 {
-    /** GET /public/sectors — every active sector with its filters and how many places it has. */
-    public function sectors(): JsonResponse
+    /**
+     * GET /public/sectors — every active category with its filters and how many places it has.
+     * A main category's count includes its sub-categories. meta.quick_picks lists the slugs chosen
+     * in Admin › Settings › Places for the quick-pick buttons, in order.
+     */
+    public function sectors(SettingService $settings): JsonResponse
     {
-        $sectors = Sector::ordered()->where('is_active', true)
+        $sectors = Sector::ordered()->where('is_active', true)->with('parent')
             ->withCount(['businesses' => fn (Builder $b) => $b->active()])->get();
 
-        return response()->json(['data' => $sectors->map(fn (Sector $s) => Present::sector($s))]);
+        $rows = $sectors->map(function (Sector $s) use ($sectors) {
+            $row = Present::sector($s);
+            if ($s->isMain()) {
+                $row['places_count'] = $s->businesses_count + $sectors->where('parent_id', $s->id)->sum('businesses_count');
+            }
+
+            return $row;
+        });
+
+        $active = $sectors->pluck('slug')->all();
+        $picks = array_values(array_filter((array) $settings->get('directory', 'quick_picks', []), fn ($slug) => in_array($slug, $active, true)));
+
+        return response()->json(['data' => $rows, 'meta' => ['quick_picks' => $picks]]);
+    }
+
+    /**
+     * GET /public/places/suggest?q=plu — what to show under the search box as someone types:
+     * matching categories (in any language, e.g. "roti" finds Bakery) and up to 5 matching places.
+     */
+    public function suggest(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->query('q'));
+        if (mb_strlen($q) < 2) {
+            return response()->json(['data' => ['categories' => [], 'places' => []]]);
+        }
+        // categories are few, so match their names in every language here rather than in SQL
+        $categories = Sector::ordered()->where('is_active', true)->with('parent')->get()
+            ->filter(fn (Sector $s) => collect($s->getTranslations('name'))->push($s->slug)
+                ->contains(fn ($name) => is_string($name) && mb_stripos($name, $q) !== false))
+            ->sortBy(fn (Sector $s) => $s->isMain() ? 1 : 0) // sub-categories (Plumber) before main ones (Services)
+            ->take(6)
+            ->map(fn (Sector $s) => Present::sectorRef($s))
+            ->values();
+
+        [$places] = $this->query($request);
+        $places = $places->with(['business.sector.parent', 'area'])->limit(5)->get()
+            ->unique('business_id')
+            ->map(fn (BusinessLocation $l) => [
+                'slug' => $l->business->slug,
+                'name' => $l->business->displayName(),
+                'sector' => Present::sectorRef($l->business->sector),
+                'area' => $l->area?->getTranslation('name', app()->getLocale()),
+            ])->values();
+
+        return response()->json(['data' => ['categories' => $categories, 'places' => $places]]);
     }
 
     /**
@@ -37,7 +86,7 @@ class PlaceController extends Controller
     {
         [$query, $lat, $lng] = $this->query($request);
         $perPage = min(max((int) $request->query('per_page', 20), 1), 50);
-        $page = $query->with(['business.sector', 'business.logo', 'business.photos', 'area', 'hours'])
+        $page = $query->with(['business.sector.parent', 'business.logo', 'business.photos', 'area', 'hours'])
             ->paginate($perPage)->withQueryString();
 
         return response()->json([
@@ -58,7 +107,7 @@ class PlaceController extends Controller
     /** GET /public/places/{slug} */
     public function show(string $slug): JsonResponse
     {
-        $business = $this->find($slug)->load(['sector', 'logo', 'photos', 'locations.area', 'locations.hours']);
+        $business = $this->find($slug)->load(['sector.parent', 'logo', 'photos', 'locations.area', 'locations.hours']);
 
         return response()->json(['data' => Present::detail($business)]);
     }
@@ -104,7 +153,8 @@ class PlaceController extends Controller
             ->whereHas('business', function (Builder $b) use ($request, $sector, $q) {
                 $b->active();
                 if ($request->query('sector')) {
-                    $b->where('sector_id', $sector?->id ?? 0);
+                    // a main category also lists the places in its sub-categories
+                    $b->whereIn('sector_id', $sector?->selfAndChildIds() ?? [0]);
                 }
                 if ($sector && is_array($request->query('details'))) {
                     DetailSchema::filter($b, $sector, $request->query('details'));

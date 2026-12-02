@@ -1,10 +1,10 @@
 "use client";
 
-import { HTML_LANG, LANGUAGE_NAMES, LANGUAGE_SHORT, LOCALES, localePath, type Lang } from "@/i18n/config";
-import { useLang, useT } from "@/i18n/client";
+import { HTML_LANG, LANGUAGE_NAMES, LANGUAGE_SHORT, localePath, type Lang } from "@/i18n/config";
+import { useEnabledLangs, useLang, useT } from "@/i18n/client";
 import { usePathname } from "@/i18n/navigation";
 import { readerApi, session } from "@/lib/auth";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Languages } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 
@@ -22,51 +22,20 @@ function useLanguageHref() {
 }
 
 /**
- * Language choice in the header, written in each language's own script so readers spot theirs: EN · BM · 中文.
- * Wider screens show all three side by side (one click to switch); phones get a compact menu to save header room.
+ * Language choice in the header: one dropdown on every screen, written in each language's own script so readers spot theirs
+ * (EN · BM · 中文). Only languages switched on in Admin › Settings › General are listed; with just one, the menu is hidden.
  */
 export function LanguageSwitcher({ className = "" }: { className?: string }) {
+  const enabled = useEnabledLangs();
+  if (enabled.length < 2) return null;
   return (
     <div className={`language-switcher shrink-0 ${className}`}>
-      <LanguageSegments />
-      <LanguageMenu />
+      <LanguageMenu languages={enabled} />
     </div>
   );
 }
 
-function LanguageSegments() {
-  const lang = useLang();
-  const t = useT();
-  const hrefFor = useLanguageHref();
-  return (
-    <nav aria-label={t("Language")} className="language-segments hidden h-10 items-center rounded-full border border-santan-300 p-1 md:inline-flex dark:border-santan-700">
-      {LOCALES.map((choice) => {
-        const current = choice === lang;
-        return (
-          <a
-            key={choice}
-            href={hrefFor(choice)}
-            hrefLang={HTML_LANG[choice]}
-            lang={HTML_LANG[choice]}
-            title={LANGUAGE_NAMES[choice]}
-            aria-label={LANGUAGE_NAMES[choice]}
-            aria-current={current ? "true" : undefined}
-            onClick={() => rememberLanguage(choice)}
-            className={`language-segment inline-flex h-8 min-w-10 items-center justify-center rounded-full px-2.5 text-xs font-bold transition-colors ${
-              current
-                ? "is-current bg-gula-900 text-coconut dark:bg-marigold-400 dark:text-gula-900"
-                : "text-santan-600 hover:bg-santan-100 hover:text-gula-900 dark:text-santan-300 dark:hover:bg-santan-800 dark:hover:text-coconut"
-            }`}
-          >
-            {LANGUAGE_SHORT[choice]}
-          </a>
-        );
-      })}
-    </nav>
-  );
-}
-
-function LanguageMenu() {
+function LanguageMenu({ languages }: { languages: readonly Lang[] }) {
   const lang = useLang();
   const t = useT();
   const hrefFor = useLanguageHref();
@@ -88,17 +57,18 @@ function LanguageMenu() {
   }, []);
 
   return (
-    <details ref={menu} className="language-menu relative md:hidden">
+    <details ref={menu} className="language-menu group relative">
       <summary
         title={t("Language")}
         aria-label={`${t("Language")}: ${LANGUAGE_NAMES[lang]}`}
-        className="language-menu-button inline-flex h-10 cursor-pointer list-none items-center gap-1 rounded-full border border-santan-300 px-3 text-xs font-bold text-gula-900 hover:bg-santan-100 dark:border-santan-700 dark:text-coconut dark:hover:bg-santan-800 [&::-webkit-details-marker]:hidden"
+        className="language-menu-button inline-flex h-10 cursor-pointer list-none items-center gap-1.5 rounded-full border border-santan-300 px-3 text-xs font-bold text-gula-900 hover:bg-santan-100 dark:border-santan-700 dark:text-coconut dark:hover:bg-santan-800 [&::-webkit-details-marker]:hidden"
       >
+        <Languages className="size-4 text-santan-500" aria-hidden />
         {LANGUAGE_SHORT[lang]}
-        <ChevronDown className="size-3.5" aria-hidden />
+        <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden />
       </summary>
       <ul className="language-menu-list absolute right-0 z-50 mt-2 flex w-48 flex-col rounded-card border border-santan-200 bg-white p-1 shadow-lg dark:border-santan-700 dark:bg-santan-900">
-        {LOCALES.map((choice) => (
+        {languages.map((choice) => (
           <li key={choice}>
             <a
               href={hrefFor(choice)}

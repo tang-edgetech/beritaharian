@@ -1,6 +1,6 @@
 import { BottomTabBar } from "@/components/site/site-client";
 import { SiteFooter, SiteHeader } from "@/components/site/site-chrome";
-import { ALLOW_INDEXING, jsonLd, SITE_URL } from "@/lib/site-info";
+import { ALLOW_INDEXING, getEnabledLanguages, jsonLd, SITE_URL } from "@/lib/site-info";
 import { HTML_LANG, LOCALES, type Lang } from "@/i18n/config";
 import { LangProvider } from "@/i18n/client";
 import { getLang, getServerT } from "@/i18n/server";
@@ -78,10 +78,11 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   const t = await getServerT();
+  const enabled = await getEnabledLanguages();
   return (
     <html lang={HTML_LANG[lang]}>
       <body className="site-body flex min-h-dvh flex-col">
-        <LangProvider lang={lang}>
+        <LangProvider lang={lang} enabled={enabled}>
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(organization) }} />
           <a
             href="#main"

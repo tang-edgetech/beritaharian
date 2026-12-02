@@ -51,18 +51,38 @@ export interface SectorRef {
   color: CategoryColor;
   /** lucide icon name, e.g. "utensils" */
   icon: string;
+  /** for a sub-category (Bakery), its main category (Food & drink); null for a main category */
+  parent?: { slug: string; name: string } | null;
 }
 
-export interface Sector extends SectorRef {
+/** A category of places. "Sector" in code; shown as "Category" everywhere people read it. */
+export interface Sector extends Omit<SectorRef, "parent"> {
+  /** the main category's slug for a sub-category, null for a main category */
+  parent: string | null;
   description: string | null;
   fields: SectorField[];
   is_active: boolean;
   position: number;
+  /** public: a main category's count includes its sub-categories */
   places_count: number | null;
 }
 
-/** A sector as the admin edits it, with its Bahasa Melayu name and description. */
+/** GET /public/sectors meta: the quick-pick buttons under the Places search, in order. */
+export interface SectorsMeta {
+  quick_picks: string[];
+}
+
+/** GET /public/places/suggest: what to show under the search box as someone types. */
+export interface PlaceSuggestions {
+  categories: SectorRef[];
+  places: { slug: string; name: string; sector: SectorRef | null; area: string | null }[];
+}
+
+/** A category as the admin edits it, with its translated names and descriptions. */
 export interface AdminSector extends Sector {
+  /** a sub-category's form shows its main category's details read-only: places fill those in too */
+  inherited_fields: SectorField[];
+  children_count: number | null;
   translations: AdminTranslations<"name" | "description">;
 }
 
