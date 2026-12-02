@@ -117,7 +117,7 @@ export default function CustomersPage() {
           <>
             <IconAction icon={Eye} label="View details" href={`/billing/customers/${c.id}/details`} />
             {can("billing.manage") && !c.deleted_at ? (
-              <IconAction icon={FilePlus2} label="New invoice for this customer" href={`/billing/invoices/create?customer=${c.id}`} />
+              <IconAction icon={FilePlus2} label="New invoice for this customer" href={`/billing/invoices/create/${c.id}`} />
             ) : null}
             {can("billing.reports") ? <IconAction icon={ScrollText} label="Statement of account" href={`/billing/customers/${c.id}/statement`} /> : null}
             {can("billing.manage") && c.deleted_at ? <IconAction icon={ArchiveRestore} label="Restore" onClick={() => restore(c)} /> : null}

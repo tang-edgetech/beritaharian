@@ -109,7 +109,7 @@ function InvoiceActions({ invoice }: { invoice: Invoice }) {
       ) : null}
       {counted && invoice.balance_sen < 0 && can("billing.manage") ? (
         <Button asChild>
-          <Link href={`${base}/record-payment?kind=refund`}>
+          <Link href={`${base}/record-refund`}>
             <Undo2 />
             Record refund
           </Link>

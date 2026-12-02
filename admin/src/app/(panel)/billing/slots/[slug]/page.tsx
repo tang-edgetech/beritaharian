@@ -84,11 +84,11 @@ export default function EditSlotPage() {
         }
       />
       {query.isPending ? (
-        <Skeleton className="h-96 w-full max-w-3xl rounded-xl" />
+        <Skeleton className="h-96 w-full rounded-xl" />
       ) : query.isError ? (
         <p className="panel-card">{query.error.message}</p>
       ) : !can("billing.plans") ? (
-        <section className="slot-readonly panel-card flex max-w-3xl flex-col gap-2 text-sm">
+        <section className="slot-readonly panel-card flex flex-col gap-2 text-sm">
           <p>
             {SLOT_KINDS.find((k) => k.value === query.data.kind)?.label} · {SLOT_SCOPES.find((k) => k.value === query.data.scope)?.label}
           </p>

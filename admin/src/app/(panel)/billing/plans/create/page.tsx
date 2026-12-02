@@ -18,7 +18,7 @@ export default function CreatePlanPage() {
       {!can("billing.plans") ? (
         <p className="panel-card">You don&apos;t have permission to add plans.</p>
       ) : plans.isPending ? (
-        <Skeleton className="h-96 w-full max-w-3xl rounded-xl" />
+        <Skeleton className="h-96 w-full rounded-xl" />
       ) : plans.isError ? (
         <p className="panel-card">{plans.error.message}</p>
       ) : (

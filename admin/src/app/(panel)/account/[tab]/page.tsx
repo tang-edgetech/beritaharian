@@ -17,7 +17,7 @@ import { notify } from "@/lib/notify";
 import { ApiError, type MessageResponse, type Session, type User } from "@cendol/api-client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, LogOut, MonitorSmartphone } from "lucide-react";
-import { notFound, useParams, useSearchParams } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 function ProfileForm({ user }: { user: User }) {
@@ -188,7 +188,6 @@ function SessionsPanel() {
 
 export default function AccountTabPage() {
   const { tab } = useParams<{ tab: string }>();
-  const search = useSearchParams();
   const { user, twoFactorSetupRequired, passwordChangeRequired } = useAuth();
 
   if (tab !== "profile" && tab !== "security") notFound();
@@ -207,7 +206,7 @@ export default function AccountTabPage() {
         <p className="password-change-notice rounded-lg border border-marigold-300 bg-marigold-50 p-4 text-sm dark:border-marigold-800 dark:bg-marigold-900/30">
           <strong>Choose your own password first.</strong> You signed in with a password that was only meant for the first sign-in. Set a new one below to open the admin panel.
         </p>
-      ) : tab === "security" && (search.get("setup") || twoFactorSetupRequired) && !user?.two_factor_enabled ? (
+      ) : tab === "security" && twoFactorSetupRequired && !user?.two_factor_enabled ? (
         <p className="setup-required-notice rounded-lg border border-marigold-300 bg-marigold-50 p-4 text-sm dark:border-marigold-800 dark:bg-marigold-900/30">
           <strong>One more step.</strong> Your role needs two-step sign-in before you can use the rest of the admin panel. It takes about a minute.
         </p>
@@ -218,7 +217,7 @@ export default function AccountTabPage() {
         <div className="account-security flex flex-col gap-6">
           {/* the new password comes first while it is the step blocking the admin */}
           {passwordChangeRequired ? <PasswordForm /> : null}
-          <TwoFactorPanel required={twoFactorSetupRequired || Boolean(search.get("setup"))} />
+          <TwoFactorPanel required={twoFactorSetupRequired} />
           {passwordChangeRequired ? null : <PasswordForm />}
           <SessionsPanel />
         </div>

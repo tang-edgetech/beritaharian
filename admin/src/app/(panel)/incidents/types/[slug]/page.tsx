@@ -76,7 +76,7 @@ export default function EditIncidentTypePage() {
         }
       />
       {query.isPending ? (
-        <Skeleton className="h-96 w-full max-w-3xl rounded-xl" />
+        <Skeleton className="h-96 w-full rounded-xl" />
       ) : query.isError ? (
         <p className="panel-card">{query.error.message}</p>
       ) : (

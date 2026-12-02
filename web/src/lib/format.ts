@@ -30,5 +30,5 @@ export const formatDate = (value: string | null | undefined, lang: Lang = DEFAUL
 export const formatDateTime = (value: string | null | undefined, lang: Lang = DEFAULT_LANG) =>
   value ? formatter(lang, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(value)) : "";
 
-/** "Rabu, 25 November" for the masthead. Always Bahasa Melayu, as part of the brand. */
-export const formatMalayDay = (value: Date) => formatter("ms", { weekday: "long", day: "numeric", month: "long" }).format(value);
+/** "Wednesday, 25 November" / "Rabu, 25 November" / "11月25日星期三" for the masthead, in the page language. */
+export const formatDay = (value: Date, lang: Lang = DEFAULT_LANG) => formatter(lang, { weekday: "long", day: "numeric", month: "long" }).format(value);

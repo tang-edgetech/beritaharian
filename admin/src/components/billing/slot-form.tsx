@@ -141,7 +141,7 @@ export function SlotForm({ slot, onSaved }: { slot?: AdminAdSlot; onSaved: (slot
   }
 
   return (
-    <form id="slot-form" className="slot-form flex max-w-3xl flex-col gap-6" onSubmit={submit} noValidate>
+    <form id="slot-form" className="slot-form flex flex-col gap-6" onSubmit={submit} noValidate>
       <section className="slot-form-basics panel-card grid gap-5 sm:grid-cols-2">
         <FormField id="slot-name" label="Name" error={errors.name} hint="Owners see this when they book, e.g. “Home page card”.">
           <Input id="slot-name" value={values.name} maxLength={60} onChange={(e) => set({ name: e.target.value, ...(slugTouched ? {} : { slug: toSlug(e.target.value) }) })} />

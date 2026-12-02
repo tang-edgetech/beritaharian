@@ -128,7 +128,7 @@ export function SectorForm({ sector, onSaved }: { sector?: AdminSector; onSaved:
   const fieldError = (index: number, part: string) => errors[`fields.${index}.${part}`];
 
   return (
-    <form className="sector-form flex max-w-3xl flex-col gap-6" onSubmit={submit} noValidate>
+    <form className="sector-form flex flex-col gap-6" onSubmit={submit} noValidate>
       <section className="panel-card grid gap-5 sm:grid-cols-2">
         <FormField id="sector-name" label="Name" error={errors.name}>
           <Input id="sector-name" value={values.name} onChange={(e) => setValues((v) => ({ ...v, name: e.target.value, slug: slugTouched ? v.slug : toSlug(e.target.value) }))} />

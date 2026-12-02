@@ -83,11 +83,11 @@ export default function EditPlanPage() {
         }
       />
       {query.isPending ? (
-        <Skeleton className="h-96 w-full max-w-3xl rounded-xl" />
+        <Skeleton className="h-96 w-full rounded-xl" />
       ) : query.isError ? (
         <p className="panel-card">{query.error.message}</p>
       ) : !can("billing.plans") ? (
-        <section className="plan-readonly panel-card flex max-w-3xl flex-col gap-2 text-sm">
+        <section className="plan-readonly panel-card flex flex-col gap-2 text-sm">
           <h2 className="panel-card-title">What the plan includes</h2>
           <p>{perkSummary(query.data.data.features, query.data.features)}</p>
           {query.data.data.description ? <p className="text-muted-foreground">{query.data.data.description}</p> : null}

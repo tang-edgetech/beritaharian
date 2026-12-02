@@ -187,7 +187,7 @@ export default function UsersPage() {
         rowActions={(user) => (
           <>
             <IconAction icon={Eye} label="View details" href={`/users/${user.id}/profile`} />
-            {can("users.update") && !user.deleted_at ? <IconAction icon={Pencil} label="Edit" href={`/users/${user.id}/profile?edit=1`} /> : null}
+            {can("users.update") && !user.deleted_at ? <IconAction icon={Pencil} label="Edit" href={`/users/${user.id}/profile`} /> : null}
             {can("users.update") && !user.deleted_at ? <IconAction icon={ShieldCheck} label="Roles and access" href={`/users/${user.id}/access`} /> : null}
             {can("users.delete") && user.deleted_at ? <IconAction icon={ArchiveRestore} label="Restore" onClick={() => restoreOne(user)} /> : null}
             {can("users.delete") && !user.deleted_at ? (

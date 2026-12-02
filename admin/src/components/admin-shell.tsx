@@ -297,7 +297,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (setupNeeded && !pathname.startsWith("/account/security")) {
-      router.replace("/account/security?setup=1");
+      router.replace("/account/security");
     }
   }, [setupNeeded, pathname, router]);
 
@@ -333,7 +333,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <ThemeToggle />
           </div>
         </header>
-        <main className="admin-main mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:py-8">
+        <main className="admin-main flex w-full max-w-full flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:py-8">
           <Suspense>{children}</Suspense>
         </main>
       </div>

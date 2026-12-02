@@ -99,7 +99,7 @@ export function IncidentDecide({ incident: i }: { incident: AdminIncidentDetail 
   }
 
   return (
-    <form className="incident-decide flex max-w-3xl flex-col gap-4" onSubmit={submit} noValidate>
+    <form className="incident-decide flex flex-col gap-4" onSubmit={submit} noValidate>
       {isMe(i.reporter) ? <p className="incident-own-report rounded-lg bg-marigold-50 p-3 text-sm dark:bg-marigold-900/40">This looks like your own report. Another verifier has to decide it.</p> : null}
       <section className="incident-outcome panel-card flex flex-col gap-3">
         <h2 className="panel-card-title">Outcome</h2>

@@ -76,7 +76,7 @@ export default function CustomerDetailPage() {
         actions={
           customer && can("billing.manage") && !customer.deleted_at ? (
             <Button asChild>
-              <Link href={`/billing/invoices/create?customer=${customer.id}`}>
+              <Link href={`/billing/invoices/create/${customer.id}`}>
                 <FilePlus2 />
                 New invoice
               </Link>

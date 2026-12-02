@@ -15,7 +15,7 @@ export default function CreateArticlePage() {
         title="Write a story"
         description="Save a draft first. When it's ready, send it for fact-check from the story page."
       />
-      <div className="article-create max-w-4xl">
+      <div className="article-create">
         <ArticleForm onSaved={(article) => router.replace(`/news/${article.id}/edit`)} />
       </div>
     </>

@@ -98,7 +98,7 @@ export function PlanForm({ plan, fields, onSaved }: PlanFormProps) {
   }
 
   return (
-    <form id="plan-form" className="plan-form flex max-w-3xl flex-col gap-6" onSubmit={submit} noValidate>
+    <form id="plan-form" className="plan-form flex flex-col gap-6" onSubmit={submit} noValidate>
       <section className="plan-form-basics panel-card grid gap-5 sm:grid-cols-2">
         <FormField id="plan-name" label="Name" error={errors.name}>
           <Input

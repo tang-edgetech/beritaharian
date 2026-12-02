@@ -25,7 +25,7 @@ export default function EditSectorPage() {
         description={query.data ? `${query.data.places_count ?? 0} places in this sector` : null}
       />
       {query.isPending ? (
-        <Skeleton className="h-96 w-full max-w-3xl rounded-xl" />
+        <Skeleton className="h-96 w-full rounded-xl" />
       ) : query.isError ? (
         <p className="panel-card">{query.error.message}</p>
       ) : (

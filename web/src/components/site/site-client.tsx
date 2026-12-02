@@ -1,19 +1,20 @@
 "use client";
 
 import { useReader } from "@/lib/auth";
-import { formatMalayDay } from "@/lib/format";
+import { formatDay } from "@/lib/format";
 import { Map as MapIcon, Newspaper, Plus, Store, UserRound, type LucideIcon } from "lucide-react";
 import Link from "@/components/site/link";
 import { usePathname } from "@/i18n/navigation";
-import { useT } from "@/i18n/client";
+import { useLang, useT } from "@/i18n/client";
 import { msg } from "@/i18n/translate";
 import { useSyncExternalStore } from "react";
 
 const noop = () => () => {};
 
-/** "Rabu, 25 November" in the masthead. Drawn in the browser so the cached page never shows yesterday's date. */
+/** "Wednesday, 25 November" in the masthead, in the page language (English by default). Drawn in the browser so the cached page never shows yesterday's date. */
 export function TodayDate() {
-  const text = useSyncExternalStore(noop, () => formatMalayDay(new Date()), () => "");
+  const lang = useLang();
+  const text = useSyncExternalStore(noop, () => formatDay(new Date(), lang), () => "");
   return (
     <span className="site-today hidden text-sm font-medium text-santan-500 lg:inline" suppressHydrationWarning>
       {text}

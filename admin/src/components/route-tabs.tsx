@@ -11,12 +11,17 @@ export interface RouteTab {
 /** Tabs where every tab is its own page (its own address), not hidden content. */
 export function RouteTabs({ tabs, label }: { tabs: RouteTab[]; label: string }) {
   const pathname = usePathname();
+  // the tab for this page, or for the page this one sits under (a queue tab stays lit while a report is previewed)
+  const activeHref = tabs
+    .map((tab) => tab.href)
+    .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
+    .sort((a, b) => b.length - a.length)[0];
 
   return (
     <nav className="route-tabs -mx-1 overflow-x-auto border-b" aria-label={label}>
       <ul className="route-tabs-list flex min-w-max gap-1 px-1">
         {tabs.map((tab) => {
-          const active = pathname === tab.href;
+          const active = tab.href === activeHref;
           return (
             <li key={tab.href}>
               <Link

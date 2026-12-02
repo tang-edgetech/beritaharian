@@ -63,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
         // the sign-in answer has no permission list; load the full profile
         void queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
-        return result.password_change_required || result.two_factor_setup_required ? "/account/security?setup=1" : "/dashboard";
+        return result.password_change_required || result.two_factor_setup_required ? "/account/security" : "/dashboard";
       }
       pendingStore.set({ status: result.status, token: result.token, destination: "destination" in result ? result.destination : null, login });
       return result.status === "verification_required" ? "/verify" : "/two-factor";

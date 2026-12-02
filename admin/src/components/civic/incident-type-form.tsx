@@ -69,7 +69,7 @@ export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; 
   }
 
   return (
-    <form className="incident-type-form flex max-w-3xl flex-col gap-6" onSubmit={submit} noValidate>
+    <form className="incident-type-form flex flex-col gap-6" onSubmit={submit} noValidate>
       <section className="panel-card grid gap-5 sm:grid-cols-2">
         <FormField id="incident-type-name" label="Name" error={errors.name}>
           <Input
