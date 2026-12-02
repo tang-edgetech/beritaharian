@@ -1,5 +1,6 @@
 "use client";
 
+import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { TwoFactorPanel } from "@/components/account/two-factor-panel";
 import { useConfirm } from "@/components/confirm-dialog";
 import { FormField } from "@/components/form-field";
@@ -72,63 +73,6 @@ function ProfileForm({ user }: { user: User }) {
   );
 }
 
-function PasswordForm() {
-  const [current, setCurrent] = useState("");
-  const [next, setNext] = useState("");
-  const [again, setAgain] = useState("");
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState(false);
-  const queryClient = useQueryClient();
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setErrors({});
-    try {
-      const result = await api.put<MessageResponse>("account/password", { current_password: current, password: next, password_confirmation: again });
-      notify.success(result.message);
-      setCurrent("");
-      setNext("");
-      setAgain("");
-      void queryClient.invalidateQueries({ queryKey: ["sessions"] });
-      // clears the "choose your own password" step, if it was showing
-      void queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
-    } catch (e) {
-      if (e instanceof ApiError && e.code === "VALIDATION_FAILED") {
-        setErrors({ current: e.fieldError("current_password") ?? "", next: e.fieldError("password") ?? "" });
-      } else notify.error(e);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <form className="account-password-form panel-card flex flex-col gap-5" onSubmit={submit}>
-      <div>
-        <h2 className="panel-card-title">Password</h2>
-        <p className="panel-card-description">Changing it signs you out on every other device.</p>
-      </div>
-      <div className="grid gap-5 sm:grid-cols-3">
-        <FormField id="password-current" label="Current password" error={errors.current}>
-          <Input id="password-current" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
-        </FormField>
-        <FormField id="password-new" label="New password" error={errors.next} hint="At least 10 characters.">
-          <Input id="password-new" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required />
-        </FormField>
-        <FormField id="password-again" label="Type it again" error={again && again !== next ? "The two new passwords don't match." : undefined}>
-          <Input id="password-again" type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} required />
-        </FormField>
-      </div>
-      <div className="flex justify-end">
-        <Button type="submit" disabled={busy || !current || !next || next !== again}>
-          {busy ? <Loader2 className="animate-spin" /> : null}
-          Change password
-        </Button>
-      </div>
-    </form>
-  );
-}
-
 function SessionsPanel() {
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -188,7 +132,7 @@ function SessionsPanel() {
 
 export default function AccountTabPage() {
   const { tab } = useParams<{ tab: string }>();
-  const { user, twoFactorSetupRequired, passwordChangeRequired } = useAuth();
+  const { user } = useAuth();
 
   if (tab !== "profile" && tab !== "security") notFound();
 
@@ -202,23 +146,12 @@ export default function AccountTabPage() {
           { href: "/account/security", label: "Password & security" },
         ]}
       />
-      {tab === "security" && passwordChangeRequired ? (
-        <p className="password-change-notice rounded-lg border border-marigold-300 bg-marigold-50 p-4 text-sm dark:border-marigold-800 dark:bg-marigold-900/30">
-          <strong>Choose your own password first.</strong> You signed in with a password that was only meant for the first sign-in. Set a new one below to open the admin panel.
-        </p>
-      ) : tab === "security" && twoFactorSetupRequired && !user?.two_factor_enabled ? (
-        <p className="setup-required-notice rounded-lg border border-marigold-300 bg-marigold-50 p-4 text-sm dark:border-marigold-800 dark:bg-marigold-900/30">
-          <strong>One more step.</strong> Your role needs two-step sign-in before you can use the rest of the admin panel. It takes about a minute.
-        </p>
-      ) : null}
       {!user ? null : tab === "profile" ? (
         <ProfileForm key={user.id} user={user} />
       ) : (
         <div className="account-security flex flex-col gap-6">
-          {/* the new password comes first while it is the step blocking the admin */}
-          {passwordChangeRequired ? <PasswordForm /> : null}
-          <TwoFactorPanel required={twoFactorSetupRequired} />
-          {passwordChangeRequired ? null : <PasswordForm />}
+          <TwoFactorPanel required={user.two_factor_required ?? false} />
+          <ChangePasswordForm />
           <SessionsPanel />
         </div>
       )}

@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@cendol/ui/tokens.css";
+@import "@cendol/ui/scrollbar.css";
 @import "@cendol/map/map-view.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -121,6 +122,13 @@
   these names mark what each block is, and hold the few rules that repeat everywhere.
 */
 @layer components {
+  /* the sidebar is dark in both themes, so its scrollbar uses light-on-dark (santan-300 on the sidebar: about 9:1) */
+  .admin-sidebar,
+  .admin-mobile-sidebar {
+    --scrollbar-thumb: var(--color-santan-300);
+    --scrollbar-thumb-hover: var(--color-marigold-400);
+    --scrollbar-track: var(--sidebar);
+  }
   .page-title {
     @apply font-heading text-2xl font-extrabold text-foreground;
   }

@@ -7,6 +7,7 @@ import { RouteTabs } from "@/components/route-tabs";
 import { StatusBadge, UserStatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import { UserForm } from "@/components/users/user-form";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -16,14 +17,79 @@ import type { MessageResponse, User } from "@cendol/api-client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogOut, ShieldOff } from "lucide-react";
 import { notFound, useParams } from "next/navigation";
+import { useState } from "react";
 
 const TABS = ["profile", "access", "security", "activity"] as const;
 type Tab = (typeof TABS)[number];
 
+/**
+ * Two-step sign-in is mandatory for staff roles. Only an admin can turn it off for one person (which also switches
+ * theirs off) and back on. Not shown on your own account: another admin has to change it.
+ */
+function TwoFactorRequirement({ user }: { user: User }) {
+  const confirm = useConfirm();
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  // staff roles need it unless exempted; people outside those roles are never asked
+  const mandatory = Boolean(user.two_factor_required);
+  const canToggle = mandatory || Boolean(user.two_factor_exempt);
+
+  async function change(required: boolean) {
+    const ok = await confirm(
+      required
+        ? {
+            title: `Make two-step sign-in mandatory for ${user.name}?`,
+            description: user.two_factor_enabled ? "They already use it, so nothing changes for them today." : "They will set it up before they can use the admin panel again.",
+            confirmLabel: "Make mandatory",
+          }
+        : {
+            title: `Turn off two-step sign-in for ${user.name}?`,
+            description: "Their codes stop working and they sign in with a password only, until an admin turns it back on. Anyone with their password could sign in as them.",
+            confirmLabel: "Turn off",
+            danger: true,
+          },
+    );
+    if (!ok) return;
+    setBusy(true);
+    try {
+      const result = await api.put<MessageResponse>(`admin/users/${user.id}/two-factor-requirement`, { required });
+      notify.success(result.message);
+      await queryClient.invalidateQueries({ queryKey: ["user", user.id] });
+    } catch (error) {
+      notify.error(error);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="two-factor-requirement panel-card flex flex-col gap-3 md:col-span-2">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="panel-card-title">Mandatory two-step sign-in</h2>
+          <p className="panel-card-description">
+            {canToggle
+              ? "On by default for staff. Only admins can turn it off for someone, for example a shared front-desk account."
+              : "Their roles don't need it, so it's their choice. Give them a staff role to make it mandatory."}
+          </p>
+        </div>
+        <Switch
+          id="two-factor-requirement"
+          aria-label="Mandatory two-step sign-in"
+          checked={mandatory}
+          disabled={busy || !canToggle}
+          onCheckedChange={(checked) => void change(checked)}
+        />
+      </div>
+    </section>
+  );
+}
+
 function SecurityTab({ user }: { user: User }) {
   const confirm = useConfirm();
   const queryClient = useQueryClient();
-  const { can } = useAuth();
+  const { can, user: me } = useAuth();
+  const isSelf = me?.id === user.id;
 
   async function run(path: string, options: Parameters<typeof confirm>[0]) {
     if (!(await confirm(options))) return;
@@ -46,7 +112,13 @@ function SecurityTab({ user }: { user: User }) {
           <dt className="text-muted-foreground">Account confirmed</dt>
           <dd>{user.is_verified ? `Yes, ${formatDateTime(user.email_verified_at ?? user.phone_verified_at)}` : "Not yet"}</dd>
           <dt className="text-muted-foreground">Two-step sign-in</dt>
-          <dd>{user.two_factor_enabled ? <StatusBadge tone="good">On</StatusBadge> : <StatusBadge tone="neutral">Off</StatusBadge>}</dd>
+          <dd className="flex flex-wrap gap-2">
+            {user.two_factor_enabled ? <StatusBadge tone="good">On</StatusBadge> : <StatusBadge tone="neutral">Off</StatusBadge>}
+            {user.two_factor_required ? <StatusBadge tone="neutral">Mandatory</StatusBadge> : null}
+            {user.two_factor_exempt ? <StatusBadge tone="warning">Turned off by an admin</StatusBadge> : null}
+          </dd>
+          <dt className="text-muted-foreground">Password</dt>
+          <dd>{user.password_change_required ? <StatusBadge tone="warning">Must choose a new one at next sign-in</StatusBadge> : "Chosen by them"}</dd>
           <dt className="text-muted-foreground">Last sign-in</dt>
           <dd>{formatRelative(user.last_login_at)}</dd>
         </dl>
@@ -87,6 +159,7 @@ function SecurityTab({ user }: { user: User }) {
           </div>
         </section>
       ) : null}
+      {can("users.update") && !isSelf ? <TwoFactorRequirement user={user} /> : null}
     </div>
   );
 }

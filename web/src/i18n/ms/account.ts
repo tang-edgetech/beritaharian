@@ -7,6 +7,8 @@ export const account: Record<string, string> = {
   "Email or phone": "E-mel atau telefon",
   "Password": "Kata laluan",
   "Forgot your password?": "Lupa kata laluan?",
+  "Show password": "Tunjuk kata laluan",
+  "Hide password": "Sembunyi kata laluan",
   "The two passwords don't match.": "Kedua-dua kata laluan tidak sepadan.",
   "Please agree before creating your account.": "Sila bersetuju sebelum mendaftar akaun anda.",
   "Create your account": "Daftar akaun anda",

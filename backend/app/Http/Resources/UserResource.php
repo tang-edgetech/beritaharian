@@ -31,6 +31,11 @@ class UserResource extends JsonResource
             'email_verified_at' => $this->email_verified_at?->toIso8601String(),
             'phone_verified_at' => $this->phone_verified_at?->toIso8601String(),
             'two_factor_enabled' => $this->hasTwoFactorEnabled(),
+            /** mandatory for staff roles unless an admin turned it off for this person */
+            'two_factor_required' => $this->twoFactorRequired(),
+            'two_factor_exempt' => (bool) $this->two_factor_exempt,
+            /** still on a password an admin set; must choose their own at the next sign-in */
+            'password_change_required' => (bool) $this->password_change_required,
             'roles' => $this->whenLoaded('roles', fn () => $this->roles->map(fn ($role) => [
                 'name' => $role->name,
                 'label' => $role->label ?? $role->name,

@@ -6,7 +6,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { Skeleton } from "@/components/ui/skeleton";
 import { useConfirm } from "@/components/confirm-dialog";
 import { IconAction } from "@/components/icon-action";
-import { useAuth } from "@/lib/auth";
+import { setupStepPath, useAuth } from "@/lib/auth";
 import { useIncidentSummary } from "@/lib/civic";
 import { useDirectorySummary } from "@/lib/directory";
 import { PROMOTIONS_VIEW, SALES_VIEW, useSalesSummary } from "@/lib/sales";
@@ -284,8 +284,8 @@ function NoAccess() {
 /** Wraps every signed-in admin page: checks the sign-in, then draws the sidebar and top bar. */
 export function AdminShell({ children }: { children: ReactNode }) {
   const { user, isLoading, hasToken, can, twoFactorSetupRequired, passwordChangeRequired } = useAuth();
-  // a new password (then two-step sign-in, if the role needs it) comes before anything else
-  const setupNeeded = twoFactorSetupRequired || passwordChangeRequired;
+  // a new password (then two-step sign-in, when it is mandatory) comes before anything else, on its own page
+  const setupPath = setupStepPath({ passwordChangeRequired, twoFactorSetupRequired });
   const router = useRouter();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -296,13 +296,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }, [isLoading, hasToken, router, pathname]);
 
   useEffect(() => {
-    if (setupNeeded && !pathname.startsWith("/account/security")) {
-      router.replace("/account/security");
-    }
-  }, [setupNeeded, pathname, router]);
+    if (setupPath) router.replace(setupPath);
+  }, [setupPath, router]);
 
-  const mustSetUpTwoFactor = setupNeeded && !pathname.startsWith("/account/security");
-  if (isLoading || !user || mustSetUpTwoFactor) return <ShellLoading />;
+  if (isLoading || !user || setupPath) return <ShellLoading />;
   if (!can("admin.access")) return <NoAccess />;
 
   return (

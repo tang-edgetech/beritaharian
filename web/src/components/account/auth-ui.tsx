@@ -1,11 +1,12 @@
 "use client";
 
 import { ApiError } from "@cendol/api-client";
-import { Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import Link from "@/components/site/link";
+import { useT } from "@/i18n/client";
 import { msg, translate } from "@/i18n/translate";
 import { pageLang } from "@/lib/auth";
-import { Fragment, type InputHTMLAttributes, type ReactNode } from "react";
+import { Fragment, useState, type InputHTMLAttributes, type ReactNode } from "react";
 
 /** The card every sign-in screen sits in. */
 export function AuthCard({ title, lead, children, footer }: { title: string; lead?: ReactNode; children: ReactNode; footer?: ReactNode }) {
@@ -30,19 +31,46 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   hint?: ReactNode;
 }
 
-export function Field({ id, label, error, hint, className, ...input }: FieldProps) {
+/** A labelled input. Password fields get a button to show or hide what was typed. */
+export function Field({ id, label, error, hint, className, type, ...input }: FieldProps) {
+  const t = useT();
+  const [visible, setVisible] = useState(false);
+  const password = type === "password";
+  const toggleLabel = visible ? t("Hide password") : t("Show password");
+  const control = (
+    <input
+      id={id}
+      type={password && visible ? "text" : type}
+      aria-invalid={Boolean(error)}
+      aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
+      className={`h-11 w-full rounded-xl border border-santan-300 bg-white px-3.5 outline-none focus:border-pandan-500 focus:ring-2 focus:ring-pandan-200 aria-invalid:border-red-500 dark:border-santan-700 dark:bg-santan-950 dark:focus:ring-pandan-900 ${password ? "pr-11" : ""}`}
+      {...input}
+    />
+  );
+
   return (
     <div className={`auth-field flex flex-col gap-1.5 ${className ?? ""}`}>
       <label htmlFor={id} className="text-sm font-semibold text-gula-900 dark:text-coconut">
         {label}
       </label>
-      <input
-        id={id}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
-        className="h-11 rounded-xl border border-santan-300 bg-white px-3.5 outline-none focus:border-pandan-500 focus:ring-2 focus:ring-pandan-200 aria-invalid:border-red-500 dark:border-santan-700 dark:bg-santan-950 dark:focus:ring-pandan-900"
-        {...input}
-      />
+      {password ? (
+        <div className="auth-password relative">
+          {control}
+          <button
+            type="button"
+            className="auth-password-toggle absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-santan-500 hover:text-gula-900 focus-visible:text-gula-900 focus-visible:outline-none dark:hover:text-coconut dark:focus-visible:text-coconut"
+            aria-label={toggleLabel}
+            title={toggleLabel}
+            aria-pressed={visible}
+            aria-controls={id}
+            onClick={() => setVisible((v) => !v)}
+          >
+            {visible ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
+          </button>
+        </div>
+      ) : (
+        control
+      )}
       {error ? (
         <p id={`${id}-error`} className="text-sm text-red-700 dark:text-red-400" role="alert">
           {error}

@@ -1,0 +1,61 @@
+/*
+  One scrollbar design for the public site and the admin panel.
+  The thumb always stands out from its track (contrast at least 4.5:1 in light and dark),
+  so people can see where they are on long pages, tables and menus.
+
+  Colours are variables, so a dark area (like the admin sidebar) can switch them:
+    .admin-sidebar { --scrollbar-thumb: ...; --scrollbar-track: ...; }
+*/
+:root {
+  --scrollbar-thumb: var(--color-gula-600); /* on santan-200: about 7:1 */
+  --scrollbar-thumb-hover: var(--color-gula-800);
+  --scrollbar-track: var(--color-santan-200);
+}
+
+/* dark mode: the admin's theme switch adds .dark; the public site follows the device unless a page sets .light */
+.dark {
+  --scrollbar-thumb: var(--color-santan-300); /* on santan-900: about 10:1 */
+  --scrollbar-thumb-hover: var(--color-marigold-400);
+  --scrollbar-track: var(--color-santan-900);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --scrollbar-thumb: var(--color-santan-300);
+    --scrollbar-thumb-hover: var(--color-marigold-400);
+    --scrollbar-track: var(--color-santan-900);
+  }
+}
+
+/* set on every element (not just html) so a scoped variable change, e.g. inside a dark panel, applies there */
+* {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+/* the page's own scrollbar stays full width, so it is easy to grab */
+html {
+  scrollbar-width: auto;
+}
+
+/* browsers without scrollbar-color (older Safari) */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border: 2px solid var(--scrollbar-track);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+  ::-webkit-scrollbar-corner {
+    background: var(--scrollbar-track);
+  }
+}

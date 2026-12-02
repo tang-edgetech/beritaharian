@@ -5,15 +5,17 @@ import { useConfirm } from "@/components/confirm-dialog";
 import { FormField } from "@/components/form-field";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { notify } from "@/lib/notify";
 import { ApiError, type TwoFactorSetup } from "@cendol/api-client";
 import { Copy, KeyRound, Loader2, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
+/** The one-time list of recovery codes shown right after turning on two-step sign-in (or asking for new ones). */
+export function RecoveryCodes({ codes, onDone, doneLabel = "I've saved them" }: { codes: string[]; onDone: () => void; doneLabel?: string }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(codes.join("\n"));
@@ -24,14 +26,14 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
   }
 
   return (
-    <div className="recovery-codes flex flex-col gap-4 rounded-lg border border-marigold-300 bg-marigold-50 p-4 dark:border-marigold-800 dark:bg-marigold-900/30">
+    <div className="recovery-codes @container flex flex-col gap-4 rounded-lg border border-marigold-300 bg-marigold-50 p-4 dark:border-marigold-800 dark:bg-marigold-900/30">
       <div>
         <p className="font-medium">Save these recovery codes now</p>
         <p className="text-sm text-muted-foreground">
           If you lose your phone, each code lets you sign in once. We won&apos;t show them again. Keep them in a password manager or print them.
         </p>
       </div>
-      <ul className="recovery-codes-list grid grid-cols-2 gap-2 font-mono text-sm sm:grid-cols-4">
+      <ul className="recovery-codes-list grid grid-cols-2 gap-2 font-mono text-sm @lg:grid-cols-4">
         {codes.map((code) => (
           <li key={code} className="rounded bg-card px-2 py-1 text-center select-all">
             {code}
@@ -43,10 +45,115 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
           <Copy /> Copy codes
         </Button>
         <Button type="button" onClick={onDone}>
-          I&apos;ve saved them
+          {doneLabel}
         </Button>
       </div>
     </div>
+  );
+}
+
+interface TwoFactorSetupStepsProps {
+  /** "card" places the QR code beside the steps on wide screens; "page" stacks everything for the narrow first-sign-in page. */
+  variant?: "card" | "page";
+  /** Called with the recovery codes once the code from the app is accepted. */
+  onEnabled: (recoveryCodes: string[]) => void | Promise<void>;
+  onCancel?: () => void;
+}
+
+/** Asks the server for a new secret, shows the QR code, and turns two-step sign-in on once the app's code matches. */
+export function TwoFactorSetupSteps({ variant = "card", onEnabled, onCancel }: TwoFactorSetupStepsProps) {
+  const [setup, setSetup] = useState<TwoFactorSetup | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const [code, setCode] = useState("");
+  const [codeError, setCodeError] = useState("");
+  const [busy, setBusy] = useState(false);
+  // React runs effects twice in development; one secret per visit is enough
+  const started = useRef(false);
+
+  async function begin() {
+    setLoadError("");
+    try {
+      setSetup(await api.post<TwoFactorSetup>("account/two-factor"));
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "We couldn't start the set-up. Please try again.");
+    }
+  }
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void begin();
+  }, []);
+
+  async function confirmSetup(value = code) {
+    setBusy(true);
+    setCodeError("");
+    try {
+      const result = await api.post<{ message: string; recovery_codes: string[] }>("account/two-factor/confirm", { code: value });
+      notify.success(result.message);
+      setCode("");
+      await onEnabled(result.recovery_codes);
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "TWO_FACTOR_INVALID") setCodeError(error.message);
+      else notify.error(error);
+      setCode("");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (loadError) {
+    return (
+      <div className="two-factor-setup-error flex flex-col items-start gap-3">
+        <p className="text-sm text-destructive">{loadError}</p>
+        <Button variant="outline" onClick={begin}>
+          Try again
+        </Button>
+      </div>
+    );
+  }
+
+  if (!setup) return <Skeleton className="two-factor-setup-loading h-48 w-full rounded-xl" />;
+
+  const page = variant === "page";
+
+  return (
+    <ol className={page ? "two-factor-steps flex flex-col gap-6" : "two-factor-steps grid gap-6 md:grid-cols-[auto_1fr]"}>
+      <li className="two-factor-step-scan flex flex-col items-center gap-2">
+        {/* eslint-disable-next-line @next/next/no-img-element -- QR code generated by our server as SVG */}
+        <img
+          src={`data:image/svg+xml;utf8,${encodeURIComponent(setup.qr_svg)}`}
+          alt="QR code to scan with your authenticator app"
+          width={180}
+          height={180}
+          className="two-factor-qr rounded-lg border bg-white p-2"
+        />
+        <p className="max-w-60 text-center text-xs text-muted-foreground">
+          Can&apos;t scan? Enter this key: <span className="font-mono break-all select-all">{setup.secret}</span>
+        </p>
+      </li>
+      <li className="two-factor-step-confirm flex flex-col gap-4">
+        <p className="text-sm">
+          <strong>1.</strong> Scan the QR code with your authenticator app.
+          <br />
+          <strong>2.</strong> Enter the 6-digit code it shows.
+        </p>
+        <FormField id="two-factor-setup-code" label="Code from the app" error={codeError}>
+          <CodeInput id="two-factor-setup-code" value={code} onChange={setCode} onComplete={confirmSetup} disabled={busy} invalid={Boolean(codeError)} />
+        </FormField>
+        <div className={page ? "flex flex-col gap-2" : "flex gap-2"}>
+          <Button size={page ? "lg" : "default"} onClick={() => confirmSetup()} disabled={code.length !== 6 || busy}>
+            {busy ? <Loader2 className="animate-spin" /> : null}
+            Turn on
+          </Button>
+          {onCancel ? (
+            <Button variant="ghost" onClick={onCancel}>
+              Cancel
+            </Button>
+          ) : null}
+        </div>
+      </li>
+    </ol>
   );
 }
 
@@ -54,45 +161,13 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
 export function TwoFactorPanel({ required }: { required: boolean }) {
   const { user, refresh } = useAuth();
   const confirm = useConfirm();
-  const [setup, setSetup] = useState<TwoFactorSetup | null>(null);
-  const [code, setCode] = useState("");
-  const [codeError, setCodeError] = useState("");
+  const [settingUp, setSettingUp] = useState(false);
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
 
   const enabled = user?.two_factor_enabled ?? false;
-
-  async function begin() {
-    setBusy("begin");
-    try {
-      setSetup(await api.post<TwoFactorSetup>("account/two-factor"));
-    } catch (error) {
-      notify.error(error);
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function confirmSetup(value = code) {
-    setBusy("confirm");
-    setCodeError("");
-    try {
-      const result = await api.post<{ message: string; recovery_codes: string[] }>("account/two-factor/confirm", { code: value });
-      notify.success(result.message);
-      setRecoveryCodes(result.recovery_codes);
-      setSetup(null);
-      setCode("");
-      await refresh();
-    } catch (error) {
-      if (error instanceof ApiError && error.code === "TWO_FACTOR_INVALID") setCodeError(error.message);
-      else notify.error(error);
-      setCode("");
-    } finally {
-      setBusy(null);
-    }
-  }
 
   async function withPassword(action: "regenerate" | "disable") {
     if (action === "disable") {
@@ -132,61 +207,44 @@ export function TwoFactorPanel({ required }: { required: boolean }) {
           <h2 className="panel-card-title">Two-step sign-in</h2>
           <p className="panel-card-description">After your password, you&apos;ll also enter a code from an app such as Google Authenticator or Microsoft Authenticator.</p>
         </div>
-        {enabled ? <StatusBadge tone="good">On</StatusBadge> : <StatusBadge tone={required ? "warning" : "neutral"}>{required ? "Required for your role" : "Off"}</StatusBadge>}
+        <div className="flex flex-wrap gap-2">
+          {enabled ? <StatusBadge tone="good">On</StatusBadge> : <StatusBadge tone="neutral">Off</StatusBadge>}
+          {required ? <StatusBadge tone={enabled ? "neutral" : "warning"}>Mandatory</StatusBadge> : null}
+        </div>
       </div>
 
       {recoveryCodes ? <RecoveryCodes codes={recoveryCodes} onDone={() => setRecoveryCodes(null)} /> : null}
 
-      {!enabled && !setup ? (
+      {!enabled && !settingUp ? (
         <div>
-          <Button onClick={begin} disabled={busy !== null}>
-            {busy === "begin" ? <Loader2 className="animate-spin" /> : <ShieldCheck />}
+          <Button onClick={() => setSettingUp(true)}>
+            <ShieldCheck />
             Set up two-step sign-in
           </Button>
         </div>
       ) : null}
 
-      {setup ? (
-        <ol className="two-factor-steps grid gap-6 md:grid-cols-[auto_1fr]">
-          <li className="two-factor-step-scan flex flex-col items-center gap-2">
-            {/* eslint-disable-next-line @next/next/no-img-element -- QR code generated by our server as SVG */}
-            <img
-              src={`data:image/svg+xml;utf8,${encodeURIComponent(setup.qr_svg)}`}
-              alt="QR code to scan with your authenticator app"
-              width={180}
-              height={180}
-              className="two-factor-qr rounded-lg border bg-white p-2"
-            />
-            <p className="max-w-48 text-center text-xs text-muted-foreground">
-              Can&apos;t scan? Enter this key: <span className="font-mono break-all select-all">{setup.secret}</span>
-            </p>
-          </li>
-          <li className="two-factor-step-confirm flex flex-col gap-4">
-            <p className="text-sm">
-              <strong>1.</strong> Scan the QR code with your authenticator app.
-              <br />
-              <strong>2.</strong> Enter the 6-digit code it shows.
-            </p>
-            <FormField id="two-factor-setup-code" label="Code from the app" error={codeError}>
-              <CodeInput id="two-factor-setup-code" value={code} onChange={setCode} onComplete={confirmSetup} disabled={busy === "confirm"} invalid={Boolean(codeError)} />
-            </FormField>
-            <div className="flex gap-2">
-              <Button onClick={() => confirmSetup()} disabled={code.length !== 6 || busy !== null}>
-                {busy === "confirm" ? <Loader2 className="animate-spin" /> : null}
-                Turn on
-              </Button>
-              <Button variant="ghost" onClick={() => setSetup(null)}>
-                Cancel
-              </Button>
-            </div>
-          </li>
-        </ol>
+      {settingUp ? (
+        <TwoFactorSetupSteps
+          onEnabled={async (codes) => {
+            setSettingUp(false);
+            setRecoveryCodes(codes);
+            await refresh();
+          }}
+          onCancel={() => setSettingUp(false)}
+        />
       ) : null}
 
       {enabled ? (
         <div className="two-factor-manage flex flex-col gap-3 border-t pt-5">
-          <FormField id="two-factor-password" label="Your password" error={passwordError} hint="Needed to see new recovery codes or turn this off." className="max-w-sm">
-            <Input id="two-factor-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <FormField
+            id="two-factor-password"
+            label="Your password"
+            error={passwordError}
+            hint={required ? "Needed to see new recovery codes." : "Needed to see new recovery codes or turn this off."}
+            className="max-w-sm"
+          >
+            <PasswordInput id="two-factor-password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </FormField>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" disabled={!password || busy !== null} onClick={() => withPassword("regenerate")}>
@@ -200,6 +258,7 @@ export function TwoFactorPanel({ required }: { required: boolean }) {
               </Button>
             ) : null}
           </div>
+          {required ? <p className="text-sm text-muted-foreground">Two-step sign-in is mandatory for your account. Only an admin can turn it off.</p> : null}
         </div>
       ) : null}
     </section>

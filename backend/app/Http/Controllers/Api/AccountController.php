@@ -119,10 +119,8 @@ class AccountController extends Controller
             'password.current_password' => __('That password is not right.'),
         ]);
         $user = $request->user();
-
-        $required = app(SettingService::class)->get('security', 'require_two_factor_roles', []);
-        if ($user->hasAnyRole($required)) {
-            throw new FriendlyException('Your role requires two-step sign-in, so it cannot be turned off.', 'TWO_FACTOR_REQUIRED_BY_ROLE', 403);
+        if ($user->twoFactorRequired()) {
+            throw new FriendlyException('Two-step sign-in is required for your account. Only an admin can turn it off.', 'TWO_FACTOR_REQUIRED_BY_ROLE', 403);
         }
 
         $this->twoFactor->disable($user);

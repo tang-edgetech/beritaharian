@@ -181,11 +181,10 @@ class AuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         $user = $request->user()->load(['profile', 'roles']);
-        $required = $this->settings->get('security', 'require_two_factor_roles', []);
 
         return response()->json([
             'user' => (new UserResource($user))->withPermissions(),
-            'two_factor_setup_required' => ! $user->hasTwoFactorEnabled() && $user->hasAnyRole($required),
+            'two_factor_setup_required' => ! $user->hasTwoFactorEnabled() && $user->twoFactorRequired(),
             'password_change_required' => $user->password_change_required,
         ]);
     }

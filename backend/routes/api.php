@@ -183,6 +183,7 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
             Route::put('users/{user}', [UserController::class, 'update']);
             Route::post('users/{user}/sign-out-everywhere', [UserController::class, 'signOutEverywhere']);
             Route::delete('users/{user}/two-factor', [UserController::class, 'resetTwoFactor']);
+            Route::put('users/{user}/two-factor-requirement', [UserController::class, 'twoFactorRequirement']);
         });
         Route::middleware('permission:users.delete')->group(function () {
             Route::delete('users/{user}', [UserController::class, 'destroy']);

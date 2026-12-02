@@ -109,13 +109,11 @@ class AuthService
         $user->forceFill(['last_login_at' => now(), 'last_login_ip' => $request->ip()])->saveQuietly();
         $this->record($request, $login ?? ($user->email ?? $user->phone ?? $user->username), $user, true);
 
-        $required = $this->settings->get('security', 'require_two_factor_roles', []);
-
         return [
             'status' => 'authenticated',
             'message' => __('Welcome back, :name.', ['name' => $user->name]),
             'token' => $user->createToken($device, ['*'], now()->addHours($hours))->plainTextToken,
-            'two_factor_setup_required' => ! $user->hasTwoFactorEnabled() && $user->hasAnyRole($required),
+            'two_factor_setup_required' => ! $user->hasTwoFactorEnabled() && $user->twoFactorRequired(),
             'password_change_required' => $user->password_change_required,
             'user' => new UserResource($user->load(['profile', 'roles'])),
         ];

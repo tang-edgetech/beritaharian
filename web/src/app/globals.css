@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@cendol/ui/tokens.css";
+@import "@cendol/ui/scrollbar.css";
 @import "@cendol/map/map-view.css";
 /* the shared map component uses Tailwind classes too (e.g. "isolate", which keeps Leaflet under the sticky header) */
 @source "../../../packages/map/src";
@@ -36,7 +37,7 @@
 
 @layer components {
   .site-container {
-    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:max-w-7xl; /* 80rem on screens 64rem and wider */
   }
 }
 

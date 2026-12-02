@@ -3,6 +3,7 @@
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { notify } from "@/lib/notify";
@@ -72,10 +73,9 @@ function LoginForm() {
         />
       </FormField>
       <FormField id="login-password" label="Password" error={errors.password}>
-        <Input
+        <PasswordInput
           id="login-password"
           name="password"
-          type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}

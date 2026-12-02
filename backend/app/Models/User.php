@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Push\PushDevice;
+use App\Services\SettingService;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -46,6 +47,7 @@ class User extends Authenticatable implements HasLocalePreference
             'last_login_at' => 'datetime',
             'password' => 'hashed',
             'password_change_required' => 'boolean',
+            'two_factor_exempt' => 'boolean',
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
         ];
@@ -105,6 +107,19 @@ class User extends Authenticatable implements HasLocalePreference
         return $this->two_factor_confirmed_at !== null && $this->two_factor_secret !== null;
     }
 
+    /**
+     * Two-step sign-in is mandatory for the roles listed in Settings › Security, unless an admin
+     * has turned it off for this person.
+     */
+    public function twoFactorRequired(): bool
+    {
+        if ($this->two_factor_exempt) {
+            return false;
+        }
+
+        return $this->hasAnyRole(app(SettingService::class)->get('security', 'require_two_factor_roles', []));
+    }
+
     public function isActive(): bool
     {
         return $this->status === self::STATUS_ACTIVE;
@@ -114,7 +129,7 @@ class User extends Authenticatable implements HasLocalePreference
     {
         return LogOptions::defaults()
             ->useLogName('users')
-            ->logOnly(['name', 'email', 'phone', 'status', 'email_verified_at', 'phone_verified_at', 'two_factor_confirmed_at'])
+            ->logOnly(['name', 'email', 'phone', 'status', 'email_verified_at', 'phone_verified_at', 'two_factor_confirmed_at', 'two_factor_exempt', 'password_change_required'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }

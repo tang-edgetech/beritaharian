@@ -22,6 +22,16 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/**
+ * The first-sign-in page someone must finish before the admin opens, or null when there is none:
+ * their own password first (only for accounts an admin created), then two-step sign-in when it is mandatory for them.
+ */
+export function setupStepPath({ passwordChangeRequired, twoFactorSetupRequired }: { passwordChangeRequired: boolean; twoFactorSetupRequired: boolean }) {
+  if (passwordChangeRequired) return "/setup/password";
+  if (twoFactorSetupRequired) return "/setup/two-factor";
+  return null;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -63,7 +73,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
         // the sign-in answer has no permission list; load the full profile
         void queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
-        return result.password_change_required || result.two_factor_setup_required ? "/account/security" : "/dashboard";
+        return (
+          setupStepPath({ passwordChangeRequired: result.password_change_required ?? false, twoFactorSetupRequired: result.two_factor_setup_required }) ??
+          "/dashboard"
+        );
       }
       pendingStore.set({ status: result.status, token: result.token, destination: "destination" in result ? result.destination : null, login });
       return result.status === "verification_required" ? "/verify" : "/two-factor";

@@ -4,6 +4,7 @@ import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
@@ -154,9 +155,9 @@ export function UserForm({ section, user, onSaved }: UserFormProps) {
               id="user-password"
               label={creating ? "Password" : "New password (optional)"}
               error={errors.password?.message}
-              hint={creating ? "At least 10 characters. Ask them to change it after signing in." : "Leave empty to keep their current password."}
+              hint={creating ? "At least 10 characters. They choose their own the first time they sign in." : "Leave empty to keep their current password. A new one here works for one sign-in, then they choose their own."}
             >
-              <Input id="user-password" type="password" autoComplete="new-password" aria-invalid={Boolean(errors.password)} {...register("password")} />
+              <PasswordInput id="user-password" autoComplete="new-password" aria-invalid={Boolean(errors.password)} {...register("password")} />
             </FormField>
             {creating || !user?.is_verified ? (
               <div className="user-form-verified flex items-center gap-3 self-center pt-5">

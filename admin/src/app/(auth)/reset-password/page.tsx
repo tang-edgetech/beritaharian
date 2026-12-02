@@ -5,6 +5,7 @@ import { CodeInput } from "@/components/code-input";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { api } from "@/lib/api";
 import { notify } from "@/lib/notify";
 import { ApiError, type MessageResponse } from "@cendol/api-client";
@@ -55,12 +56,11 @@ function ResetPasswordForm() {
         <CodeInput id="reset-code" value={code} onChange={setCode} invalid={Boolean(errors.code)} />
       </FormField>
       <FormField id="reset-password" label="New password" error={errors.password} hint="At least 10 characters.">
-        <Input id="reset-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <PasswordInput id="reset-password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
       </FormField>
       <FormField id="reset-password-confirmation" label="Type it again">
-        <Input
+        <PasswordInput
           id="reset-password-confirmation"
-          type="password"
           autoComplete="new-password"
           value={confirmation}
           onChange={(e) => setConfirmation(e.target.value)}

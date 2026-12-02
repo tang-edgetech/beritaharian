@@ -44,6 +44,11 @@ export interface User {
   email_verified_at: string | null;
   phone_verified_at: string | null;
   two_factor_enabled: boolean;
+  /** mandatory for staff roles unless an admin turned it off for this person */
+  two_factor_required?: boolean;
+  two_factor_exempt?: boolean;
+  /** still on a password an admin set; must choose their own at the next sign-in */
+  password_change_required?: boolean;
   roles?: RoleSummary[];
   permissions?: string[];
   profile?: UserProfile;

@@ -73,6 +73,8 @@ class UserController extends Controller
                 'password' => $data['password'],
                 'status' => $data['status'],
             ]);
+            // an admin chose this password, so the person picks their own at the first sign-in
+            $user->forceFill(['password_change_required' => true])->save();
             if ($data['mark_verified'] ?? false) {
                 $user->forceFill(['email_verified_at' => now()])->save();
             }
@@ -100,6 +102,8 @@ class UserController extends Controller
             $user->fill(collect($data)->only(['name', 'username', 'email', 'phone', 'status'])->all());
             if (! empty($data['password'])) {
                 $user->password = $data['password'];
+                // a password set by someone else is only for the next sign-in
+                $user->password_change_required = ! $user->is($request->user());
             }
             if (($data['mark_verified'] ?? false) && ! $user->isVerified()) {
                 $user->email_verified_at = now();
@@ -152,6 +156,34 @@ class UserController extends Controller
         activity('users')->performedOn($user)->event('two_factor_reset')->log('Two-step sign-in reset by an admin');
 
         return response()->json(['message' => "Two-step sign-in reset for {$user->name}. They will set it up again next time they sign in."]);
+    }
+
+    /**
+     * PUT /admin/users/{user}/two-factor-requirement { required }: two-step sign-in is mandatory for staff roles.
+     * Only an admin can turn it off for one person (which also switches theirs off) or make it mandatory again.
+     */
+    public function twoFactorRequirement(Request $request, User $user, TwoFactorService $twoFactor): JsonResponse
+    {
+        $data = $request->validate(['required' => ['required', 'boolean']]);
+
+        if ($user->is($request->user())) {
+            throw new FriendlyException('Ask another admin to change this for your own account.', 'CANNOT_CHANGE_SELF', 422);
+        }
+
+        $user->forceFill(['two_factor_exempt' => ! $data['required']])->save();
+
+        if ($data['required']) {
+            activity('users')->performedOn($user)->event('two_factor_required')->log('Two-step sign-in made mandatory by an admin');
+            $message = $user->hasTwoFactorEnabled()
+                ? "Two-step sign-in is mandatory for {$user->name} again."
+                : "Two-step sign-in is mandatory for {$user->name} again. They will set it up at their next sign-in.";
+        } else {
+            $twoFactor->disable($user);
+            activity('users')->performedOn($user)->event('two_factor_turned_off')->log('Two-step sign-in turned off by an admin');
+            $message = "Two-step sign-in is off for {$user->name}. They sign in with their password only until you turn it back on.";
+        }
+
+        return response()->json(['message' => $message, 'data' => new UserResource($user->fresh(['profile', 'roles']))]);
     }
 
     /** POST /admin/users/bulk { action, ids[], role? } */

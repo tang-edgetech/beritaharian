@@ -7,6 +7,8 @@ export const account: Record<string, string> = {
   "Email or phone": "电邮或电话",
   "Password": "密码",
   "Forgot your password?": "忘记密码？",
+  "Show password": "显示密码",
+  "Hide password": "隐藏密码",
   "The two passwords don't match.": "两次输入的密码不一致。",
   "Please agree before creating your account.": "注册账户前请先表示同意。",
   "Create your account": "注册您的账户",
