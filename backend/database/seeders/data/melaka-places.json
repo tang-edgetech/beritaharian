@@ -1,0 +1,302 @@
+[
+  {
+    "name": "Bess Kopitiam",
+    "sub_category": "restaurant",
+    "description": "Bukit Baru kopitiam known for its Nyonya laksa, reported to have won a national best-laksa award in 2010. Breakfast staples such as mee siam and nasi lemak too. Advertised as no pork, no lard.",
+    "details": {"cuisine": ["Nyonya", "Chinese", "Malay"], "price_range": "RM"},
+    "contacts": {"phone": "+60 17-610 8055"},
+    "branches": [
+      {"label": "Bukit Baru", "address": "No. 7 & 9, Jalan PNBBU 5, Pusat Niaga Bukit Baru Jaya Utama, 75150 Melaka", "postcode": "75150", "area": "bukit-baru", "latitude": 2.21443, "longitude": 102.27074,
+       "hours": [{"days": "Fri-Wed", "opens": "07:30", "closes": "15:30"}], "hours_note": "Closed Thursdays. The laksa can sell out by early afternoon."}
+    ],
+    "sources": ["https://foodadvisor.my/melaka/bess-kopitiam", "https://wanderlog.com/place/details/528787"]
+  },
+  {
+    "name": "Jonker 88",
+    "sub_category": "desserts-drinks",
+    "description": "Heritage shophouse on Jonker Street, busy since the 1980s, best known for gula Melaka cendol (durian too) with a bowl of Nyonya laksa. Expect queues at weekends.",
+    "details": {"cuisine": ["Nyonya", "Desserts"], "price_range": "RM"},
+    "contacts": {"phone": "+60 19-397 5665", "facebook": "https://www.facebook.com/jonker88/", "instagram": "https://www.instagram.com/jonker.88/"},
+    "branches": [
+      {"label": null, "address": "88, Jalan Hang Jebat, 75200 Melaka", "postcode": "75200", "area": "jonker-street", "latitude": 2.19667, "longitude": 102.24664,
+       "hours": [{"days": "Sun-Thu", "opens": "09:30", "closes": "18:00"}, {"days": "Fri-Sat", "opens": "09:30", "closes": "19:30"}], "hours_note": "Cash only."}
+    ],
+    "sources": ["https://restaurantguru.com/Jonker-88-Malacca", "https://www.thestar.com.my/lifestyle/travel/2018/10/21/jonker-88-melaka"]
+  },
+  {
+    "name": "Klebang Original Coconut Shake",
+    "sub_category": "desserts-drinks",
+    "description": "The roadside stall in Klebang that started the coconut shake trend: coconut water and flesh blended with vanilla ice cream. Long queues on hot afternoons.",
+    "details": {"cuisine": ["Desserts"], "price_range": "RM"},
+    "contacts": {"phone": "+60 13-399 4061"},
+    "branches": [
+      {"label": null, "address": "Lot 130, Solok Kampung Bahagia, Klebang Besar, 75200 Melaka", "postcode": "75200", "area": "klebang", "latitude": 2.21578, "longitude": 102.20690,
+       "hours": [{"days": "Daily", "opens": "11:00", "closes": "18:30"}], "hours_note": "Some listings say Fridays open at 2.30pm."}
+    ],
+    "sources": ["https://www.burpple.com/klebang-original-coconut-milk-shake", "https://wanderlog.com/place/details/528834/klebang-original-coconut-shake"]
+  },
+  {
+    "name": "Nancy's Kitchen",
+    "sub_category": "restaurant",
+    "description": "Family-run Peranakan restaurant in Taman Kota Laksamana, cooking home-style Nyonya dishes from family recipes since 1999. Often full at lunch.",
+    "details": {"halal": false, "cuisine": ["Nyonya"], "price_range": "RM RM"},
+    "contacts": {"phone": "+60 6-283 6099", "instagram": "https://www.instagram.com/nancyskit/"},
+    "branches": [
+      {"label": "Kota Laksamana", "address": "13, 13-1 & 13-2, Jalan KL 3/8, Taman Kota Laksamana, Seksyen 3, 75200 Melaka", "postcode": "75200", "area": "jonker-street", "latitude": 2.19774, "longitude": 102.23972,
+       "hours": [{"days": "Mon,Wed-Thu", "opens": "11:00", "closes": "17:00"}, {"days": "Fri-Sun", "opens": "11:00", "closes": "21:00"}], "hours_note": "Closed Tuesdays."}
+    ],
+    "sources": ["https://restaurantguru.com/Nancys-Kitchen-Malacca"]
+  },
+  {
+    "name": "Restoran Baba Ang",
+    "sub_category": "restaurant",
+    "description": "Small Nyonya restaurant in Bandar Hilir known for ayam pongteh, sambal seafood and pineapple prawn curry, with cendol to finish. Booking ahead is a good idea.",
+    "details": {"halal": false, "cuisine": ["Nyonya"], "price_range": "RM RM"},
+    "contacts": {"phone": "+60 12-283 7571", "facebook": "https://www.facebook.com/restoranbabaang", "instagram": "https://www.instagram.com/restoranbabaang"},
+    "branches": [
+      {"label": null, "address": "310, Jalan Parameswara, Kampung Bandar Hilir, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.18855, "longitude": 102.26174,
+       "hours": [{"days": "Thu-Tue", "opens": "11:00", "closes": "14:00"}, {"days": "Thu-Tue", "opens": "18:00", "closes": "21:00"}], "hours_note": "Closed Wednesdays. Booking recommended."}
+    ],
+    "sources": ["https://tourismmelaka.pages.dev/eat/restoran-baba-ang-peranakan-lunch-dinner"]
+  },
+  {
+    "name": "Chef K Pastry",
+    "sub_category": "bakery",
+    "description": "Melaka bakery started in 2018, known for well-filled buns, puff pastries and layer cakes, plus mooncakes and Christmas cakes in season.",
+    "details": {"cuisine": ["Desserts"], "price_range": "RM"},
+    "contacts": {"phone": "+60 12-905 1683", "facebook": "https://www.facebook.com/Chef.K.Pastry"},
+    "branches": [
+      {"label": "Melaka Baru", "address": "2, Jalan Mutiara 3, Taman Mutiara Melaka, 75350 Melaka", "postcode": "75350", "area": "batu-berendam", "latitude": 2.23973, "longitude": 102.26002,
+       "hours": [{"days": "Daily", "opens": "09:00", "closes": "21:00"}]},
+      {"label": "Malim Jaya", "address": "26, Jalan Rahmat 3A, Taman Malim Jaya, 75250 Melaka", "postcode": "75250", "area": "batu-berendam", "latitude": 2.24045, "longitude": 102.23366, "phone": "+60 6-335 1683",
+       "hours": [{"days": "Daily", "opens": "09:00", "closes": "21:00"}]}
+    ],
+    "sources": ["https://wanderlog.com/place/details/6883816/chef-k-pastry-melaka-baru", "https://wanderlog.com/place/details/1319214/chef-k-pastry-malim-jaya"]
+  },
+  {
+    "name": "Odeon Western Food",
+    "sub_category": "restaurant",
+    "description": "Morning-only Western café tucked behind the Melaka Raya shophouses, known for chicken chop, fish and chips and simple breakfast sets at low prices.",
+    "details": {"cuisine": ["Western"], "price_range": "RM"},
+    "contacts": {"phone": "+60 16-237 0133"},
+    "branches": [
+      {"label": null, "address": "Jalan Melaka Raya 10, Taman Melaka Raya, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.18605, "longitude": 102.25679,
+       "hours": [{"days": "Thu-Tue", "opens": "07:30", "closes": "14:30"}], "hours_note": "Closed Wednesdays."}
+    ],
+    "sources": ["https://wanderlog.com/place/details/1394107/odeon-western-food", "https://thesmartlocal.com/reviews/malaysia/eateries-malaysia/cafes/western-cafes-restaurants-cafes/odeon/"]
+  },
+  {
+    "name": "ZUS Coffee",
+    "sub_category": "cafe",
+    "description": "Malaysian app-first coffee chain with affordable lattes, Spanish lattes and non-coffee drinks, mostly for takeaway and delivery. Halal-certified by JAKIM.",
+    "details": {"halal": true, "price_range": "RM"},
+    "contacts": {"website": "https://zuscoffee.com"},
+    "branches": [
+      {"label": "Dataran Pahlawan", "address": "B-001(B), Dataran Pahlawan Melaka Megamall, Jalan Merdeka, Bandar Hilir, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.19050, "longitude": 102.24997,
+       "hours": [{"days": "Daily", "opens": "10:00", "closes": "21:40"}]},
+      {"label": "ElementX @ Hatten City", "address": "G13, Ground Floor, ElementX @ Hatten City, Jalan Melaka Raya 23, Taman Melaka Raya, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.18247, "longitude": 102.26273,
+       "hours": [{"days": "Daily", "opens": "08:00", "closes": "21:40"}]},
+      {"label": "Kota Laksamana", "address": "59, Jalan KLJ 6, Taman Kota Laksamana Jaya, 75200 Melaka", "postcode": "75200", "area": "jonker-street", "latitude": 2.19908, "longitude": 102.23351,
+       "hours": [{"days": "Daily", "opens": "08:00", "closes": "22:40"}]},
+      {"label": "Jonker Street", "address": "No. 38, Jalan Hang Jebat, 75200 Melaka", "postcode": "75200", "area": "jonker-street", "latitude": 2.19636, "longitude": 102.24689,
+       "hours": [{"days": "Daily", "opens": "07:00", "closes": "22:40"}]}
+    ],
+    "sources": ["https://www.mybiz.com.my/company/zus-coffee/melaka/", "https://zuscoffee.com/faq/"]
+  },
+  {
+    "name": "Cotti Coffee",
+    "sub_category": "cafe",
+    "description": "Melaka outlet of the Cotti coffee chain at the edge of the Jonker area, with app-priced lattes and fruity coffee drinks for dine-in, takeaway and delivery.",
+    "details": {"price_range": "RM"},
+    "contacts": {"facebook": "https://www.facebook.com/cottimelaka/", "instagram": "https://www.instagram.com/cotticoffee.melaka/"},
+    "branches": [
+      {"label": "Jonker Street (Lulala Building)", "address": "GF, Lulala Building, 6, 8, 10 & 12, Lorong Hang Jebat, 75200 Melaka", "postcode": "75200", "area": "jonker-street", "latitude": 2.19482, "longitude": 102.24830,
+       "hours": [{"days": "Mon-Fri", "opens": "09:00", "closes": "22:00"}, {"days": "Sat-Sun", "opens": "09:00", "closes": "23:00"}]}
+    ],
+    "sources": ["https://www.instagram.com/cotticoffee.melaka/", "https://www.facebook.com/cottimelaka/"]
+  },
+  {
+    "name": "Auntea Jenny",
+    "sub_category": "desserts-drinks",
+    "description": "Bubble-tea chain known for fresh-fruit teas and its mango pomelo sago drink.",
+    "details": {"cuisine": ["Desserts"], "price_range": "RM"},
+    "contacts": {"website": "https://www.aunteajenny.com.my"},
+    "branches": [
+      {"label": "Kota Syahbandar", "address": "No. 1, Jalan KPKS 6, Kompleks Perniagaan Kota Syahbandar, 75200 Melaka", "postcode": "75200", "area": "jonker-street", "latitude": 2.19826, "longitude": 102.22842,
+       "hours": [{"days": "Daily", "opens": "11:00", "closes": "23:00"}]}
+    ],
+    "sources": ["https://www.mybiz.com.my/outlet/auntea-jenny/auntea-jenny-kota-syahbandar"]
+  },
+  {
+    "name": "CHAGEE",
+    "sub_category": "desserts-drinks",
+    "description": "Tea-latte chain serving fresh milk teas brewed from whole-leaf tea, such as its jasmine and oolong lattes. CHAGEE Malaysia holds JAKIM halal certification.",
+    "details": {"halal": true, "cuisine": ["Desserts"], "price_range": "RM"},
+    "contacts": {"website": "https://chagee.com.my"},
+    "branches": [
+      {"label": "Mahkota Parade", "address": "G17 & EG2, Ground Floor, Mahkota Parade, 1, Jalan Merdeka, Taman Costa Mahkota, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.18872, "longitude": 102.24987, "hours_note": "Open mall hours."},
+      {"label": "AEON Bandaraya Melaka", "address": "Lot G90, Ground Floor, AEON Bandaraya Melaka Shopping Centre, 2, Jalan Lagenda 2, Taman 1 Lagenda, 75400 Melaka", "postcode": "75400", "area": "bukit-baru", "latitude": 2.21505, "longitude": 102.24602, "hours_note": "Open mall hours."},
+      {"label": "Tarcor Park", "address": "188-15 (G2), Jalan Persisiran Pantai Limbongan, 75200 Melaka", "postcode": "75200", "area": "klebang", "latitude": 2.20190, "longitude": 102.22325}
+    ],
+    "sources": ["https://chagee.com.my/stores"]
+  },
+  {
+    "name": "Ole Sayang",
+    "sub_category": "restaurant",
+    "description": "Long-running Nyonya restaurant on Jalan Merdeka, open since the early 1980s, serving Peranakan home-style dishes for lunch and dinner.",
+    "details": {"cuisine": ["Nyonya"]},
+    "contacts": {"phone": "+60 6-283 1966"},
+    "branches": [
+      {"label": null, "address": "198 & 199, Jalan Merdeka, Taman Melaka Raya, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.18769, "longitude": 102.25567,
+       "hours": [{"days": "Thu-Tue", "opens": "11:30", "closes": "14:30"}, {"days": "Thu-Tue", "opens": "18:00", "closes": "21:30"}], "hours_note": "Closed Wednesdays."}
+    ],
+    "sources": ["https://foodadvisor.my/melaka/restoran-ole-sayang-melaka-raya"]
+  },
+  {
+    "name": "Restoran Tong Sheng",
+    "sub_category": "restaurant",
+    "description": "Chinese seafood restaurant open for dinner, known for cheesy prawn bee hoon, milk crabs and salted egg yolk tofu.",
+    "details": {"cuisine": ["Chinese", "Seafood"], "price_range": "RM RM"},
+    "contacts": {"phone": "06-286 7811"},
+    "branches": [
+      {"label": null, "address": "377 & 378, Jalan Melaka Raya 6, Taman Melaka Raya, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.18653, "longitude": 102.25371,
+       "hours": [{"days": "Daily", "opens": "17:30", "closes": "23:00"}], "hours_note": "Sometimes closed on Mondays."}
+    ],
+    "sources": ["https://misstamchiak.com/restoran-tong-sheng-malacca", "https://www.burpple.com/restoran-tong-sheng"]
+  },
+  {
+    "name": "Zhong Tai Seafood Restaurant",
+    "sub_category": "restaurant",
+    "description": "Seafood restaurant across two shop units on Jalan Melaka Raya 3, known for cheese prawn bee hoon, deboned fish and Yangzhou fried rice.",
+    "details": {"cuisine": ["Chinese", "Seafood"], "price_range": "RM RM"},
+    "contacts": {},
+    "branches": [
+      {"label": null, "address": "267 & 267A, Jalan Melaka Raya 3, Taman Melaka Raya, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.18762, "longitude": 102.25321, "hours_note": "Open until about 10pm."}
+    ],
+    "sources": ["https://en.footinder.app/places/655d425c6672efff6fa43a50"]
+  },
+  {
+    "name": "WA Coffee & Roastery",
+    "sub_category": "cafe",
+    "description": "Specialty coffee shop that roasts its own beans, especially liked for its milk-based espresso drinks.",
+    "details": {},
+    "contacts": {"phone": "+60 10-777 6739"},
+    "branches": [
+      {"label": null, "address": "640, Jalan Melaka Raya 10, Taman Melaka Raya, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.18603, "longitude": 102.25632}
+    ],
+    "sources": ["https://sprudge.com/the-sprudge-guide-to-coffee-in-malacca-malaysia-277825.html"]
+  },
+  {
+    "name": "Italy Bakery @ Melaka Raya",
+    "sub_category": "bakery",
+    "description": "Neighbourhood bakery on Jalan Merdeka in Taman Melaka Raya for bread, cakes and pastries.",
+    "details": {"cuisine": ["Desserts"], "price_range": "RM"},
+    "contacts": {"phone": "+60 6-281 4919"},
+    "branches": [
+      {"label": null, "address": "590, Jalan Merdeka, Taman Melaka Raya, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.18646, "longitude": 102.25758}
+    ],
+    "sources": ["https://www.foodadvisor.my/best-bakeries-in-melaka"]
+  },
+  {
+    "name": "Eco Tree Hotel Melaka",
+    "sub_category": "hotel",
+    "description": "Mid-range city hotel in the Melaka Raya commercial area, a short drive from the historic core and the malls on Jalan Merdeka.",
+    "details": {"type": "Hotel"},
+    "contacts": {"phone": "+60 6-292 1888", "website": "https://ecotreehotel.com/", "facebook": "https://www.facebook.com/ecotreehotelmelaka/"},
+    "branches": [
+      {"label": null, "address": "1, Jalan Melaka Raya 9, Taman Melaka Raya, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.18725, "longitude": 102.25575,
+       "hours": [{"days": "Daily", "opens": "00:00", "closes": "24:00"}]}
+    ],
+    "sources": ["https://ecotreehotel.com/"]
+  },
+  {
+    "name": "Fairway Hotel",
+    "sub_category": "hotel",
+    "description": "Family-run budget hotel on Jalan Parameswara at the edge of Taman Melaka Raya, with parking for cars and motorcycles.",
+    "details": {"type": "Hotel", "free_parking": true},
+    "contacts": {"phone": "+60 6-283 9108", "website": "https://fairway.com.my/", "facebook": "https://www.facebook.com/FairwayHotel", "instagram": "https://www.instagram.com/fairwayhotelmelaka"},
+    "branches": [
+      {"label": null, "address": "222, Jalan Parameswara, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.18887, "longitude": 102.25887,
+       "hours": [{"days": "Daily", "opens": "00:00", "closes": "24:00"}]}
+    ],
+    "sources": ["https://fairway.com.my/"]
+  },
+  {
+    "name": "Pusat Tayar Koh Brothers",
+    "sub_category": "car-workshop",
+    "description": "Tyre shop on a lane off Jalan Laksamana Cheng Ho, near Taman Melaka Raya.",
+    "details": {"service": "Car & motorcycle"},
+    "contacts": {"phone": "+60 6-282 4801"},
+    "branches": [
+      {"label": null, "address": "28-B, Lorong 2, Jalan Laksamana Cheng Ho, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.19394, "longitude": 102.25664}
+    ],
+    "sources": ["https://magicpin.com/malaysia/Malacca/Taman-Melaka-Raya/Autocare/Koh-Brothers/store/23838c6"]
+  },
+  {
+    "name": "Happy Laundromat Melaka Raya",
+    "sub_category": "laundry",
+    "description": "Coin-operated self-service launderette with washers and dryers on Jalan Melaka Raya 1.",
+    "details": {"service": "Laundry", "home_visits": false},
+    "contacts": {"phone": "+60 17-233 2991", "website": "https://happylaundromat.com.my"},
+    "branches": [
+      {"label": null, "address": "314, Jalan Melaka Raya 1, Taman Melaka Raya, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.18720, "longitude": 102.25255}
+    ],
+    "sources": ["https://magicpin.com/malaysia/Malacca/Taman-Melaka-Raya/Other/Happy-Laundromat-Melaka-Raya/store/23c7a21"]
+  },
+  {
+    "name": "Estique Hair Salon",
+    "sub_category": "hair-beauty",
+    "description": "Hair salon for cuts and colouring; hair washes come with a head and neck massage.",
+    "details": {"service": "Hair & beauty"},
+    "contacts": {"phone": "+60 16-778 7999"},
+    "branches": [
+      {"label": null, "address": "15, Jalan Melaka Raya 11, Taman Melaka Raya, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.18563, "longitude": 102.25917}
+    ],
+    "sources": ["https://magicpin.com/malaysia/Malacca/Taman-Melaka-Raya/Beauty/Estique-Hair-Salon/store/2341610"]
+  },
+  {
+    "name": "CARiNG Pharmacy Jalan Melaka Raya",
+    "sub_category": "pharmacy",
+    "description": "Melaka Raya branch of the CARiNG pharmacy chain for medicines, health and personal care products, with a pharmacist on duty.",
+    "details": {"kind": "Pharmacy", "walk_ins_welcome": true},
+    "contacts": {"website": "https://www.caring2u.com/"},
+    "branches": [
+      {"label": null, "address": "305, Jalan Melaka Raya 1, Taman Melaka Raya, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.18777, "longitude": 102.25252}
+    ],
+    "sources": ["https://magicpin.com/malaysia/Malacca/Taman-Melaka-Raya/Pharmacy/Caring-Pharmacy-Jalan-Melaka-Raya,-Melaka/store/23a8209"]
+  },
+  {
+    "name": "Leow Dental Clinic",
+    "sub_category": "dentist",
+    "description": "Private dental clinic in a shop unit on Jalan Melaka Raya 8.",
+    "details": {"kind": "Dentist"},
+    "contacts": {"phone": "+60 12-224 9923"},
+    "branches": [
+      {"label": null, "address": "675 & 675A, Jalan Melaka Raya 8, Taman Melaka Raya, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.18576, "longitude": 102.25578}
+    ],
+    "sources": ["https://magicpin.com/malaysia/Malacca/Taman-Melaka-Raya/Healthcare/Leow-Dental-Clinic/store/23b86aa"]
+  },
+  {
+    "name": "Klinik Pergigian Nur 'Ain @ Melaka Raya",
+    "sub_category": "dentist",
+    "description": "Dental clinic in Taman Melaka Raya.",
+    "details": {"kind": "Dentist"},
+    "contacts": {"phone": "+60 6-727 1130"},
+    "branches": [
+      {"label": null, "address": "1, 87, Jalan Melaka Raya 24, Taman Melaka Raya, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.18620, "longitude": 102.25290}
+    ],
+    "sources": ["https://magicpin.com/malaysia/Malacca/Taman-Melaka-Raya/Healthcare/Klinik-Pergigian-Nur-Ain-@-Melaka-Raya,-Melaka/store/23b86a3"]
+  },
+  {
+    "name": "Vally Animal Clinic",
+    "sub_category": "vet",
+    "description": "Veterinary clinic for pets on Jalan Laksamana Cheng Ho, north of Taman Melaka Raya, with a pet supplies shop next door.",
+    "details": {"kind": "Clinic"},
+    "contacts": {"phone": "+60 6-284 9918"},
+    "branches": [
+      {"label": null, "address": "109, Jalan Laksamana Cheng Ho, 75000 Melaka", "postcode": "75000", "area": "bandar-hilir", "latitude": 2.19567, "longitude": 102.25954,
+       "hours": [{"days": "Mon-Sat", "opens": "09:00", "closes": "13:00"}, {"days": "Mon-Sat", "opens": "14:00", "closes": "19:00"}], "hours_note": "Closed Sundays."}
+    ],
+    "sources": ["https://kreloses.com/news/article/vally-animal-clinic-at-jalan-laksamana-cheng-ho-194"]
+  }
+]
