@@ -55,6 +55,17 @@ Sign in at http://localhost:3001 with `super-admin` (or the `SEED_ADMIN_*` email
 
 Locally, emails (sign-up codes, password resets) are written to `backend/storage/logs/laravel.log` instead of being sent. Set `MAIL_*` in `backend/.env` to send real email.
 
+### Local preview at cendolsatay.local
+
+To open the built site at `http://cendolsatay.local` (admin at `http://admin.cendolsatay.local`, API at `http://api.cendolsatay.local`), XAMPP's Apache forwards those names to the preview servers. One-time setup, in PowerShell **run as administrator**:
+
+```powershell
+Add-Content C:\Windows\System32\drivers\etc\hosts "`r`n127.0.0.1 cendolsatay.local admin.cendolsatay.local api.cendolsatay.local"
+Add-Content C:\xampp\apache\conf\extra\httpd-vhosts.conf "`r`nInclude `"C:/xampp/htdocs/beritaharian/scripts/local/cendolsatay-vhost.conf`""
+```
+
+Then restart Apache in the XAMPP Control Panel. The site, admin and API must be built and started with those addresses (`NEXT_PUBLIC_API_URL=http://api.cendolsatay.local/api/v1`, `NEXT_PUBLIC_SITE_URL=http://cendolsatay.local`, and on the API `APP_URL`, `WEB_URL` and `CORS_ALLOWED_ORIGINS` to match), on ports 3130, 3131 and 8030 as in `scripts/local/cendolsatay-vhost.conf`.
+
 ## Checks
 
 ```powershell
