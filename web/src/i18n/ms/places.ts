@@ -16,6 +16,10 @@ export const places: Record<string, string> = {
     "Semua tempat di Cendol Satay dan amaran aktif di Melaka dalam satu peta, dengan carian berhampiran saya di telefon anda.",
   "{count} place on the map. Tap a pin to see the place.": "{count} tempat di peta. Ketik pin untuk melihat tempat itu.",
   "{count} places on the map. Tap a pin to see the place.": "{count} tempat di peta. Ketik pin untuk melihat tempat itu.",
+  // places on the Food and Business news sections
+  "Places to eat and drink": "Tempat makan dan minum",
+  "All food & drink": "Semua makanan & minuman",
+  "Local businesses": "Perniagaan tempatan",
   // yellow-pages search
   "What are you looking for?": "Apa yang anda cari?",
   "Plumber, bakery, cafe, a name…": "Tukang paip, kedai roti, kafe, nama…",

@@ -16,6 +16,10 @@ export const places: Record<string, string> = {
     "Cendol Satay上的所有去处和马六甲当前的警示，全在一张地图上，用手机还能查看附近。",
   "{count} place on the map. Tap a pin to see the place.": "地图上有{count}个去处。点击图钉查看详情。",
   "{count} places on the map. Tap a pin to see the place.": "地图上有{count}个去处。点击图钉查看详情。",
+  // places on the Food and Business news sections
+  "Places to eat and drink": "吃喝好去处",
+  "All food & drink": "全部餐饮",
+  "Local businesses": "本地商家",
   // yellow-pages search
   "What are you looking for?": "您在找什么？",
   "Plumber, bakery, cafe, a name…": "水喉匠、面包店、咖啡馆、店名…",
