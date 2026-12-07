@@ -1,4 +1,4 @@
-import { getServerT } from "@/i18n/server";
+import { getServerT, getServerTitleCase } from "@/i18n/server";
 import { plural } from "@/i18n/translate";
 import { getArticles, type ArticleListQuery } from "@/lib/news";
 import {
@@ -37,7 +37,7 @@ export async function StoryList({
     sort: filters.sort,
     page: filters.page,
   });
-  const t = await getServerT();
+  const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
 
   if (!result) {
     return (
@@ -61,7 +61,7 @@ export async function StoryList({
             })}
             className="font-bold text-pandan-700 hover:underline dark:text-pandan-300"
           >
-            {t("Clear filters")}
+            {tc(t("Clear filters"))}
           </Link>
         ) : null}
       </div>

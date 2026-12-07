@@ -7,7 +7,7 @@ import { ShareButtons } from "@/components/news/share-buttons";
 import { TruthBadge } from "@/components/news/truth-badge";
 import { ViewCounter } from "@/components/news/view-counter";
 import { alternatesFor, intlLocale, localePath } from "@/i18n/config";
-import { getLang, getServerT } from "@/i18n/server";
+import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import { msg } from "@/i18n/translate";
 import { formatDateTime, formatLongDate } from "@/lib/format";
 import { articleHref, getArticle, sectionHref } from "@/lib/news";
@@ -33,8 +33,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const page = await getArticle(slug);
   const lang = await getLang();
-  const t = await getServerT();
-  if (!page || page === "not-found") return { title: t("Story not found") };
+  const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
+  if (!page || page === "not-found") return { title: tc(t("Story not found")) };
   const { article } = page;
   return {
     title: article.title,
@@ -65,7 +65,7 @@ async function ArticleContent({ params }: Props) {
   const { category, slug } = await params;
   const page = await getArticle(slug);
   const lang = await getLang();
-  const t = await getServerT();
+  const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
   if (page === "not-found") notFound();
   if (!page) {
     return (
@@ -107,7 +107,7 @@ async function ArticleContent({ params }: Props) {
       <header className="article-header site-container flex flex-col gap-4">
         <nav className="article-breadcrumb flex flex-wrap items-center gap-2 text-sm" aria-label={t("Breadcrumb")}>
           <Link href="/news" className="text-santan-500 hover:underline">
-            {t("News")}
+            {tc(t("News"))}
           </Link>
           <span aria-hidden className="text-santan-400">/</span>
           {article.category ? (
@@ -181,7 +181,7 @@ async function ArticleContent({ params }: Props) {
           <section className="article-corrections flex flex-col gap-3 rounded-card bg-santan-100 p-5 dark:bg-santan-900" aria-labelledby="corrections-title">
             <h2 id="corrections-title" className="flex items-center gap-2 font-display text-lg font-extrabold text-gula-900 dark:text-coconut">
               <PencilLine className="size-5" aria-hidden />
-              {t("Corrections")}
+              {tc(t("Corrections"))}
             </h2>
             <ul className="flex flex-col gap-2 text-sm">
               {article.corrections.map((c, i) => (
@@ -196,12 +196,12 @@ async function ArticleContent({ params }: Props) {
         {article.sources?.length ? (
           <section className="article-sources flex flex-col gap-3" aria-labelledby="sources-title">
             <h2 id="sources-title" className="font-display text-lg font-extrabold text-gula-900 dark:text-coconut">
-              {t("Sources")}
+              {tc(t("Sources"))}
             </h2>
             <ul className="flex flex-col gap-2 text-sm">
               {article.sources.map((s, i) => (
                 <li key={i} className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-xs font-bold tracking-wide text-santan-500 uppercase">{SOURCE_KINDS[s.kind] ? t(SOURCE_KINDS[s.kind]) : s.kind}</span>
+                  <span className="text-xs font-bold tracking-wide text-santan-500 uppercase">{SOURCE_KINDS[s.kind] ? tc(t(SOURCE_KINDS[s.kind])) : s.kind}</span>
                   {s.url ? (
                     <a href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 font-medium text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
                       {s.label}
@@ -240,7 +240,7 @@ async function ArticleContent({ params }: Props) {
           {related.length ? (
             <section className="related-stories flex flex-col gap-1 rounded-card border border-santan-200 p-4 dark:border-santan-800" aria-labelledby="related-title">
               <h2 id="related-title" className="font-display text-lg font-black text-gula-900 dark:text-coconut">
-                {t("More like this")}
+                {tc(t("More like this"))}
               </h2>
               <ul className="flex flex-col">
                 {related.map((r) => (
@@ -256,15 +256,15 @@ async function ArticleContent({ params }: Props) {
           ) : null}
           <section className="article-aside-actions flex flex-col gap-3 rounded-card bg-santan-100 p-4 dark:bg-santan-900" aria-labelledby="aside-actions-title">
             <h2 id="aside-actions-title" className="font-display text-lg font-black text-gula-900 dark:text-coconut">
-              {t("Something happening near you?")}
+              {tc(t("Something happening near you?"))}
             </h2>
             <p className="text-sm text-santan-600 dark:text-santan-300">{t("See live alerts for floods, road hazards and more, or tell us what you saw.")}</p>
             <div className="flex flex-wrap gap-2">
               <Link href="/alerts" className="inline-flex h-9 items-center rounded-full bg-gula-900 px-4 text-sm font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900">
-                {t("Live alerts")}
+                {tc(t("Live alerts"))}
               </Link>
               <Link href="/report" className="inline-flex h-9 items-center rounded-full border border-santan-300 px-4 text-sm font-bold hover:bg-santan-200 dark:border-santan-700 dark:hover:bg-santan-800">
-                {t("Report something")}
+                {tc(t("Report something"))}
               </Link>
             </div>
           </section>

@@ -21,7 +21,7 @@ import Link from "@/components/site/link";
 import { ALERT_STATE, alertHref, SEVERITY } from "@/lib/alert-links";
 import { formatDateTime } from "@/lib/format";
 import { distanceText } from "@/lib/place-links";
-import { useLang, useT } from "@/i18n/client";
+import { useLang, useT, useTitleCase } from "@/i18n/client";
 import { Sentence } from "../account/auth-ui";
 import { toneFor } from "../news/category-tone";
 import { MediaImage } from "../news/media-image";
@@ -61,17 +61,19 @@ export function IncidentTypeChip({ type }: { type: IncidentTypeRef | null }) {
 
 export function SeverityBadge({ severity }: { severity: IncidentSeverity }) {
   const t = useT();
+  const tc = useTitleCase();
   const s = SEVERITY[severity] ?? SEVERITY.medium;
-  return <span className={`severity-badge is-${severity} inline-flex h-6 items-center rounded-full px-2 text-xs font-bold ${s.tone}`}>{t(s.label)}</span>;
+  return <span className={`severity-badge is-${severity} inline-flex h-6 items-center rounded-full px-2 text-xs font-bold ${s.tone}`}>{tc(t(s.label))}</span>;
 }
 
 export function AlertStateBadge({ state }: { state: AlertState }) {
   const t = useT();
+  const tc = useTitleCase();
   const s = ALERT_STATE[state];
   return (
     <span className={`alert-state-badge is-${state} inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-bold ${s.tone}`}>
       {state === "active" ? <span className="size-1.5 rounded-full bg-red-600" aria-hidden /> : null}
-      {t(s.label)}
+      {tc(t(s.label))}
     </span>
   );
 }

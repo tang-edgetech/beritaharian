@@ -3,6 +3,7 @@
 import { createContext, createElement, useContext, useMemo, type ReactNode } from "react";
 import { DEFAULT_LANG, LOCALES, type Lang } from "./config";
 import { getT, type Translate } from "./translate";
+import { titleCase } from "@/lib/title-case";
 
 /*
   The page language for client components, handed down from app/[lang]/layout.tsx.
@@ -30,4 +31,10 @@ export function useLang(): Lang {
 export function useT(): Translate {
   const lang = useLang();
   return useMemo(() => getT(lang), [lang]);
+}
+
+/** Title Case for labels and headings, after translating: const tc = useTitleCase(); tc(t("Sign in")) → "Sign In". */
+export function useTitleCase(): (text: string) => string {
+  const lang = useLang();
+  return useMemo(() => (text: string) => titleCase(text, lang), [lang]);
 }

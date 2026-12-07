@@ -8,7 +8,7 @@ import type { OwnerPlanPage, Plan, PlanFeatureField, PlanFeatures, Subscription 
 import { Check, Minus, ReceiptText } from "lucide-react";
 import Link from "@/components/site/link";
 import { useState } from "react";
-import { useLang, useT } from "@/i18n/client";
+import { useLang, useT, useTitleCase } from "@/i18n/client";
 import type { Translate } from "@/i18n/translate";
 import { buttonClass, PanelSection, PanelSkeleton, StatusPill, subscriptionTone, useOwnerData, withNodes } from "./sales-bits";
 
@@ -56,6 +56,7 @@ export function PerkList({ fields, features, className }: { fields: PlanFeatureF
 /** Plan tab: the current plan and its perks, any order waiting for payment, and the plans to choose from. */
 export function PlanPanel({ placeId }: { placeId: string }) {
   const t = useT();
+  const tc = useTitleCase();
   const lang = useLang();
   const { data, error, loading, reload } = useOwnerData<OwnerPlanPage>(`me/businesses/${placeId}/plan`);
   const [pending, setPending] = useState<Pending | null>(null);
@@ -112,21 +113,21 @@ export function PlanPanel({ placeId }: { placeId: string }) {
             {order.invoice ? (
               <Link href={`/my-business/${placeId}/invoices/${encodeURIComponent(order.invoice.number)}`} className={buttonClass.primary}>
                 <ReceiptText className="size-4" aria-hidden />
-                {t("Pay invoice")}
+                {tc(t("Pay invoice"))}
               </Link>
             ) : null}
             <button type="button" onClick={() => setPending({ kind: "cancel", subscription: order })} className={buttonClass.quiet}>
-              {t("Cancel order")}
+              {tc(t("Cancel order"))}
             </button>
           </div>
         </div>
       ) : null}
 
-      <PanelSection name="plan-current" scope={placeId} title={t("Your plan")}>
+      <PanelSection name="plan-current" scope={placeId} title={tc(t("Your plan"))}>
         <div className="plan-current-card flex flex-col gap-4 rounded-card border border-santan-200 bg-white p-4 sm:p-5 dark:border-santan-800 dark:bg-santan-900">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-col">
-              <span className="font-display text-2xl font-black text-gula-900 dark:text-coconut">{current?.name ?? t("Free")}</span>
+              <span className="font-display text-2xl font-black text-gula-900 dark:text-coconut">{current?.name ?? tc(t("Free"))}</span>
               <span className="text-sm text-santan-600 dark:text-santan-300">{live ? perPeriod(t, live.price, live.interval) : current ? priceLine(t, current) : t("Free")}</span>
             </div>
             {live ? <StatusPill tone={subscriptionTone(live.status, stopping)}>{live.status_label}</StatusPill> : null}
@@ -164,11 +165,11 @@ export function PlanPanel({ placeId }: { placeId: string }) {
               <div className="flex flex-wrap gap-2">
                 {stopping ? (
                   <button type="button" onClick={() => setPending({ kind: "resume", subscription: live })} className={buttonClass.primary}>
-                    {t("Keep my plan")}
+                    {tc(t("Keep my plan"))}
                   </button>
                 ) : live.status === "active" ? (
                   <button type="button" onClick={() => setPending({ kind: "cancel", subscription: live })} className={buttonClass.quiet}>
-                    {t("Cancel plan at the end of the period")}
+                    {tc(t("Cancel plan at the end of the period"))}
                   </button>
                 ) : null}
               </div>
@@ -177,7 +178,7 @@ export function PlanPanel({ placeId }: { placeId: string }) {
         </div>
       </PanelSection>
 
-      <PanelSection name="plan-choices" scope={placeId} title={t("Plans")} lead={t("Every plan keeps your listing, reviews and map pin. Paid plans never move you up in reviews or rankings.")}>
+      <PanelSection name="plan-choices" scope={placeId} title={tc(t("Plans"))} lead={t("Every plan keeps your listing, reviews and map pin. Paid plans never move you up in reviews or rankings.")}>
         <ul className="plan-cards grid gap-3 sm:grid-cols-2">
           {data.plans.map((plan) => {
             const isCurrent = current?.slug === plan.slug;
@@ -189,7 +190,7 @@ export function PlanPanel({ placeId }: { placeId: string }) {
                     <h3 className="font-display text-xl font-black text-gula-900 dark:text-coconut">{plan.name}</h3>
                     <span className="text-sm font-semibold">{priceLine(t, plan)}</span>
                   </div>
-                  {isCurrent ? <StatusPill tone="good">{t("Your plan")}</StatusPill> : isOrdered ? <StatusPill tone="wait">{t("Ordered")}</StatusPill> : null}
+                  {isCurrent ? <StatusPill tone="good">{tc(t("Your plan"))}</StatusPill> : isOrdered ? <StatusPill tone="wait">{tc(t("Ordered"))}</StatusPill> : null}
                 </div>
                 {plan.description ? <p className="text-sm text-santan-600 dark:text-santan-300">{plan.description}</p> : null}
                 <PerkList fields={data.features} features={plan.features} className="flex-1" />
@@ -197,7 +198,7 @@ export function PlanPanel({ placeId }: { placeId: string }) {
                   <p className="text-xs text-santan-500">{t("To go back to the free plan, cancel your plan above. It stops at the end of the period you paid for.")}</p>
                 ) : (
                   <button type="button" onClick={() => setPending({ kind: "choose", plan })} disabled={Boolean(order)} className={`${buttonClass.primary} self-start`} title={order ? t("Pay or cancel the order waiting above first") : undefined}>
-                    {t("Choose {plan}", { plan: plan.name })}
+                    {tc(t("Choose {plan}", { plan: plan.name }))}
                   </button>
                 )}
               </li>
@@ -208,12 +209,12 @@ export function PlanPanel({ placeId }: { placeId: string }) {
       </PanelSection>
 
       {history.length ? (
-        <PanelSection name="plan-history" scope={placeId} title={t("Earlier plans")}>
+        <PanelSection name="plan-history" scope={placeId} title={tc(t("Earlier plans"))}>
           <ul className="plan-history-list flex flex-col divide-y divide-santan-200 rounded-card border border-santan-200 bg-white dark:divide-santan-800 dark:border-santan-800 dark:bg-santan-900">
             {history.map((s) => (
               <li key={s.id} className="plan-history-item flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
                 <span className="flex flex-col">
-                  <span className="font-bold">{s.plan?.name ?? t("Plan")}</span>
+                  <span className="font-bold">{s.plan?.name ?? tc(t("Plan"))}</span>
                   <span className="text-santan-500">
                     {s.current_period_start
                       ? t("{start} to {end}", { start: formatDate(s.current_period_start, lang), end: formatDate(s.current_period_end, lang) })
@@ -237,7 +238,7 @@ export function PlanPanel({ placeId }: { placeId: string }) {
       <ConfirmDialog
         open={pending?.kind === "choose"}
         title={pending?.kind === "choose" ? t("Choose the {plan} plan?", { plan: pending.plan.name }) : ""}
-        confirmLabel={t("Yes, send the invoice")}
+        confirmLabel={tc(t("Yes, send the invoice"))}
         danger={false}
         busy={busy}
         onConfirm={confirm}
@@ -255,8 +256,8 @@ export function PlanPanel({ placeId }: { placeId: string }) {
       <ConfirmDialog
         open={pending?.kind === "cancel"}
         title={pending?.kind === "cancel" && pending.subscription.status === "pending" ? t("Cancel this order?") : t("Cancel your plan?")}
-        confirmLabel={pending?.kind === "cancel" && pending.subscription.status === "pending" ? t("Cancel order") : t("Cancel plan")}
-        cancelLabel={t("Keep it")}
+        confirmLabel={pending?.kind === "cancel" && pending.subscription.status === "pending" ? tc(t("Cancel order")) : tc(t("Cancel plan"))}
+        cancelLabel={tc(t("Keep it"))}
         busy={busy}
         onConfirm={confirm}
         onCancel={() => setPending(null)}
@@ -274,7 +275,7 @@ export function PlanPanel({ placeId }: { placeId: string }) {
         ) : null}
       </ConfirmDialog>
 
-      <ConfirmDialog open={pending?.kind === "resume"} title={t("Keep your plan?")} confirmLabel={t("Keep my plan")} danger={false} busy={busy} onConfirm={confirm} onCancel={() => setPending(null)}>
+      <ConfirmDialog open={pending?.kind === "resume"} title={t("Keep your plan?")} confirmLabel={tc(t("Keep my plan"))} danger={false} busy={busy} onConfirm={confirm} onCancel={() => setPending(null)}>
         <p>{t("Your plan carries on. We'll email the renewal invoice before the period ends.")}</p>
       </ConfirmDialog>
     </div>

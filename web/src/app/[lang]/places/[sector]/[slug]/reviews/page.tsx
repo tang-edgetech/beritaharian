@@ -1,7 +1,7 @@
 import { Stars } from "@/components/places/place-bits";
 import { ReviewItem } from "@/components/places/review-item";
 import { alternatesFor, localePath } from "@/i18n/config";
-import { getLang, getServerT } from "@/i18n/server";
+import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import { msg } from "@/i18n/translate";
 import { placeHref, ratingText } from "@/lib/place-links";
 import { getPlace, getPlaceReviews, type ReviewSort } from "@/lib/places";
@@ -23,8 +23,8 @@ const SORTS: { value: ReviewSort; label: string }[] = [
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const [place, t, lang] = await Promise.all([getPlace(slug), getServerT(), getLang()]);
-  if (!place || place === "not-found") return { title: t("Reviews") };
+  const [place, t, tc, lang] = await Promise.all([getPlace(slug), getServerT(), getServerTitleCase(), getLang()]);
+  if (!place || place === "not-found") return { title: tc(t("Reviews")) };
   return { title: t("Reviews of {name}", { name: place.name }), alternates: alternatesFor(lang, `${placeHref(place.sector?.slug, place.slug)}/reviews`) };
 }
 
@@ -38,7 +38,7 @@ export default function PlaceReviewsPage(props: Props) {
 
 async function Reviews({ params, searchParams }: Props) {
   const [{ sector, slug }, search] = await Promise.all([params, searchParams]);
-  const [place, t, lang] = await Promise.all([getPlace(slug), getServerT(), getLang()]);
+  const [place, t, tc, lang] = await Promise.all([getPlace(slug), getServerT(), getServerTitleCase(), getLang()]);
   if (place === "not-found") notFound();
   if (!place) return <p className="site-container py-16">{t("We couldn't load these reviews. Please refresh in a minute.")}</p>;
   const base = placeHref(place.sector?.slug, place.slug);
@@ -80,13 +80,13 @@ async function Reviews({ params, searchParams }: Props) {
         <div className="flex gap-2 overflow-x-auto pb-1">
           {SORTS.map((s) => (
             <Link key={s.value} href={link({ sort: s.value })} className={chip(s.value === sort)} aria-current={s.value === sort ? "true" : undefined}>
-              {t(s.label)}
+              {tc(t(s.label))}
             </Link>
           ))}
         </div>
         <div className="flex gap-2 overflow-x-auto pb-1">
           <Link href={link({ rating: 0 })} className={chip(rating === 0)}>
-            {t("All stars")}
+            {tc(t("All stars"))}
           </Link>
           {[5, 4, 3, 2, 1].map((n) => (
             <Link key={n} href={link({ rating: n })} className={chip(rating === n)} aria-label={t("{stars} stars only", { stars: n })}>
@@ -113,7 +113,7 @@ async function Reviews({ params, searchParams }: Props) {
           {page > 1 ? (
             <Link href={link({ page: page - 1 })} className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
               <ChevronLeft className="size-4" aria-hidden />
-              {t("Previous")}
+              {tc(t("Previous"))}
             </Link>
           ) : (
             <span />
@@ -123,7 +123,7 @@ async function Reviews({ params, searchParams }: Props) {
           </span>
           {page < result.meta.last_page ? (
             <Link href={link({ page: page + 1 })} className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
-              {t("Next")}
+              {tc(t("Next"))}
               <ChevronRight className="size-4" aria-hidden />
             </Link>
           ) : (

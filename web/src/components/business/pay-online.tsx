@@ -2,7 +2,7 @@
 
 import { errorMessage, FormMessage, SubmitButton } from "@/components/account/auth-ui";
 import { SelectField } from "@/components/places/form-bits";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import { msg } from "@/i18n/translate";
 import { readerApi } from "@/lib/auth";
 import type { OnlinePayOption } from "@cendol/api-client";
@@ -23,6 +23,7 @@ const ICONS: Record<OnlinePayOption["key"], LucideIcon> = {
  */
 export function PayOnline({ options, amount, path, scope }: { options: OnlinePayOption[]; amount: string; path: string; scope: string }) {
   const t = useT();
+  const tc = useTitleCase();
   const [method, setMethod] = useState<OnlinePayOption["key"]>(options[0].key);
   const [choices, setChoices] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +53,7 @@ export function PayOnline({ options, amount, path, scope }: { options: OnlinePay
   return (
     <section className="pay-online flex flex-col gap-3" aria-labelledby={`${ids}-title`}>
       <h2 id={`${ids}-title`} className="font-display text-lg font-black">
-        {t("Pay online")}
+        {tc(t("Pay online"))}
       </h2>
       <form className="pay-online-form flex flex-col gap-4 rounded-card border border-santan-200 bg-white p-4 sm:p-5 dark:border-santan-800 dark:bg-santan-900" onSubmit={submit} noValidate>
         <fieldset className="flex flex-col gap-2">
@@ -92,7 +93,7 @@ export function PayOnline({ options, amount, path, scope }: { options: OnlinePay
         {selected.choices ? (
           <SelectField
             id={`${ids}-choice`}
-            label={selected.choice_label ?? t("Choose one")}
+            label={selected.choice_label ?? tc(t("Choose one"))}
             value={choice}
             onChange={(e) => {
               setChoices((c) => ({ ...c, [selected.key]: e.target.value }));
@@ -117,7 +118,7 @@ export function PayOnline({ options, amount, path, scope }: { options: OnlinePay
               ? t("You'll pay on PayPal's secure page, then come back here.")
               : t("You'll pay on Billplz's secure page or your bank's, then come back here.")}
           </p>
-          <SubmitButton busy={busy}>{t("Pay {amount}", { amount })}</SubmitButton>
+          <SubmitButton busy={busy}>{tc(t("Pay {amount}", { amount }))}</SubmitButton>
         </div>
       </form>
     </section>

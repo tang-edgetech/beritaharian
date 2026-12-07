@@ -1,6 +1,6 @@
 import type { PlaceStory } from "@cendol/api-client";
 import Link from "@/components/site/link";
-import { getLang, getServerT } from "@/i18n/server";
+import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import { formatDate } from "@/lib/format";
 import { articleHref } from "@/lib/news";
 import { ImagePlaceholder, MediaImage } from "../news/media-image";
@@ -9,11 +9,11 @@ import { PromotionTag } from "../news/promotion-tag";
 /** Stories that feature this place: openings, anniversaries, promotions. */
 export async function PlaceStories({ stories }: { stories: PlaceStory[] | undefined }) {
   if (!stories?.length) return null;
-  const [t, lang] = await Promise.all([getServerT(), getLang()]);
+  const [t, tc, lang] = await Promise.all([getServerT(), getServerTitleCase(), getLang()]);
   return (
     <section className="place-stories flex flex-col gap-3" aria-labelledby="place-stories-title">
       <h2 id="place-stories-title" className="border-b-2 border-gula-900 pb-1 font-display text-xl font-black dark:border-santan-200">
-        {t("In the news")}
+        {tc(t("In the news"))}
       </h2>
       <ul className="flex flex-col">
         {stories.map((story) => (

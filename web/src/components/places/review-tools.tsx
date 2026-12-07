@@ -5,7 +5,7 @@ import { readerApi, rememberReturn } from "@/lib/auth";
 import { REPORT_REASONS } from "@/lib/place-links";
 import { updatePlaceStatus, usePlaceStatus } from "@/lib/place-status";
 import { Flag, Loader2, ThumbsUp } from "lucide-react";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useState, type FormEvent } from "react";
 
@@ -13,6 +13,7 @@ import { useState, type FormEvent } from "react";
 export function ReviewTools({ reviewId, slug, helpfulCount }: { reviewId: string; slug: string; helpfulCount: number }) {
   const router = useRouter();
   const t = useT();
+  const tc = useTitleCase();
   const pathname = usePathname();
   const { status, signedIn } = usePlaceStatus(slug);
   const [count, setCount] = useState(helpfulCount);
@@ -82,7 +83,7 @@ export function ReviewTools({ reviewId, slug, helpfulCount }: { reviewId: string
               className={`review-helpful inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold ${voted ? "border-pandan-600 bg-pandan-50 text-pandan-800 dark:bg-pandan-950 dark:text-pandan-100" : "border-santan-300 hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800"}`}
             >
               {busy && !reporting ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <ThumbsUp className="size-3.5" aria-hidden />}
-              {count ? t("Helpful · {count}", { count }) : t("Helpful")}
+              {count ? tc(t("Helpful · {count}", { count })) : tc(t("Helpful"))}
             </button>
             {reported ? (
               <span className="text-sm text-santan-500">{t("You reported this review")}</span>
@@ -94,7 +95,7 @@ export function ReviewTools({ reviewId, slug, helpfulCount }: { reviewId: string
                 className="review-report-toggle inline-flex h-8 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-santan-500 hover:text-satay-700 hover:underline"
               >
                 <Flag className="size-3.5" aria-hidden />
-                {t("Report review")}
+                {tc(t("Report review"))}
               </button>
             )}
           </>
@@ -103,7 +104,7 @@ export function ReviewTools({ reviewId, slug, helpfulCount }: { reviewId: string
       {reporting ? (
         <form className="review-report-form flex flex-col gap-3 rounded-xl border border-santan-200 p-4 dark:border-santan-800" onSubmit={report}>
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm font-bold">{t("What's wrong with this review?")}</legend>
+            <legend className="mb-1 text-sm font-bold">{tc(t("What's wrong with this review?"))}</legend>
             {REPORT_REASONS.map((r) => (
               <label key={r.value} className="flex items-center gap-2 text-sm">
                 <input type="radio" name={`report-${reviewId}`} value={r.value} checked={reason === r.value} onChange={() => setReason(r.value)} className="size-4 accent-pandan-600" />
@@ -119,10 +120,10 @@ export function ReviewTools({ reviewId, slug, helpfulCount }: { reviewId: string
           <div className="flex gap-2">
             <button type="submit" disabled={busy} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gula-900 px-4 text-sm font-bold text-coconut disabled:opacity-60 dark:bg-marigold-400 dark:text-gula-900">
               {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
-              {t("Send report")}
+              {tc(t("Send report"))}
             </button>
             <button type="button" onClick={() => setReporting(false)} className="inline-flex h-9 items-center rounded-full px-4 text-sm font-semibold hover:bg-santan-100 dark:hover:bg-santan-800">
-              {t("Cancel")}
+              {tc(t("Cancel"))}
             </button>
           </div>
         </form>

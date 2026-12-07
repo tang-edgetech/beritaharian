@@ -14,14 +14,14 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { alternatesFor } from "@/i18n/config";
-import { getLang, getServerT } from "@/i18n/server";
+import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 
 type Props = { params: RouteParams<"ref"> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { ref } = await params;
-  const [alert, t, lang] = await Promise.all([getAlert(decodeURIComponent(ref)), getServerT(), getLang()]);
-  if (!alert || alert === "not-found") return { title: t("Alert not found"), robots: { index: false } };
+  const [alert, t, lang, tc] = await Promise.all([getAlert(decodeURIComponent(ref)), getServerT(), getLang(), getServerTitleCase()]);
+  if (!alert || alert === "not-found") return { title: tc(t("Alert not found")), robots: { index: false } };
   const where = [alert.place, alert.area?.name].filter(Boolean).join(", ") || "Melaka";
   const title = alert.state === "resolved" ? t("Resolved: {title}", { title: alert.title }) : alert.title;
   const description = `${alert.summary} (${where})`.slice(0, 160);
@@ -44,7 +44,7 @@ export default function AlertPage({ params }: Props) {
 
 async function AlertContent({ params }: Props) {
   const { ref } = await params;
-  const [alert, t, lang] = await Promise.all([getAlert(decodeURIComponent(ref)), getServerT(), getLang()]);
+  const [alert, t, lang, tc] = await Promise.all([getAlert(decodeURIComponent(ref)), getServerT(), getLang(), getServerTitleCase()]);
   if (alert === "not-found") notFound();
   if (!alert) {
     return (
@@ -62,7 +62,7 @@ async function AlertContent({ params }: Props) {
     <article className={`alert-page site-container flex flex-col gap-6 py-6 ${resolved ? "is-resolved" : "is-active"}`}>
       <Link href="/alerts" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
-        {t("All alerts")}
+        {tc(t("All alerts"))}
       </Link>
 
       <header className="alert-header flex flex-col gap-3">
@@ -91,7 +91,7 @@ async function AlertContent({ params }: Props) {
           {alert.photos.length ? (
             <section className="alert-photos flex flex-col gap-2" aria-label={t("Photos")}>
               <h2 className="font-display text-lg font-black text-gula-900 dark:text-coconut">
-                {t("Photos")}
+                {tc(t("Photos"))}
               </h2>
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {alert.photos.map((photo) => (
@@ -107,24 +107,24 @@ async function AlertContent({ params }: Props) {
           ) : null}
 
           <dl className="alert-facts grid gap-3 rounded-card border border-santan-200 bg-white p-4 text-sm sm:grid-cols-2 dark:border-santan-800 dark:bg-santan-900">
-            <Fact icon={<Clock className="size-4" aria-hidden />} label={t("Happened")}>
+            <Fact icon={<Clock className="size-4" aria-hidden />} label={tc(t("Happened"))}>
               {formatDateTime(alert.occurred_at, lang)}
             </Fact>
-            <Fact icon={<Clock className="size-4" aria-hidden />} label={t("Published")}>
+            <Fact icon={<Clock className="size-4" aria-hidden />} label={tc(t("Published"))}>
               {formatDateTime(alert.published_at, lang)}
             </Fact>
             {alert.updated_at !== alert.published_at ? (
-              <Fact icon={<Clock className="size-4" aria-hidden />} label={t("Last updated")}>
+              <Fact icon={<Clock className="size-4" aria-hidden />} label={tc(t("Last updated"))}>
                 {formatDateTime(alert.updated_at, lang)}
               </Fact>
             ) : null}
-            <Fact icon={<UserRound className="size-4" aria-hidden />} label={t("Reported by")}>
+            <Fact icon={<UserRound className="size-4" aria-hidden />} label={tc(t("Reported by"))}>
               {alert.reported_by}
             </Fact>
           </dl>
 
           <div className="alert-share flex flex-col gap-2">
-            <h2 className="text-sm font-bold text-gula-900 dark:text-coconut">{t("Share this alert")}</h2>
+            <h2 className="text-sm font-bold text-gula-900 dark:text-coconut">{tc(t("Share this alert"))}</h2>
             <ShareButtons title={alert.title} path={alertHref(alert.ref)} />
           </div>
         </div>
@@ -146,13 +146,13 @@ async function AlertContent({ params }: Props) {
             className="alert-directions inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-santan-300 px-4 text-sm font-bold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800"
           >
             <Navigation className="size-4" aria-hidden />
-            {t("Open in maps")}
+            {tc(t("Open in maps"))}
           </a>
           <div className="alert-report-similar flex flex-col gap-2 rounded-card bg-marigold-50 p-4 dark:bg-gula-900">
             <p className="text-sm text-gula-900 dark:text-marigold-100">{t("Seeing the same thing, or something new nearby?")}</p>
             <Link href="/report" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-satay-500 px-4 text-sm font-bold text-white hover:bg-satay-700">
               <Plus className="size-4" aria-hidden />
-              {t("Report something similar")}
+              {tc(t("Report something similar"))}
             </Link>
           </div>
           <p className="alert-ref text-xs text-santan-500">{t("Reference {ref}", { ref: alert.ref })}</p>

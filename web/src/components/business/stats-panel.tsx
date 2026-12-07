@@ -6,13 +6,14 @@ import type { OwnerStats } from "@cendol/api-client";
 import { BarChart3, Eye, MousePointerClick, PhoneCall } from "lucide-react";
 import Link from "@/components/site/link";
 import type { ReactNode } from "react";
-import { useLang, useT } from "@/i18n/client";
+import { useLang, useT, useTitleCase } from "@/i18n/client";
 import { intlLocale } from "@/i18n/config";
 import { buttonClass, PanelSection, PanelSkeleton, useOwnerData } from "./sales-bits";
 
 /** Stats tab: page views and contact taps over the last 30 days (a Pro and Premium perk), plus promotion clicks. */
 export function StatsPanel({ placeId }: { placeId: string }) {
   const t = useT();
+  const tc = useTitleCase();
   const { data, error, loading } = useOwnerData<OwnerStats>(`me/businesses/${placeId}/stats`);
 
   if (loading) return <PanelSkeleton />;
@@ -22,12 +23,12 @@ export function StatsPanel({ placeId }: { placeId: string }) {
     return (
       <div className="stats-locked flex flex-col items-start gap-3 rounded-card border border-santan-200 bg-white p-5 dark:border-santan-800 dark:bg-santan-900">
         <BarChart3 className="size-8 text-santan-400" aria-hidden />
-        <h2 className="font-display text-lg font-black">{t("See how many people find you")}</h2>
+        <h2 className="font-display text-lg font-black">{tc(t("See how many people find you"))}</h2>
         <p className="text-sm text-santan-600 dark:text-santan-300">
           {t("Page views and taps on your call, WhatsApp, website and directions buttons come with the Pro and Premium plans.")}
         </p>
         <Link href={`/my-business/${placeId}/plan`} className={buttonClass.primary}>
-          {t("See the plans")}
+          {tc(t("See the plans"))}
         </Link>
       </div>
     );
@@ -36,14 +37,14 @@ export function StatsPanel({ placeId }: { placeId: string }) {
   return (
     <div className="stats-panel flex flex-col gap-8">
       <ul className="stats-totals grid gap-3 sm:grid-cols-3">
-        <Total icon={<Eye className="size-5" aria-hidden />} label={t("Page views")} value={data.totals.views} note={t("last 30 days")} />
-        <Total icon={<PhoneCall className="size-5" aria-hidden />} label={t("Contact taps")} value={data.totals.contact_clicks} note={t("last 30 days")} />
-        <Total icon={<MousePointerClick className="size-5" aria-hidden />} label={t("Promotion clicks")} value={data.promotion_clicks ?? 0} note={t("all your promotions")} />
+        <Total icon={<Eye className="size-5" aria-hidden />} label={tc(t("Page views"))} value={data.totals.views} note={t("last 30 days")} />
+        <Total icon={<PhoneCall className="size-5" aria-hidden />} label={tc(t("Contact taps"))} value={data.totals.contact_clicks} note={t("last 30 days")} />
+        <Total icon={<MousePointerClick className="size-5" aria-hidden />} label={tc(t("Promotion clicks"))} value={data.promotion_clicks ?? 0} note={t("all your promotions")} />
       </ul>
-      <PanelSection name="stats-views" scope={placeId} title={t("Page views per day")}>
+      <PanelSection name="stats-views" scope={placeId} title={tc(t("Page views per day"))}>
         <DayBars days={data.days} field="views" label={t("Page views")} tone="fill-pandan-600 dark:fill-pandan-400" />
       </PanelSection>
-      <PanelSection name="stats-contacts" scope={placeId} title={t("Contact taps per day")} lead={t("Taps on call, WhatsApp, email, website and directions on your page.")}>
+      <PanelSection name="stats-contacts" scope={placeId} title={tc(t("Contact taps per day"))} lead={t("Taps on call, WhatsApp, email, website and directions on your page.")}>
         <DayBars days={data.days} field="contact_clicks" label={t("Contact taps")} tone="fill-marigold-500 dark:fill-marigold-400" />
       </PanelSection>
     </div>

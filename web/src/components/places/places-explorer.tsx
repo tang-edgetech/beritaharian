@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "@/components/site/link";
-import { useLang, useT } from "@/i18n/client";
+import { useLang, useT, useTitleCase } from "@/i18n/client";
 import { useRouter } from "@/i18n/navigation";
 import { plural } from "@/i18n/translate";
 import {
@@ -74,6 +74,7 @@ export function PlacesExplorer({
 }: ExplorerProps) {
   const router = useRouter();
   const t = useT();
+  const tc = useTitleCase();
   const lang = useLang();
   const [pending, startTransition] = useTransition();
   // controls show the new choice at once while the page loads the matching places
@@ -256,7 +257,7 @@ export function PlacesExplorer({
                 open_now: filters.open_now,
               })}
               active={!sector}
-              label={t("All")}
+              label={tc(t("All"))}
               icon="store"
             />
             {mains.map((s) => (
@@ -333,7 +334,7 @@ export function PlacesExplorer({
               ) : (
                 <LocateFixed className="size-4" aria-hidden />
               )}
-              {me ? t("Near me ✓") : t("Near me")}
+              {me ? tc(t("Near me ✓")) : tc(t("Near me"))}
             </button>
             <label
               className={`filter-open-now inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-bold ${filters.open_now ? "border-pandan-600 bg-pandan-50 text-pandan-800 dark:bg-pandan-950 dark:text-pandan-100" : "border-santan-300 dark:border-santan-700"}`}
@@ -344,7 +345,7 @@ export function PlacesExplorer({
                 checked={Boolean(filters.open_now)}
                 onChange={(e) => go({ open_now: e.target.checked })}
               />
-              {t("Open now")}
+              {tc(t("Open now"))}
             </label>
             <label htmlFor="places-area" className="sr-only">
               {t("Area")}
@@ -429,7 +430,7 @@ export function PlacesExplorer({
                 className="filter-clear inline-flex h-9 items-center gap-1 rounded-full px-2 text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300"
               >
                 <X className="size-4" aria-hidden />
-                {t("Clear filters")}
+                {tc(t("Clear filters"))}
               </button>
             ) : null}
           </fieldset>
@@ -538,7 +539,7 @@ export function PlacesExplorer({
                 className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:invisible dark:border-santan-700 dark:hover:bg-santan-800"
               >
                 <ChevronLeft className="size-4" aria-hidden />
-                {t("Previous")}
+                {tc(t("Previous"))}
               </button>
               <span className="text-sm text-santan-500 tabular-nums">
                 {t("Page {page} of {pages}", {
@@ -552,7 +553,7 @@ export function PlacesExplorer({
                 onClick={() => toPage(currentPage + 1)}
                 className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:invisible dark:border-santan-700 dark:hover:bg-santan-800"
               >
-                {t("Next")}
+                {tc(t("Next"))}
                 <ChevronRight className="size-4" aria-hidden />
               </button>
             </nav>
@@ -563,7 +564,7 @@ export function PlacesExplorer({
             className="places-add-link inline-flex items-center gap-1.5 self-start text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300"
           >
             <Plus className="size-4" aria-hidden />
-            {t("Add a place to the map")}
+            {tc(t("Add a place to the map"))}
           </Link>
         </div>
 
@@ -586,7 +587,7 @@ export function PlacesExplorer({
                     href={`/places/${selectedPin.sector ?? "all"}/${selectedPin.slug}`}
                     className="text-sm font-bold text-pandan-700 underline dark:text-pandan-300"
                   >
-                    {t("Open this place")}
+                    {tc(t("Open this place"))}
                   </Link>
                 </div>
               )}

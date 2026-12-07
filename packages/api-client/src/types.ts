@@ -640,9 +640,57 @@ export interface HomeData {
 /** What a banner does when tapped. */
 export type BannerAction = "link" | "new_tab" | "whatsapp" | "email" | "none";
 
+/** Where a banner shows on the home page: premium = top slider, standard = card strip, basic = Promotions tiles. */
+export type BannerLevel = "premium" | "standard" | "basic";
+
+/** Per-level limits the admin list sends in meta.levels. */
+export interface BannerLevelInfo {
+  live: number;
+  max: number;
+  min_width: number;
+  min_height: number;
+  hint: string;
+}
+
+export type MarqueeKind = "urgent" | "hot_deal" | "limited_offer" | "notice";
+
+/** A line in the running marquee, as readers get it (GET /public/marquee). */
+export interface PublicMarqueeItem {
+  id: string;
+  kind: MarqueeKind;
+  text: string;
+  action: BannerAction;
+  href: string | null;
+  is_sponsored: boolean;
+  ends_at: string | null;
+}
+
+/** A marquee line in the admin (GET /admin/marquee). */
+export interface AdminMarqueeItem {
+  id: string;
+  kind: MarqueeKind;
+  text: string;
+  action_type: BannerAction;
+  action_value: string | null;
+  action_message: string | null;
+  href: string | null;
+  business: { id: number; name: string; slug: string } | null;
+  is_sponsored: boolean;
+  is_active: boolean;
+  state: "live" | "scheduled" | "ended" | "off";
+  starts_at: string | null;
+  ends_at: string | null;
+  position: number;
+  clicks: number;
+  created_at: string | null;
+  /** detail endpoint only */
+  translations?: Partial<Record<TranslatedLocale, { text: string | null }>>;
+}
+
 /** A home page slider banner, as readers get it (GET /public/banners). `href` is ready to use. */
 export interface PublicBanner {
   id: string;
+  level: BannerLevel;
   title: string;
   subtitle: string | null;
   button_label: string | null;
@@ -656,6 +704,9 @@ export interface PublicBanner {
 /** A banner in the admin (GET /admin/banners). */
 export interface AdminBanner {
   id: string;
+  level: BannerLevel;
+  /** the advertiser, when the banner is for a listed business */
+  business: { id: number; name: string; slug: string } | null;
   title: string;
   subtitle: string | null;
   button_label: string | null;

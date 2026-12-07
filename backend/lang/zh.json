@@ -284,5 +284,6 @@
     "Please choose a photo.": "请选择照片。",
     "Please send a JPG, PNG or WebP photo.": "请发送 JPG、PNG 或 WebP 照片。",
     "This photo is over 10 MB. Please send a smaller one.": "这张照片超过 10 MB。请发送较小的照片。",
-    "Keep the caption under 200 characters.": "说明请少于 200 个字。"
+    "Keep the caption under 200 characters.": "说明请少于 200 个字。",
+    "That sign-in link has expired. Please try again.": "该登录链接已过期。请重试。"
 }

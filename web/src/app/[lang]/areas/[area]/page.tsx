@@ -3,7 +3,7 @@ import {
   NewsBrowserSkeleton,
 } from "@/components/news/news-browser";
 import { alternatesFor } from "@/i18n/config";
-import { getLang, getServerT } from "@/i18n/server";
+import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import { getAreas } from "@/lib/news";
 import type { RouteParams, SearchParams } from "@/types/routes";
 import type { Metadata } from "next";
@@ -30,16 +30,16 @@ async function findArea(slug: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await findArea((await params).area);
-  const t = await getServerT();
+  const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
   return found
     ? {
-        title: t("{area} news", { area: found.area.name }),
+        title: tc(t("{area} news", { area: found.area.name })),
         description: t("What's happening in {area}, Melaka.", {
           area: found.area.name,
         }),
         alternates: alternatesFor(await getLang(), `/areas/${found.area.slug}`),
       }
-    : { title: t("Place not found") };
+    : { title: tc(t("Place not found")) };
 }
 
 export default function AreaPage({ params, searchParams }: Props) {

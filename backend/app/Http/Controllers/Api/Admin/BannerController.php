@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Exceptions\FriendlyException;
 use App\Http\Controllers\Controller;
+use App\Models\Directory\Business;
 use App\Models\Site\Banner;
 use App\Services\MediaService;
+use App\Services\SiteCache;
 use App\Support\Translations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -23,7 +25,7 @@ class BannerController extends Controller
     /** GET /admin/banners?filter[state]=live|scheduled|ended|off&filter[q]=&sort=position */
     public function index(Request $request): JsonResponse
     {
-        $page = QueryBuilder::for(Banner::query()->with('image'))
+        $page = QueryBuilder::for(Banner::query()->with(['image', 'business:id,name,slug']))
             ->allowedFilters(
                 AllowedFilter::callback('state', fn (Builder $q, $value) => match ($value) {
                     'live' => $q->live(),
@@ -32,6 +34,7 @@ class BannerController extends Controller
                     'off' => $q->where('is_active', false),
                     default => $q,
                 }),
+                AllowedFilter::callback('level', fn (Builder $q, $value) => $q->where('level', $value)),
                 AllowedFilter::callback('action', fn (Builder $q, $value) => $q->where('action_type', $value)),
                 AllowedFilter::callback('q', fn (Builder $q, $value) => $q->where(fn (Builder $w) => $w
                     ->where('title', 'like', "%{$value}%")->orWhere('subtitle', 'like', "%{$value}%")->orWhere('action_value', 'like', "%{$value}%"))),
@@ -44,13 +47,14 @@ class BannerController extends Controller
         return response()->json([
             'data' => collect($page->items())->map(fn (Banner $b) => $this->present($b)),
             'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'from' => $page->firstItem(), 'to' => $page->lastItem(),
-                'live' => Banner::live()->count(), 'max_live' => Banner::MAX_LIVE],
+                'live' => Banner::live()->count(), 'max_live' => Banner::MAX_LIVE,
+                'levels' => collect(Banner::LEVEL_RULES)->map(fn ($rule, $level) => ['live' => Banner::live()->where('level', $level)->count(), 'max' => $rule['max'], 'min_width' => $rule['min'][0], 'min_height' => $rule['min'][1], 'hint' => $rule['hint']])],
         ]);
     }
 
     public function show(Banner $banner): JsonResponse
     {
-        return response()->json(['data' => $this->present($banner->load('image'), true)]);
+        return response()->json(['data' => $this->present($banner->load(['image', 'business']), true)]);
     }
 
     /** POST /admin/banners (multipart, image required) */
@@ -94,7 +98,7 @@ class BannerController extends Controller
                 Banner::where('ulid', $ulid)->update(['position' => $i + 1]);
             }
         });
-        app(\App\Services\SiteCache::class)->refresh(['banners']);
+        app(SiteCache::class)->refresh(['banners']);
 
         return response()->json(['message' => 'New order saved.']);
     }
@@ -121,44 +125,29 @@ class BannerController extends Controller
 
     private function validated(Request $request, bool $creating): array
     {
-        $type = $request->input('action_type', 'link');
-        $valueRules = match ($type) {
-            'link' => ['required', 'string', 'max:500', 'regex:#^(/[^\s]*|https?://[^\s]+)$#i'],
-            'new_tab' => ['required', 'string', 'max:500', 'regex:#^https?://[^\s]+$#i'],
-            'whatsapp' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9][0-9 \-]{7,20}$/'],
-            'email' => ['required', 'email', 'max:200'],
-            default => ['nullable', 'string', 'max:500'],
-        };
+        $level = in_array($request->input('level'), Banner::LEVELS, true) ? $request->input('level') : 'premium';
+        [$minW, $minH] = Banner::LEVEL_RULES[$level]['min'];
+        [$actionRules, $actionMessages] = Banner::actionRules($request->input('action_type', 'link'));
 
         return $request->validate([
+            'level' => ['sometimes', Rule::in(Banner::LEVELS)],
+            'business_slug' => ['nullable', 'string', Rule::exists('businesses', 'slug')],
             'title' => ['required', 'string', 'max:90'],
             'subtitle' => ['nullable', 'string', 'max:160'],
             'button_label' => ['nullable', 'string', 'max:30'],
-            'action_type' => ['required', Rule::in(Banner::ACTIONS)],
-            'action_value' => $valueRules,
-            'action_message' => ['nullable', 'string', 'max:300'],
+            ...$actionRules,
             'is_sponsored' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
             'starts_at' => ['nullable', 'date'],
             'ends_at' => ['nullable', 'date', 'after:starts_at'],
-            'image' => [$creating ? 'required' : 'nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192', 'dimensions:min_width=1200,min_height=400'],
+            'image' => [$creating ? 'required' : 'nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192', "dimensions:min_width={$minW},min_height={$minH}"],
             ...Translations::rules(['title' => 90, 'subtitle' => 160, 'button_label' => 30]),
         ], [
             'image.required' => 'Please add a picture for the banner.',
             'image.mimes' => 'Please use a JPG, PNG or WebP picture.',
             'image.max' => 'The picture is over 8 MB. Please use a smaller one.',
-            'image.dimensions' => 'The picture is too small. Use one at least 1200 × 400 pixels (1920 × 800 looks best).',
-            'action_value.required' => match ($type) {
-                'whatsapp' => 'Add the WhatsApp number to chat with.',
-                'email' => 'Add the e-mail address to write to.',
-                default => 'Add where the banner should go.',
-            },
-            'action_value.regex' => match ($type) {
-                'whatsapp' => 'That doesn’t look like a phone number. Use digits, e.g. 012-345 6789.',
-                'new_tab' => 'Use a full web address starting with https://',
-                default => 'Use a page on this site (starting with /) or a full web address starting with https://',
-            },
-            'action_value.email' => 'That doesn’t look like an e-mail address.',
+            'image.dimensions' => "The picture is too small for this level. Use one at least {$minW} × {$minH} pixels (".Banner::LEVEL_RULES[$level]['hint'].' looks best).',
+            ...$actionMessages,
             'ends_at.after' => 'The end must be after the start.',
         ]);
     }
@@ -169,9 +158,9 @@ class BannerController extends Controller
         $banner->setTranslation('subtitle', 'en', $data['subtitle'] ?? '');
         $banner->setTranslation('button_label', 'en', $data['button_label'] ?? '');
         $banner->fill([
-            'action_type' => $data['action_type'],
-            'action_value' => $data['action_type'] === 'none' ? null : ($data['action_value'] ?? null),
-            'action_message' => in_array($data['action_type'], ['whatsapp', 'email'], true) ? ($data['action_message'] ?? null) : null,
+            ...Banner::actionFields($data),
+            'level' => $data['level'] ?? $banner->level ?? 'premium',
+            'business_id' => filled($data['business_slug'] ?? null) ? Business::where('slug', $data['business_slug'])->value('id') : null,
             'is_sponsored' => (bool) ($data['is_sponsored'] ?? $banner->is_sponsored ?? false),
             'is_active' => (bool) ($data['is_active'] ?? $banner->is_active ?? true),
             'starts_at' => $data['starts_at'] ?? null,
@@ -195,6 +184,8 @@ class BannerController extends Controller
     {
         return [
             'id' => $b->ulid,
+            'level' => $b->level,
+            'business' => $b->business ? ['id' => $b->business->id, 'name' => $b->business->getTranslation('name', 'en'), 'slug' => $b->business->slug] : null,
             'title' => $b->getTranslation('title', 'en'),
             'subtitle' => $b->getTranslation('subtitle', 'en', false) ?: null,
             'button_label' => $b->getTranslation('button_label', 'en', false) ?: null,

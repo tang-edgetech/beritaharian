@@ -4,7 +4,7 @@ import { REVIEW_STATUS_LABEL } from "@/lib/place-links";
 import { usePlaceStatus } from "@/lib/place-status";
 import { BadgeCheck, ImagePlus, PenLine, Store } from "lucide-react";
 import Link from "@/components/site/link";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 
 /**
  * "Write a review" and "Own this place?" boxes. They change once we know who is looking:
@@ -12,6 +12,7 @@ import { useT } from "@/i18n/client";
  */
 export function PlaceActions({ slug, placeId, base, isClaimed }: { slug: string; placeId: string; base: string; isClaimed: boolean }) {
   const t = useT();
+  const tc = useTitleCase();
   const { status, signedIn } = usePlaceStatus(slug);
   const mine = status?.my_review;
   const claim = status?.my_claim;
@@ -24,16 +25,16 @@ export function PlaceActions({ slug, placeId, base, isClaimed }: { slug: string;
           className="place-manage-link inline-flex h-12 items-center justify-center gap-2 rounded-full bg-pandan-700 px-5 font-bold text-white hover:bg-pandan-800"
         >
           <Store className="size-5" aria-hidden />
-          {t("Manage this place")}
+          {tc(t("Manage this place"))}
         </Link>
       ) : mine && mine.status !== "returned" ? (
         <div className="place-my-review flex flex-col gap-1 rounded-card bg-santan-100 p-4 text-sm dark:bg-santan-900">
           <p className="font-bold text-gula-900 dark:text-coconut">{t("You reviewed this place")}</p>
           <p>
-            <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${REVIEW_STATUS_LABEL[mine.status]?.tone ?? ""}`}>{REVIEW_STATUS_LABEL[mine.status] ? t(REVIEW_STATUS_LABEL[mine.status].label) : mine.status}</span>
+            <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${REVIEW_STATUS_LABEL[mine.status]?.tone ?? ""}`}>{REVIEW_STATUS_LABEL[mine.status] ? tc(t(REVIEW_STATUS_LABEL[mine.status].label)) : mine.status}</span>
           </p>
           <Link href="/account/reviews" className="font-semibold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
-            {t("See your reviews")}
+            {tc(t("See your reviews"))}
           </Link>
         </div>
       ) : (
@@ -42,7 +43,7 @@ export function PlaceActions({ slug, placeId, base, isClaimed }: { slug: string;
           className="place-write-review inline-flex h-12 items-center justify-center gap-2 rounded-full bg-gula-900 px-5 font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900 dark:hover:bg-marigold-300"
         >
           <PenLine className="size-5" aria-hidden />
-          {mine?.status === "returned" ? t("Write your review again") : t("Write a review")}
+          {mine?.status === "returned" ? tc(t("Write your review again")) : tc(t("Write a review"))}
         </Link>
       )}
       <Link
@@ -50,7 +51,7 @@ export function PlaceActions({ slug, placeId, base, isClaimed }: { slug: string;
         className="place-add-photos inline-flex h-11 items-center justify-center gap-2 rounded-full border-2 border-gula-900 px-5 font-bold text-gula-900 hover:bg-santan-100 dark:border-santan-200 dark:text-coconut dark:hover:bg-santan-800"
       >
         <ImagePlus className="size-5" aria-hidden />
-        {t("Add photos")}
+        {tc(t("Add photos"))}
       </Link>
       {mine?.status === "returned" && mine.moderation_note ? (
         <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">{t("Your last review was sent back: {note}", { note: mine.moderation_note })}</p>
@@ -61,7 +62,7 @@ export function PlaceActions({ slug, placeId, base, isClaimed }: { slug: string;
       ) : !isClaimed || (signedIn && claim?.status === "rejected") ? (
         <Link href={`${base}/claim`} className="place-claim-link inline-flex items-center gap-1.5 text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300">
           <BadgeCheck className="size-4" aria-hidden />
-          {t("Own this place? Claim it")}
+          {tc(t("Own this place? Claim it"))}
         </Link>
       ) : null}
     </div>

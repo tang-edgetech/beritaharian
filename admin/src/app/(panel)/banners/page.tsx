@@ -10,8 +10,8 @@ export default function BannersPage() {
   return (
     <>
       <PageHeader
-        title="Banner slider"
-        description="Picture banners at the top of the home page. Each one can open a page or website, start a WhatsApp chat, or write an e-mail."
+        title="Home banners"
+        description="Picture banners on the home page. Premium: the top slider. Standard: cards under the top stories. Basic: Promotions tiles. Each can open a page or website, start a WhatsApp chat, or write an e-mail."
         actions={
           <Button asChild>
             <Link href="/banners/create">

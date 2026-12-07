@@ -2,7 +2,7 @@ import { toneFor } from "@/components/news/category-tone";
 import { NeedSearch } from "@/components/places/need-search";
 import { PlaceCardItem, SectorIcon } from "@/components/places/place-bits";
 import Link from "@/components/site/link";
-import { getServerT } from "@/i18n/server";
+import { getServerT, getServerTitleCase } from "@/i18n/server";
 import { getPlaces, getSectors } from "@/lib/places";
 import type { Sector } from "@cendol/api-client";
 import { ArrowRight, Map as MapIcon, Megaphone, Newspaper, Search, Siren, Store } from "lucide-react";
@@ -10,13 +10,14 @@ import { ArrowRight, Map as MapIcon, Megaphone, Newspaper, Search, Siren, Store 
 /** The things people come to do, one tap away: find a service, check alerts, report a problem. */
 export async function QuickActions() {
   const t = await getServerT();
+  const tc = await getServerTitleCase();
   const actions = [
-    { href: "/business", label: t("Find a service"), hint: t("Plumbers, food, shops"), icon: Store, tone: "bg-pandan-700 text-white hover:bg-pandan-800" },
-    { href: "/alerts", label: t("Alerts"), hint: t("Floods, roads, outages"), icon: Siren, tone: "bg-red-700 text-white hover:bg-red-800" },
-    { href: "/report", label: t("Report a problem"), hint: t("Potholes, rubbish, lights"), icon: Megaphone, tone: "bg-marigold-400 text-gula-900 hover:bg-marigold-300" },
-    { href: "/map", label: t("Map"), hint: t("Everything near you"), icon: MapIcon, tone: "bg-white text-gula-900 ring-1 ring-santan-200 hover:bg-santan-100 dark:bg-santan-900 dark:text-coconut dark:ring-santan-700 dark:hover:bg-santan-800" },
-    { href: "/news", label: t("Latest news"), hint: t("Checked before it's posted"), icon: Newspaper, tone: "bg-white text-gula-900 ring-1 ring-santan-200 hover:bg-santan-100 dark:bg-santan-900 dark:text-coconut dark:ring-santan-700 dark:hover:bg-santan-800" },
-    { href: "/search", label: t("Search"), hint: t("News, places, topics"), icon: Search, tone: "bg-white text-gula-900 ring-1 ring-santan-200 hover:bg-santan-100 dark:bg-santan-900 dark:text-coconut dark:ring-santan-700 dark:hover:bg-santan-800" },
+    { href: "/business", label: tc(t("Find a service")), hint: t("Plumbers, food, shops"), icon: Store, tone: "bg-pandan-700 text-white hover:bg-pandan-800" },
+    { href: "/alerts", label: tc(t("Alerts")), hint: t("Floods, roads, outages"), icon: Siren, tone: "bg-red-700 text-white hover:bg-red-800" },
+    { href: "/report", label: tc(t("Report a problem")), hint: t("Potholes, rubbish, lights"), icon: Megaphone, tone: "bg-marigold-400 text-gula-900 hover:bg-marigold-300" },
+    { href: "/map", label: tc(t("Map")), hint: t("Everything near you"), icon: MapIcon, tone: "bg-white text-gula-900 ring-1 ring-santan-200 hover:bg-santan-100 dark:bg-santan-900 dark:text-coconut dark:ring-santan-700 dark:hover:bg-santan-800" },
+    { href: "/news", label: tc(t("Latest news")), hint: t("Checked before it's posted"), icon: Newspaper, tone: "bg-white text-gula-900 ring-1 ring-santan-200 hover:bg-santan-100 dark:bg-santan-900 dark:text-coconut dark:ring-santan-700 dark:hover:bg-santan-800" },
+    { href: "/search", label: tc(t("Search")), hint: t("News, places, topics"), icon: Search, tone: "bg-white text-gula-900 ring-1 ring-santan-200 hover:bg-santan-100 dark:bg-santan-900 dark:text-coconut dark:ring-santan-700 dark:hover:bg-santan-800" },
   ];
   return (
     <nav className="quick-actions site-container" aria-label={t("Quick actions")}>
@@ -41,7 +42,7 @@ export async function QuickActions() {
 const POPULAR = ["plumber", "electrician", "aircon-service", "hawker-food", "cafe", "car-workshop", "clinic", "pharmacy", "vehicle-accessories", "phones-electronics", "laundry", "hair-beauty"];
 
 export async function DailyNeeds() {
-  const [t, sectors] = await Promise.all([getServerT(), getSectors()]);
+  const [t, tc, sectors] = await Promise.all([getServerT(), getServerTitleCase(), getSectors()]);
   const bySlug = new Map(sectors.map((s) => [s.slug, s]));
   const popular = POPULAR.map((slug) => bySlug.get(slug)).filter((s): s is Sector => Boolean(s));
 
@@ -51,12 +52,12 @@ export async function DailyNeeds() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h2 id="daily-needs-title" className="font-display text-2xl font-black sm:text-3xl">
-              {t("What do you need today?")}
+              {tc(t("What do you need today?"))}
             </h2>
             <p className="text-pandan-100">{t("Local shops and services with opening hours, directions and reviews from real customers.")}</p>
           </div>
           <Link href="/business" className="inline-flex items-center gap-1 text-sm font-bold text-marigold-300 hover:underline">
-            {t("All services")}
+            {tc(t("All services"))}
             <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>
@@ -84,7 +85,7 @@ export async function DailyNeeds() {
 
 /** The best-reviewed places right now, so the home page always has something worth a visit. */
 export async function TopPlaces() {
-  const [t, page] = await Promise.all([getServerT(), getPlaces({ sort: "rating" })]);
+  const [t, tc, page] = await Promise.all([getServerT(), getServerTitleCase(), getPlaces({ sort: "rating" })]);
   const cards = (page?.data ?? []).filter((c) => c.rating_count > 0).slice(0, 4);
   if (!cards.length) return null;
 
@@ -92,10 +93,10 @@ export async function TopPlaces() {
     <section className="top-places site-container flex flex-col gap-5" aria-labelledby="top-places-title">
       <div className="topic-head flex items-end justify-between gap-4 border-b-2 border-gula-900 pb-2 dark:border-santan-200">
         <h2 id="top-places-title" className="font-display text-2xl font-black text-gula-900 dark:text-coconut">
-          {t("Top rated in Melaka")}
+          {tc(t("Top rated in Melaka"))}
         </h2>
         <Link href="/places?sort=rating" className="inline-flex items-center gap-1 text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300">
-          {t("More places")}
+          {tc(t("More places"))}
           <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>

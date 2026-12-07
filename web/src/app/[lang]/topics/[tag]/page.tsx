@@ -3,7 +3,7 @@ import {
   NewsBrowserSkeleton,
 } from "@/components/news/news-browser";
 import { alternatesFor } from "@/i18n/config";
-import { getLang, getServerT } from "@/i18n/server";
+import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import { getTag } from "@/lib/news";
 import type { RouteParams, SearchParams } from "@/types/routes";
 import type { Metadata } from "next";
@@ -14,13 +14,13 @@ type Props = { params: RouteParams<"tag">; searchParams: SearchParams };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const tag = await getTag((await params).tag);
-  const t = await getServerT();
+  const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
   return tag
     ? {
         title: `#${tag.name}`,
         alternates: alternatesFor(await getLang(), `/topics/${tag.slug}`),
       }
-    : { title: t("Topic not found") };
+    : { title: tc(t("Topic not found")) };
 }
 
 export default function TopicPage({ params, searchParams }: Props) {

@@ -6,7 +6,7 @@ import { IconAction } from "@/components/icon-action";
 import { RouteTabs } from "@/components/route-tabs";
 import { StatusBadge } from "@/components/status-badge";
 import { api } from "@/lib/api";
-import { BANNER_ACTIONS, BANNER_STATE, bannerActionLabel } from "@/lib/banners";
+import { BANNER_ACTIONS, BANNER_LEVELS, BANNER_STATE, bannerActionLabel, levelOf } from "@/lib/banners";
 import { formatDate } from "@/lib/format";
 import { notify } from "@/lib/notify";
 import type { AdminBanner, MessageResponse } from "@cendol/api-client";
@@ -18,10 +18,10 @@ import { useMemo } from "react";
 export function BannerTabs() {
   return (
     <RouteTabs
-      label="Banner slider"
+      label="Home banners"
       tabs={[
         { href: "/banners", label: "All banners" },
-        { href: "/banners/order", label: "Slider order" },
+        { href: "/banners/order", label: "Order" },
       ]}
     />
   );
@@ -57,6 +57,7 @@ export function BannerListing() {
 
   const filters = useMemo<ListingFilter[]>(
     () => [
+      { key: "level", label: "Level", type: "select", options: BANNER_LEVELS.map((l) => ({ value: l.value, label: l.label })) },
       { key: "state", label: "Status", type: "select", options: Object.entries(BANNER_STATE).map(([value, s]) => ({ value, label: s.label })) },
       { key: "action", label: "On tap", type: "select", options: BANNER_ACTIONS.map((a) => ({ value: a.value, label: a.label })) },
     ],
@@ -76,6 +77,7 @@ export function BannerListing() {
             <span className="flex min-w-0 flex-col">
               <span className="truncate font-medium hover:underline">{b.title}</span>
               <span className="truncate text-xs text-muted-foreground">{bannerActionLabel(b)}</span>
+              {b.business ? <span className="truncate text-xs text-muted-foreground">For {b.business.name}</span> : null}
             </span>
           </Link>
         ),
@@ -85,6 +87,7 @@ export function BannerListing() {
         header: "Status",
         cell: (b) => (
           <span className="flex flex-wrap items-center gap-1">
+            <StatusBadge tone={b.level === "premium" ? "warning" : "neutral"}>{levelOf(b.level).label}</StatusBadge>
             <StatusBadge tone={BANNER_STATE[b.state].tone}>{BANNER_STATE[b.state].label}</StatusBadge>
             {b.is_sponsored ? <StatusBadge tone="neutral">Sponsored</StatusBadge> : null}
           </span>
@@ -129,7 +132,7 @@ export function BannerListing() {
       searchPlaceholder="Search titles and links"
       defaultSort="position"
       bulkActions={bulkActions}
-      empty={{ title: "No banners yet", description: "Add a banner to start the slider at the top of the home page." }}
+      empty={{ title: "No banners yet", description: "Add a banner. Premium ones run in the slider at the top of the home page." }}
       rowActions={(b) => (
         <>
           {b.href ? <IconAction icon={Eye} label="Try the link" onClick={() => window.open(b.href ?? "", "_blank", "noopener")} /> : null}

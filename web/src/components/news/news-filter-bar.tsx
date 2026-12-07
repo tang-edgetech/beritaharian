@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { useOptimistic, useState, useTransition, type FormEvent } from "react";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import { useRouter } from "@/i18n/navigation";
 import {
   hasNewsFilters,
@@ -49,6 +49,7 @@ export function NewsFilterBar({
   searchPlaceholder,
 }: NewsFilterBarProps) {
   const t = useT();
+  const tc = useTitleCase();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [filters, setOptimistic] = useOptimistic(serverFilters);
@@ -122,7 +123,7 @@ export function NewsFilterBar({
                 aria-pressed={active}
                 className={`news-sort-option inline-flex h-8 items-center rounded-full px-3 text-sm font-bold whitespace-nowrap ${active ? "is-active bg-white text-gula-900 shadow dark:bg-santan-950 dark:text-coconut" : "text-santan-600 dark:text-santan-300"}`}
               >
-                {t(s.label)}
+                {tc(t(s.label))}
               </button>
             );
           })}
@@ -158,8 +159,8 @@ export function NewsFilterBar({
         >
           <SlidersHorizontal className="size-4" aria-hidden />
           {extraCount
-            ? t("Filters ({count})", { count: extraCount })
-            : t("Filters")}
+            ? tc(t("Filters ({count})", { count: extraCount }))
+            : tc(t("Filters"))}
         </button>
 
         {pending ? (
@@ -181,7 +182,7 @@ export function NewsFilterBar({
               active={filters.when === w.value}
               onClick={() => go({ when: w.value })}
             >
-              {t(w.label)}
+              {tc(t(w.label))}
             </Chip>
           ))}
         </ChipGroup>
@@ -198,7 +199,7 @@ export function NewsFilterBar({
               active={filters.label === l.value}
               onClick={() => go({ label: l.value })}
             >
-              {t(l.label)}
+              {tc(t(l.label))}
             </Chip>
           ))}
         </ChipGroup>
@@ -211,7 +212,7 @@ export function NewsFilterBar({
               onChange={(e) => go({ category: e.target.value || undefined })}
               className="filter-select h-9 max-w-48 rounded-full border border-santan-300 bg-white px-3 text-sm font-semibold dark:border-santan-700 dark:bg-santan-950"
             >
-              <option value="">{t("All sections")}</option>
+              <option value="">{tc(t("All sections"))}</option>
               {categories.map((c) => (
                 <option key={c.slug} value={c.slug}>
                   {c.name}
@@ -229,7 +230,7 @@ export function NewsFilterBar({
               onChange={(e) => go({ area: e.target.value || undefined })}
               className="filter-select h-9 max-w-48 rounded-full border border-santan-300 bg-white px-3 text-sm font-semibold dark:border-santan-700 dark:bg-santan-950"
             >
-              <option value="">{t("All of Melaka")}</option>
+              <option value="">{tc(t("All of Melaka"))}</option>
               {areas.map((d) => (
                 <optgroup key={d.slug} label={d.name}>
                   <option value={d.slug}>
@@ -262,7 +263,7 @@ export function NewsFilterBar({
             className="news-filter-clear inline-flex h-9 items-center gap-1 rounded-full px-2 text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300"
           >
             <X className="size-4" aria-hidden />
-            {t("Clear filters")}
+            {tc(t("Clear filters"))}
           </button>
         ) : null}
       </div>

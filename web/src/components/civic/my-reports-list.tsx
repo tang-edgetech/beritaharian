@@ -8,7 +8,7 @@ import type { MyReportsPage } from "@cendol/api-client";
 import { ArrowLeft, ChevronRight, MessageCircleWarning, Plus } from "lucide-react";
 import Link from "@/components/site/link";
 import { useRouter } from "@/i18n/navigation";
-import { useLang, useT } from "@/i18n/client";
+import { useLang, useT, useTitleCase } from "@/i18n/client";
 import { msg } from "@/i18n/translate";
 import { useEffect, useState } from "react";
 import { FlashMessage } from "../site/flash-message";
@@ -28,6 +28,7 @@ const filterHref = (state: MyReportsFilter) => (state ? `/account/reports?state=
 export function MyReportsList({ state }: { state: MyReportsFilter }) {
   const router = useRouter();
   const t = useT();
+  const tc = useTitleCase();
   const lang = useLang();
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<{ key: string; data: MyReportsPage } | null>(null);
@@ -55,16 +56,16 @@ export function MyReportsList({ state }: { state: MyReportsFilter }) {
     <div className="my-reports-page site-container flex flex-col gap-5 py-6">
       <Link href="/account" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
-        {t("Your account")}
+        {tc(t("Your account"))}
       </Link>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="page-heading">{t("Your reports")}</h1>
+          <h1 className="page-heading">{tc(t("Your reports"))}</h1>
           <p className="page-lead">{t("What you've told us about, and what our team did with it.")}</p>
         </div>
         <Link href="/report" className="my-reports-new inline-flex h-10 items-center gap-1.5 rounded-full bg-satay-500 px-4 text-sm font-bold text-white hover:bg-satay-700">
           <Plus className="size-4" aria-hidden />
-          {t("New report")}
+          {tc(t("New report"))}
         </Link>
       </header>
       <FlashMessage />
@@ -80,7 +81,7 @@ export function MyReportsList({ state }: { state: MyReportsFilter }) {
             aria-current={state === f.value ? "page" : undefined}
             className={`my-reports-filter inline-flex h-9 items-center rounded-full px-4 text-sm font-bold ${state === f.value ? "is-active bg-gula-900 text-coconut dark:bg-marigold-400 dark:text-gula-900" : "bg-santan-100 text-santan-700 hover:bg-santan-200 dark:bg-santan-800 dark:text-santan-200"}`}
           >
-            {t(f.label)}
+            {tc(t(f.label))}
           </Link>
         ))}
       </nav>
@@ -97,7 +98,7 @@ export function MyReportsList({ state }: { state: MyReportsFilter }) {
         <div className="my-reports-empty flex flex-col items-start gap-3 rounded-card bg-santan-100 p-6 text-santan-600 dark:bg-santan-900 dark:text-santan-300">
           <p>{state === "open" ? t("You have no open reports.") : state === "decided" ? t("None of your reports has been decided yet.") : t("You haven't sent any reports yet.")}</p>
           <Link href="/report" className="font-bold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
-            {t("Report something you've seen")}
+            {tc(t("Report something you've seen"))}
           </Link>
         </div>
       ) : (
@@ -122,7 +123,7 @@ export function MyReportsList({ state }: { state: MyReportsFilter }) {
                   {report.needs_reply ? (
                     <span className="my-report-reply-needed inline-flex items-center gap-1 text-sm font-bold text-marigold-800 dark:text-marigold-200">
                       <MessageCircleWarning className="size-4" aria-hidden />
-                      {t("We need your reply")}
+                      {tc(t("We need your reply"))}
                     </span>
                   ) : null}
                 </span>
@@ -136,13 +137,13 @@ export function MyReportsList({ state }: { state: MyReportsFilter }) {
       {data && data.meta.last_page > 1 ? (
         <nav className="my-reports-pager flex items-center justify-between" aria-label={t("More reports")}>
           <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="pager-link h-10 rounded-full border border-santan-300 px-4 text-sm font-semibold disabled:invisible dark:border-santan-700">
-            {t("Previous")}
+            {tc(t("Previous"))}
           </button>
           <span className="text-sm text-santan-500">
             {t("Page {page} of {pages}", { page, pages: data.meta.last_page })}
           </span>
           <button type="button" disabled={page >= data.meta.last_page} onClick={() => setPage(page + 1)} className="pager-link h-10 rounded-full border border-santan-300 px-4 text-sm font-semibold disabled:invisible dark:border-santan-700">
-            {t("Next")}
+            {tc(t("Next"))}
           </button>
         </nav>
       ) : null}

@@ -1,21 +1,30 @@
 import { localePath } from "@/i18n/config";
-import { getLang, getServerT } from "@/i18n/server";
+import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import { LEGAL_LINKS } from "@/lib/legal-links";
-import { getCategories, sectionHref } from "@/lib/news";
-import { Search, Siren } from "lucide-react";
+import { getCategories, getMarquee, sectionHref } from "@/lib/news";
+import { Search } from "lucide-react";
 import Image from "next/image";
 import Link from "@/components/site/link";
 import { Suspense, type ReactNode } from "react";
 import { LanguageSwitcher } from "./language-switcher";
 import { AccountLink, TodayDate } from "./site-client";
+import { MarqueeStrip } from "./marquee-strip";
+import { DesktopNav, MobileMenu } from "./site-menu";
 
-/** Top of every page: masthead with today's date, search, sign-in, and the section chips. */
+/**
+ * Top of every page. Phones and tablets: menu button (slide-in sidebar), logo, search, sign-in.
+ * Wide screens: masthead with today's date and a search box, then one row of sections with "More" for the rest.
+ * Under it, not sticky, the running marquee of deals and announcements.
+ */
 export async function SiteHeader() {
   const lang = await getLang();
   const t = await getServerT();
   return (
     <header className="site-header sticky top-0 z-40 border-b border-santan-200 bg-santan-50/95 backdrop-blur dark:border-santan-800 dark:bg-santan-950/95">
       <div className="site-container flex h-16 items-center gap-2 sm:gap-4">
+        <Suspense fallback={<span className="size-10 shrink-0 lg:hidden" />}>
+          <HeaderMenu />
+        </Suspense>
         <Link href="/" className="site-logo flex shrink-0 items-center gap-2" aria-label={t("Cendol Satay home")}>
           <Image src="/brand/cendol-satay-pin-icon-transparent.png" alt="" width={36} height={36} priority className="site-logo-mark -ml-2" />
           <span className="site-logo-name font-display text-xl font-black tracking-tight text-gula-900 lowercase dark:text-coconut">cendol satay</span>
@@ -40,47 +49,44 @@ export async function SiteHeader() {
           <Search className="size-5" aria-hidden />
         </Link>
         <Suspense fallback={null}>
-          <LanguageSwitcher />
+          <LanguageSwitcher className="hidden sm:block" />
         </Suspense>
         <AccountLink />
       </div>
-      <Suspense fallback={<div className="h-11" />}>
+      <Suspense fallback={<div className="hidden h-11 lg:block" />}>
         <SectionNav />
       </Suspense>
     </header>
   );
 }
 
-async function SectionNav() {
+async function menuSections() {
   const categories = await getCategories();
-  const t = await getServerT();
+  return categories.map((c) => ({ name: c.name, href: sectionHref(c.slug) }));
+}
+
+/** The phone menu button and its sidebar; the language choice moves into the sidebar on small phones. */
+async function HeaderMenu() {
   return (
-    <nav className="section-nav border-t border-santan-200/70 dark:border-santan-800" aria-label={t("Sections")}>
-      <ul className="site-container flex h-11 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
-        <li className="section-nav-first -ml-3">
-          <Link href="/news" className="section-nav-link inline-flex h-8 items-center rounded-full px-3 text-sm font-semibold whitespace-nowrap text-gula-900 hover:bg-santan-100 dark:text-coconut dark:hover:bg-santan-800">
-            {t("Latest")}
-          </Link>
-        </li>
-        <li>
-          <Link href="/alerts" className="section-nav-link is-alerts inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold whitespace-nowrap text-satay-700 hover:bg-santan-100 dark:text-satay-400 dark:hover:bg-santan-800">
-            <Siren className="size-4" aria-hidden />
-            {t("Alerts")}
-          </Link>
-        </li>
-        {categories.map((c) => (
-          <li key={c.slug}>
-            <Link
-              href={sectionHref(c.slug)}
-              className="section-nav-link inline-flex h-8 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap text-santan-700 hover:bg-santan-100 hover:text-gula-900 dark:text-santan-300 dark:hover:bg-santan-800 dark:hover:text-coconut"
-            >
-              {c.name}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <MobileMenu
+      sections={await menuSections()}
+      languages={
+        <Suspense fallback={null}>
+          <LanguageSwitcher className="sm:hidden" />
+        </Suspense>
+      }
+    />
   );
+}
+
+async function SectionNav() {
+  return <DesktopNav sections={await menuSections()} />;
+}
+
+/** The running marquee under the header; nothing when no line is live. */
+export async function SiteMarquee() {
+  const items = await getMarquee();
+  return <MarqueeStrip items={items} />;
 }
 
 /** Puts a bold label into a translated sentence at its {label}, so each language keeps its own word order. */
@@ -97,6 +103,7 @@ function Labelled({ text, label }: { text: string; label: ReactNode }) {
 
 export async function SiteFooter() {
   const t = await getServerT();
+  const tc = await getServerTitleCase();
   return (
     <footer className="site-footer mt-16 border-t border-santan-200 pb-24 md:pb-0 dark:border-santan-800">
       <div className="site-container grid gap-8 py-10 sm:grid-cols-3">
@@ -108,7 +115,7 @@ export async function SiteFooter() {
           <p className="max-w-xs text-sm text-santan-600 dark:text-santan-400">{t("Melaka news you can trust, places worth the trip, and a way to tell us what's happening on your street.")}</p>
         </div>
         <div className="flex flex-col gap-2 text-sm">
-          <h2 className="font-display font-extrabold text-gula-900 dark:text-coconut">{t("How we check stories")}</h2>
+          <h2 className="font-display font-extrabold text-gula-900 dark:text-coconut">{tc(t("How we check stories"))}</h2>
           <p className="text-santan-600 dark:text-santan-400">
             <Labelled text={t("{label} stories were fact-checked before publishing.")} label={<strong className="text-pandan-700 dark:text-pandan-300">{t("Verified")}</strong>} />{" "}
             <Labelled text={t("{label} stories are urgent and still being checked.")} label={<strong className="text-satay-700 dark:text-satay-400">{t("Developing")}</strong>} />{" "}
@@ -116,12 +123,12 @@ export async function SiteFooter() {
           </p>
         </div>
         <nav className="flex flex-col gap-2 text-sm" aria-label={t("More")}>
-          <h2 className="font-display font-extrabold text-gula-900 dark:text-coconut">{t("Around Melaka")}</h2>
+          <h2 className="font-display font-extrabold text-gula-900 dark:text-coconut">{tc(t("Around Melaka"))}</h2>
           <Link href="/areas/melaka-tengah" className="text-santan-600 hover:underline dark:text-santan-400">Melaka Tengah</Link>
           <Link href="/areas/alor-gajah" className="text-santan-600 hover:underline dark:text-santan-400">Alor Gajah</Link>
           <Link href="/areas/jasin" className="text-santan-600 hover:underline dark:text-santan-400">Jasin</Link>
-          <Link href="/alerts" className="text-santan-600 hover:underline dark:text-santan-400">{t("Alerts")}</Link>
-          <Link href="/report" className="text-santan-600 hover:underline dark:text-santan-400">{t("Report something")}</Link>
+          <Link href="/alerts" className="text-santan-600 hover:underline dark:text-santan-400">{tc(t("Alerts"))}</Link>
+          <Link href="/report" className="text-santan-600 hover:underline dark:text-santan-400">{tc(t("Report something"))}</Link>
         </nav>
       </div>
       <div className="site-footer-legal border-t border-santan-200 dark:border-santan-800">
@@ -129,7 +136,7 @@ export async function SiteFooter() {
           <span className="site-footer-copyright">© Cendol Satay</span>
           {LEGAL_LINKS.map((link) => (
             <Link key={link.href} href={link.href} className="hover:underline">
-              {t(link.label)}
+              {tc(t(link.label))}
             </Link>
           ))}
         </nav>

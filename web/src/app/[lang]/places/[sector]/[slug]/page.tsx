@@ -8,7 +8,7 @@ import { PlaceStories } from "@/components/places/place-stories";
 import { ReviewItem } from "@/components/places/review-item";
 import { FlashMessage } from "@/components/site/flash-message";
 import { alternatesFor, localePath } from "@/i18n/config";
-import { getLang, getServerT } from "@/i18n/server";
+import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import { plural, type Translate } from "@/i18n/translate";
 import { DAY_NAMES, directionsUrl, osmUrl, placeHref, ratingText, telUrl, webUrl, whatsappUrl } from "@/lib/place-links";
 import { getPlace } from "@/lib/places";
@@ -26,8 +26,8 @@ type Props = { params: RouteParams<"sector" | "slug"> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const [place, t, lang] = await Promise.all([getPlace(slug), getServerT(), getLang()]);
-  if (!place || place === "not-found") return { title: t("Place not found") };
+  const [place, t, tc, lang] = await Promise.all([getPlace(slug), getServerT(), getServerTitleCase(), getLang()]);
+  if (!place || place === "not-found") return { title: tc(t("Place not found")) };
   const where = place.locations[0]?.area?.name ?? "Melaka";
   const description = (place.description ?? t("{sector} in {area}.", { sector: place.sector?.name ?? t("Place"), area: where })).slice(0, 160);
   return {
@@ -48,12 +48,12 @@ export default function PlacePage({ params }: Props) {
 
 async function PlaceContent({ params }: Props) {
   const { sector, slug } = await params;
-  const [place, t, lang] = await Promise.all([getPlace(slug), getServerT(), getLang()]);
+  const [place, t, tc, lang] = await Promise.all([getPlace(slug), getServerT(), getServerTitleCase(), getLang()]);
   if (place === "not-found") notFound();
   if (!place) {
     return (
       <div className="site-container py-16">
-        <h1 className="page-heading">{t("This place is taking a moment")}</h1>
+        <h1 className="page-heading">{tc(t("This place is taking a moment"))}</h1>
         <p className="page-lead mt-2">{t("We couldn't load it. Please refresh in a minute.")}</p>
       </div>
     );
@@ -85,7 +85,7 @@ async function PlaceContent({ params }: Props) {
       <div className="site-container flex flex-col gap-4">
         <Link href={place.sector ? `/places/${place.sector.slug}` : "/places"} className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
           <ArrowLeft className="size-4" aria-hidden />
-          {place.sector ? t("All {sector}", { sector: place.sector.name.toLowerCase() }) : t("All places")}
+          {place.sector ? t("All {sector}", { sector: place.sector.name.toLowerCase() }) : tc(t("All places"))}
         </Link>
         <FlashMessage />
         <PhotoStrip place={place} t={t} />
@@ -111,7 +111,7 @@ async function PlaceContent({ params }: Props) {
           {place.details.length ? (
             <section className="place-details flex flex-col gap-3" aria-labelledby="details-title">
               <h2 id="details-title" className={`border-b-2 border-gula-900 pb-1 font-display text-xl font-black dark:border-santan-200`}>
-                {t("Good to know")}
+                {tc(t("Good to know"))}
               </h2>
               <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
                 {place.details.map((d) => (
@@ -126,14 +126,14 @@ async function PlaceContent({ params }: Props) {
 
           <section className="place-branches flex flex-col gap-4" aria-labelledby="branches-title">
             <h2 id="branches-title" className="border-b-2 border-gula-900 pb-1 font-display text-xl font-black dark:border-santan-200">
-              {place.locations.length > 1 ? t("{count} branches", { count: place.locations.length }) : t("Where & when")}
+              {place.locations.length > 1 ? tc(t("{count} branches", { count: place.locations.length })) : tc(t("Where & when"))}
             </h2>
             {place.locations.map((location) => (
-              <Branch key={location.id} location={location} name={place.name} slug={place.slug} tone={place.sector?.color} t={t} />
+              <Branch key={location.id} location={location} name={place.name} slug={place.slug} tone={place.sector?.color} t={t} tc={tc} />
             ))}
           </section>
 
-          <VisitorPhotos place={place} base={base} t={t} />
+          <VisitorPhotos place={place} base={base} t={t} tc={tc} />
 
           <Suspense fallback={null}>
             <GoogleSummary slug={place.slug} />
@@ -144,15 +144,15 @@ async function PlaceContent({ params }: Props) {
           <section id="reviews" className="place-reviews flex scroll-mt-20 flex-col gap-2" aria-labelledby="reviews-title">
             <div className="flex items-end justify-between gap-3 border-b-2 border-gula-900 pb-1 dark:border-santan-200">
               <h2 id="reviews-title" className="font-display text-xl font-black">
-                {t("Reviews")}
+                {tc(t("Reviews"))}
               </h2>
               {place.rating_count > place.reviews.length ? (
                 <Link href={`${base}/reviews`} className={`text-sm font-bold ${tone.text} hover:underline`}>
-                  {t("All {count} reviews", { count: place.rating_count })}
+                  {tc(t("All {count} reviews", { count: place.rating_count }))}
                 </Link>
               ) : null}
             </div>
-            {place.rating_count ? <RatingSummary place={place} t={t} /> : null}
+            {place.rating_count ? <RatingSummary place={place} t={t} tc={tc} /> : null}
             {place.reviews.length ? (
               <div className="place-review-list flex flex-col">
                 {place.reviews.map((review) => (
@@ -168,7 +168,7 @@ async function PlaceContent({ params }: Props) {
 
         <aside className="place-side flex flex-col gap-6 lg:sticky lg:top-4 lg:self-start">
           <PlaceActions slug={place.slug} placeId={place.id} base={base} isClaimed={place.is_claimed} />
-          <Contacts place={place} t={t} />
+          <Contacts place={place} t={t} tc={tc} />
         </aside>
       </div>
     </article>
@@ -176,17 +176,17 @@ async function PlaceContent({ params }: Props) {
 }
 
 /** Photos readers sent and our team approved, credited by first name. */
-function VisitorPhotos({ place, base, t }: { place: PlaceDetail; base: string; t: Translate }) {
+function VisitorPhotos({ place, base, t, tc }: { place: PlaceDetail; base: string; t: Translate; tc: (text: string) => string }) {
   const photos = place.community_photos ?? [];
   return (
     <section className="place-visitor-photos flex flex-col gap-3" aria-labelledby="visitor-photos-title">
       <div className="flex items-end justify-between gap-3 border-b-2 border-gula-900 pb-1 dark:border-santan-200">
         <h2 id="visitor-photos-title" className="font-display text-xl font-black">
-          {t("Photos from visitors")}
+          {tc(t("Photos from visitors"))}
         </h2>
         <Link href={`${base}/add-photos`} className="inline-flex items-center gap-1 text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300">
           <ImagePlus className="size-4" aria-hidden />
-          {t("Add photos")}
+          {tc(t("Add photos"))}
         </Link>
       </div>
       {photos.length ? (
@@ -234,7 +234,7 @@ function PhotoStrip({ place, t }: { place: PlaceDetail; t: Translate }) {
   );
 }
 
-function Branch({ location, name, slug, tone, t }: { location: PlaceLocation; name: string; slug: string; tone?: CategoryColor; t: Translate }) {
+function Branch({ location, name, slug, tone, t, tc }: { location: PlaceLocation; name: string; slug: string; tone?: CategoryColor; t: Translate; tc: (text: string) => string }) {
   const openDays = location.week.filter((d) => d.periods.length);
   return (
     <div className="place-branch grid gap-4 rounded-card border border-santan-200 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] dark:border-santan-800">
@@ -258,10 +258,10 @@ function Branch({ location, name, slug, tone, t }: { location: PlaceLocation; na
         <div className="flex flex-wrap gap-2">
           <ContactLink slug={slug} href={directionsUrl(location.latitude, location.longitude)} target="_blank" rel="noreferrer" className="branch-directions inline-flex h-9 items-center gap-1.5 rounded-full bg-pandan-700 px-4 text-sm font-bold text-white hover:bg-pandan-800">
             <Navigation className="size-4" aria-hidden />
-            {t("Directions")}
+            {tc(t("Directions"))}
           </ContactLink>
           <a href={osmUrl(location.latitude, location.longitude)} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-full border border-santan-300 px-3 text-sm font-semibold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
-            {t("Bigger map")}
+            {tc(t("Bigger map"))}
           </a>
           {location.phone ? (
             <ContactLink slug={slug} href={telUrl(location.phone)} className="branch-phone inline-flex h-9 items-center gap-1.5 rounded-full border border-santan-300 px-3 text-sm font-semibold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
@@ -306,10 +306,10 @@ function Branch({ location, name, slug, tone, t }: { location: PlaceLocation; na
   );
 }
 
-function RatingSummary({ place, t }: { place: PlaceDetail; t: Translate }) {
+function RatingSummary({ place, t, tc }: { place: PlaceDetail; t: Translate; tc: (text: string) => string }) {
   const total = place.rating_count || 1;
   const subs = (Object.entries(place.sub_ratings) as [string, number | null][]).filter(([, v]) => v !== null);
-  const labels: Record<string, string> = { service: t("Service"), value: t("Value for money"), cleanliness: t("Cleanliness") };
+  const labels: Record<string, string> = { service: tc(t("Service")), value: tc(t("Value for money")), cleanliness: tc(t("Cleanliness")) };
   return (
     <div className="rating-summary grid gap-6 py-3 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] sm:items-center">
       <div className="flex flex-col items-start gap-1">
@@ -342,7 +342,7 @@ function RatingSummary({ place, t }: { place: PlaceDetail; t: Translate }) {
   );
 }
 
-function Contacts({ place, t }: { place: PlaceDetail; t: Translate }) {
+function Contacts({ place, t, tc }: { place: PlaceDetail; t: Translate; tc: (text: string) => string }) {
   const c = place.contacts;
   const items: { key: string; href: string; label: string; icon: ReactNode; primary?: boolean }[] = [];
   if (c.whatsapp) items.push({ key: "whatsapp", href: whatsappUrl(c.whatsapp), label: "WhatsApp", icon: <MessageCircle className="size-4" aria-hidden />, primary: true });
@@ -357,7 +357,7 @@ function Contacts({ place, t }: { place: PlaceDetail; t: Translate }) {
   return (
     <section className="place-contacts flex flex-col gap-3 rounded-card border border-santan-200 p-4 dark:border-santan-800" aria-labelledby="contacts-title">
       <h2 id="contacts-title" className="font-display text-lg font-black">
-        {t("Get in touch")}
+        {tc(t("Get in touch"))}
       </h2>
       <ul className="flex flex-col gap-2">
         {items.map((item) => (

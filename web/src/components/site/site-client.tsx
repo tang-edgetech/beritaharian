@@ -5,7 +5,7 @@ import { formatDay } from "@/lib/format";
 import { Map as MapIcon, Newspaper, Plus, Store, UserRound, type LucideIcon } from "lucide-react";
 import Link from "@/components/site/link";
 import { usePathname } from "@/i18n/navigation";
-import { useLang, useT } from "@/i18n/client";
+import { useLang, useT, useTitleCase } from "@/i18n/client";
 import { msg } from "@/i18n/translate";
 import { useSyncExternalStore } from "react";
 
@@ -25,6 +25,7 @@ export function TodayDate() {
 export function AccountLink() {
   const reader = useReader();
   const t = useT();
+  const tc = useTitleCase();
   return reader ? (
     <Link
       href="/account"
@@ -37,7 +38,7 @@ export function AccountLink() {
     </Link>
   ) : (
     <Link href="/login" className="sign-in-link inline-flex h-10 shrink-0 items-center rounded-full bg-gula-900 px-4 text-sm font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900">
-      {t("Sign in")}
+      {tc(t("Sign in"))}
     </Link>
   );
 }

@@ -1,5 +1,5 @@
 import { AddPhotosForm } from "@/components/places/add-photos-form";
-import { getServerT } from "@/i18n/server";
+import { getServerT, getServerTitleCase } from "@/i18n/server";
 import { placeHref } from "@/lib/place-links";
 import { getPlace } from "@/lib/places";
 import type { RouteParams } from "@/types/routes";
@@ -10,8 +10,8 @@ import { Suspense } from "react";
 type Props = { params: RouteParams<"sector" | "slug"> };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getServerT();
-  return { title: t("Add photos"), robots: { index: false } };
+  const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
+  return { title: tc(t("Add photos")), robots: { index: false } };
 }
 
 export default function AddPhotosPage({ params }: Props) {

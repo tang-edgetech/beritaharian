@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AccountController;
+use App\Http\Controllers\Api\Admin\BannerController as AdminBannerController;
 use App\Http\Controllers\Api\Admin\Billing\CreditNoteController;
 use App\Http\Controllers\Api\Admin\Billing\CustomerController;
 use App\Http\Controllers\Api\Admin\Billing\ExpenseController;
@@ -14,12 +15,12 @@ use App\Http\Controllers\Api\Admin\Civic\IncidentController;
 use App\Http\Controllers\Api\Admin\Civic\IncidentTypeController;
 use App\Http\Controllers\Api\Admin\Directory\BusinessController;
 use App\Http\Controllers\Api\Admin\Directory\ClaimController;
-use App\Http\Controllers\Api\Admin\BannerController as AdminBannerController;
 use App\Http\Controllers\Api\Admin\Directory\GoogleController;
 use App\Http\Controllers\Api\Admin\Directory\PhotoController as PhotoModerationController;
 use App\Http\Controllers\Api\Admin\Directory\ReviewController as ReviewModerationController;
 use App\Http\Controllers\Api\Admin\Directory\SectorController;
 use App\Http\Controllers\Api\Admin\LogController;
+use App\Http\Controllers\Api\Admin\MarqueeController as AdminMarqueeController;
 use App\Http\Controllers\Api\Admin\News\ArticleController;
 use App\Http\Controllers\Api\Admin\News\CategoryController;
 use App\Http\Controllers\Api\Admin\RoleController;
@@ -34,12 +35,15 @@ use App\Http\Controllers\Api\PlaceAccountController;
 use App\Http\Controllers\Api\PlacePhotoController;
 use App\Http\Controllers\Api\Public\AlertController;
 use App\Http\Controllers\Api\Public\BannerController as PublicBannerController;
+use App\Http\Controllers\Api\Public\MarqueeController as PublicMarqueeController;
 use App\Http\Controllers\Api\Public\NewsController;
 use App\Http\Controllers\Api\Public\PlaceController;
 use App\Http\Controllers\Api\Public\SitemapController;
 use App\Http\Controllers\Api\Public\SponsoredController;
 use App\Http\Controllers\Api\PushDeviceController;
 use App\Http\Controllers\Api\ReportAccountController;
+use App\Http\Controllers\Api\SocialAuthController;
+use App\Models\SocialAccount;
 use App\Services\AuthService;
 use Illuminate\Support\Facades\Route;
 
@@ -83,6 +87,9 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     // Home page banner slider
     Route::get('banners', [PublicBannerController::class, 'index']);
     Route::post('banners/{banner}/click', [PublicBannerController::class, 'click'])->middleware('throttle:30,1');
+    // Running marquee under the header
+    Route::get('marquee', [PublicMarqueeController::class, 'index']);
+    Route::post('marquee/{item}/click', [PublicMarqueeController::class, 'click'])->middleware('throttle:30,1');
 
     // Verified civic alerts (staff-written) and the kinds of incident readers can report
     Route::get('alert-types', [AlertController::class, 'types']);
@@ -109,6 +116,12 @@ Route::prefix('auth')->middleware('throttle:auth')->group(function () {
     Route::post('login', [AuthController::class, 'login']);
     Route::post('password/forgot', [AuthController::class, 'forgotPassword'])->middleware('captcha');
     Route::post('password/reset', [AuthController::class, 'resetPassword']);
+
+    // Sign in with Google, Facebook or Apple (see SocialAuthController for the three steps)
+    Route::get('social/providers', [SocialAuthController::class, 'providers']);
+    Route::get('social/{provider}/redirect', [SocialAuthController::class, 'redirect'])->whereIn('provider', SocialAccount::PROVIDERS);
+    Route::match(['get', 'post'], 'social/{provider}/callback', [SocialAuthController::class, 'callback'])->whereIn('provider', SocialAccount::PROVIDERS);
+    Route::post('social/exchange', [SocialAuthController::class, 'exchange']);
 
     Route::middleware(['auth:sanctum', 'abilities:'.AuthService::ABILITY_VERIFY])->group(function () {
         Route::post('verification/send', [AuthController::class, 'sendVerification']);
@@ -354,6 +367,13 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
             Route::get('banners/{banner}', [AdminBannerController::class, 'show']);
             Route::post('banners/{banner}', [AdminBannerController::class, 'update'])->middleware('throttle:30,1');
             Route::delete('banners/{banner}', [AdminBannerController::class, 'destroy']);
+            Route::get('marquee', [AdminMarqueeController::class, 'index']);
+            Route::post('marquee', [AdminMarqueeController::class, 'store'])->middleware('throttle:30,1');
+            Route::put('marquee/order', [AdminMarqueeController::class, 'reorder']);
+            Route::post('marquee/bulk', [AdminMarqueeController::class, 'bulk']);
+            Route::get('marquee/{item}', [AdminMarqueeController::class, 'show']);
+            Route::put('marquee/{item}', [AdminMarqueeController::class, 'update']);
+            Route::delete('marquee/{item}', [AdminMarqueeController::class, 'destroy']);
         });
 
         /*

@@ -7,7 +7,7 @@ import { formatDate } from "@/lib/format";
 import { REPORT_REASONS } from "@/lib/place-links";
 import type { PublicReview, SimplePage } from "@cendol/api-client";
 import { Flag, Loader2, MessageSquareReply, Pencil, Trash2 } from "lucide-react";
-import { useLang, useT } from "@/i18n/client";
+import { useLang, useT, useTitleCase } from "@/i18n/client";
 import { useCallback, useEffect, useState } from "react";
 
 type OwnerReview = PublicReview & { reported: boolean };
@@ -15,6 +15,7 @@ type OwnerReview = PublicReview & { reported: boolean };
 /** Reviews of the owner's place: reply (once, editable), remove a reply, or report a review. Owners can't delete reviews. */
 export function ReviewsPanel({ placeId }: { placeId: string }) {
   const t = useT();
+  const tc = useTitleCase();
   const [filter, setFilter] = useState<"all" | "unanswered">("unanswered");
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<SimplePage<OwnerReview> | null>(null);
@@ -39,10 +40,10 @@ export function ReviewsPanel({ placeId }: { placeId: string }) {
     <div className="reviews-panel flex flex-col gap-4">
       <div className="flex gap-2" role="group" aria-label={t("Which reviews")}>
         <button type="button" className={chip(filter === "unanswered")} aria-pressed={filter === "unanswered"} onClick={() => (setFilter("unanswered"), setPage(1))}>
-          {t("Waiting for a reply")}
+          {tc(t("Waiting for a reply"))}
         </button>
         <button type="button" className={chip(filter === "all")} aria-pressed={filter === "all"} onClick={() => (setFilter("all"), setPage(1))}>
-          {t("All reviews")}
+          {tc(t("All reviews"))}
         </button>
       </div>
       <p className="text-sm text-santan-600 dark:text-santan-300">{t("A kind, specific reply helps more than anything else. If a review breaks the rules (fake, rude, personal details), report it and a moderator will check.")}</p>
@@ -69,13 +70,13 @@ export function ReviewsPanel({ placeId }: { placeId: string }) {
       {result && result.meta.last_page > 1 ? (
         <nav className="flex items-center justify-between" aria-label={t("More reviews")}>
           <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="h-10 rounded-full border border-santan-300 px-4 text-sm font-semibold disabled:invisible dark:border-santan-700">
-            {t("Previous")}
+            {tc(t("Previous"))}
           </button>
           <span className="text-sm text-santan-500">
             {t("Page {page} of {pages}", { page, pages: result.meta.last_page })}
           </span>
           <button type="button" disabled={page >= result.meta.last_page} onClick={() => setPage(page + 1)} className="h-10 rounded-full border border-santan-300 px-4 text-sm font-semibold disabled:invisible dark:border-santan-700">
-            {t("Next")}
+            {tc(t("Next"))}
           </button>
         </nav>
       ) : null}
@@ -85,6 +86,7 @@ export function ReviewsPanel({ placeId }: { placeId: string }) {
 
 function OwnerReviewItem({ review, onDone }: { review: OwnerReview; onDone: (message: string) => void }) {
   const t = useT();
+  const tc = useTitleCase();
   const lang = useLang();
   const [mode, setMode] = useState<"view" | "reply" | "report" | "remove-reply">("view");
   const [body, setBody] = useState(review.reply?.body ?? "");
@@ -119,7 +121,7 @@ function OwnerReviewItem({ review, onDone }: { review: OwnerReview; onDone: (mes
       <p className="text-sm whitespace-pre-line">{review.body}</p>
       {review.reply && mode !== "reply" ? (
         <div className="rounded-xl bg-santan-100 p-3 text-sm dark:bg-santan-800">
-          <p className="font-bold">{t("Your reply")}</p>
+          <p className="font-bold">{tc(t("Your reply"))}</p>
           <p className="whitespace-pre-line">{review.reply.body}</p>
         </div>
       ) : null}
@@ -134,13 +136,13 @@ function OwnerReviewItem({ review, onDone }: { review: OwnerReview; onDone: (mes
           }}
         >
           <label htmlFor={`reply-${review.id}`} className="text-sm font-semibold">
-            {t("Your public reply")}
+            {tc(t("Your public reply"))}
           </label>
           <textarea id={`reply-${review.id}`} value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={1500} className="rounded-xl border border-santan-300 bg-white p-3 text-sm dark:border-santan-700 dark:bg-santan-950" />
           <div className="flex gap-2">
             <button type="submit" disabled={busy || body.trim().length < 2} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gula-900 px-4 text-sm font-bold text-coconut disabled:opacity-60 dark:bg-marigold-400 dark:text-gula-900">
               {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
-              {t("Post reply")}
+              {tc(t("Post reply"))}
             </button>
             <button type="button" onClick={() => setMode("view")} className="h-9 rounded-full px-4 text-sm font-semibold hover:bg-santan-100 dark:hover:bg-santan-800">
               Cancel
@@ -171,7 +173,7 @@ function OwnerReviewItem({ review, onDone }: { review: OwnerReview; onDone: (mes
           <textarea id={`owner-report-note-${review.id}`} value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} className="rounded-xl border border-santan-300 bg-white p-2 text-sm dark:border-santan-700 dark:bg-santan-950" />
           <div className="flex gap-2">
             <button type="submit" disabled={busy} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gula-900 px-4 text-sm font-bold text-coconut disabled:opacity-60 dark:bg-marigold-400 dark:text-gula-900">
-              {t("Send report")}
+              {tc(t("Send report"))}
             </button>
             <button type="button" onClick={() => setMode("view")} className="h-9 rounded-full px-4 text-sm font-semibold hover:bg-santan-100 dark:hover:bg-santan-800">
               Cancel
@@ -182,17 +184,17 @@ function OwnerReviewItem({ review, onDone }: { review: OwnerReview; onDone: (mes
         <div className="flex flex-wrap items-center gap-2 rounded-xl bg-santan-100 p-3 text-sm dark:bg-santan-800" role="alertdialog" aria-label={t("Remove your reply?")}>
           <span className="flex-1 font-semibold">{t("Remove your reply? Readers will no longer see it.")}</span>
           <button type="button" disabled={busy} onClick={() => run(() => readerApi.delete(`me/reviews/${review.id}/reply`))} className="h-9 rounded-full bg-red-700 px-4 text-sm font-bold text-white disabled:opacity-60">
-            {t("Remove")}
+            {tc(t("Remove"))}
           </button>
           <button type="button" onClick={() => setMode("view")} className="h-9 rounded-full px-4 text-sm font-semibold hover:bg-santan-200 dark:hover:bg-santan-700">
-            {t("Keep it")}
+            {tc(t("Keep it"))}
           </button>
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => setMode("reply")} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-pandan-700 px-4 text-sm font-bold text-white hover:bg-pandan-800">
             {review.reply ? <Pencil className="size-4" aria-hidden /> : <MessageSquareReply className="size-4" aria-hidden />}
-            {review.reply ? t("Edit reply") : t("Reply")}
+            {review.reply ? tc(t("Edit reply")) : tc(t("Reply"))}
           </button>
           {review.reply ? (
             <button type="button" onClick={() => setMode("remove-reply")} title={t("Remove your reply")} aria-label={t("Remove your reply")} className="inline-flex size-9 items-center justify-center rounded-full hover:bg-santan-100 dark:hover:bg-santan-800">
@@ -201,11 +203,11 @@ function OwnerReviewItem({ review, onDone }: { review: OwnerReview; onDone: (mes
           ) : null}
           <span className="flex-1" />
           {review.reported ? (
-            <span className="text-sm text-santan-500">{t("Reported")}</span>
+            <span className="text-sm text-santan-500">{tc(t("Reported"))}</span>
           ) : (
             <button type="button" onClick={() => setMode("report")} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-santan-500 hover:text-satay-700 hover:underline">
               <Flag className="size-4" aria-hidden />
-              {t("Report review")}
+              {tc(t("Report review"))}
             </button>
           )}
         </div>

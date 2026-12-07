@@ -1,13 +1,13 @@
 import { LegalPage } from "@/components/site/legal-page";
 import { alternatesFor } from "@/i18n/config";
-import { getLang, getServerT } from "@/i18n/server";
+import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import type { Metadata } from "next";
 import Link from "@/components/site/link";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getServerT();
   return {
-    title: t("Privacy notice"),
+    title: (await getServerTitleCase())(t("Privacy notice")),
     description: t("What personal details Cendol Satay keeps, why, for how long, who sees them and how to get a copy or close your account."),
     alternates: alternatesFor(await getLang(), "/privacy"),
   };
@@ -27,7 +27,7 @@ export default async function PrivacyPage() {
       name="privacy-page"
       title={t("Privacy notice")}
       lead={t("What we keep about you, why, for how long, and how to get a copy or close your account.")}
-      updated={t("1 December 2026")}
+      updated={t("7 December 2026")}
       current="/privacy"
     >
       {lang === "ms" ? <PrivacyMs /> : lang === "zh" ? <PrivacyZh /> : <PrivacyEn />}
@@ -43,7 +43,7 @@ function PrivacyEn() {
         under &ldquo;Contact us&rdquo; is responsible for your details.
       </p>
 
-      <h2 id="what">What we collect</h2>
+      <h2 id="what">What We Collect</h2>
       <ul>
         <li>
           <strong>Your account:</strong> name, email, and phone if you add it; your password (stored scrambled, never readable); two-step sign-in
@@ -70,7 +70,7 @@ function PrivacyEn() {
         &ldquo;Near me&rdquo; uses your location only in your browser or phone to sort the list. It is not saved and never put in a link.
       </p>
 
-      <h2 id="why">Why we use it</h2>
+      <h2 id="why">Why We Use It</h2>
       <ul>
         <li>To run your account, keep it secure and send the codes and emails you need.</li>
         <li>To check reviews, reports and claims before anything is shown.</li>
@@ -79,13 +79,13 @@ function PrivacyEn() {
       </ul>
       <p>We don&apos;t sell your details, and we don&apos;t use advertising or tracking cookies.</p>
 
-      <h2 id="public">What other people can see</h2>
+      <h2 id="public">What Other People Can See</h2>
       <p>
         Your reviews show with your name. On a community report you can choose to hide your name from the public. Public alerts use our own words and
         blurred photos, never your words, files or contact details. Our verifiers can always see who sent a report, so they can ask you about it.
       </p>
 
-      <h2 id="sharing">Who else sees it</h2>
+      <h2 id="sharing">Who Else Sees It</h2>
       <ul>
         <li>
           <strong>Police and authorities</strong>, when a report needs it and the law allows. Every handover is recorded with the officer&apos;s name and
@@ -98,7 +98,14 @@ function PrivacyEn() {
         </li>
       </ul>
 
-      <h2 id="how-long">How long we keep it</h2>
+      <h2 id="no-selling">We Never Sell Your Personal Information</h2>
+      <p>
+        We do not sell, rent or trade your personal information to anyone: not to advertisers, data brokers, other businesses or any other party, and not
+        for money or anything else in return. The services listed above only handle your details to run the site for us, and may not use them for their
+        own purposes. We only pass details to the police or authorities in the cases described above.
+      </p>
+
+      <h2 id="how-long">How Long We Keep It</h2>
       <ul>
         <li>Receipt photos from reviews: deleted 90 days after they are checked.</li>
         <li>Files from reports that are rejected or withdrawn: deleted after 180 days, unless they were handed to the police.</li>
@@ -107,7 +114,7 @@ function PrivacyEn() {
         <li>Encrypted backups: wiped details disappear from them within about six months as old backups are deleted.</li>
       </ul>
 
-      <h2 id="rights">Your choices</h2>
+      <h2 id="rights">Your Choices</h2>
       <ul>
         <li>
           <strong>See your details:</strong> download a copy any time from{" "}
@@ -129,13 +136,18 @@ function PrivacyEn() {
         we handle your details, contact us first. You can also complain to the Personal Data Protection Commissioner (Jabatan Perlindungan Data Peribadi).
       </p>
 
-      <h2 id="security">Keeping it safe</h2>
+      <h2 id="security">Keeping It Safe</h2>
       <p>
         Everything travels encrypted (HTTPS). Report files are kept private and every time staff open one it is recorded. Staff must use two-step
         sign-in, and backups are encrypted.
       </p>
+      <p>
+        We review and improve these security measures from time to time as the site grows and new risks appear. No website can promise to be completely
+        secure, so please use a strong password that you use only here, and turn on two-step sign-in. If we learn of a breach that affects your details, we will tell
+        you and the authorities as the law requires.
+      </p>
 
-      <h2 id="storage">Cookies and storage</h2>
+      <h2 id="storage">Cookies and Storage</h2>
       <p>
         We keep your sign-in in your browser&apos;s storage so you stay signed in. Cloudflare&apos;s &ldquo;I am human&rdquo; check may set a cookie to
         tell people from bots. There are no advertising or tracking cookies.
@@ -156,7 +168,7 @@ function PrivacyMs() {
         yang dinamakan di bawah &ldquo;Hubungi kami&rdquo; bertanggungjawab ke atas maklumat anda.
       </p>
 
-      <h2 id="what">Apa yang kami kumpul</h2>
+      <h2 id="what">Apa yang Kami Kumpul</h2>
       <ul>
         <li>
           <strong>Akaun anda:</strong> nama, e-mel, dan nombor telefon jika anda menambahkannya; kata laluan anda (disimpan dalam bentuk yang diacak dan tidak
@@ -186,7 +198,7 @@ function PrivacyMs() {
         tidak sekali-kali dimasukkan ke dalam pautan.
       </p>
 
-      <h2 id="why">Mengapa kami menggunakannya</h2>
+      <h2 id="why">Mengapa Kami Menggunakannya</h2>
       <ul>
         <li>Untuk mengendalikan akaun anda, memastikannya selamat dan menghantar kod serta e-mel yang anda perlukan.</li>
         <li>Untuk menyemak ulasan, laporan dan tuntutan sebelum apa-apa dipaparkan.</li>
@@ -195,14 +207,14 @@ function PrivacyMs() {
       </ul>
       <p>Kami tidak menjual maklumat anda, dan kami tidak menggunakan kuki pengiklanan atau penjejakan.</p>
 
-      <h2 id="public">Apa yang boleh dilihat oleh orang lain</h2>
+      <h2 id="public">Apa yang Boleh Dilihat oleh Orang Lain</h2>
       <p>
         Ulasan anda dipaparkan bersama nama anda. Dalam laporan komuniti, anda boleh memilih untuk menyembunyikan nama anda daripada umum. Amaran awam
         menggunakan kata-kata kami sendiri dan foto yang dikaburkan, tidak sekali-kali kata-kata, fail atau butiran hubungan anda. Penyemak kami sentiasa
         boleh melihat siapa yang menghantar laporan, supaya mereka boleh bertanya kepada anda tentangnya.
       </p>
 
-      <h2 id="sharing">Siapa lagi yang melihatnya</h2>
+      <h2 id="sharing">Siapa Lagi yang Melihatnya</h2>
       <ul>
         <li>
           <strong>Polis dan pihak berkuasa</strong>, apabila sesuatu laporan memerlukannya dan undang-undang membenarkannya. Setiap penyerahan direkodkan
@@ -215,7 +227,15 @@ function PrivacyMs() {
         </li>
       </ul>
 
-      <h2 id="how-long">Berapa lama kami menyimpannya</h2>
+      <h2 id="no-selling">Kami Tidak Sekali-Kali Menjual Maklumat Peribadi Anda</h2>
+      <p>
+        Kami tidak menjual, menyewakan atau memperdagangkan maklumat peribadi anda kepada sesiapa: tidak kepada pengiklan, broker data, perniagaan lain atau
+        mana-mana pihak lain, dan tidak sebagai pertukaran untuk wang atau apa-apa balasan lain. Perkhidmatan yang disenaraikan di atas hanya mengendalikan
+        maklumat anda untuk menjalankan laman ini bagi pihak kami, dan tidak boleh menggunakannya untuk tujuan mereka sendiri. Kami hanya menyerahkan
+        maklumat kepada polis atau pihak berkuasa dalam keadaan yang diterangkan di atas.
+      </p>
+
+      <h2 id="how-long">Berapa Lama Kami Menyimpannya</h2>
       <ul>
         <li>Foto resit daripada ulasan: dipadam 90 hari selepas disemak.</li>
         <li>Fail daripada laporan yang ditolak atau ditarik balik: dipadam selepas 180 hari, kecuali jika fail itu telah diserahkan kepada polis.</li>
@@ -224,7 +244,7 @@ function PrivacyMs() {
         <li>Sandaran yang disulitkan: maklumat yang telah dihapuskan akan hilang daripadanya dalam masa kira-kira enam bulan apabila sandaran lama dipadam.</li>
       </ul>
 
-      <h2 id="rights">Pilihan anda</h2>
+      <h2 id="rights">Pilihan Anda</h2>
       <ul>
         <li>
           <strong>Lihat maklumat anda:</strong> muat turun salinan pada bila-bila masa daripada{" "}
@@ -247,13 +267,19 @@ function PrivacyMs() {
         Data Peribadi (Jabatan Perlindungan Data Peribadi).
       </p>
 
-      <h2 id="security">Memastikannya selamat</h2>
+      <h2 id="security">Memastikannya Selamat</h2>
       <p>
         Semua data dihantar secara tersulit (HTTPS). Fail laporan disimpan secara peribadi dan setiap kali kakitangan membukanya, ia direkodkan.
         Kakitangan mesti menggunakan log masuk dua langkah, dan sandaran disulitkan.
       </p>
+      <p>
+        Dari semasa ke semasa, kami menyemak dan menambah baik langkah keselamatan ini apabila laman ini berkembang dan risiko baharu muncul. Tiada laman web
+        yang boleh menjanjikan keselamatan sepenuhnya, jadi sila gunakan kata laluan yang kukuh dan hanya untuk laman ini, serta hidupkan log masuk dua langkah.
+        Jika kami mengetahui tentang pelanggaran data yang menjejaskan maklumat anda, kami akan memaklumkan anda dan pihak berkuasa seperti yang dikehendaki
+        oleh undang-undang.
+      </p>
 
-      <h2 id="storage">Kuki dan storan</h2>
+      <h2 id="storage">Kuki dan Storan</h2>
       <p>
         Kami menyimpan log masuk anda dalam storan pelayar anda supaya anda kekal log masuk. Semakan &ldquo;Saya manusia&rdquo; oleh Cloudflare mungkin
         menetapkan kuki untuk membezakan manusia daripada bot. Tiada kuki pengiklanan atau penjejakan.
@@ -320,6 +346,11 @@ function PrivacyZh() {
         </li>
       </ul>
 
+      <h2 id="no-selling">我们绝不出售您的个人资料</h2>
+      <p>
+        我们不会把您的个人资料出售、出租或交换给任何人：不给广告商、资料中介、其他商家或任何其他方，也不会为了金钱或任何其他回报这样做。上面列出的服务商只为替我们运作网站而处理您的资料，不得把资料用于他们自己的用途。我们只会在上述情况下把资料交给警方或有关当局。
+      </p>
+
       <h2 id="how-long">我们保存多久</h2>
       <ul>
         <li>评价的收据照片：核实后90天删除。</li>
@@ -351,6 +382,9 @@ function PrivacyZh() {
       <h2 id="security">保障资料安全</h2>
       <p>
         所有资料都以加密方式传输（HTTPS）。报告文件以私密方式保存，职员每次打开都会被记录。职员必须使用双重验证登录，备份也经过加密。
+      </p>
+      <p>
+        随着网站发展和新风险出现，我们会不时检讨和加强这些安全措施。没有任何网站能保证百分之百安全，因此请使用只用于本网站的高强度密码，并开启双重验证登录。如果我们得知有资料外泄事件影响到您的资料，我们会按法律规定通知您和有关当局。
       </p>
 
       <h2 id="storage">Cookie 和储存</h2>

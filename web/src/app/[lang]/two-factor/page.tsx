@@ -4,12 +4,13 @@ import { AuthCard, errorMessage, Field, FormMessage, SubmitButton } from "@/comp
 import { nextStepAfter, readerApi } from "@/lib/auth";
 import type { AuthResult } from "@cendol/api-client";
 import { useRouter } from "@/i18n/navigation";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import { useState, type FormEvent } from "react";
 
 export default function TwoFactorPage() {
   const router = useRouter();
   const t = useT();
+  const tc = useTitleCase();
   const [useRecovery, setUseRecovery] = useState(false);
   const [code, setCode] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -30,11 +31,11 @@ export default function TwoFactorPage() {
   }
 
   return (
-    <AuthCard title={t("Two-step sign-in")} lead={useRecovery ? t("Type one of the recovery codes you saved.") : t("Open your authenticator app and type the 6-digit code.")}>
+    <AuthCard title={tc(t("Two-step sign-in"))} lead={useRecovery ? t("Type one of the recovery codes you saved.") : t("Open your authenticator app and type the 6-digit code.")}>
       <form className="two-factor-form flex flex-col gap-4" onSubmit={submit} noValidate>
         {message ? <FormMessage>{message}</FormMessage> : null}
-        <Field id="two-factor-code" label={useRecovery ? t("Recovery code") : t("Code")} autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.trim())} />
-        <SubmitButton busy={busy}>{t("Continue")}</SubmitButton>
+        <Field id="two-factor-code" label={useRecovery ? tc(t("Recovery code")) : tc(t("Code"))} autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.trim())} />
+        <SubmitButton busy={busy}>{tc(t("Continue"))}</SubmitButton>
         <button
           type="button"
           className="text-sm font-semibold text-pandan-700 underline underline-offset-4 dark:text-pandan-300"

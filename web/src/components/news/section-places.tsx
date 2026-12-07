@@ -1,7 +1,7 @@
 import type { PlaceCard } from "@cendol/api-client";
 import { ChevronRight } from "lucide-react";
 import Link from "@/components/site/link";
-import { getServerT } from "@/i18n/server";
+import { getServerT, getServerTitleCase } from "@/i18n/server";
 import type { Translate } from "@/i18n/translate";
 import { getPlaces } from "@/lib/places";
 import { PlaceCardItem } from "../places/place-bits";
@@ -36,8 +36,9 @@ const SECTIONS: Record<
 export async function SectionPlaces({ category }: { category: string }) {
   const section = SECTIONS[category];
   if (!section) return null;
-  const [t, pages] = await Promise.all([
+  const [t, tc, pages] = await Promise.all([
     getServerT(),
+    getServerTitleCase(),
     Promise.all(
       section.sectors.map((sector) =>
         getPlaces({ sector, sort: "recommended", page: 1 }),
@@ -67,13 +68,13 @@ export async function SectionPlaces({ category }: { category: string }) {
     >
       <div className="flex items-end justify-between gap-3 border-b border-santan-200 pb-2 dark:border-santan-800">
         <h2 id="section-places-title" className="text-xl font-black">
-          {section.title(t)}
+          {tc(section.title(t))}
         </h2>
         <Link
           href={section.href}
           className="inline-flex items-center gap-0.5 text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300"
         >
-          {section.more(t)}
+          {tc(section.more(t))}
           <ChevronRight className="size-4" aria-hidden />
         </Link>
       </div>

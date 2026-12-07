@@ -18,7 +18,7 @@ export default function EditBannerPage() {
     <>
       <PageHeader
         back="/banners"
-        backLabel="Banner slider"
+        backLabel="Home banners"
         title={b ? b.title : <Skeleton className="h-8 w-72" />}
         description={b ? `${b.clicks.toLocaleString()} ${b.clicks === 1 ? "tap" : "taps"} so far.` : null}
       />

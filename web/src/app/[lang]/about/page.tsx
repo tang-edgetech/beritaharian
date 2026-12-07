@@ -1,13 +1,13 @@
 import { LegalPage } from "@/components/site/legal-page";
 import { alternatesFor } from "@/i18n/config";
-import { getLang, getServerT } from "@/i18n/server";
+import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import type { Metadata } from "next";
 import Link from "@/components/site/link";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getServerT();
   return {
-    title: t("About us"),
+    title: (await getServerTitleCase())(t("About us")),
     description: t("Who runs Cendol Satay, what we do for Melaka, and how the site pays for itself."),
     alternates: alternatesFor(await getLang(), "/about"),
   };
@@ -33,7 +33,7 @@ export default async function AboutPage() {
 function AboutEn() {
   return (
     <>
-      <h2>What we do</h2>
+      <h2>What We Do</h2>
       <ul>
         <li>
           <strong>News.</strong> Local stories, checked by a second person before they go live. Read{" "}
@@ -48,13 +48,13 @@ function AboutEn() {
         </li>
       </ul>
 
-      <h2>How the site pays for itself</h2>
+      <h2>How the Site Pays for Itself</h2>
       <p>
         Businesses can choose a paid plan for extra photos and visit stats, or book a sponsored spot. Paid spots always carry a &ldquo;Sponsored&rdquo;
         label. Paying never moves a place up in the normal list, never hides a review, and never changes what our newsroom writes.
       </p>
 
-      <h2>Tell us something</h2>
+      <h2>Tell Us Something</h2>
       <p>
         Spotted a mistake? Email us with the link and what&apos;s wrong. Something happening near you? <Link href="/report">Send a report</Link>. Own a
         business? Find it on <Link href="/places">Peta Melaka</Link> and claim it.
@@ -66,7 +66,7 @@ function AboutEn() {
 function AboutMs() {
   return (
     <>
-      <h2>Apa yang kami buat</h2>
+      <h2>Apa yang Kami Buat</h2>
       <ul>
         <li>
           <strong>Berita.</strong> Berita tempatan yang disemak oleh orang kedua sebelum diterbitkan. Baca{" "}
@@ -82,14 +82,14 @@ function AboutMs() {
         </li>
       </ul>
 
-      <h2>Bagaimana laman ini menampung kosnya</h2>
+      <h2>Bagaimana Laman Ini Menampung Kosnya</h2>
       <p>
         Perniagaan boleh memilih pelan berbayar untuk lebih banyak foto dan statistik lawatan, atau menempah ruang ditaja. Ruang berbayar sentiasa
         berlabel &ldquo;Ditaja&rdquo;. Bayaran tidak sekali-kali menaikkan kedudukan tempat dalam senarai biasa, menyembunyikan ulasan, atau mengubah apa
         yang ditulis oleh bilik berita kami.
       </p>
 
-      <h2>Beritahu kami</h2>
+      <h2>Beritahu Kami</h2>
       <p>
         Nampak kesilapan? E-mel kami bersama pautan dan apa yang salah. Ada sesuatu berlaku berhampiran anda? <Link href="/report">Hantar laporan</Link>.
         Ada perniagaan sendiri? Cari di <Link href="/places">Peta Melaka</Link> dan tuntut tempat anda.

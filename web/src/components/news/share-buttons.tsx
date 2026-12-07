@@ -1,12 +1,13 @@
 "use client";
 
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import { Check, Link2 } from "lucide-react";
 import { useState } from "react";
 
 /** Most readers pass stories on through WhatsApp, so it comes first. */
 export function ShareButtons({ title, path }: { title: string; path: string }) {
   const t = useT();
+  const tc = useTitleCase();
   const [copied, setCopied] = useState(false);
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const url = `${site}${path}`;
@@ -38,7 +39,7 @@ export function ShareButtons({ title, path }: { title: string; path: string }) {
       </a>
       <button type="button" className={`${button} share-copy`} onClick={copy}>
         {copied ? <Check className="size-4 text-pandan-600" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
-        <span aria-live="polite">{copied ? t("Link copied") : t("Copy link")}</span>
+        <span aria-live="polite">{copied ? tc(t("Link copied")) : tc(t("Copy link"))}</span>
       </button>
     </div>
   );

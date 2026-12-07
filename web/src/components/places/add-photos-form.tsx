@@ -1,7 +1,7 @@
 "use client";
 
 import { errorMessage, FormMessage } from "@/components/account/auth-ui";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import { msg } from "@/i18n/translate";
 import { readerApi, useRequireReader } from "@/lib/auth";
 import type { MyPlacePhoto, PhotoSubmissionStatus, PlaceDetail } from "@cendol/api-client";
@@ -84,6 +84,7 @@ async function prepare(file: File, t: ReturnType<typeof useT>): Promise<{ file: 
  */
 export function AddPhotosForm({ place, base }: { place: PlaceDetail; base: string }) {
   const t = useT();
+  const tc = useTitleCase();
   const ready = useRequireReader(`${base}/add-photos`);
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -188,7 +189,7 @@ export function AddPhotosForm({ place, base }: { place: PlaceDetail; base: strin
           className={`photo-drop flex cursor-pointer flex-col items-center gap-2 rounded-card border-2 border-dashed px-4 py-8 text-center transition-colors ${dragging ? "border-pandan-600 bg-pandan-50 dark:bg-pandan-950" : "border-santan-300 hover:border-santan-500 dark:border-santan-700"}`}
         >
           <ImagePlus className="size-8 text-santan-500" aria-hidden />
-          <span className="font-bold text-gula-900 dark:text-coconut">{t("Choose photos or drop them here")}</span>
+          <span className="font-bold text-gula-900 dark:text-coconut">{tc(t("Choose photos or drop them here"))}</span>
           <span className="text-sm text-santan-600 dark:text-santan-300">{t("JPG, PNG or WebP · up to 10 MB each · at least 800 × 600 · up to {count} at a time", { count: MAX_FILES })}</span>
           <input ref={input} id={inputId} type="file" accept={TYPES.join(",")} multiple className="sr-only" onChange={onPick} />
         </label>
@@ -247,12 +248,12 @@ export function AddPhotosForm({ place, base }: { place: PlaceDetail; base: strin
           className="inline-flex h-12 items-center justify-center gap-2 self-start rounded-full bg-gula-900 px-6 font-bold text-coconut hover:bg-gula-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-marigold-400 dark:text-gula-900 dark:hover:bg-marigold-300"
         >
           {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Upload className="size-5" aria-hidden />}
-          {waiting > 1 ? t("Send {count} photos", { count: waiting }) : t("Send photo")}
+          {waiting > 1 ? tc(t("Send {count} photos", { count: waiting })) : tc(t("Send photo"))}
         </button>
 
         <section className="my-place-photos flex flex-col gap-3 border-t border-santan-200 pt-5 dark:border-santan-800" aria-labelledby="my-photos-title">
           <h2 id="my-photos-title" className="font-display text-lg font-black">
-            {t("Photos you sent for this place")}
+            {tc(t("Photos you sent for this place"))}
           </h2>
           {mine === null ? (
             <div className="h-20 animate-pulse rounded-xl bg-santan-100 dark:bg-santan-800" aria-busy />
@@ -264,9 +265,9 @@ export function AddPhotosForm({ place, base }: { place: PlaceDetail; base: strin
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={p.thumb} alt={p.caption ?? ""} className="aspect-square w-full rounded-lg object-cover" />
                   ) : (
-                    <div className="flex aspect-square w-full items-center justify-center rounded-lg bg-santan-100 text-xs text-santan-500 dark:bg-santan-800">{t("Deleted")}</div>
+                    <div className="flex aspect-square w-full items-center justify-center rounded-lg bg-santan-100 text-xs text-santan-500 dark:bg-santan-800">{tc(t("Deleted"))}</div>
                   )}
-                  <span className={`self-start rounded-full px-2 py-0.5 text-xs font-bold ${STATUS_TEXT[p.status].className}`}>{t(STATUS_TEXT[p.status].label)}</span>
+                  <span className={`self-start rounded-full px-2 py-0.5 text-xs font-bold ${STATUS_TEXT[p.status].className}`}>{tc(t(STATUS_TEXT[p.status].label))}</span>
                   {p.reason ? <span className="text-xs text-santan-600 dark:text-santan-300">{p.reason}</span> : null}
                 </li>
               ))}
@@ -282,6 +283,7 @@ export function AddPhotosForm({ place, base }: { place: PlaceDetail; base: strin
 
 function ItemBadge({ state }: { state: ItemState }) {
   const t = useT();
+  const tc = useTitleCase();
   const map: Record<ItemState, { icon: typeof Clock; text: string; className: string; spin?: boolean }> = {
     checking: { icon: Loader2, text: t("Checking"), className: "text-santan-600", spin: true },
     ready: { icon: CircleCheck, text: t("Ready"), className: "text-pandan-700 dark:text-pandan-300" },
@@ -295,7 +297,7 @@ function ItemBadge({ state }: { state: ItemState }) {
   return (
     <span className={`inline-flex shrink-0 items-center gap-1 text-xs font-bold ${s.className}`}>
       <Icon className={`size-4 ${s.spin ? "animate-spin" : ""}`} aria-hidden />
-      {s.text}
+      {tc(s.text)}
     </span>
   );
 }

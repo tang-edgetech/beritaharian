@@ -2,11 +2,11 @@ import { MyReportsList, type MyReportsFilter } from "@/components/civic/my-repor
 import { one, type SearchParams } from "@/types/routes";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getServerT } from "@/i18n/server";
+import { getServerT, getServerTitleCase } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getServerT();
-  return { title: t("Your reports"), robots: { index: false } };
+  const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
+  return { title: tc(t("Your reports")), robots: { index: false } };
 }
 
 export default function MyReportsPage({ searchParams }: { searchParams: SearchParams }) {

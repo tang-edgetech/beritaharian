@@ -4,7 +4,7 @@ import { errorMessage, Field, fieldErrors, FormMessage, SubmitButton } from "@/c
 import { readerApi, useRequireReader } from "@/lib/auth";
 import { refreshPlaceStatus } from "@/lib/place-status";
 import type { PlaceDetail } from "@cendol/api-client";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import { msg } from "@/i18n/translate";
 import { distanceText } from "@/lib/place-links";
 import { Camera, Check, Loader2, LocateFixed, Receipt, X } from "lucide-react";
@@ -26,6 +26,7 @@ function isoDate(d: Date) {
 export function WriteReviewForm({ place, base }: { place: PlaceDetail; base: string }) {
   const router = useRouter();
   const t = useT();
+  const tc = useTitleCase();
   const ready = useRequireReader(`${base}/write-review`);
   const [rating, setRating] = useState(0);
   const [subs, setSubs] = useState<Record<string, number>>({});
@@ -123,16 +124,16 @@ export function WriteReviewForm({ place, base }: { place: PlaceDetail; base: str
     >
       <form className="write-review-form flex flex-col gap-6" onSubmit={submit} noValidate>
         {message ? <FormMessage>{message}</FormMessage> : null}
-        <StarPicker name="rating" label={t("Your rating")} value={rating} onChange={setRating} error={errors.rating} />
+        <StarPicker name="rating" label={tc(t("Your rating"))} value={rating} onChange={setRating} error={errors.rating} />
         <div className="grid gap-4 sm:grid-cols-3">
           {SUBS.map((s) => (
-            <StarPicker key={s.key} name={`sub-${s.key}`} label={t("{label} (optional)", { label: t(s.label) })} value={subs[s.key] ?? 0} onChange={(n) => setSubs((v) => ({ ...v, [s.key]: n }))} small />
+            <StarPicker key={s.key} name={`sub-${s.key}`} label={tc(t("{label} (optional)", { label: t(s.label) }))} value={subs[s.key] ?? 0} onChange={(n) => setSubs((v) => ({ ...v, [s.key]: n }))} small />
           ))}
         </div>
-        <Field id="review-title" label={t("Headline (optional)")} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder={t("e.g. Best cendol in Klebang")} error={errors.title} />
+        <Field id="review-title" label={tc(t("Headline (optional)"))} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder={t("e.g. Best cendol in Klebang")} error={errors.title} />
         <TextAreaField
           id="review-body"
-          label={t("Your review")}
+          label={tc(t("Your review"))}
           value={body}
           onChange={(e) => setBody(e.target.value)}
           maxLength={3000}
@@ -141,9 +142,9 @@ export function WriteReviewForm({ place, base }: { place: PlaceDetail; base: str
           hint={t("{count} of at least 30 characters. Please don't include phone numbers or links.", { count: body.trim().length })}
         />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="review-visited" label={t("When did you go?")} type="date" value={visited} min={yearAgo} max={today} onChange={(e) => setVisited(e.target.value)} error={errors.visited_on} />
+          <Field id="review-visited" label={tc(t("When did you go?"))} type="date" value={visited} min={yearAgo} max={today} onChange={(e) => setVisited(e.target.value)} error={errors.visited_on} />
           {place.locations.length > 1 ? (
-            <SelectField id="review-branch" label={t("Which branch?")} value={location} onChange={(e) => setLocation(e.target.value)}>
+            <SelectField id="review-branch" label={tc(t("Which branch?"))} value={location} onChange={(e) => setLocation(e.target.value)}>
               {place.locations.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.label ?? l.address}
@@ -154,16 +155,16 @@ export function WriteReviewForm({ place, base }: { place: PlaceDetail; base: str
         </div>
 
         <fieldset className="review-proof flex flex-col gap-3">
-          <legend className="mb-1 font-semibold text-gula-900 dark:text-coconut">{t("Proof of your visit")}</legend>
+          <legend className="mb-1 font-semibold text-gula-900 dark:text-coconut">{tc(t("Proof of your visit"))}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
-            <ProofOption checked={proof === "checkin"} onSelect={() => setProof("checkin")} icon={<LocateFixed className="size-5" aria-hidden />} title={t("Check in here")} text={t("Use your phone's location while you're at the place. Your review goes up straight away.")} />
-            <ProofOption checked={proof === "receipt"} onSelect={() => setProof("receipt")} icon={<Receipt className="size-5" aria-hidden />} title={t("Receipt photo")} text={t("Private: only our moderators see it, and it is deleted 90 days after the check.")} />
+            <ProofOption checked={proof === "checkin"} onSelect={() => setProof("checkin")} icon={<LocateFixed className="size-5" aria-hidden />} title={tc(t("Check in here"))} text={t("Use your phone's location while you're at the place. Your review goes up straight away.")} />
+            <ProofOption checked={proof === "receipt"} onSelect={() => setProof("receipt")} icon={<Receipt className="size-5" aria-hidden />} title={tc(t("Receipt photo"))} text={t("Private: only our moderators see it, and it is deleted 90 days after the check.")} />
           </div>
           {proof === "checkin" ? (
             <div className="flex flex-col gap-2 rounded-xl bg-santan-100 p-4 dark:bg-santan-950">
               <button type="button" onClick={checkIn} className="inline-flex h-10 items-center gap-2 self-start rounded-full bg-pandan-700 px-4 text-sm font-bold text-white hover:bg-pandan-800">
                 {locating ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
-                {here ? t("Check me in again") : t("Check me in")}
+                {here ? tc(t("Check me in again")) : tc(t("Check me in"))}
               </button>
               {here ? (
                 <p className={`text-sm font-semibold ${here.distance <= 150 ? "text-pandan-700 dark:text-pandan-300" : "text-satay-700 dark:text-satay-400"}`}>
@@ -185,14 +186,14 @@ export function WriteReviewForm({ place, base }: { place: PlaceDetail; base: str
               ) : null}
             </div>
           ) : (
-            <FilePick id="review-receipt" label={t("Receipt photo or PDF")} accept="image/*,application/pdf" files={receipt ? [receipt] : []} onChange={(f) => setReceipt(f[0] ?? null)} error={errors.receipt} />
+            <FilePick id="review-receipt" label={tc(t("Receipt photo or PDF"))} accept="image/*,application/pdf" files={receipt ? [receipt] : []} onChange={(f) => setReceipt(f[0] ?? null)} error={errors.receipt} />
           )}
         </fieldset>
 
         <FilePick id="review-photos" label={t("Photos of the place (optional, up to 4)")} accept="image/*" multiple files={photos} onChange={(f) => setPhotos(f.slice(0, 4))} error={errors.photos ?? errors["photos.0"]} />
 
         <CheckField id="review-anonymous" label={t("Hide my name. Show “A Cendol Satay reader” instead.")} checked={anonymous} onChange={setAnonymous} />
-        <SubmitButton busy={busy}>{t("Post review")}</SubmitButton>
+        <SubmitButton busy={busy}>{tc(t("Post review"))}</SubmitButton>
       </form>
     </FormPage>
   );
@@ -216,12 +217,13 @@ function ProofOption({ checked, onSelect, icon, title, text }: { checked: boolea
 /** A file chooser that lists what was picked, with a remove button per file. */
 export function FilePick({ id, label, accept, multiple = false, files, onChange, error, hint }: { id: string; label: string; accept: string; multiple?: boolean; files: File[]; onChange: (files: File[]) => void; error?: string; hint?: string }) {
   const t = useT();
+  const tc = useTitleCase();
   return (
     <div className="file-pick flex flex-col gap-2">
       <span className="text-sm font-semibold text-gula-900 dark:text-coconut">{label}</span>
       <label className="file-pick-button inline-flex h-10 cursor-pointer items-center gap-2 self-start rounded-full border border-santan-300 px-4 text-sm font-bold focus-within:ring-2 focus-within:ring-pandan-400 hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
         <Camera className="size-4" aria-hidden />
-        {files.length ? t("Choose again") : t("Choose file")}
+        {files.length ? tc(t("Choose again")) : tc(t("Choose file"))}
         <span className="sr-only">: {label}</span>
         <input
         id={id}

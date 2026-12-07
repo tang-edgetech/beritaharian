@@ -9,7 +9,7 @@ import { MapView, type MapPoint } from "@cendol/map";
 import { ArrowLeft, Camera, EyeOff, Loader2, LocateFixed, MapPin, ShieldCheck } from "lucide-react";
 import Link from "@/components/site/link";
 import { useRouter } from "@/i18n/navigation";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { toneFor } from "../news/category-tone";
 import { CheckField, TextAreaField } from "../places/form-bits";
@@ -31,15 +31,16 @@ export function ReportPageBody({ types, limits }: { types: IncidentType[]; limit
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const reader = useReader();
   const t = useT();
+  const tc = useTitleCase();
 
   return (
     <div className="report-page site-container flex flex-col gap-5 py-6">
       <Link href="/alerts" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
-        {t("Alerts in Melaka")}
+        {tc(t("Alerts in Melaka"))}
       </Link>
       <header className="report-header flex flex-col gap-1.5">
-        <h1 className="page-heading">{t("Report something")}</h1>
+        <h1 className="page-heading">{tc(t("Report something"))}</h1>
         <p className="page-lead">{t("Floods, road damage, fires, blocked drains: tell us what you saw and where. Our team checks every report before anything is shown to the public.")}</p>
       </header>
       <EmergencyBanner />
@@ -51,22 +52,23 @@ export function ReportPageBody({ types, limits }: { types: IncidentType[]; limit
 function SignedOut() {
   const router = useRouter();
   const t = useT();
+  const tc = useTitleCase();
   return (
     <section className="report-signed-out flex flex-col gap-5 rounded-card border border-santan-200 bg-white p-5 sm:p-7 dark:border-santan-800 dark:bg-santan-900" aria-labelledby="report-signed-out-title">
       <h2 id="report-signed-out-title" className="font-display text-xl font-black text-gula-900 dark:text-coconut">
-        {t("How it works")}
+        {tc(t("How it works"))}
       </h2>
       <ul className="report-steps flex flex-col gap-3 text-sm">
-        <Step icon={<MapPin className="size-5" aria-hidden />} title={t("Drop a pin")}>
+        <Step icon={<MapPin className="size-5" aria-hidden />} title={tc(t("Drop a pin"))}>
           {t("Tap the map where it happened, or use your phone's location.")}
         </Step>
-        <Step icon={<Camera className="size-5" aria-hidden />} title={t("Add photos and details")}>
+        <Step icon={<Camera className="size-5" aria-hidden />} title={tc(t("Add photos and details"))}>
           {t("Photos, short videos, voice notes or a PDF help our team check faster.")}
         </Step>
-        <Step icon={<ShieldCheck className="size-5" aria-hidden />} title={t("We check it")}>
+        <Step icon={<ShieldCheck className="size-5" aria-hidden />} title={tc(t("We check it"))}>
           {t("A verifier looks at every report. If it checks out, we post an alert in our own words, with blurred photos.")}
         </Step>
-        <Step icon={<EyeOff className="size-5" aria-hidden />} title={t("Your name, your choice")}>
+        <Step icon={<EyeOff className="size-5" aria-hidden />} title={tc(t("Your name, your choice"))}>
           {t("You can hide your name from the public. Your own words, files and contact details are never shown.")}
         </Step>
       </ul>
@@ -80,7 +82,7 @@ function SignedOut() {
           }}
           className="report-sign-in inline-flex h-11 items-center rounded-full bg-gula-900 px-5 font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900"
         >
-          {t("Sign in to report")}
+          {tc(t("Sign in to report"))}
         </button>
         <button
           type="button"
@@ -90,7 +92,7 @@ function SignedOut() {
           }}
           className="report-register inline-flex h-11 items-center rounded-full border border-santan-300 px-5 font-semibold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800"
         >
-          {t("Create an account")}
+          {tc(t("Create an account"))}
         </button>
       </div>
     </section>
@@ -112,6 +114,7 @@ function Step({ icon, title, children }: { icon: ReactNode; title: string; child
 function ReportForm({ types, limits }: { types: IncidentType[]; limits: ReportLimits }) {
   const router = useRouter();
   const t = useT();
+  const tc = useTitleCase();
   const [point, setPoint] = useState<MapPoint | null>(null);
   const [focus, setFocus] = useState<(MapPoint & { zoom?: number }) | null>(null);
   const [locating, setLocating] = useState(false);
@@ -218,7 +221,7 @@ function ReportForm({ types, limits }: { types: IncidentType[]; limits: ReportLi
 
       <section className="report-where flex flex-col gap-2" aria-labelledby="report-where-title">
         <h2 id="report-where-title" className="font-display text-xl font-black text-gula-900 dark:text-coconut">
-          {t("1. Where did it happen?")}
+          {tc(t("1. Where did it happen?"))}
         </h2>
         <p className="text-sm text-santan-600 dark:text-santan-300">{t("Tap the map to drop a pin, then drag it to the exact spot.")}</p>
         <div className="report-map-holder relative -mx-4 sm:mx-0">
@@ -236,7 +239,7 @@ function ReportForm({ types, limits }: { types: IncidentType[]; limits: ReportLi
             className="report-locate absolute top-3 right-3 z-[500] inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-bold text-gula-900 shadow-md hover:bg-santan-100 dark:bg-santan-900 dark:text-coconut"
           >
             {locating ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
-            {t("Use my location")}
+            {tc(t("Use my location"))}
           </button>
         </div>
         {pinError ? (
@@ -246,11 +249,11 @@ function ReportForm({ types, limits }: { types: IncidentType[]; limits: ReportLi
         ) : point ? (
           <p className="text-xs text-santan-500">{t("Pin placed. Drag it if it isn't quite right.")}</p>
         ) : null}
-        <Field id="report-address" label={t("Near… (optional)")} value={address} onChange={(e) => setAddress(e.target.value)} maxLength={300} placeholder={t("e.g. opposite the Jonker Walk night market entrance")} error={errors.address} />
+        <Field id="report-address" label={tc(t("Near… (optional)"))} value={address} onChange={(e) => setAddress(e.target.value)} maxLength={300} placeholder={t("e.g. opposite the Jonker Walk night market entrance")} error={errors.address} />
       </section>
 
       <fieldset className="report-type flex flex-col gap-2" aria-describedby={errors.type ? "report-type-error" : undefined}>
-        <legend className="mb-2 font-display text-xl font-black text-gula-900 dark:text-coconut">{t("2. What kind of thing?")}</legend>
+        <legend className="mb-2 font-display text-xl font-black text-gula-900 dark:text-coconut">{tc(t("2. What kind of thing?"))}</legend>
         <div className="report-type-grid grid gap-2 sm:grid-cols-2">
           {types.map((option) => {
             const checked = type === option.slug;
@@ -280,13 +283,13 @@ function ReportForm({ types, limits }: { types: IncidentType[]; limits: ReportLi
 
       <section className="report-details flex flex-col gap-4" aria-labelledby="report-details-title">
         <h2 id="report-details-title" className="font-display text-xl font-black text-gula-900 dark:text-coconut">
-          {t("3. What happened?")}
+          {tc(t("3. What happened?"))}
         </h2>
-        <Field id="report-occurred" label={t("When did it happen?")} type="datetime-local" value={occurred} min={monthAgo} max={now} onChange={(e) => setOccurred(e.target.value)} error={errors.occurred_at} hint={t("Leave as it is if it's happening now.")} />
-        <Field id="report-title" label={t("Short title")} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} placeholder={t("e.g. Road flooded outside the school")} error={errors.title} />
+        <Field id="report-occurred" label={tc(t("When did it happen?"))} type="datetime-local" value={occurred} min={monthAgo} max={now} onChange={(e) => setOccurred(e.target.value)} error={errors.occurred_at} hint={t("Leave as it is if it's happening now.")} />
+        <Field id="report-title" label={tc(t("Short title"))} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} placeholder={t("e.g. Road flooded outside the school")} error={errors.title} />
         <TextAreaField
           id="report-description"
-          label={t("What did you see?")}
+          label={tc(t("What did you see?"))}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           maxLength={5000}
@@ -294,12 +297,12 @@ function ReportForm({ types, limits }: { types: IncidentType[]; limits: ReportLi
           error={errors.description}
           hint={t("{count} of at least 20 characters. Say what you saw, how bad it is, and whether it's still happening.", { count: description.trim().length })}
         />
-        <EvidencePicker label={t("Photos, videos, voice notes or PDF (optional)")} files={files} onChange={setFiles} maxFiles={limits.maxFiles} maxFileMb={limits.maxFileMb} error={filesError(errors)} />
+        <EvidencePicker label={tc(t("Photos, videos, voice notes or PDF (optional)"))} files={files} onChange={setFiles} maxFiles={limits.maxFiles} maxFileMb={limits.maxFileMb} error={filesError(errors)} />
       </section>
 
       <section className="report-privacy flex flex-col gap-4" aria-labelledby="report-privacy-title">
         <h2 id="report-privacy-title" className="font-display text-xl font-black text-gula-900 dark:text-coconut">
-          {t("4. Your privacy")}
+          {tc(t("4. Your privacy"))}
         </h2>
         <CheckField
           id="report-anonymous"
@@ -309,7 +312,7 @@ function ReportForm({ types, limits }: { types: IncidentType[]; limits: ReportLi
           hint={t("If we post an alert, the public sees “A Cendol Satay reader” instead of your name. Our verifiers still see your name so they can contact you.")}
         />
         <div className="report-consent-notice flex flex-col gap-2 rounded-xl bg-santan-100 p-4 text-sm text-santan-700 dark:bg-santan-950 dark:text-santan-200">
-          <p className="font-bold text-gula-900 dark:text-coconut">{t("How we use your report")}</p>
+          <p className="font-bold text-gula-900 dark:text-coconut">{tc(t("How we use your report"))}</p>
           <ul className="flex list-disc flex-col gap-1 pl-5">
             <li>{t("We keep what you send: the pin, the time, your words and files, and your account details.")}</li>
             <li>{t("Our verifiers check it. If it checks out, we post an alert in our own words with blurred photos. Your words, files and contact details are never shown to the public.")}</li>
@@ -333,7 +336,7 @@ function ReportForm({ types, limits }: { types: IncidentType[]; limits: ReportLi
       </section>
 
       {captcha.widget}
-      <SubmitButton busy={busy}>{busy ? t("Sending…") : t("Send report")}</SubmitButton>
+      <SubmitButton busy={busy}>{busy ? tc(t("Sending…")) : tc(t("Send report"))}</SubmitButton>
     </form>
   );
 }

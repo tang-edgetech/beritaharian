@@ -1,0 +1,29 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/** Google, Facebook and Apple sign-ins linked to a reader's account. */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('social_accounts', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->string('provider', 20);          // google | facebook | apple
+            $table->string('provider_user_id', 191);
+            $table->string('email')->nullable();      // as the provider gave it, for the account page
+            $table->timestamp('last_used_at')->nullable();
+            $table->timestamps();
+            $table->unique(['provider', 'provider_user_id']);
+            $table->unique(['user_id', 'provider']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('social_accounts');
+    }
+};

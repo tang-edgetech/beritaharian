@@ -8,27 +8,27 @@ import type { Metadata } from "next";
 import Link from "@/components/site/link";
 import { Suspense } from "react";
 import { alternatesFor } from "@/i18n/config";
-import { getLang, getServerT } from "@/i18n/server";
+import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [t, lang] = await Promise.all([getServerT(), getLang()]);
+  const [t, lang, tc] = await Promise.all([getServerT(), getLang(), getServerTitleCase()]);
   return {
-    title: t("Alerts in Melaka"),
+    title: tc(t("Alerts in Melaka")),
     description: t("Floods, road hazards and other incidents in Melaka, checked by the Cendol Satay team before they go up."),
     alternates: alternatesFor(lang, "/alerts"),
   };
 }
 
 export default async function AlertsPage({ searchParams }: { searchParams: SearchParams }) {
-  const t = await getServerT();
+  const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
   return (
     <div className="alerts-page site-container flex flex-col gap-5 pt-4 sm:pt-6">
       <Link href="/" className="back-link hidden items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline sm:inline-flex dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
-        {t("Today's news")}
+        {tc(t("Today's news"))}
       </Link>
       <header className="alerts-header flex flex-col gap-1">
-        <h1 className="page-heading">{t("Alerts in Melaka")}</h1>
+        <h1 className="page-heading">{tc(t("Alerts in Melaka"))}</h1>
         <p className="page-lead">{t("Reports from readers that our team has checked. Only our own summary and blurred photos are shown.")}</p>
       </header>
       <Suspense fallback={<AlertsSkeleton />}>

@@ -5,12 +5,13 @@ import { CAPTCHA_MISSING_MESSAGE, useCaptcha } from "@/components/site/turnstile
 import { readerApi } from "@/lib/auth";
 import type { MessageResponse } from "@cendol/api-client";
 import { useRouter } from "@/i18n/navigation";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import { useState, type FormEvent } from "react";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
   const t = useT();
+  const tc = useTitleCase();
   const [login, setLogin] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -37,7 +38,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthCard
-      title={t("Forgot your password?")}
+      title={tc(t("Forgot your password?"))}
       lead={t("Type your email or phone. If you have an account, we'll email you a code to set a new password.")}
       footer={
         <>
@@ -47,9 +48,9 @@ export default function ForgotPasswordPage() {
     >
       <form className="forgot-form flex flex-col gap-4" onSubmit={submit} noValidate>
         {message ? <FormMessage>{message}</FormMessage> : null}
-        <Field id="forgot-login" label={t("Email or phone")} autoComplete="username" value={login} onChange={(e) => setLogin(e.target.value)} />
+        <Field id="forgot-login" label={tc(t("Email or phone"))} autoComplete="username" value={login} onChange={(e) => setLogin(e.target.value)} />
         {captcha.widget}
-        <SubmitButton busy={busy}>{t("Send me a code")}</SubmitButton>
+        <SubmitButton busy={busy}>{tc(t("Send me a code"))}</SubmitButton>
       </form>
     </AuthCard>
   );

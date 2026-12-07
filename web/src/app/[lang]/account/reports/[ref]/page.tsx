@@ -3,13 +3,13 @@ import { getReportLimits } from "@/lib/alerts";
 import type { RouteParams } from "@/types/routes";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getServerT } from "@/i18n/server";
+import { getServerT, getServerTitleCase } from "@/i18n/server";
 
 type Props = { params: RouteParams<"ref"> };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getServerT();
-  return { title: t("Your report"), robots: { index: false } };
+  const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
+  return { title: tc(t("Your report")), robots: { index: false } };
 }
 
 export default function MyReportPage({ params }: Props) {

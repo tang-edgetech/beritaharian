@@ -1,11 +1,11 @@
 import { BusinessTab } from "@/components/business/business-tab";
-import { getServerT } from "@/i18n/server";
+import { getServerT, getServerTitleCase } from "@/i18n/server";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getServerT();
-  return { title: t("Manage your place"), robots: { index: false } };
+  const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
+  return { title: tc(t("Manage your place")), robots: { index: false } };
 }
 
 export default function BusinessTabPage() {

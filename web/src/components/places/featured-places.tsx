@@ -1,18 +1,18 @@
 import type { FeaturedPlace } from "@cendol/api-client";
 import { ChevronRight, Star } from "lucide-react";
 import Link from "@/components/site/link";
-import { getServerT } from "@/i18n/server";
+import { getServerT, getServerTitleCase } from "@/i18n/server";
 import { placeHref } from "@/lib/place-links";
 import { ImagePlaceholder, MediaImage } from "../news/media-image";
 
 /** The businesses a story features, each a small card linking to its page. */
 export async function FeaturedPlaces({ places }: { places: FeaturedPlace[] }) {
   if (!places.length) return null;
-  const t = await getServerT();
+  const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
   return (
     <section className="featured-places flex flex-col gap-3" aria-labelledby="featured-places-title">
       <h2 id="featured-places-title" className="font-display text-lg font-extrabold text-gula-900 dark:text-coconut">
-        {places.length > 1 ? t("Places in this story") : t("Place in this story")}
+        {places.length > 1 ? tc(t("Places in this story")) : tc(t("Place in this story"))}
       </h2>
       <ul className="grid gap-3 sm:grid-cols-2">
         {places.map((place) => {

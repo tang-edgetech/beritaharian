@@ -5,7 +5,7 @@ import { MapView, type MapPin as MapPinData, type MapPoint } from "@cendol/map";
 import { ChevronLeft, ChevronRight, Loader2, LocateFixed, Plus, X } from "lucide-react";
 import Link from "@/components/site/link";
 import { useRouter } from "@/i18n/navigation";
-import { useLang, useT } from "@/i18n/client";
+import { useLang, useT, useTitleCase } from "@/i18n/client";
 import { plural } from "@/i18n/translate";
 import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import { alertHref, alertQuery, alertsAddress, type AlertFilters, type AlertStateFilter } from "@/lib/alert-links";
@@ -30,6 +30,7 @@ interface ExplorerProps {
 export function AlertsExplorer({ types, areas, filters: serverFilters, page, pins }: ExplorerProps) {
   const router = useRouter();
   const t = useT();
+  const tc = useTitleCase();
   const lang = useLang();
   const [pending, startTransition] = useTransition();
   const [filters, setOptimisticFilters] = useOptimistic(serverFilters);
@@ -148,13 +149,13 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
               aria-pressed={(filters.state ?? "active") === s}
               className={`alerts-state-option inline-flex h-8 items-center rounded-full px-4 text-sm font-bold ${(filters.state ?? "active") === s ? "is-active bg-white text-gula-900 shadow dark:bg-santan-950 dark:text-coconut" : "text-santan-600 dark:text-santan-300"}`}
             >
-              {s === "active" ? t("Active") : t("Resolved")}
+              {s === "active" ? tc(t("Active")) : tc(t("Resolved"))}
             </button>
           ))}
         </div>
 
         <nav className="alert-type-chips -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label={t("Kinds of alerts")}>
-          <TypeLink href={alertsAddress({ ...filters, type: undefined, page: 1 })} active={!filters.type} label={t("All")} icon="triangle-alert" />
+          <TypeLink href={alertsAddress({ ...filters, type: undefined, page: 1 })} active={!filters.type} label={tc(t("All"))} icon="triangle-alert" />
           {types.map((type) => (
             <TypeLink key={type.slug} href={alertsAddress({ ...filters, type: type.slug, page: 1 })} active={filters.type === type.slug} label={type.name} icon={type.icon} tone={type.color} />
           ))}
@@ -170,12 +171,12 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
             className={`filter-near-me inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-bold ${me ? "is-on border-pandan-600 bg-pandan-600 text-white" : "border-santan-300 hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800"}`}
           >
             {locating ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
-            {me ? `${t("Near me")} ✓` : t("Near me")}
+            {me ? `${tc(t("Near me"))} ✓` : tc(t("Near me"))}
           </button>
           <label className="filter-area inline-flex">
             <span className="sr-only">{t("Area")}</span>
             <select value={filters.area ?? ""} onChange={(e) => go({ area: e.target.value || undefined })} className="filter-select h-9 max-w-48 rounded-full border border-santan-300 bg-white px-3 text-sm font-semibold dark:border-santan-700 dark:bg-santan-950">
-              <option value="">{t("All of Melaka")}</option>
+              <option value="">{tc(t("All of Melaka"))}</option>
               {areas.map((d) => (
                 <optgroup key={d.slug} label={d.name}>
                   <option value={d.slug}>{t("All of {area}", { area: d.name })}</option>
@@ -191,7 +192,7 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
           {filters.area || filters.type ? (
             <button type="button" onClick={() => go({ area: undefined, type: undefined })} className="filter-clear inline-flex h-9 items-center gap-1 rounded-full px-2 text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
               <X className="size-4" aria-hidden />
-              {t("Clear filters")}
+              {tc(t("Clear filters"))}
             </button>
           ) : null}
         </fieldset>
@@ -237,7 +238,7 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
               className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:invisible dark:border-santan-700 dark:hover:bg-santan-800"
             >
               <ChevronLeft className="size-4" aria-hidden />
-              {t("Previous")}
+              {tc(t("Previous"))}
             </button>
             <span className="text-sm text-santan-500 tabular-nums">
               {t("Page {page} of {pages}", { page: currentPage, pages: lastPage })}
@@ -248,7 +249,7 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
               onClick={() => toPage(currentPage + 1)}
               className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:invisible dark:border-santan-700 dark:hover:bg-santan-800"
             >
-              {t("Next")}
+              {tc(t("Next"))}
               <ChevronRight className="size-4" aria-hidden />
             </button>
           </nav>
@@ -256,7 +257,7 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
 
         <Link href="/report" className="alerts-report-link inline-flex h-11 items-center gap-1.5 self-start rounded-full bg-satay-500 px-5 text-sm font-bold text-white hover:bg-satay-700">
           <Plus className="size-4" aria-hidden />
-          {t("Report something")}
+          {tc(t("Report something"))}
         </Link>
       </div>
 
@@ -270,7 +271,7 @@ export function AlertsExplorer({ types, areas, filters: serverFilters, page, pin
               <div className="rounded-card border border-pandan-500 bg-white p-4 shadow-lg dark:bg-santan-900">
                 <p className="font-display text-lg font-black">{selectedPin.title}</p>
                 <Link href={alertHref(selectedPin.ref)} className="text-sm font-bold text-pandan-700 underline dark:text-pandan-300">
-                  {t("Open this alert")}
+                  {tc(t("Open this alert"))}
                 </Link>
               </div>
             )}

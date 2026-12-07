@@ -11,7 +11,7 @@ import type { AdSlot, AreaGroup, BookingInput, BusinessFull, OwnerPromotionsPage
 import { Loader2, MousePointerClick } from "lucide-react";
 import Link from "@/components/site/link";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { useLang, useT } from "@/i18n/client";
+import { useLang, useT, useTitleCase } from "@/i18n/client";
 import { plural } from "@/i18n/translate";
 import { buttonClass, PanelSection, PanelSkeleton, placementTone, StatusPill, todayInMelaka, useOwnerData, withNodes } from "./sales-bits";
 
@@ -20,6 +20,7 @@ const HEADLINE_MAX = 120;
 /** Promote tab: what the paid spots are, a booking form with a live price, and this place's bookings. */
 export function PromotePanel({ place }: { place: BusinessFull }) {
   const t = useT();
+  const tc = useTitleCase();
   const lang = useLang();
   const { data, error, loading, reload } = useOwnerData<OwnerPromotionsPage>(`me/businesses/${place.id}/promotions`);
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
@@ -51,7 +52,7 @@ export function PromotePanel({ place }: { place: BusinessFull }) {
       <PanelSection
         name="promote-slots"
         scope={place.id}
-        title={t("Paid spots")}
+        title={tc(t("Paid spots"))}
         lead={withNodes(t("Promotions show in their own box marked {label}. They never change your place in the list, on the map or in reviews."), {
           label: <SponsoredLabel className="mx-0.5 align-middle" />,
         })}
@@ -78,7 +79,7 @@ export function PromotePanel({ place }: { place: BusinessFull }) {
         <PanelSection
           name="promote-book"
           scope={place.id}
-          title={t("Book a promotion")}
+          title={tc(t("Book a promotion"))}
           lead={data.discount_percent ? t("Your plan gives you {percent}% off.", { percent: data.discount_percent }) : t("Pro and Premium plans get a discount on promotions.")}
         >
           {place.status === "active" ? (
@@ -89,7 +90,7 @@ export function PromotePanel({ place }: { place: BusinessFull }) {
         </PanelSection>
       ) : null}
 
-      <PanelSection name="promote-bookings" scope={place.id} title={t("Your bookings")}>
+      <PanelSection name="promote-bookings" scope={place.id} title={tc(t("Your bookings"))}>
         {data.bookings.length ? (
           <ul className="promote-booking-list flex flex-col gap-3">
             {data.bookings.map((b) => (
@@ -101,7 +102,7 @@ export function PromotePanel({ place }: { place: BusinessFull }) {
         )}
       </PanelSection>
 
-      <ConfirmDialog open={cancelling !== null} title={t("Cancel this booking?")} confirmLabel={t("Cancel booking")} cancelLabel={t("Keep it")} busy={busy} onConfirm={cancelBooking} onCancel={() => setCancelling(null)}>
+      <ConfirmDialog open={cancelling !== null} title={t("Cancel this booking?")} confirmLabel={tc(t("Cancel booking"))} cancelLabel={tc(t("Keep it"))} busy={busy} onConfirm={cancelBooking} onCancel={() => setCancelling(null)}>
         {cancelling ? (
           <p>
             {t("{slot}, {start} to {end}.", { slot: cancelling.slot?.name ?? t("Promotion"), start: formatDate(cancelling.starts_on, lang), end: formatDate(cancelling.ends_on, lang) })}
@@ -117,6 +118,7 @@ const CANCELLABLE = new Set(["review", "awaiting_payment"]);
 
 function BookingRow({ booking: b, placeId, onCancel }: { booking: Placement; placeId: string; onCancel: () => void }) {
   const t = useT();
+  const tc = useTitleCase();
   const lang = useLang();
   const where = b.sector?.name ?? b.area?.name;
   const showClicks = b.stage === "live" || b.stage === "ended";
@@ -125,7 +127,7 @@ function BookingRow({ booking: b, placeId, onCancel }: { booking: Placement; pla
       <div className="flex flex-wrap items-start justify-between gap-2">
         <span className="flex min-w-0 flex-col">
           <span className="font-bold text-gula-900 dark:text-coconut">
-            {b.slot?.name ?? t("Promotion")}
+            {b.slot?.name ?? tc(t("Promotion"))}
             {where ? <span className="font-normal text-santan-500"> · {where}</span> : null}
           </span>
           <span className="text-santan-600 dark:text-santan-300">
@@ -156,7 +158,7 @@ function BookingRow({ booking: b, placeId, onCancel }: { booking: Placement; pla
       {b.status === "review" ? <p className="text-santan-500">{t("Our team checks bookings within a working day, then sends the invoice.")}</p> : null}
       {CANCELLABLE.has(b.status) ? (
         <button type="button" onClick={onCancel} className={`${buttonClass.quiet} self-start`}>
-          {t("Cancel booking")}
+          {tc(t("Cancel booking"))}
         </button>
       ) : null}
     </li>
@@ -165,6 +167,7 @@ function BookingRow({ booking: b, placeId, onCancel }: { booking: Placement; pla
 
 function BookingForm({ place, slots, onBooked }: { place: BusinessFull; slots: AdSlot[]; onBooked: (message: string) => void }) {
   const t = useT();
+  const tc = useTitleCase();
   const lang = useLang();
   const tomorrow = todayInMelaka(1);
   const [slotSlug, setSlotSlug] = useState(slots[0]?.slug ?? "");
@@ -326,14 +329,14 @@ function BookingForm({ place, slots, onBooked }: { place: BusinessFull; slots: A
       ) : null}
 
       <div className="booking-dates grid gap-4 sm:grid-cols-2">
-        <Field id={`${ids}-starts`} label={t("First day")} type="date" min={tomorrow} value={startsOn} onChange={(e) => { setStartsOn(e.target.value); if (endsOn < e.target.value) setEndsOn(e.target.value); }} error={errors.starts_on} hint={t("Tomorrow at the earliest.")} required />
-        <Field id={`${ids}-ends`} label={t("Last day")} type="date" min={startsOn || tomorrow} value={endsOn} onChange={(e) => setEndsOn(e.target.value)} error={errors.ends_on} hint={slot ? t("{min} to {max} days.", { min: slot.min_days, max: slot.max_days }) : undefined} required />
+        <Field id={`${ids}-starts`} label={tc(t("First day"))} type="date" min={tomorrow} value={startsOn} onChange={(e) => { setStartsOn(e.target.value); if (endsOn < e.target.value) setEndsOn(e.target.value); }} error={errors.starts_on} hint={t("Tomorrow at the earliest.")} required />
+        <Field id={`${ids}-ends`} label={tc(t("Last day"))} type="date" min={startsOn || tomorrow} value={endsOn} onChange={(e) => setEndsOn(e.target.value)} error={errors.ends_on} hint={slot ? t("{min} to {max} days.", { min: slot.min_days, max: slot.max_days }) : undefined} required />
       </div>
 
       {slot ? (
         <TextAreaField
           id={`${ids}-headline`}
-          label={slot.kind === "shoutout" ? t("Shout-out text") : t("Short line under your name (optional)")}
+          label={slot.kind === "shoutout" ? tc(t("Shout-out text")) : tc(t("Short line under your name (optional)"))}
           value={headline}
           onChange={(e) => setHeadline(e.target.value.slice(0, HEADLINE_MAX))}
           maxLength={HEADLINE_MAX}
@@ -345,7 +348,7 @@ function BookingForm({ place, slots, onBooked }: { place: BusinessFull; slots: A
       ) : null}
 
       <div className="booking-preview flex flex-col gap-2">
-        <span className="text-sm font-semibold">{t("Preview")}</span>
+        <span className="text-sm font-semibold">{tc(t("Preview"))}</span>
         {slot?.kind === "shoutout" ? <ShoutoutStrip items={[preview]} preview /> : <SponsoredCard item={preview} preview />}
       </div>
 
@@ -365,10 +368,10 @@ function BookingForm({ place, slots, onBooked }: { place: BusinessFull; slots: A
       </div>
 
       <button type="submit" disabled={busy || quoting || (currentQuote?.data ? !currentQuote.data.available : false)} className={`${buttonClass.primary} self-start`}>
-        {t("Book")}
+        {tc(t("Book"))}
       </button>
 
-      <ConfirmDialog open={confirming} title={t("Book this promotion?")} confirmLabel={t("Yes, book it")} danger={false} busy={busy} onConfirm={book} onCancel={() => setConfirming(false)}>
+      <ConfirmDialog open={confirming} title={t("Book this promotion?")} confirmLabel={tc(t("Yes, book it"))} danger={false} busy={busy} onConfirm={book} onCancel={() => setConfirming(false)}>
         <p>
           {currentQuote?.data
             ? withNodes(t("{slot}, {start} to {end}, {total}.", { slot: slot?.name ?? "", start: formatDate(startsOn, lang), end: formatDate(endsOn, lang) }), { total: <strong>{currentQuote.data.total}</strong> })
@@ -382,6 +385,7 @@ function BookingForm({ place, slots, onBooked }: { place: BusinessFull; slots: A
 
 function QuoteLines({ quote }: { quote: PlacementQuote }) {
   const t = useT();
+  const tc = useTitleCase();
   const lang = useLang();
   if (!quote.available) {
     return (
@@ -399,11 +403,11 @@ function QuoteLines({ quote }: { quote: PlacementQuote }) {
       <dd className="text-right tabular-nums">{quote.price}</dd>
       {quote.discount ? (
         <>
-          <dt>{t("Plan discount ({percent}%)", { percent: quote.discount_percent })}</dt>
+          <dt>{tc(t("Plan discount ({percent}%)", { percent: quote.discount_percent }))}</dt>
           <dd className="text-right tabular-nums">−{quote.discount}</dd>
         </>
       ) : null}
-      <dt className="font-bold">{t("Total")}</dt>
+      <dt className="font-bold">{tc(t("Total"))}</dt>
       <dd className="text-right font-bold tabular-nums">{quote.total}</dd>
     </dl>
   );

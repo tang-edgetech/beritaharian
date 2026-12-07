@@ -4,7 +4,7 @@ import {
   NewsBrowserSkeleton,
 } from "@/components/news/news-browser";
 import { alternatesFor, localePath } from "@/i18n/config";
-import { getLang, getServerT } from "@/i18n/server";
+import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import { getCategories } from "@/lib/news";
 import { SectionPlaces } from "@/components/news/section-places";
 import type { RouteParams, SearchParams } from "@/types/routes";
@@ -17,16 +17,16 @@ type Props = { params: RouteParams<"category">; searchParams: SearchParams };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category } = await params;
   const found = (await getCategories()).find((c) => c.slug === category);
-  const t = await getServerT();
+  const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
   return found
     ? {
-        title: t("{section} news", { section: found.name }),
+        title: tc(t("{section} news", { section: found.name })),
         description:
           found.description ??
           t("{section} stories from Melaka.", { section: found.name }),
         alternates: alternatesFor(await getLang(), `/news/${category}`),
       }
-    : { title: t("Section not found") };
+    : { title: tc(t("Section not found")) };
 }
 
 export default function CategoryPage({ params, searchParams }: Props) {

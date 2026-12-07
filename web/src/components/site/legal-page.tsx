@@ -1,4 +1,4 @@
-import { getServerT } from "@/i18n/server";
+import { getServerT, getServerTitleCase } from "@/i18n/server";
 import { LEGAL_LINKS } from "@/lib/legal-links";
 import { getSiteInfo } from "@/lib/site-info";
 import { ArrowLeft, Mail, MapPin, Phone } from "lucide-react";
@@ -18,14 +18,15 @@ interface LegalPageProps {
 /** Shared frame for the About and legal pages: back link, heading, the text, then who we are and how to reach us. */
 export async function LegalPage({ name, title, lead, updated, current, children }: LegalPageProps) {
   const t = await getServerT();
+  const tc = await getServerTitleCase();
   return (
     <div className={`${name} legal-page site-container flex flex-col gap-6 py-8`}>
       <Link href="/" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
-        {t("Home")}
+        {tc(t("Home"))}
       </Link>
       <header className="legal-page-header flex flex-col gap-2">
-        <h1 className="page-heading">{title}</h1>
+        <h1 className="page-heading">{tc(title)}</h1>
         <p className="page-lead">{lead}</p>
         <p className="legal-page-updated text-sm text-santan-500 dark:text-santan-400">{t("Last updated {date}", { date: updated })}</p>
       </header>
@@ -41,7 +42,7 @@ export async function LegalPage({ name, title, lead, updated, current, children 
                 : "border-santan-200 text-santan-700 hover:bg-santan-100 dark:border-santan-700 dark:text-santan-200 dark:hover:bg-santan-800"
             }`}
           >
-            {t(link.label)}
+            {tc(t(link.label))}
           </Link>
         ))}
       </nav>
@@ -55,9 +56,10 @@ export async function LegalPage({ name, title, lead, updated, current, children 
 export async function ContactCard() {
   const info = await getSiteInfo();
   const t = await getServerT();
+  const tc = await getServerTitleCase();
   return (
     <section id="contact" className="contact-card flex flex-col gap-3 rounded-card border border-santan-200 p-5 dark:border-santan-700">
-      <h2 className="font-display text-lg font-extrabold text-gula-900 dark:text-coconut">{t("Contact us")}</h2>
+      <h2 className="font-display text-lg font-extrabold text-gula-900 dark:text-coconut">{tc(t("Contact us"))}</h2>
       {info.registrationNo || info.businessName !== "Cendol Satay" ? (
         <p className="text-sm text-santan-700 dark:text-santan-200">
           {info.registrationNo

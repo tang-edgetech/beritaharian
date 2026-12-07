@@ -5,12 +5,14 @@ import { CAPTCHA_MISSING_MESSAGE, useCaptcha } from "@/components/site/turnstile
 import { nextStepAfter, readerApi, saveSignUpLanguage } from "@/lib/auth";
 import type { AuthResult } from "@cendol/api-client";
 import { useRouter } from "@/i18n/navigation";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
+import { SocialSignIn } from "@/components/account/social-sign-in";
 import { useState, type FormEvent } from "react";
 
 export default function RegisterPage() {
   const router = useRouter();
   const t = useT();
+  const tc = useTitleCase();
   const [values, setValues] = useState({ name: "", email: "", phone: "", user_type: "local", password: "", password_confirmation: "", accept_terms: false });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
@@ -50,21 +52,22 @@ export default function RegisterPage() {
 
   return (
     <AuthCard
-      title={t("Create your account")}
+      title={tc(t("Create your account"))}
       lead={t("We send a 6-digit code to your email to confirm it's really you.")}
       footer={
         <>
-          {t("Already have an account?")} <TextLink href="/login">{t("Sign in")}</TextLink>
+          {t("Already have an account?")} <TextLink href="/login">{tc(t("Sign in"))}</TextLink>
         </>
       }
     >
+      <SocialSignIn />
       <form className="register-form flex flex-col gap-4" onSubmit={submit} noValidate>
         {message ? <FormMessage>{message}</FormMessage> : null}
-        <Field id="register-name" label={t("Your name")} autoComplete="name" value={values.name} onChange={(e) => set("name", e.target.value)} error={errors.name} />
-        <Field id="register-email" label={t("Email")} type="email" autoComplete="email" value={values.email} onChange={(e) => set("email", e.target.value)} error={errors.email} />
+        <Field id="register-name" label={tc(t("Your name"))} autoComplete="name" value={values.name} onChange={(e) => set("name", e.target.value)} error={errors.name} />
+        <Field id="register-email" label={tc(t("Email"))} type="email" autoComplete="email" value={values.email} onChange={(e) => set("email", e.target.value)} error={errors.email} />
         <Field
           id="register-phone"
-          label={t("Phone (optional)")}
+          label={tc(t("Phone (optional)"))}
           type="tel"
           autoComplete="tel"
           value={values.phone}
@@ -91,7 +94,7 @@ export default function RegisterPage() {
         </fieldset>
         <Field
           id="register-password"
-          label={t("Password")}
+          label={tc(t("Password"))}
           type="password"
           autoComplete="new-password"
           value={values.password}
@@ -101,7 +104,7 @@ export default function RegisterPage() {
         />
         <Field
           id="register-password-confirm"
-          label={t("Type the password again")}
+          label={tc(t("Type the password again"))}
           type="password"
           autoComplete="new-password"
           value={values.password_confirmation}
@@ -124,7 +127,7 @@ export default function RegisterPage() {
           {errors.accept_terms ? <p className="text-sm text-red-700 dark:text-red-400">{errors.accept_terms}</p> : null}
         </div>
         {captcha.widget}
-        <SubmitButton busy={busy}>{t("Create account")}</SubmitButton>
+        <SubmitButton busy={busy}>{tc(t("Create account"))}</SubmitButton>
       </form>
     </AuthCard>
   );

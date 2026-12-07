@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/format";
 import type { BusinessFull, OwnerInvoiceDetail, PayOption } from "@cendol/api-client";
 import { ArrowLeft, FileText, Paperclip, X } from "lucide-react";
 import Link from "@/components/site/link";
-import { useLang, useT } from "@/i18n/client";
+import { useLang, useT, useTitleCase } from "@/i18n/client";
 import { useParams, useRouter } from "@/i18n/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { CopyButton, DownloadButton, invoiceTone, PanelSkeleton, StatusPill } from "./sales-bits";
@@ -21,6 +21,7 @@ export function InvoiceView() {
   const number = decodeURIComponent(rawNumber);
   const router = useRouter();
   const t = useT();
+  const tc = useTitleCase();
   const lang = useLang();
   const [place, setPlace] = useState<BusinessFull | null>(null);
   const [state, setState] = useState<{ key: string; invoice: OwnerInvoiceDetail | null; error: string | null } | null>(null);
@@ -53,7 +54,7 @@ export function InvoiceView() {
     <div className="invoice-page site-container flex flex-col gap-5 py-6">
       <Link href={`/my-business/${id}/invoices`} className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
-        {place ? t("Invoices for {name}", { name: place.name }) : t("All invoices")}
+        {place ? t("Invoices for {name}", { name: place.name }) : tc(t("All invoices"))}
       </Link>
       {!current ? <PanelSkeleton /> : null}
       {current?.error ? <FormMessage>{current.error}</FormMessage> : null}
@@ -62,7 +63,7 @@ export function InvoiceView() {
         <>
           <header className="invoice-header flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="page-heading">{t("Invoice {number}", { number: invoice.number })}</h1>
+              <h1 className="page-heading">{tc(t("Invoice {number}", { number: invoice.number }))}</h1>
               <StatusPill tone={invoiceTone(invoice)}>{invoice.is_overdue ? t("Overdue · {status}", { status: invoice.status_label }) : invoice.status_label}</StatusPill>
             </div>
             <p className="text-sm text-santan-600 dark:text-santan-300">
@@ -72,7 +73,7 @@ export function InvoiceView() {
             </p>
             <div>
               <DownloadButton path={`${base}/invoices/${encodeURIComponent(invoice.number)}/pdf`} filename={`${invoice.number}.pdf`}>
-                {t("Download PDF")}
+                {tc(t("Download PDF"))}
               </DownloadButton>
             </div>
           </header>
@@ -96,25 +97,25 @@ export function InvoiceView() {
               ))}
             </ul>
             <dl className="invoice-totals ml-auto grid w-full max-w-xs grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-t border-santan-200 pt-3 text-sm dark:border-santan-800">
-              <dt>{t("Subtotal")}</dt>
+              <dt>{tc(t("Subtotal"))}</dt>
               <dd className="text-right tabular-nums">{invoice.subtotal}</dd>
               {invoice.discount ? (
                 <>
-                  <dt>{t("Discount")}</dt>
+                  <dt>{tc(t("Discount"))}</dt>
                   <dd className="text-right tabular-nums">−{invoice.discount}</dd>
                 </>
               ) : null}
               {invoice.tax ? (
                 <>
-                  <dt>{t("Tax")}</dt>
+                  <dt>{tc(t("Tax"))}</dt>
                   <dd className="text-right tabular-nums">{invoice.tax}</dd>
                 </>
               ) : null}
-              <dt className="font-bold">{t("Total")}</dt>
+              <dt className="font-bold">{tc(t("Total"))}</dt>
               <dd className="text-right font-bold tabular-nums">{invoice.total}</dd>
-              <dt>{t("Paid")}</dt>
+              <dt>{tc(t("Paid"))}</dt>
               <dd className="text-right tabular-nums">{invoice.paid}</dd>
-              <dt className="font-bold">{t("Left to pay")}</dt>
+              <dt className="font-bold">{tc(t("Left to pay"))}</dt>
               <dd className={`text-right font-bold tabular-nums ${invoice.is_overdue ? "text-red-700 dark:text-red-300" : ""}`}>{invoice.balance}</dd>
             </dl>
           </section>
@@ -122,7 +123,7 @@ export function InvoiceView() {
           {invoice.payments.length ? (
             <section className="invoice-payments flex flex-col gap-3" aria-labelledby={`invoice-payments-${invoice.number}-title`}>
               <h2 id={`invoice-payments-${invoice.number}-title`} className="font-display text-lg font-black">
-                {t("Payments")}
+                {tc(t("Payments"))}
               </h2>
               <ul className="flex flex-col gap-2">
                 {invoice.payments.map((p) => (
@@ -148,7 +149,7 @@ export function InvoiceView() {
                     {p.status === "confirmed" && p.receipt_number ? (
                       <div>
                         <DownloadButton small path={`${base}/receipts/${p.id}/pdf`} filename={`${p.receipt_number}.pdf`}>
-                          {t("Receipt {number}", { number: p.receipt_number })}
+                          {tc(t("Receipt {number}", { number: p.receipt_number }))}
                         </DownloadButton>
                       </div>
                     ) : null}
@@ -186,21 +187,22 @@ export function InvoiceView() {
 
 function HowToPay({ options, scope, afterOnline = false }: { options: PayOption[]; scope: string; afterOnline?: boolean }) {
   const t = useT();
+  const tc = useTitleCase();
   if (!options.length) return null;
   return (
     <section className="how-to-pay flex flex-col gap-3" aria-labelledby={`how-to-pay-${scope}-title`}>
       <h2 id={`how-to-pay-${scope}-title`} className="font-display text-lg font-black">
-        {afterOnline ? t("Or pay by bank transfer") : t("How to pay")}
+        {afterOnline ? tc(t("Or pay by bank transfer")) : tc(t("How to pay"))}
       </h2>
       {options.map((o) => (
         <div key={o.driver} className="pay-option flex flex-col gap-3 rounded-card border border-pandan-300 bg-pandan-50 p-4 text-sm dark:border-pandan-800 dark:bg-pandan-950">
           <p className="font-bold">{o.label}</p>
           <dl className="pay-option-details grid gap-2 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-6">
-            {o.bank ? <PayRow label={t("Bank")} value={o.bank} /> : null}
-            {o.account_name ? <PayRow label={t("Account name")} value={o.account_name} copy /> : null}
-            {o.account_no ? <PayRow label={t("Account number")} value={o.account_no} copy /> : null}
-            <PayRow label={t("Reference to quote")} value={o.reference} copy />
-            <PayRow label={t("Amount")} value={o.amount} />
+            {o.bank ? <PayRow label={tc(t("Bank"))} value={o.bank} /> : null}
+            {o.account_name ? <PayRow label={tc(t("Account name"))} value={o.account_name} copy /> : null}
+            {o.account_no ? <PayRow label={tc(t("Account number"))} value={o.account_no} copy /> : null}
+            <PayRow label={tc(t("Reference to quote"))} value={o.reference} copy />
+            <PayRow label={tc(t("Amount"))} value={o.amount} />
           </dl>
           {o.needs_slip ? <p className="text-santan-700 dark:text-santan-200">{t("After paying, upload the bank slip below so we can match it.")}</p> : null}
         </div>
@@ -227,6 +229,7 @@ const SLIP_MAX_MB = 8;
 
 function SlipForm({ invoice, path, onSent }: { invoice: OwnerInvoiceDetail; path: string; onSent: (invoice: OwnerInvoiceDetail, message: string) => void }) {
   const t = useT();
+  const tc = useTitleCase();
   const today = todayLocal(0);
   const earliest = todayLocal(-60);
   const [slip, setSlip] = useState<File | null>(null);
@@ -286,13 +289,13 @@ function SlipForm({ invoice, path, onSent }: { invoice: OwnerInvoiceDetail; path
   return (
     <section className="slip-upload flex flex-col gap-3" aria-labelledby={`${ids}-title`}>
       <h2 id={`${ids}-title`} className="font-display text-lg font-black">
-        {t("Upload bank slip")}
+        {tc(t("Upload bank slip"))}
       </h2>
       <form className="slip-form flex flex-col gap-5 rounded-card border border-santan-200 bg-white p-4 sm:p-5 dark:border-santan-800 dark:bg-santan-900" onSubmit={submit} noValidate>
         {formError ? <FormMessage>{formError}</FormMessage> : null}
 
         <div className="slip-file flex flex-col gap-1.5">
-          <span className="text-sm font-semibold text-gula-900 dark:text-coconut">{t("Bank slip")}</span>
+          <span className="text-sm font-semibold text-gula-900 dark:text-coconut">{tc(t("Bank slip"))}</span>
           {slip ? (
             <div className="slip-file-chosen flex items-center gap-2 rounded-xl border border-santan-200 bg-santan-50 px-3 py-2 text-sm dark:border-santan-800 dark:bg-santan-950">
               <FileText className="size-4 shrink-0" aria-hidden />
@@ -308,7 +311,7 @@ function SlipForm({ invoice, path, onSent }: { invoice: OwnerInvoiceDetail; path
             // the input sits inside its label (no id): Next keeps hidden copies of visited pages
             <label className="slip-file-button inline-flex h-10 cursor-pointer items-center gap-2 self-start rounded-full border border-santan-300 px-4 text-sm font-bold focus-within:ring-2 focus-within:ring-pandan-400 hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
               <Paperclip className="size-4" aria-hidden />
-              {t("Choose photo or PDF")}
+              {tc(t("Choose photo or PDF"))}
               <input
                 type="file"
                 accept={["image/*", "application/pdf", ...SLIP_EXTENSIONS.map((e) => `.${e}`)].join(",")}
@@ -330,19 +333,19 @@ function SlipForm({ invoice, path, onSent }: { invoice: OwnerInvoiceDetail; path
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id={`${ids}-amount`} label={t("Amount paid (RM)")} type="number" inputMode="decimal" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} error={errors.amount} hint={t("{balance} left to pay.", { balance: invoice.balance })} required />
-          <Field id={`${ids}-paid-on`} label={t("Date paid")} type="date" min={earliest} max={today} value={paidOn} onChange={(e) => setPaidOn(e.target.value)} error={errors.paid_on} required />
+          <Field id={`${ids}-amount`} label={tc(t("Amount paid (RM)"))} type="number" inputMode="decimal" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} error={errors.amount} hint={t("{balance} left to pay.", { balance: invoice.balance })} required />
+          <Field id={`${ids}-paid-on`} label={tc(t("Date paid"))} type="date" min={earliest} max={today} value={paidOn} onChange={(e) => setPaidOn(e.target.value)} error={errors.paid_on} required />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField id={`${ids}-method`} label={t("Paid by")} value={method} onChange={(e) => setMethod(e.target.value as "bank_transfer" | "duitnow")} error={errors.method}>
-            <option value="bank_transfer">{t("Bank transfer")}</option>
+          <SelectField id={`${ids}-method`} label={tc(t("Paid by"))} value={method} onChange={(e) => setMethod(e.target.value as "bank_transfer" | "duitnow")} error={errors.method}>
+            <option value="bank_transfer">{tc(t("Bank transfer"))}</option>
             <option value="duitnow">DuitNow</option>
           </SelectField>
-          <Field id={`${ids}-reference`} label={t("Bank reference (optional)")} value={reference} onChange={(e) => setReference(e.target.value)} maxLength={120} error={errors.reference} hint={t("The transaction number on your slip, if there is one.")} />
+          <Field id={`${ids}-reference`} label={tc(t("Bank reference (optional)"))} value={reference} onChange={(e) => setReference(e.target.value)} maxLength={120} error={errors.reference} hint={t("The transaction number on your slip, if there is one.")} />
         </div>
 
         <div>
-          <SubmitButton busy={busy}>{t("Send slip")}</SubmitButton>
+          <SubmitButton busy={busy}>{tc(t("Send slip"))}</SubmitButton>
         </div>
       </form>
     </section>

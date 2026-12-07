@@ -77,4 +77,28 @@ return [
         'cache_minutes' => (int) env('GOOGLE_PLACES_CACHE_MINUTES', 60),
     ],
 
+    // Reader sign-in with Google, Facebook or Apple. Each button shows only once its keys are set.
+    // Callback addresses to register with each provider: {APP_URL}/api/v1/auth/social/{google|facebook|apple}/callback
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('APP_URL').'/api/v1/auth/social/google/callback',
+    ],
+
+    'facebook' => [
+        'client_id' => env('FACEBOOK_CLIENT_ID'),
+        'client_secret' => env('FACEBOOK_CLIENT_SECRET'),
+        'redirect' => env('APP_URL').'/api/v1/auth/social/facebook/callback',
+    ],
+
+    // Apple: client_id is the Services ID; the client secret is made from the .p8 key (path or the key text itself).
+    'apple' => [
+        'client_id' => env('APPLE_CLIENT_ID'),
+        'client_secret' => env('APPLE_CLIENT_SECRET'),
+        'team_id' => env('APPLE_TEAM_ID'),
+        'key_id' => env('APPLE_KEY_ID'),
+        'private_key' => env('APPLE_PRIVATE_KEY'),
+        'redirect' => env('APP_URL').'/api/v1/auth/social/apple/callback',
+    ],
+
 ];

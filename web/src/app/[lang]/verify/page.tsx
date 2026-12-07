@@ -4,7 +4,7 @@ import { AuthCard, errorMessage, Field, FormMessage, Sentence, SubmitButton, Tex
 import { nextStepAfter, readerApi, saveSignUpLanguage, session, type PendingSignIn } from "@/lib/auth";
 import type { AuthResult, MessageResponse } from "@cendol/api-client";
 import { useRouter } from "@/i18n/navigation";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 
 const noop = () => () => {};
@@ -12,6 +12,7 @@ const noop = () => () => {};
 export default function VerifyPage() {
   const router = useRouter();
   const t = useT();
+  const tc = useTitleCase();
   const pendingRaw = useSyncExternalStore(noop, () => JSON.stringify(session.pending()), () => "loading");
   const pending = pendingRaw === "loading" ? undefined : (JSON.parse(pendingRaw) as PendingSignIn | null);
   const [code, setCode] = useState("");
@@ -57,7 +58,7 @@ export default function VerifyPage() {
 
   return (
     <AuthCard
-      title={t("Check your email")}
+      title={tc(t("Check your email"))}
       lead={<Sentence text={t("We sent a 6-digit code to {destination}. It works for 10 minutes.")} parts={{ destination: <strong>{pending?.destination ?? t("your email")}</strong> }} />}
       footer={
         <>
@@ -77,7 +78,7 @@ export default function VerifyPage() {
           onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
           className="[&_input]:text-center [&_input]:font-display [&_input]:text-2xl [&_input]:tracking-[0.5em]"
         />
-        <SubmitButton busy={busy}>{t("Confirm")}</SubmitButton>
+        <SubmitButton busy={busy}>{tc(t("Confirm"))}</SubmitButton>
         <button type="button" onClick={resend} disabled={wait > 0} className="text-sm font-semibold text-pandan-700 underline underline-offset-4 disabled:text-santan-400 disabled:no-underline dark:text-pandan-300">
           {wait > 0 ? t("You can ask for a new code in {seconds}s", { seconds: wait }) : t("Send me a new code")}
         </button>

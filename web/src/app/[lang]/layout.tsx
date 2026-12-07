@@ -1,5 +1,5 @@
 import { BottomTabBar } from "@/components/site/site-client";
-import { SiteFooter, SiteHeader } from "@/components/site/site-chrome";
+import { SiteFooter, SiteHeader, SiteMarquee } from "@/components/site/site-chrome";
 import { ALLOW_INDEXING, getEnabledLanguages, jsonLd, SITE_URL } from "@/lib/site-info";
 import { HTML_LANG, LOCALES, type Lang } from "@/i18n/config";
 import { LangProvider } from "@/i18n/client";
@@ -91,6 +91,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {t("Skip to the news")}
           </a>
           <SiteHeader />
+          <Suspense fallback={null}>
+            <SiteMarquee />
+          </Suspense>
           <main id="main" className="site-main flex flex-1 flex-col">
             {children}
           </main>

@@ -1,4 +1,4 @@
-import { getLang, getServerT } from "@/i18n/server";
+import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import { formatDate } from "@/lib/format";
 import { articleHref } from "@/lib/news";
 import type { PublicArticle } from "@cendol/api-client";
@@ -64,12 +64,12 @@ export async function LeadStory({ article }: { article: PublicArticle }) {
 
 /** "Hari ini": the numbered list beside the lead story. The title stays in Bahasa Melayu in both languages, as part of the brand. */
 export async function RankedList({ articles, title = "Hari ini" }: { articles: PublicArticle[]; title?: string }) {
-  const t = await getServerT();
+  const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
   return (
     <section className="ranked-list flex flex-col gap-1" aria-labelledby="ranked-list-title">
       <h2 id="ranked-list-title" className="ranked-list-title flex items-baseline gap-2 font-display text-xl font-black text-gula-900 dark:text-coconut">
         {title}
-        <span className="text-xs font-semibold tracking-wide text-santan-500 uppercase">{t("most read today")}</span>
+        <span className="text-xs font-semibold tracking-wide text-santan-500 uppercase">{tc(t("most read today"))}</span>
       </h2>
       <ol className="ranked-list-items flex flex-col">
         {articles.map((article, index) => (

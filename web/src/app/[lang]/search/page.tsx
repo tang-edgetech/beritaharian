@@ -6,7 +6,7 @@ import { PlaceCardItem } from "@/components/places/place-bits";
 import Link from "@/components/site/link";
 import { getPlaces } from "@/lib/places";
 import { localePath } from "@/i18n/config";
-import { getLang, getServerT } from "@/i18n/server";
+import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import { one, type SearchParams } from "@/types/routes";
 import { ChevronRight, Search } from "lucide-react";
 import type { Metadata } from "next";
@@ -115,8 +115,9 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
 
 /** Places whose name, category or address match, so a search for "laksa" or "plumber" finds somewhere to go too. */
 async function PlaceMatches({ q }: { q: string }) {
-  const [t, page] = await Promise.all([
+  const [t, tc, page] = await Promise.all([
     getServerT(),
+    getServerTitleCase(),
     getPlaces({ q, page: 1 }),
   ]);
   const cards = page?.data.slice(0, 6) ?? [];
@@ -134,7 +135,7 @@ async function PlaceMatches({ q }: { q: string }) {
           href={`/places?q=${encodeURIComponent(q)}`}
           className="inline-flex items-center gap-0.5 text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300"
         >
-          {t("See all matching places")}
+          {tc(t("See all matching places"))}
           <ChevronRight className="size-4" aria-hidden />
         </Link>
       </div>

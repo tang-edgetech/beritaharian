@@ -44,6 +44,7 @@ import {
   Repeat,
   Images,
   GalleryHorizontal,
+  TextCursorInput,
   type LucideIcon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -129,7 +130,10 @@ const NAV: NavSection[] = [
   },
   {
     title: "Home page",
-    items: [{ href: "/banners", label: "Banner slider", icon: GalleryHorizontal, permission: "banners.manage" }],
+    items: [
+      { href: "/banners", label: "Home banners", icon: GalleryHorizontal, permission: "banners.manage" },
+      { href: "/marquee", label: "Marquee", icon: TextCursorInput, permission: "banners.manage" },
+    ],
   },
   {
     title: "System",

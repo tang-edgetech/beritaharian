@@ -75,7 +75,7 @@ export const session = {
   },
 };
 
-const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+export const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
 /** The page's language, from <html lang> (set by app/[lang]/layout.tsx; "zh-Hans" on Chinese pages). Usable outside components. */
 export const pageLang = () => toLang(typeof document === "undefined" ? null : document.documentElement.lang.split("-")[0]);

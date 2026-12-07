@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import Link from "@/components/site/link";
-import { getServerT } from "@/i18n/server";
+import { getServerT, getServerTitleCase } from "@/i18n/server";
 import { plural, type Translate } from "@/i18n/translate";
 import { getSectors } from "@/lib/places";
 import { toneFor } from "../news/category-tone";
@@ -103,7 +103,7 @@ const NEEDS: {
 ];
 
 export async function BusinessHub({ stories }: { stories: ReactNode }) {
-  const [t, sectors] = await Promise.all([getServerT(), getSectors()]);
+  const [t, tc, sectors] = await Promise.all([getServerT(), getServerTitleCase(), getSectors()]);
   const bySlug = new Map(sectors.map((s) => [s.slug, s]));
   const groups = NEEDS.map((need) => ({
     ...need,
@@ -123,7 +123,7 @@ export async function BusinessHub({ stories }: { stories: ReactNode }) {
             id="business-finder-title"
             className="font-display text-3xl font-black text-white sm:text-4xl"
           >
-            {t("What do you need today?")}
+            {tc(t("What do you need today?"))}
           </h2>
           <p className="max-w-2xl text-pandan-100">
             {t(
@@ -141,22 +141,22 @@ export async function BusinessHub({ stories }: { stories: ReactNode }) {
           <Shortcut
             href="/places?open=1"
             icon={<Clock className="size-4" aria-hidden />}
-            label={t("Open now")}
+            label={tc(t("Open now"))}
           />
           <Shortcut
             href="/places?sort=rating"
             icon={<Star className="size-4" aria-hidden />}
-            label={t("Top rated")}
+            label={tc(t("Top rated"))}
           />
           <Shortcut
             href="/map"
             icon={<MapPinned className="size-4" aria-hidden />}
-            label={t("On the map")}
+            label={tc(t("On the map"))}
           />
           <Shortcut
             href="/places?sort=newest"
             icon={<Sparkles className="size-4" aria-hidden />}
-            label={t("Newly added")}
+            label={tc(t("Newly added"))}
           />
         </nav>
       </section>
@@ -166,7 +166,7 @@ export async function BusinessHub({ stories }: { stories: ReactNode }) {
         aria-labelledby="business-needs-title"
       >
         <h2 id="business-needs-title" className="text-2xl font-black">
-          {t("Browse by what you need")}
+          {tc(t("Browse by what you need"))}
         </h2>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {groups.map((group) => (
@@ -177,7 +177,7 @@ export async function BusinessHub({ stories }: { stories: ReactNode }) {
               <header className="flex items-start justify-between gap-3">
                 <div className="flex flex-col gap-0.5">
                   <h3 className="font-display text-lg font-extrabold text-gula-900 dark:text-coconut">
-                    {group.title(t)}
+                    {tc(group.title(t))}
                   </h3>
                   <p className="text-sm text-santan-600 dark:text-santan-300">
                     {group.hint(t)}
@@ -213,7 +213,7 @@ export async function BusinessHub({ stories }: { stories: ReactNode }) {
       <section className="business-owner-cta flex flex-col items-start gap-3 rounded-3xl bg-marigold-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 dark:bg-gula-900">
         <div className="flex flex-col gap-1">
           <h2 className="font-display text-xl font-black text-gula-900 dark:text-coconut">
-            {t("Run a business in Melaka?")}
+            {tc(t("Run a business in Melaka?"))}
           </h2>
           <p className="text-sm text-gula-800 dark:text-santan-200">
             {t(
@@ -226,7 +226,7 @@ export async function BusinessHub({ stories }: { stories: ReactNode }) {
           className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-gula-900 px-5 font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900"
         >
           <Plus className="size-4" aria-hidden />
-          {t("Add a business")}
+          {tc(t("Add a business"))}
         </Link>
       </section>
 
@@ -235,7 +235,7 @@ export async function BusinessHub({ stories }: { stories: ReactNode }) {
         aria-labelledby="business-news-title"
       >
         <h2 id="business-news-title" className="text-2xl font-black">
-          {t("Business news")}
+          {tc(t("Business news"))}
         </h2>
         {stories}
       </section>

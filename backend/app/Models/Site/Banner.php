@@ -2,7 +2,9 @@
 
 namespace App\Models\Site;
 
+use App\Models\Directory\Business;
 use App\Models\Media;
+use App\Models\Site\Concerns\HasTapAction;
 use App\Models\User;
 use App\Services\SiteCache;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,21 +16,32 @@ use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Translatable\HasTranslations;
 
 /**
- * A picture banner in the home page slider. A tap opens a page here or on another site, starts a WhatsApp chat,
- * or writes an e-mail. Banners for a partner or advertiser are labelled "Sponsored".
+ * A picture banner on the home page. Its level sets where it shows, highest first:
+ *   premium   the full-width slider at the top
+ *   standard  the card strip under the top stories
+ *   basic     the "Promotions" tiles further down
+ * A tap opens a page here or on another site, starts a WhatsApp chat, or writes an e-mail.
+ * Banners for a partner or advertiser are labelled "Sponsored"; business_id names the advertiser, ready for paid levels.
  */
 class Banner extends Model
 {
-    use HasTranslations, HasUlids, LogsActivity;
+    use HasTapAction, HasTranslations, HasUlids, LogsActivity;
 
-    public const ACTIONS = ['link', 'new_tab', 'whatsapp', 'email', 'none'];
+    public const LEVELS = ['premium', 'standard', 'basic'];
 
-    /** Banners shown in the slider at once. */
+    /** How many of each level show at once, and the smallest picture each needs (width, height). */
+    public const LEVEL_RULES = [
+        'premium' => ['max' => 8, 'min' => [1200, 400], 'hint' => '1920 × 640'],
+        'standard' => ['max' => 6, 'min' => [800, 450], 'hint' => '1200 × 675'],
+        'basic' => ['max' => 8, 'min' => [600, 450], 'hint' => '800 × 600'],
+    ];
+
+    /** Kept for older callers: premium slider size. */
     public const MAX_LIVE = 8;
 
     public array $translatable = ['title', 'subtitle', 'button_label'];
 
-    protected $fillable = ['title', 'subtitle', 'button_label', 'image_id', 'action_type', 'action_value', 'action_message', 'is_sponsored', 'is_active', 'starts_at', 'ends_at', 'position', 'created_by'];
+    protected $fillable = ['level', 'business_id', 'title', 'subtitle', 'button_label', 'image_id', 'action_type', 'action_value', 'action_message', 'is_sponsored', 'is_active', 'starts_at', 'ends_at', 'position', 'created_by'];
 
     protected function casts(): array
     {
@@ -50,56 +63,20 @@ class Banner extends Model
         return $this->belongsTo(Media::class, 'image_id');
     }
 
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class)->withTrashed();
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    /** Switched on and inside its dates. */
-    public function scopeLive(Builder $query): Builder
-    {
-        return $query->where('is_active', true)
-            ->where(fn (Builder $q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
-            ->where(fn (Builder $q) => $q->whereNull('ends_at')->orWhere('ends_at', '>', now()));
-    }
-
+    /** Premium first, then standard, then basic; inside a level, the order set by staff. */
     public function scopeOrdered(Builder $query): Builder
     {
-        return $query->orderBy('position')->orderByDesc('id');
-    }
-
-    /** live | scheduled | ended | off — for the admin list. */
-    public function state(): string
-    {
-        return match (true) {
-            ! $this->is_active => 'off',
-            $this->ends_at && $this->ends_at->isPast() => 'ended',
-            $this->starts_at && $this->starts_at->isFuture() => 'scheduled',
-            default => 'live',
-        };
-    }
-
-    /** Where a tap goes, worked out here so every front end agrees. Null when the banner is only a picture. */
-    public function href(): ?string
-    {
-        $value = trim((string) $this->action_value);
-        if ($value === '' || $this->action_type === 'none') {
-            return null;
-        }
-
-        return match ($this->action_type) {
-            'whatsapp' => 'https://wa.me/'.self::whatsappNumber($value).($this->action_message ? '?text='.rawurlencode($this->action_message) : ''),
-            'email' => 'mailto:'.$value.($this->action_message ? '?subject='.rawurlencode($this->action_message) : ''),
-            default => $value,
-        };
-    }
-
-    /** "012-345 6789" or "+60 12…" → "60123456789", as wa.me wants. */
-    public static function whatsappNumber(string $phone): string
-    {
-        $digits = preg_replace('/\D+/', '', $phone) ?? '';
-
-        return str_starts_with($digits, '0') ? '6'.$digits : $digits;
+        return $query->orderByRaw("case level when 'premium' then 1 when 'standard' then 2 else 3 end")->orderBy('position')->orderByDesc('id');
     }
 
     protected static function booted(): void
@@ -112,7 +89,7 @@ class Banner extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->useLogName('site')
-            ->logOnly(['title', 'action_type', 'action_value', 'is_active', 'is_sponsored', 'starts_at', 'ends_at'])->logOnlyDirty()->dontSubmitEmptyLogs()
+            ->logOnly(['level', 'title', 'action_type', 'action_value', 'is_active', 'is_sponsored', 'starts_at', 'ends_at'])->logOnlyDirty()->dontSubmitEmptyLogs()
             ->setDescriptionForEvent(fn (string $event) => "Banner {$event}");
     }
 }

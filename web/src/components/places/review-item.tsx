@@ -1,7 +1,7 @@
 "use client";
 
 import type { PublicReview } from "@cendol/api-client";
-import { useLang, useT } from "@/i18n/client";
+import { useLang, useT, useTitleCase } from "@/i18n/client";
 import { msg } from "@/i18n/translate";
 import { MessageSquareReply } from "lucide-react";
 import { formatDate } from "@/lib/format";
@@ -14,6 +14,7 @@ const SUB_LABELS: Record<string, string> = { service: msg("Service"), value: msg
 /** One review as everyone sees it. Helpful / report buttons appear for signed-in readers. */
 export function ReviewItem({ review, slug }: { review: PublicReview; slug: string }) {
   const t = useT();
+  const tc = useTitleCase();
   const lang = useLang();
   const subs = Object.entries(review.sub_ratings ?? {}).filter(([, v]) => v);
   return (
@@ -53,7 +54,7 @@ export function ReviewItem({ review, slug }: { review: PublicReview; slug: strin
         <div className="review-item-reply flex gap-3 rounded-xl bg-santan-100 p-4 dark:bg-santan-900">
           <MessageSquareReply className="mt-0.5 size-5 shrink-0 text-pandan-700 dark:text-pandan-300" aria-hidden />
           <div className="flex flex-col gap-1">
-            <p className="text-sm font-bold text-gula-900 dark:text-coconut">{t("Reply from the owner")}</p>
+            <p className="text-sm font-bold text-gula-900 dark:text-coconut">{tc(t("Reply from the owner"))}</p>
             <p className="whitespace-pre-line text-sm text-santan-700 dark:text-santan-200">{review.reply.body}</p>
           </div>
         </div>

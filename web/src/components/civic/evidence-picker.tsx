@@ -3,7 +3,7 @@
 import { Camera, FileText, Film, Mic, Paperclip, X } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { fileSize } from "@/lib/alert-links";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import type { Translate } from "@/i18n/translate";
 
 /* Photos, videos, voice notes and PDFs for a report, with previews and friendly checks before anything is sent. */
@@ -58,6 +58,7 @@ export function EvidencePicker({
   error?: string;
 }) {
   const t = useT();
+  const tc = useTitleCase();
   const [problem, setProblem] = useState<string | null>(null);
   const hintId = useId();
 
@@ -83,12 +84,12 @@ export function EvidencePicker({
           {/* inputs sit inside their labels (no ids): Next keeps hidden copies of visited pages */}
           <label className={`${button} is-camera`}>
             <Camera className="size-4" aria-hidden />
-            {t("Take a photo or video")}
+            {tc(t("Take a photo or video"))}
             <input type="file" accept="image/*,video/*" capture="environment" className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
           </label>
           <label className={`${button} is-files`}>
             <Paperclip className="size-4" aria-hidden />
-            {t("Choose files")}
+            {tc(t("Choose files"))}
             <input type="file" accept={ACCEPT} multiple className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
           </label>
         </div>

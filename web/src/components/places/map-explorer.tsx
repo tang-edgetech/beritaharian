@@ -7,7 +7,7 @@ import Link from "@/components/site/link";
 import { useEffect, useMemo, useState } from "react";
 import { alertHref } from "@/lib/alert-links";
 import { placeHref, ratingText } from "@/lib/place-links";
-import { useLang, useT } from "@/i18n/client";
+import { useLang, useT, useTitleCase } from "@/i18n/client";
 import { plural } from "@/i18n/translate";
 import { IncidentIcon, SeverityBadge } from "../civic/alert-bits";
 import { toneFor } from "../news/category-tone";
@@ -20,6 +20,7 @@ const ALERT_PREFIX = "alert:";
 /** The full-screen Peta Melaka map: every place, sector layers, active alerts, "near me" and a card for the chosen pin. */
 export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[]; pins: PlacePin[]; alerts?: AlertPin[] }) {
   const t = useT();
+  const tc = useTitleCase();
   const lang = useLang();
   const [showAlerts, setShowAlerts] = useState(true);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
@@ -114,7 +115,7 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
             className={`inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-bold shadow-md ${me ? "bg-pandan-600 text-white" : "bg-white text-gula-900 hover:bg-santan-100 dark:bg-santan-900 dark:text-coconut"}`}
           >
             {locating ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
-            {t("Near me")}
+            {tc(t("Near me"))}
           </button>
           <button
             type="button"
@@ -125,15 +126,15 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
             className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-bold text-gula-900 shadow-md hover:bg-santan-100 dark:bg-santan-900 dark:text-coconut"
           >
             <Layers className="size-4" aria-hidden />
-            {t("Layers")}
+            {tc(t("Layers"))}
           </button>
           <Link href="/places" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-gula-900 px-4 text-sm font-bold text-coconut shadow-md hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900">
-            {t("List view")}
+            {tc(t("List view"))}
           </Link>
         </div>
         {layersOpen ? (
           <div id="map-layers" className="map-layers pointer-events-auto w-64 rounded-card bg-white p-4 shadow-lg sm:ml-12 dark:bg-santan-900">
-            <p className="mb-2 text-sm font-black">{t("Places")}</p>
+            <p className="mb-2 text-sm font-black">{tc(t("Places"))}</p>
             <ul className="flex flex-col gap-1.5">
               {sectors.filter((s) => !s.parent).map((s) => (
                 <li key={s.slug}>
@@ -147,13 +148,13 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
                 </li>
               ))}
             </ul>
-            <p className="mt-3 mb-1 text-sm font-black">{t("Community reports")}</p>
+            <p className="mt-3 mb-1 text-sm font-black">{tc(t("Community reports"))}</p>
             <label className="map-layer-alerts flex cursor-pointer items-center gap-2 text-sm">
               <input type="checkbox" checked={showAlerts} onChange={(e) => setShowAlerts(e.target.checked)} className="size-4 accent-pandan-600" />
               <span className="inline-flex size-6 items-center justify-center rounded-full bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-200">
                 <IncidentIcon icon="siren" className="size-3.5" />
               </span>
-              {t("Active alerts ({count})", { count: alerts.length })}
+              {tc(t("Active alerts ({count})", { count: alerts.length }))}
             </label>
           </div>
         ) : null}
@@ -178,13 +179,13 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
             <div className="flex flex-wrap items-center gap-1.5 pr-8">
               <span className="inline-flex h-6 items-center gap-1 rounded-full bg-red-50 px-2 text-xs font-bold text-red-800 dark:bg-red-950 dark:text-red-200">
                 <IncidentIcon icon={selectedAlert.icon} className="size-3.5" />
-                {t("Active alert")}
+                {tc(t("Active alert"))}
               </span>
               <SeverityBadge severity={selectedAlert.severity} />
             </div>
             <p className="pr-8 font-display text-lg leading-snug font-black text-gula-900 dark:text-coconut">{selectedAlert.title}</p>
             <Link href={alertHref(selectedAlert.ref)} className="mt-1 inline-flex h-10 items-center justify-center rounded-full bg-gula-900 px-4 text-sm font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900">
-              {t("Open this alert")}
+              {tc(t("Open this alert"))}
             </Link>
           </div>
         </div>
@@ -212,7 +213,7 @@ export function MapExplorer({ sectors, pins, alerts = [] }: { sectors: Sector[];
               </>
             ) : null}
             <Link href={placeHref(selected.sector, selected.slug)} className="mt-1 inline-flex h-10 items-center justify-center rounded-full bg-gula-900 px-4 text-sm font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900">
-              {t("Open this place")}
+              {tc(t("Open this place"))}
             </Link>
           </div>
         </div>

@@ -5,13 +5,14 @@ import { MediaImage } from "@/components/news/media-image";
 import { readerApi } from "@/lib/auth";
 import { ApiError, type BusinessFull, type MediaItem, type OwnerPlanPage } from "@cendol/api-client";
 import Link from "@/components/site/link";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import { ArrowDown, ArrowUp, GripVertical, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useEffect, useState, type DragEvent } from "react";
 
 /** Logo and gallery. Photos are reordered by dragging (or the arrow buttons), and removing one asks first. */
 export function PhotosPanel({ place, onChanged }: { place: BusinessFull; onChanged: () => void }) {
   const t = useT();
+  const tc = useTitleCase();
   const [photos, setPhotos] = useState<MediaItem[]>(place.photos);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -110,20 +111,20 @@ export function PhotosPanel({ place, onChanged }: { place: BusinessFull; onChang
 
       <section className="logo-section flex flex-col gap-3" aria-labelledby="logo-title">
         <h2 id="logo-title" className="font-display text-lg font-black">
-          {t("Logo")}
+          {tc(t("Logo"))}
         </h2>
         <div className="flex items-center gap-4">
           {place.logo ? <MediaImage media={place.logo} sizes="96px" className="size-24 rounded-xl border border-santan-200 object-cover dark:border-santan-800" /> : <div className="size-24 rounded-xl bg-santan-100 dark:bg-santan-800" aria-hidden />}
-          <UploadButton id="logo-upload" label={place.logo ? t("Change logo") : t("Add logo")} busy={busy === "logo"} onFiles={(f) => upload(f, "logo")} />
+          <UploadButton id="logo-upload" label={place.logo ? tc(t("Change logo")) : tc(t("Add logo"))} busy={busy === "logo"} onFiles={(f) => upload(f, "logo")} />
         </div>
       </section>
 
       <section className="gallery-section flex flex-col gap-3" aria-labelledby="gallery-title">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="gallery-title" className="font-display text-lg font-black">
-            {plan ? t("Photos ({count} of {max} on the {plan} plan)", { count: photos.length, max: plan.max, plan: plan.name }) : t("Photos ({count})", { count: photos.length })}
+            {plan ? tc(t("Photos ({count} of {max} on the {plan} plan)", { count: photos.length, max: plan.max, plan: plan.name })) : tc(t("Photos ({count})", { count: photos.length }))}
           </h2>
-          <UploadButton id="gallery-upload" label={t("Add photos")} multiple busy={busy === "gallery"} onFiles={(f) => upload(f, "gallery")} />
+          <UploadButton id="gallery-upload" label={tc(t("Add photos"))} multiple busy={busy === "gallery"} onFiles={(f) => upload(f, "gallery")} />
         </div>
         <p className="text-sm text-santan-600 dark:text-santan-300">{t("The first photo is the big one on your page. Drag photos to change the order.")}</p>
         {photos.length ? (
@@ -140,7 +141,7 @@ export function PhotosPanel({ place, onChanged }: { place: BusinessFull; onChang
               >
                 <div className="relative">
                   <MediaImage media={photo} sizes="(min-width: 640px) 30vw, 45vw" className="aspect-[4/3] w-full rounded-lg object-cover" />
-                  {i === 0 ? <span className="absolute top-1.5 left-1.5 rounded-full bg-gula-900 px-2 py-0.5 text-xs font-bold text-coconut">{t("Main photo")}</span> : null}
+                  {i === 0 ? <span className="absolute top-1.5 left-1.5 rounded-full bg-gula-900 px-2 py-0.5 text-xs font-bold text-coconut">{tc(t("Main photo"))}</span> : null}
                 </div>
                 {confirming === photo.id ? (
                   <div className="flex flex-col gap-2 text-sm" role="alertdialog" aria-label={t("Remove this photo?")}>
@@ -148,10 +149,10 @@ export function PhotosPanel({ place, onChanged }: { place: BusinessFull; onChang
                     <div className="flex gap-1.5">
                       <button type="button" onClick={() => remove(photo.id)} disabled={busy === photo.id} className="inline-flex h-8 items-center gap-1 rounded-full bg-red-700 px-3 text-xs font-bold text-white disabled:opacity-60">
                         {busy === photo.id ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
-                        {t("Remove")}
+                        {tc(t("Remove"))}
                       </button>
                       <button type="button" onClick={() => setConfirming(null)} className="inline-flex h-8 items-center rounded-full px-3 text-xs font-semibold hover:bg-santan-100 dark:hover:bg-santan-800">
-                        {t("Keep")}
+                        {tc(t("Keep"))}
                       </button>
                     </div>
                   </div>

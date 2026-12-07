@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/page-header";
 export default function CreateBannerPage() {
   return (
     <>
-      <PageHeader back="/banners" backLabel="Banner slider" title="Add a banner" description="New banners go to the end of the slider. Change the order in “Slider order”." />
+      <PageHeader back="/banners" backLabel="Home banners" title="Add a banner" description="New banners go to the end of their level. Change the order under “Order”." />
       <BannerForm />
     </>
   );

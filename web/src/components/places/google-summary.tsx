@@ -1,4 +1,4 @@
-import { getServerT } from "@/i18n/server";
+import { getServerT, getServerTitleCase } from "@/i18n/server";
 import { getGoogleSummary } from "@/lib/places";
 import { ExternalLink, Star } from "lucide-react";
 
@@ -8,18 +8,18 @@ import { ExternalLink, Star } from "lucide-react";
  * Left out entirely when the place isn't linked or Google doesn't answer.
  */
 export async function GoogleSummary({ slug }: { slug: string }) {
-  const [google, t] = await Promise.all([getGoogleSummary(slug), getServerT()]);
+  const [google, t, tc] = await Promise.all([getGoogleSummary(slug), getServerT(), getServerTitleCase()]);
   if (!google || (google.rating === null && !google.photos.length)) return null;
 
   return (
     <section className="place-google flex flex-col gap-3" aria-labelledby="google-title">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-gula-900 pb-1 dark:border-santan-200">
         <h2 id="google-title" className="font-display text-xl font-black">
-          {t("On Google Maps")}
+          {tc(t("On Google Maps"))}
         </h2>
         {google.maps_url ? (
           <a href={google.maps_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300">
-            {t("See on Google Maps")}
+            {tc(t("See on Google Maps"))}
             <ExternalLink className="size-3.5" aria-hidden />
           </a>
         ) : null}

@@ -9,13 +9,14 @@ import type { MyReview, SimplePage } from "@cendol/api-client";
 import { ArrowLeft, Loader2, Trash2 } from "lucide-react";
 import Link from "@/components/site/link";
 import { useRouter } from "@/i18n/navigation";
-import { useLang, useT } from "@/i18n/client";
+import { useLang, useT, useTitleCase } from "@/i18n/client";
 import { useCallback, useEffect, useState } from "react";
 
 /** The reader's own reviews, with where each one stands. */
 export default function MyReviewsPage() {
   const router = useRouter();
   const t = useT();
+  const tc = useTitleCase();
   const lang = useLang();
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<SimplePage<MyReview> | null>(null);
@@ -59,10 +60,10 @@ export default function MyReviewsPage() {
     <div className="my-reviews-page site-container flex flex-col gap-5 py-6">
       <Link href="/account" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
-        {t("Your account")}
+        {tc(t("Your account"))}
       </Link>
       <header className="flex flex-col gap-1">
-        <h1 className="page-heading">{t("Your reviews")}</h1>
+        <h1 className="page-heading">{tc(t("Your reviews"))}</h1>
         <p className="page-lead">{t("Reviews with a receipt photo go up once our team has checked it, usually within a day.")}</p>
       </header>
       {notice ? <FormMessage tone="success">{notice}</FormMessage> : null}
@@ -78,7 +79,7 @@ export default function MyReviewsPage() {
         <div className="flex flex-col items-start gap-3 rounded-card bg-santan-100 p-6 text-santan-600 dark:bg-santan-900 dark:text-santan-300">
           <p>{t("You haven't reviewed anywhere yet.")}</p>
           <Link href="/places" className="font-bold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
-            {t("Find a place you've been to")}
+            {tc(t("Find a place you've been to"))}
           </Link>
         </div>
       ) : (
@@ -91,7 +92,7 @@ export default function MyReviewsPage() {
                   <Link href={placeHref(review.place.sector, review.place.slug)} className="font-display text-lg font-black text-gula-900 hover:underline dark:text-coconut">
                     {review.place.name}
                   </Link>
-                  <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${status?.tone ?? ""}`}>{status ? t(status.label) : review.status}</span>
+                  <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${status?.tone ?? ""}`}>{status ? tc(t(status.label)) : review.status}</span>
                 </div>
                 <p className="flex flex-wrap items-center gap-2 text-sm text-santan-500">
                   <Stars value={review.rating} />
@@ -108,7 +109,7 @@ export default function MyReviewsPage() {
                 ) : null}
                 {review.status === "returned" ? (
                   <Link href={`${placeHref(review.place.sector, review.place.slug)}/write-review`} className="self-start text-sm font-bold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
-                    {t("Write it again with new proof")}
+                    {tc(t("Write it again with new proof"))}
                   </Link>
                 ) : null}
                 {review.reply ? <p className="rounded-xl bg-santan-100 px-3 py-2 text-sm dark:bg-santan-800">{t("Owner replied: {reply}", { reply: review.reply.body })}</p> : null}
@@ -119,16 +120,16 @@ export default function MyReviewsPage() {
                     </p>
                     <button type="button" disabled={busy} onClick={() => remove(review.id)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-red-700 px-4 text-sm font-bold text-white hover:bg-red-800 disabled:opacity-60">
                       {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-                      {t("Delete")}
+                      {tc(t("Delete"))}
                     </button>
                     <button type="button" onClick={() => setConfirming(null)} className="inline-flex h-9 items-center rounded-full px-4 text-sm font-semibold hover:bg-santan-200 dark:hover:bg-santan-700">
-                      {t("Keep it")}
+                      {tc(t("Keep it"))}
                     </button>
                   </div>
                 ) : (
                   <button type="button" onClick={() => setConfirming(review.id)} title={t("Delete this review")} className="inline-flex items-center gap-1 self-end text-sm font-semibold text-santan-500 hover:text-red-700">
                     <Trash2 className="size-4" aria-hidden />
-                    {t("Delete")}
+                    {tc(t("Delete"))}
                   </button>
                 )}
               </li>
@@ -139,13 +140,13 @@ export default function MyReviewsPage() {
       {result && result.meta.last_page > 1 ? (
         <nav className="flex items-center justify-between" aria-label={t("More reviews")}>
           <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="pager-link h-10 rounded-full border border-santan-300 px-4 text-sm font-semibold disabled:invisible dark:border-santan-700">
-            {t("Previous")}
+            {tc(t("Previous"))}
           </button>
           <span className="text-sm text-santan-500">
             {t("Page {page} of {pages}", { page, pages: result.meta.last_page })}
           </span>
           <button type="button" disabled={page >= result.meta.last_page} onClick={() => setPage(page + 1)} className="pager-link h-10 rounded-full border border-santan-300 px-4 text-sm font-semibold disabled:invisible dark:border-santan-700">
-            {t("Next")}
+            {tc(t("Next"))}
           </button>
         </nav>
       ) : null}

@@ -10,7 +10,7 @@ import { MapView } from "@cendol/map";
 import { ArrowLeft, Camera, Check, ExternalLink, EyeOff, FileText, Film, Info, MapPin, MessageCircleWarning, Mic, Undo2 } from "lucide-react";
 import Link from "@/components/site/link";
 import { useRouter } from "@/i18n/navigation";
-import { useLang, useT } from "@/i18n/client";
+import { useLang, useT, useTitleCase } from "@/i18n/client";
 import { msg } from "@/i18n/translate";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { TextAreaField } from "../places/form-bits";
@@ -26,6 +26,7 @@ const STEPS = [msg("Sent"), msg("Being checked"), msg("Decided")];
 export function MyReportView({ reference, limits }: { reference: string; limits: ReportLimits }) {
   const router = useRouter();
   const t = useT();
+  const tc = useTitleCase();
   const [report, setReport] = useState<MyReportDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -74,7 +75,7 @@ export function MyReportView({ reference, limits }: { reference: string; limits:
     <div className="my-report-page site-container flex flex-col gap-5 py-6">
       <Link href="/account/reports" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
-        {t("Your reports")}
+        {tc(t("Your reports"))}
       </Link>
       <FlashMessage />
       {notice ? <FormMessage tone="success">{notice}</FormMessage> : null}
@@ -146,7 +147,7 @@ export function MyReportView({ reference, limits }: { reference: string; limits:
                 className="inline-flex h-10 items-center gap-1.5 self-start rounded-full border border-red-300 px-4 text-sm font-bold text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
               >
                 <Undo2 className="size-4" aria-hidden />
-                {t("Withdraw report")}
+                {tc(t("Withdraw report"))}
               </button>
             </div>
           ) : null}
@@ -163,6 +164,7 @@ export function MyReportView({ reference, limits }: { reference: string; limits:
 
 function Progress({ report }: { report: MyReportDetail }) {
   const t = useT();
+  const tc = useTitleCase();
   const step = reportStep(report.status);
   return (
     <ol className="report-progress grid grid-cols-3 gap-2" aria-label={t("Where your report is")}>
@@ -172,7 +174,7 @@ function Progress({ report }: { report: MyReportDetail }) {
         return (
           <li key={label} className={`report-progress-step flex flex-col gap-1.5 ${done ? "is-done" : ""} ${current ? "is-current" : ""}`} aria-current={current ? "step" : undefined}>
             <span className={`h-2 rounded-full ${i <= step ? "bg-pandan-600" : "bg-santan-200 dark:bg-santan-800"}`} aria-hidden />
-            <span className={`text-xs font-semibold ${current ? "text-gula-900 dark:text-coconut" : "text-santan-500"}`}>{i === 2 && step === 2 ? report.status_label : t(label)}</span>
+            <span className={`text-xs font-semibold ${current ? "text-gula-900 dark:text-coconut" : "text-santan-500"}`}>{i === 2 && step === 2 ? report.status_label : tc(t(label))}</span>
           </li>
         );
       })}
@@ -182,9 +184,10 @@ function Progress({ report }: { report: MyReportDetail }) {
 
 function Timeline({ items }: { items: MyReportTimelineItem[] }) {
   const t = useT();
+  const tc = useTitleCase();
   if (!items.length) return null;
   return (
-    <section className="report-timeline flex flex-col gap-3" aria-label={t("What's happened so far")}>
+    <section className="report-timeline flex flex-col gap-3" aria-label={tc(t("What's happened so far"))}>
       <h2 className="font-display text-xl font-black text-gula-900 dark:text-coconut">
         {t("What's happened so far")}
       </h2>
@@ -199,6 +202,7 @@ function Timeline({ items }: { items: MyReportTimelineItem[] }) {
 
 function TimelineItem({ item }: { item: MyReportTimelineItem }) {
   const t = useT();
+  const tc = useTitleCase();
   const lang = useLang();
   const when = <time className="text-xs text-santan-500" dateTime={item.at}>{formatDateTime(item.at, lang)}</time>;
   const files = item.files.length ? (
@@ -217,7 +221,7 @@ function TimelineItem({ item }: { item: MyReportTimelineItem }) {
     const mine = item.from === "you";
     return (
       <li className={`timeline-message flex flex-col gap-1 ${mine ? "is-mine items-end" : "is-team items-start"}`}>
-        <span className="text-xs font-bold text-santan-600 dark:text-santan-300">{mine ? t("You") : t("Cendol Satay team")}</span>
+        <span className="text-xs font-bold text-santan-600 dark:text-santan-300">{mine ? tc(t("You")) : tc(t("Cendol Satay team"))}</span>
         <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm whitespace-pre-line ${mine ? "rounded-br-sm bg-pandan-600 text-white" : "rounded-bl-sm bg-white ring-1 ring-santan-200 dark:bg-santan-900 dark:ring-santan-800"}`}>
           {item.body ?? (item.files.length ? t("Added files") : "")}
           {files}
@@ -249,6 +253,7 @@ function TimelineItem({ item }: { item: MyReportTimelineItem }) {
 
 function ReplyBox({ report, limits, onSent }: { report: MyReportDetail; limits: ReportLimits; onSent: (report: MyReportDetail, message: string) => void }) {
   const t = useT();
+  const tc = useTitleCase();
   const [message, setMessage] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -282,37 +287,38 @@ function ReplyBox({ report, limits, onSent }: { report: MyReportDetail; limits: 
       onSubmit={send}
       noValidate
     >
-      <h2 className="font-display text-xl font-black text-gula-900 dark:text-coconut">{report.needs_reply ? t("Reply to our team") : t("Add more to your report")}</h2>
+      <h2 className="font-display text-xl font-black text-gula-900 dark:text-coconut">{report.needs_reply ? tc(t("Reply to our team")) : tc(t("Add more to your report"))}</h2>
       {problem ? <FormMessage>{problem}</FormMessage> : null}
-      <TextAreaField id={`${id}-message`} label={t("Your message")} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={3000} rows={4} error={errors.message} hint={t("Only our team sees this.")} />
-      <EvidencePicker label={t("More photos, videos, voice notes or PDF (optional)")} files={files} onChange={setFiles} maxFiles={limits.maxFiles} maxFileMb={limits.maxFileMb} error={filesError(errors)} />
-      <SubmitButton busy={busy}>{busy ? t("Sending…") : t("Send")}</SubmitButton>
+      <TextAreaField id={`${id}-message`} label={tc(t("Your message"))} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={3000} rows={4} error={errors.message} hint={t("Only our team sees this.")} />
+      <EvidencePicker label={tc(t("More photos, videos, voice notes or PDF (optional)"))} files={files} onChange={setFiles} maxFiles={limits.maxFiles} maxFileMb={limits.maxFileMb} error={filesError(errors)} />
+      <SubmitButton busy={busy}>{busy ? tc(t("Sending…")) : tc(t("Send"))}</SubmitButton>
     </form>
   );
 }
 
 function WhatYouSent({ report }: { report: MyReportDetail }) {
   const t = useT();
+  const tc = useTitleCase();
   const lang = useLang();
   return (
     <section className="what-you-sent flex flex-col gap-4 rounded-card border border-santan-200 bg-white p-5 dark:border-santan-800 dark:bg-santan-900" aria-label={t("What you sent")}>
       <div className="flex flex-col gap-0.5">
         <h2 className="font-display text-xl font-black text-gula-900 dark:text-coconut">
-          {t("What you sent")}
+          {tc(t("What you sent"))}
         </h2>
         <p className="text-xs text-santan-500">{t("Only you and our verifiers can see this.")}</p>
       </div>
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
         <div>
-          <dt className="text-xs font-semibold text-santan-500">{t("Happened")}</dt>
+          <dt className="text-xs font-semibold text-santan-500">{tc(t("Happened"))}</dt>
           <dd className="font-semibold">{formatDateTime(report.occurred_at, lang)}</dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold text-santan-500">{t("Sent")}</dt>
+          <dt className="text-xs font-semibold text-santan-500">{tc(t("Sent"))}</dt>
           <dd className="font-semibold">{formatDateTime(report.created_at, lang)}</dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold text-santan-500">{t("Your name on a public alert")}</dt>
+          <dt className="text-xs font-semibold text-santan-500">{tc(t("Your name on a public alert"))}</dt>
           <dd className="inline-flex items-center gap-1 font-semibold">
             {report.is_anonymous ? (
               <>
@@ -326,7 +332,7 @@ function WhatYouSent({ report }: { report: MyReportDetail }) {
         </div>
         {report.area ? (
           <div>
-            <dt className="text-xs font-semibold text-santan-500">{t("Area")}</dt>
+            <dt className="text-xs font-semibold text-santan-500">{tc(t("Area"))}</dt>
             <dd className="font-semibold">{report.area.name}</dd>
           </div>
         ) : null}
@@ -350,7 +356,7 @@ function WhatYouSent({ report }: { report: MyReportDetail }) {
       </div>
       {report.files.length ? (
         <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-bold">{t("Your files")}</h3>
+          <h3 className="text-sm font-bold">{tc(t("Your files"))}</h3>
           <ul className="my-report-files flex flex-col gap-1.5">
             {report.files.map((file) => (
               <FileRow key={file.id} file={file} />
@@ -364,6 +370,7 @@ function WhatYouSent({ report }: { report: MyReportDetail }) {
 
 function FileRow({ file }: { file: MyReportFile }) {
   const t = useT();
+  const tc = useTitleCase();
   const Icon = KIND_ICON[file.kind] ?? FileText;
   return (
     <li className={`my-report-file flex items-center gap-2 text-sm ${file.kept ? "" : "is-deleted text-santan-500"}`}>
@@ -371,7 +378,7 @@ function FileRow({ file }: { file: MyReportFile }) {
       <span className={`min-w-0 flex-1 truncate ${file.kept ? "" : "line-through"}`} title={file.name}>
         {file.name}
       </span>
-      <span className="shrink-0 text-xs text-santan-500">{file.kept ? fileSize(file.size) : t("Deleted")}</span>
+      <span className="shrink-0 text-xs text-santan-500">{file.kept ? fileSize(file.size) : tc(t("Deleted"))}</span>
     </li>
   );
 }

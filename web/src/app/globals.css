@@ -9,6 +9,19 @@
   Public site base styles. Colours, fonts and radii come from packages/ui/src/tokens.css.
   The full public design is built in Phase 1 from the chosen moodboard; this is the foundation.
 */
+/* the running marquee: the line list is doubled, so sliding it by half loops without a jump */
+@theme {
+  --animate-marquee: marquee 40s linear infinite;
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
 :root {
   --page-background: var(--color-santan-50);
   --page-text: var(--color-santan-900);

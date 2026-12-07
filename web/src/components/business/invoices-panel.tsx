@@ -6,7 +6,7 @@ import { formatDate } from "@/lib/format";
 import type { OwnerInvoice } from "@cendol/api-client";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "@/components/site/link";
-import { useLang, useT } from "@/i18n/client";
+import { useLang, useT, useTitleCase } from "@/i18n/client";
 import { useEffect, useState } from "react";
 import { invoiceTone, PanelSection, PanelSkeleton, StatusPill } from "./sales-bits";
 
@@ -18,6 +18,7 @@ interface InvoicePage {
 /** Invoices tab: every invoice for this place, newest first. Each opens on its own page. */
 export function InvoicesPanel({ placeId }: { placeId: string }) {
   const t = useT();
+  const tc = useTitleCase();
   const lang = useLang();
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<{ key: string; data: InvoicePage | null; error: string | null } | null>(null);
@@ -40,7 +41,7 @@ export function InvoicesPanel({ placeId }: { placeId: string }) {
   const { data: invoices, meta } = current.data;
 
   return (
-    <PanelSection name="invoices-list" scope={placeId} title={t("Invoices")} lead={t("Invoices for your plan and promotions. Open one to see how to pay, upload a bank slip or download the PDF.")}>
+    <PanelSection name="invoices-list" scope={placeId} title={tc(t("Invoices"))} lead={t("Invoices for your plan and promotions. Open one to see how to pay, upload a bank slip or download the PDF.")}>
       {invoices.length ? (
         <ul className="invoice-list flex flex-col gap-2">
           {invoices.map((inv) => {
@@ -79,13 +80,13 @@ export function InvoicesPanel({ placeId }: { placeId: string }) {
         <nav className="invoice-pager flex items-center justify-between gap-4 border-t border-santan-200 pt-4 dark:border-santan-800" aria-label={t("More invoices")}>
           <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:invisible dark:border-santan-700 dark:hover:bg-santan-800">
             <ChevronLeft className="size-4" aria-hidden />
-            {t("Newer")}
+            {tc(t("Newer"))}
           </button>
           <span className="text-sm text-santan-500 tabular-nums">
             {t("Page {page} of {pages}", { page: meta.current_page, pages: meta.last_page })}
           </span>
           <button type="button" disabled={page >= meta.last_page} onClick={() => setPage(page + 1)} className="pager-link inline-flex h-10 items-center gap-1 rounded-full border border-santan-300 px-4 text-sm font-semibold hover:bg-santan-100 disabled:invisible dark:border-santan-700 dark:hover:bg-santan-800">
-            {t("Older")}
+            {tc(t("Older"))}
             <ChevronRight className="size-4" aria-hidden />
           </button>
         </nav>

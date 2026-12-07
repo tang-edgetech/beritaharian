@@ -4,9 +4,10 @@ import { SponsoredSlotBlock } from "@/components/sponsored/sponsored-bits";
 import { LeadStory, RankedList, StoryCard } from "@/components/news/article-cards";
 import { toneFor } from "@/components/news/category-tone";
 import { alternatesFor } from "@/i18n/config";
-import { getLang, getServerT } from "@/i18n/server";
+import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import { getAreas, getBanners, getHome } from "@/lib/news";
 import { BannerSlider } from "@/components/home/banner-slider";
+import { BasicBanners, StandardBanners } from "@/components/home/banner-tiers";
 import { DailyNeeds, QuickActions, TopPlaces } from "@/components/home/home-shortcuts";
 import type { Metadata } from "next";
 import type { HomeSection } from "@cendol/api-client";
@@ -20,18 +21,23 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * The home page, built for doing things, not only reading: banner slider, urgent alerts, one-tap actions,
- * top stories, "what do you need today?", top-rated places, then a row per news section and the area strip.
+ * The home page, built for doing things, not only reading. Banners show by level (premium slider at the top,
+ * standard cards under the top stories, basic "Promotions" tiles lower down), then urgent alerts, one-tap actions,
+ * top stories, "what do you need today?", top-rated places, one row of the latest four per news section, and the area strip.
  */
 export default async function HomePage() {
   const [home, areas, banners] = await Promise.all([getHome(), getAreas(), getBanners()]);
   const t = await getServerT();
+  const tc = await getServerTitleCase();
+  const premium = banners.filter((b) => b.level === "premium");
+  const standard = banners.filter((b) => b.level === "standard");
+  const basic = banners.filter((b) => b.level === "basic");
 
   if (!home) {
     return (
       <div className="site-container flex flex-col items-start gap-3 py-16">
         <FlashMessage className="self-stretch" />
-        <h1 className="page-heading">{t("The news is taking a moment")}</h1>
+        <h1 className="page-heading">{tc(t("The news is taking a moment"))}</h1>
         <p className="page-lead">{t("We couldn't load today's stories. Please refresh in a minute.")}</p>
       </div>
     );
@@ -40,14 +46,16 @@ export default async function HomePage() {
   if (!home.lead) {
     return (
       <div className="kopitiam-board flex flex-col gap-10 pt-6 pb-4">
-        <BannerSlider banners={banners} />
+        <BannerSlider banners={premium} />
         <div className="site-container flex flex-col items-start gap-3">
           <FlashMessage className="self-stretch" />
           <h1 className="page-heading">Apa cerita, Melaka?</h1>
           <p className="page-lead">{t("The first stories are being written and checked. Check back soon.")}</p>
         </div>
         <QuickActions />
+        <StandardBanners banners={standard} />
         <DailyNeeds />
+        <BasicBanners banners={basic} />
       </div>
     );
   }
@@ -60,7 +68,7 @@ export default async function HomePage() {
         <FlashMessage />
       </div>
 
-      <BannerSlider banners={banners} />
+      <BannerSlider banners={premium} />
       {/* breaking news and live alerts sit together; the wrapper hides itself when both are empty */}
       <div className="board-urgent hidden flex-col gap-3 has-[section]:flex">
         {home.breaking.length ? (
@@ -68,7 +76,7 @@ export default async function HomePage() {
             <div className="flex flex-col gap-2 rounded-card bg-red-700 px-4 py-3 text-white sm:flex-row sm:items-center sm:gap-4">
               <span className="inline-flex items-center gap-1.5 text-xs font-black tracking-widest uppercase">
                 <Zap className="size-4" aria-hidden />
-                {t("Breaking")}
+                {tc(t("Breaking"))}
               </span>
               <ul className="flex min-w-0 flex-col gap-1 sm:flex-row sm:gap-6">
                 {home.breaking.map((a) => (
@@ -103,56 +111,43 @@ export default async function HomePage() {
         </Suspense>
       </div>
 
+      <StandardBanners banners={standard} />
+
       <DailyNeeds />
 
       <Suspense fallback={null}>
         <TopPlaces />
       </Suspense>
 
-      {/* busy sections get a full row; quieter ones share a grid so no row sits half empty */}
-      {home.sections
-        .filter((s) => s.articles.length >= 3)
-        .map((section) => (
-          <section key={section.category.slug} className="topic-row site-container flex flex-col gap-5" aria-labelledby={`topic-${section.category.slug}`}>
-            <SectionHead section={section} />
-            <div className="topic-row-cards grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-              {section.articles.map((article) => (
-                <StoryCard key={article.slug} article={article} />
-              ))}
-            </div>
-          </section>
-        ))}
+      <BasicBanners banners={basic} />
 
-      {home.sections.some((s) => s.articles.length < 3) ? (
-        <div className="topic-grid site-container grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {home.sections
-            .filter((s) => s.articles.length < 3)
-            .map((section) => (
-              <section key={section.category.slug} className="topic-column flex flex-col gap-5" aria-labelledby={`topic-${section.category.slug}`}>
-                <SectionHead section={section} />
-                {section.articles.map((article) => (
-                  <StoryCard key={article.slug} article={article} />
-                ))}
-              </section>
+      {/* one row per news section: its latest four stories (two by two on phones) */}
+      {home.sections.map((section) => (
+        <section key={section.category.slug} className="topic-row site-container flex flex-col gap-5" aria-labelledby={`topic-${section.category.slug}`}>
+          <SectionHead section={section} />
+          <div className="topic-row-cards grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6 lg:grid-cols-4">
+            {section.articles.slice(0, 4).map((article) => (
+              <StoryCard key={article.slug} article={article} />
             ))}
-        </div>
-      ) : null}
+          </div>
+        </section>
+      ))}
 
       {areas.length ? (
         <section className="area-strip site-container" aria-labelledby="area-strip-title">
           <div className="flex flex-col gap-4 rounded-card bg-pandan-700 px-5 py-6 text-coconut sm:px-8">
             <div className="flex flex-col gap-1">
-              <h2 id="area-strip-title" className="font-display text-2xl font-black">{t("Near you")}</h2>
+              <h2 id="area-strip-title" className="font-display text-2xl font-black">{tc(t("Near you"))}</h2>
               <p className="text-sm text-pandan-100">{t("News by place, and the places themselves: stalls, stays and services on the map.")}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Link href="/places" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-coconut px-4 text-sm font-extrabold text-gula-900 hover:bg-santan-100">
                 <Store className="size-4" aria-hidden />
-                {t("Browse places")}
+                {tc(t("Browse places"))}
               </Link>
               <Link href="/map" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-pandan-300 px-4 text-sm font-bold hover:bg-pandan-600">
                 <MapIcon className="size-4" aria-hidden />
-                {t("Open the map")}
+                {tc(t("Open the map"))}
               </Link>
             </div>
             <ul className="flex flex-wrap gap-2">
@@ -181,6 +176,7 @@ export default async function HomePage() {
 async function SectionHead({ section }: { section: HomeSection }) {
   const tone = toneFor(section.category.color);
   const t = await getServerT();
+  const tc = await getServerTitleCase();
   return (
     <div className="topic-head flex items-end justify-between gap-4 border-b-2 border-gula-900 pb-2 dark:border-santan-200">
       <h2 id={`topic-${section.category.slug}`} className="flex items-center gap-2.5 font-display text-2xl font-black text-gula-900 dark:text-coconut">
@@ -188,7 +184,7 @@ async function SectionHead({ section }: { section: HomeSection }) {
         {section.category.name}
       </h2>
       <Link href={sectionHref(section.category.slug)} className={`inline-flex items-center gap-1 text-sm font-bold ${tone.text} hover:underline`}>
-        {t("More")} <span className="sr-only">{section.category.name}</span>
+        {tc(t("More"))} <span className="sr-only">{section.category.name}</span>
         <ArrowRight className="size-4" aria-hidden />
       </Link>
     </div>

@@ -2,7 +2,7 @@
 
 import type { HoursRow } from "@cendol/api-client";
 import { Copy, Plus, X } from "lucide-react";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import { DAY_NAMES } from "@/lib/place-links";
 
 /*
@@ -23,6 +23,7 @@ function modeOf(rows: HoursRow[]): Mode {
 
 export function HoursEditor({ id, value, onChange }: { id: string; value: HoursRow[]; onChange: (rows: HoursRow[]) => void }) {
   const t = useT();
+  const tc = useTitleCase();
   const byDay = (day: number) => value.filter((r) => r.day === day);
   const setDay = (day: number, rows: HoursRow[]) => onChange([...value.filter((r) => r.day !== day), ...rows].sort((a, b) => a.day - b.day || a.opens.localeCompare(b.opens)));
 
@@ -40,10 +41,10 @@ export function HoursEditor({ id, value, onChange }: { id: string; value: HoursR
   return (
     <fieldset className="hours-editor flex flex-col gap-2">
       <legend className="mb-1 flex w-full flex-wrap items-center justify-between gap-2 text-sm font-semibold text-gula-900 dark:text-coconut">
-        {t("Opening hours")}
+        {tc(t("Opening hours"))}
         <button type="button" onClick={copyMondayToWeekdays} title={t("Use Monday's hours for Tuesday to Friday")} className="inline-flex h-8 items-center gap-1 rounded-full border border-santan-300 px-3 text-xs font-bold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
           <Copy className="size-3.5" aria-hidden />
-          {t("Copy Monday to weekdays")}
+          {tc(t("Copy Monday to weekdays"))}
         </button>
       </legend>
       {DAYS.map(({ day, name: english }) => {
@@ -57,9 +58,9 @@ export function HoursEditor({ id, value, onChange }: { id: string; value: HoursR
               {name}
             </label>
             <select id={`${id}-${day}-mode`} value={mode} onChange={(e) => setMode(day, e.target.value as Mode)} className="h-9 rounded-lg border border-santan-300 bg-white px-2 text-sm dark:border-santan-700 dark:bg-santan-950">
-              <option value="closed">{t("Closed")}</option>
-              <option value="times">{t("Open")}</option>
-              <option value="allday">{t("Open 24 hours")}</option>
+              <option value="closed">{tc(t("Closed"))}</option>
+              <option value="times">{tc(t("Open"))}</option>
+              <option value="allday">{tc(t("Open 24 hours"))}</option>
             </select>
             {mode === "times" ? (
               <div className="flex flex-col gap-1.5">

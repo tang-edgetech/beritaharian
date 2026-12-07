@@ -3,7 +3,7 @@
 import { errorMessage, Field, fieldErrors, FormMessage, SubmitButton } from "@/components/account/auth-ui";
 import { readerApi, useRequireReader } from "@/lib/auth";
 import { refreshPlaceStatus } from "@/lib/place-status";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import { useRouter } from "@/i18n/navigation";
 import { useState, type FormEvent } from "react";
 import { setFlash } from "../site/flash-message";
@@ -13,6 +13,7 @@ import { FilePick } from "./write-review-form";
 export function ClaimForm({ slug, name, base }: { slug: string; name: string; base: string }) {
   const router = useRouter();
   const t = useT();
+  const tc = useTitleCase();
   const ready = useRequireReader(`${base}/claim`);
   const [role, setRole] = useState("owner");
   const [ssm, setSsm] = useState("");
@@ -69,7 +70,7 @@ export function ClaimForm({ slug, name, base }: { slug: string; name: string; ba
           <option value="owner">{t("Owner")}</option>
           <option value="manager">{t("Manager")}</option>
         </SelectField>
-        <Field id="claim-ssm" label={t("SSM registration number")} value={ssm} onChange={(e) => setSsm(e.target.value)} maxLength={40} placeholder={t("e.g. 202403123456 (MA0123456-X)")} error={errors.ssm_number} hint={t("Or upload a document below if you don't have one.")} />
+        <Field id="claim-ssm" label={tc(t("SSM registration number"))} value={ssm} onChange={(e) => setSsm(e.target.value)} maxLength={40} placeholder={t("e.g. 202403123456 (MA0123456-X)")} error={errors.ssm_number} hint={t("Or upload a document below if you don't have one.")} />
         <FilePick
           id="claim-document"
           label={t("Document that shows you run this place (optional if you gave the SSM number)")}
@@ -79,10 +80,10 @@ export function ClaimForm({ slug, name, base }: { slug: string; name: string; ba
           error={errors.document}
           hint={t("SSM certificate, business licence or a utility bill for the premises. Only our team sees it; it is deleted if the claim is turned down.")}
         />
-        <Field id="claim-phone" label={t("Phone number")} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} autoComplete="tel" error={errors.phone} hint={t("We may call to check. It isn't shown on the site.")} />
+        <Field id="claim-phone" label={tc(t("Phone number"))} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} autoComplete="tel" error={errors.phone} hint={t("We may call to check. It isn't shown on the site.")} />
         <TextAreaField id="claim-note" label={t("Anything we should know? (optional)")} value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={3} />
         <CheckField id="claim-confirm" label={t("I own or manage this place and am allowed to speak for it.")} checked={confirm} onChange={setConfirm} error={errors.confirm} />
-        <SubmitButton busy={busy}>{t("Send claim")}</SubmitButton>
+        <SubmitButton busy={busy}>{tc(t("Send claim"))}</SubmitButton>
       </form>
     </FormPage>
   );

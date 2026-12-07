@@ -35,7 +35,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'directory.manage' => 'Add and edit places, sectors and photos',
             'directory.claims' => 'Approve new places and ownership claims',
             'directory.photos' => 'Check photos readers send for places',
-            'banners.manage' => 'Run the home page banner slider',
+            'banners.manage' => 'Run the home page banners and the marquee',
             'reviews.moderate' => 'Check, show and remove reviews',
         ],
         'incidents' => [

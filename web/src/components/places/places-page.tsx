@@ -4,7 +4,7 @@ import { getPins, getPlaces, getQuickPicks, getSectors } from "@/lib/places";
 import Link from "@/components/site/link";
 import { ChevronRight } from "lucide-react";
 import type { SearchParams } from "@/types/routes";
-import { getServerT } from "@/i18n/server";
+import { getServerT, getServerTitleCase } from "@/i18n/server";
 import { notFound } from "next/navigation";
 import { PlacesExplorer } from "./places-explorer";
 import { FlashMessage } from "../site/flash-message";
@@ -13,7 +13,7 @@ import { Suspense } from "react";
 
 /** The Peta Melaka list page, shared by /places and /places/[sector]. The first page is rendered here for search engines. */
 export async function PlacesPageBody({ sectorSlug, searchParams }: { sectorSlug: string | null; searchParams: SearchParams }) {
-  const [sectors, quickPicks, areas, search, t] = await Promise.all([getSectors(), getQuickPicks(), getAreas(), searchParams, getServerT()]);
+  const [sectors, quickPicks, areas, search, t, tc] = await Promise.all([getSectors(), getQuickPicks(), getAreas(), searchParams, getServerT(), getServerTitleCase()]);
   const sector = sectorSlug ? (sectors.find((s) => s.slug === sectorSlug) ?? null) : null;
   if (sectorSlug && !sector) notFound();
 
@@ -28,7 +28,7 @@ export async function PlacesPageBody({ sectorSlug, searchParams }: { sectorSlug:
         {sector ? (
           <nav className="places-breadcrumb flex flex-wrap items-center gap-1 text-sm text-santan-500" aria-label={t("Breadcrumb")}>
             <Link href="/places" className="hover:underline">
-              {t("Places")}
+              {tc(t("Places"))}
             </Link>
             {main ? (
               <>
@@ -40,7 +40,7 @@ export async function PlacesPageBody({ sectorSlug, searchParams }: { sectorSlug:
             ) : null}
           </nav>
         ) : null}
-        <h1 className="page-heading">{sector ? sector.name : t("Places in Melaka")}</h1>
+        <h1 className="page-heading">{sector ? sector.name : tc(t("Places in Melaka"))}</h1>
         <p className="page-lead">
           {sector?.description ?? t("Hawker stalls, cafés, stays and services across Melaka. Reviews come only from people who really visited.")}
         </p>

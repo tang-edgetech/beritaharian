@@ -1,4 +1,4 @@
-import type { AdminBanner, BannerAction } from "@cendol/api-client";
+import type { AdminBanner, BannerAction, BannerLevel } from "@cendol/api-client";
 import { AtSign, ExternalLink, Image, Link2, MessageCircle, type LucideIcon } from "lucide-react";
 
 export const BANNER_ACTIONS: { value: BannerAction; label: string; hint: string; icon: LucideIcon }[] = [
@@ -20,3 +20,12 @@ export function bannerActionLabel(b: AdminBanner): string {
   const action = BANNER_ACTIONS.find((a) => a.value === b.action_type);
   return b.action_type === "none" ? "Picture only" : `${action?.label ?? b.action_type}: ${b.action_value ?? ""}`;
 }
+
+/** Where a banner shows on the home page, highest first. Later, paid placement levels will set this. */
+export const BANNER_LEVELS: { value: BannerLevel; label: string; hint: string; min: [number, number]; best: string; aspect: string }[] = [
+  { value: "premium", label: "Premium", hint: "The big slider at the very top of the home page.", min: [1200, 400], best: "1920 × 640", aspect: "aspect-[3/1]" },
+  { value: "standard", label: "Standard", hint: "A picture card in the strip under the top stories.", min: [800, 450], best: "1200 × 675", aspect: "aspect-video" },
+  { value: "basic", label: "Basic", hint: "A small tile in the “Promotions” row further down.", min: [600, 450], best: "800 × 600", aspect: "aspect-[4/3]" },
+];
+
+export const levelOf = (level: BannerLevel) => BANNER_LEVELS.find((l) => l.value === level) ?? BANNER_LEVELS[0];

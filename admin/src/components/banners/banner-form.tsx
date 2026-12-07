@@ -6,10 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { api } from "@/lib/api";
-import { BANNER_ACTIONS } from "@/lib/banners";
+import { BANNER_ACTIONS, BANNER_LEVELS, levelOf } from "@/lib/banners";
+import { BusinessPicker, type PickedBusiness } from "@/components/news/business-picker";
 import { useEnabledLanguages } from "@/lib/languages";
 import { notify } from "@/lib/notify";
-import { ApiError, type AdminBanner, type BannerAction, type TranslatedLocale } from "@cendol/api-client";
+import { ApiError, type AdminBanner, type BannerAction, type BannerLevel, type TranslatedLocale } from "@cendol/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { ImagePlus, Loader2, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -41,7 +42,7 @@ const VALUE_PLACEHOLDER: Record<BannerAction, string> = {
   none: "",
 };
 
-/** Add or edit a home page slider banner: picture, words, what a tap does, and when it shows. */
+/** Add or edit a home page banner: its level (where it shows), picture, words, what a tap does, the advertiser, and when it shows. */
 export function BannerForm({ banner }: { banner?: AdminBanner }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -56,6 +57,9 @@ export function BannerForm({ banner }: { banner?: AdminBanner }) {
       ]),
     ),
   );
+  const [level, setLevel] = useState<BannerLevel>(banner?.level ?? "premium");
+  const [advertiser, setAdvertiser] = useState<PickedBusiness[]>(banner?.business ? [{ slug: banner.business.slug, name: banner.business.name }] : []);
+  const [size, setSize] = useState<[number, number] | null>(null);
   const [action, setAction] = useState<BannerAction>(banner?.action_type ?? "link");
   const [value, setValue] = useState(banner?.action_value ?? "");
   const [message, setMessage] = useState(banner?.action_message ?? "");
@@ -81,11 +85,13 @@ export function BannerForm({ banner }: { banner?: AdminBanner }) {
     const url = URL.createObjectURL(file);
     const img = new window.Image();
     img.onload = () => {
-      if (img.naturalWidth < 1200 || img.naturalHeight < 400) {
-        setErrors((e) => ({ ...e, image: `This picture is ${img.naturalWidth} × ${img.naturalHeight}. Use one at least 1200 × 400 (1920 × 800 looks best).` }));
+      const rule = levelOf(level);
+      if (img.naturalWidth < rule.min[0] || img.naturalHeight < rule.min[1]) {
+        setErrors((e) => ({ ...e, image: `This picture is ${img.naturalWidth} × ${img.naturalHeight}. A ${rule.label} banner needs at least ${rule.min[0]} × ${rule.min[1]} (${rule.best} looks best).` }));
         URL.revokeObjectURL(url);
         return;
       }
+      setSize([img.naturalWidth, img.naturalHeight]);
       setErrors((e) => ({ ...e, image: "" }));
       setImage(file);
       setPreview(url);
@@ -99,10 +105,14 @@ export function BannerForm({ banner }: { banner?: AdminBanner }) {
     if (!texts.title.trim()) local.title = "Please add a title.";
     if (!banner && !image) local.image = "Please add a picture for the banner.";
     if (action !== "none" && !value.trim()) local.action_value = "Add where the banner should go.";
+    const rule = levelOf(level);
+    if (size && (size[0] < rule.min[0] || size[1] < rule.min[1])) local.image = `This picture is too small for a ${rule.label} banner. Use one at least ${rule.min[0]} × ${rule.min[1]}.`;
     setErrors(local);
     if (Object.keys(local).length) return;
 
     const fields: Record<string, string | boolean | Blob | null> = {
+      level,
+      business_slug: advertiser[0]?.slug ?? "",
       title: texts.title.trim(),
       subtitle: texts.subtitle.trim(),
       button_label: texts.button_label.trim(),
@@ -135,14 +145,27 @@ export function BannerForm({ banner }: { banner?: AdminBanner }) {
   }
 
   const chosen = BANNER_ACTIONS.find((a) => a.value === action);
+  const rule = levelOf(level);
 
   return (
     <form onSubmit={submit} noValidate className="banner-form grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="flex flex-col gap-4">
         <fieldset className="panel-card flex flex-col gap-5" disabled={busy}>
           <legend className="sr-only">Picture and words</legend>
-          <FormField id={fileId} label="Picture" hint="JPG, PNG or WebP, up to 8 MB. Wide pictures work best: 1920 × 800. Keep words in the picture to a minimum; phones crop the sides." error={errors.image}>
-            <label htmlFor={fileId} className="banner-image-pick group relative flex aspect-[12/5] w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed bg-muted">
+          <div className="flex flex-col gap-2">
+            <h2 className="panel-card-title">Where it shows</h2>
+            <div className="banner-levels grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Where it shows">
+              {BANNER_LEVELS.map((l) => (
+                <label key={l.value} className={`flex cursor-pointer flex-col gap-0.5 rounded-lg border p-3 text-sm ${level === l.value ? "border-primary bg-primary/5" : ""}`}>
+                  <input type="radio" name="banner-level" value={l.value} checked={level === l.value} onChange={() => setLevel(l.value)} className="sr-only" />
+                  <span className="font-medium">{l.label}</span>
+                  <span className="text-xs text-muted-foreground">{l.hint}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+          <FormField id={fileId} label="Picture" hint={`JPG, PNG or WebP, up to 8 MB. At least ${rule.min[0]} × ${rule.min[1]}; ${rule.best} looks best. Keep words in the picture to a minimum; phones crop the edges.`} error={errors.image}>
+            <label htmlFor={fileId} className={`banner-image-pick group relative flex ${rule.aspect} w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed bg-muted`}>
               {preview ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={preview} alt="" className="size-full object-cover" />
@@ -233,6 +256,9 @@ export function BannerForm({ banner }: { banner?: AdminBanner }) {
             </Label>
             <Switch id="banner-sponsored" checked={sponsored} onCheckedChange={setSponsored} />
           </div>
+          <FormField id="banner-advertiser" label="Advertiser (optional)" hint="The listed business this banner is for. Ready for paid levels." error={errors.business_slug}>
+            <BusinessPicker id="banner-advertiser" value={advertiser} onChange={setAdvertiser} max={1} disabled={busy} />
+          </FormField>
           <FormField id="banner-starts" label="Starts (optional)" hint="Blank: shows straight away." error={errors.starts_at}>
             <Input id="banner-starts" type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
           </FormField>

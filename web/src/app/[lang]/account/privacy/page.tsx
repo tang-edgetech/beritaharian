@@ -9,22 +9,23 @@ import type { CloseAccountInput, MessageResponse } from "@cendol/api-client";
 import { ArrowLeft, Download, Loader2, UserX } from "lucide-react";
 import Link from "@/components/site/link";
 import { useRouter } from "@/i18n/navigation";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import { useState } from "react";
 
 /** Account › Privacy: a copy of your data, and closing your account (PDPA). */
 export default function AccountPrivacyPage() {
   const ready = useRequireReader("/account/privacy");
   const t = useT();
+  const tc = useTitleCase();
 
   return (
     <div className="account-privacy-page site-container flex flex-col gap-5 py-6">
       <Link href="/account" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
-        {t("Your account")}
+        {tc(t("Your account"))}
       </Link>
       <header className="flex flex-col gap-1">
-        <h1 className="page-heading">{t("Privacy and your data")}</h1>
+        <h1 className="page-heading">{tc(t("Privacy and your data"))}</h1>
         <p className="page-lead">
           <Sentence
             text={t("Get a copy of what we hold about you, or close your account. Read our {link} for the full details.")}
@@ -54,6 +55,7 @@ const sectionClass = "flex flex-col gap-3 rounded-card border border-santan-200 
 
 function DownloadSection() {
   const t = useT();
+  const tc = useTitleCase();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
 
@@ -73,7 +75,7 @@ function DownloadSection() {
   return (
     <section className={`privacy-download ${sectionClass}`} aria-labelledby="privacy-download-title">
       <h2 id="privacy-download-title" className="font-display text-xl font-black text-gula-900 dark:text-coconut">
-        {t("Download a copy of my data")}
+        {tc(t("Download a copy of my data"))}
       </h2>
       <p className="text-sm text-santan-600 dark:text-santan-300">
         {t("One file with your account details, profile, reviews, reports and the messages our team sent you, place claims, recent sign-ins and the devices you use.")}
@@ -86,7 +88,7 @@ function DownloadSection() {
         className="privacy-download-button inline-flex h-11 items-center gap-2 self-start rounded-full bg-gula-900 px-5 font-bold text-coconut hover:bg-gula-800 disabled:opacity-60 dark:bg-marigold-400 dark:text-gula-900 dark:hover:bg-marigold-300"
       >
         {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Download className="size-4" aria-hidden />}
-        {t("Download my data")}
+        {tc(t("Download my data"))}
       </button>
     </section>
   );
@@ -95,6 +97,7 @@ function DownloadSection() {
 function CloseSection() {
   const router = useRouter();
   const t = useT();
+  const tc = useTitleCase();
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState<string | undefined>();
@@ -134,7 +137,7 @@ function CloseSection() {
   return (
     <section className={`privacy-close ${sectionClass}`} aria-labelledby="privacy-close-title">
       <h2 id="privacy-close-title" className="font-display text-xl font-black text-gula-900 dark:text-coconut">
-        {t("Close my account")}
+        {tc(t("Close my account"))}
       </h2>
       <p className="text-sm text-santan-600 dark:text-santan-300">{t("This is for good. You may want to download your data first. When you close your account:")}</p>
       <ul className="privacy-close-list flex list-disc flex-col gap-1.5 pl-5 text-sm text-santan-700 dark:text-santan-200">
@@ -155,14 +158,14 @@ function CloseSection() {
         className="privacy-close-button inline-flex h-11 items-center gap-2 self-start rounded-full border border-red-300 px-5 font-bold text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
       >
         <UserX className="size-4" aria-hidden />
-        {t("Close my account")}
+        {tc(t("Close my account"))}
       </button>
 
-      <ConfirmDialog open={open} title={t("Close your account for good?")} confirmLabel={t("Close my account")} cancelLabel={t("Keep my account")} busy={busy} onConfirm={close} onCancel={cancel}>
+      <ConfirmDialog open={open} title={t("Close your account for good?")} confirmLabel={tc(t("Close my account"))} cancelLabel={t("Keep my account")} busy={busy} onConfirm={close} onCancel={cancel}>
         <p>{t("This can't be undone. Type your password to confirm it's you.")}</p>
         <Field
           id="close-account-password"
-          label={t("Your password")}
+          label={tc(t("Your password"))}
           type="password"
           autoComplete="current-password"
           value={password}

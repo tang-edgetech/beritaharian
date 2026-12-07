@@ -1,65 +1,22 @@
 "use client";
 
 import { MediaImage } from "@/components/news/media-image";
-import Link from "@/components/site/link";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import type { PublicBanner } from "@cendol/api-client";
-import { ArrowRight, AtSign, ChevronLeft, ChevronRight, ExternalLink, MessageCircle, Pause, Play } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { countTap, prefersReducedMotion, TapLink, tapIcon, tapLabel, useReducedMotion } from "./tap-link";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
-const API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 const EVERY_MS = 6000;
-const REDUCED = "(prefers-reduced-motion: reduce)";
-
-/** True when the reader asked their device for less motion. */
-function useReducedMotion(): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia(REDUCED);
-      query.addEventListener("change", onChange);
-      return () => query.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(REDUCED).matches,
-    () => false,
-  );
-}
-
-/** Counts a tap without slowing the reader down (fire and forget). */
-function countTap(id: string) {
-  try {
-    if (API && "sendBeacon" in navigator) navigator.sendBeacon(`${API}/public/banners/${encodeURIComponent(id)}/click`);
-  } catch {
-    // counting is a nice-to-have
-  }
-}
-
-/** The right kind of link for what the banner does: a page here, a site in a new tab, WhatsApp or e-mail. */
-function BannerLink({ banner, className, children, tabIndex }: { banner: PublicBanner; className: string; children: ReactNode; tabIndex?: number }) {
-  const href = banner.href;
-  const onClick = () => countTap(banner.id);
-  if (!href) return <div className={className}>{children}</div>;
-  if (banner.action === "link" && href.startsWith("/")) {
-    return (
-      <Link href={href} className={className} onClick={onClick} tabIndex={tabIndex}>
-        {children}
-      </Link>
-    );
-  }
-  const newTab = banner.action === "new_tab" || banner.action === "whatsapp";
-  return (
-    <a href={href} className={className} onClick={onClick} tabIndex={tabIndex} {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-      {children}
-    </a>
-  );
-}
 
 /**
- * The slider at the top of the home page. Swipe or use the arrows; it moves on by itself every few seconds
+ * The premium banners: the full-width slider at the top of the home page. Swipe or use the arrows; it moves on by itself every few seconds
  * unless the reader prefers less motion, is pointing at it, or is using the keyboard inside it.
  * Built on native scroll-snap, so swiping feels like the phone's own.
  */
 export function BannerSlider({ banners }: { banners: PublicBanner[] }) {
   const t = useT();
+  const tc = useTitleCase();
   const track = useRef<HTMLUListElement>(null);
   const [index, setIndex] = useState(0);
   const reduced = useReducedMotion();
@@ -74,7 +31,7 @@ export function BannerSlider({ banners }: { banners: PublicBanner[] }) {
       const el = track.current;
       if (!el || !count) return;
       const target = (next + count) % count;
-      el.scrollTo({ left: target * el.clientWidth, behavior: window.matchMedia(REDUCED).matches ? "auto" : "smooth" });
+      el.scrollTo({ left: target * el.clientWidth, behavior: prefersReducedMotion() ? "auto" : "smooth" });
     },
     [count],
   );
@@ -105,9 +62,7 @@ export function BannerSlider({ banners }: { banners: PublicBanner[] }) {
 
   if (!count) return null;
 
-  const buttonLabel = (b: PublicBanner) =>
-    b.button_label ?? (b.action === "whatsapp" ? t("Chat on WhatsApp") : b.action === "email" ? t("Send an e-mail") : b.action === "new_tab" ? t("Visit website") : t("Find out more"));
-  const ActionIcon = (b: PublicBanner) => (b.action === "whatsapp" ? MessageCircle : b.action === "email" ? AtSign : b.action === "new_tab" ? ExternalLink : ArrowRight);
+  const buttonLabel = (b: PublicBanner) => b.button_label ?? tapLabel(b.action, t);
 
   return (
     <section
@@ -122,7 +77,7 @@ export function BannerSlider({ banners }: { banners: PublicBanner[] }) {
       <div className="relative overflow-hidden rounded-card bg-gula-900">
         <ul ref={track} className="banner-track flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain no-scrollbar">
           {banners.map((b, i) => {
-            const Icon = ActionIcon(b);
+            const Icon = tapIcon(b.action);
             return (
               <li
                 key={b.id}
@@ -131,14 +86,14 @@ export function BannerSlider({ banners }: { banners: PublicBanner[] }) {
                 aria-label={t("{n} of {count}", { n: i + 1, count })}
                 aria-hidden={i !== index}
               >
-                <BannerLink banner={b} className="group block" tabIndex={i === index ? undefined : -1}>
+                <TapLink href={b.href} action={b.action} onTap={() => countTap("banners", b.id)} className="group block" tabIndex={i === index ? undefined : -1}>
                   {b.image ? (
                     <MediaImage media={{ ...b.image, alt: "" }} sizes="(min-width: 1280px) 1200px, 100vw" priority={i === 0} className="aspect-[4/3] w-full object-cover sm:aspect-[21/8]" />
                   ) : (
                     <div className="aspect-[4/3] w-full bg-gula-800 sm:aspect-[21/8]" />
                   )}
                   <div className="absolute inset-0 flex flex-col justify-end gap-2 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-5 pb-12 text-white sm:max-w-2xl sm:bg-gradient-to-r sm:from-black/70 sm:via-black/35 sm:p-10 sm:pb-14">
-                    {b.is_sponsored ? <span className="self-start rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-bold text-gula-900">{t("Sponsored")}</span> : null}
+                    {b.is_sponsored ? <span className="self-start rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-bold text-gula-900">{tc(t("Sponsored"))}</span> : null}
                     <h2 className="font-display text-2xl leading-tight font-black text-balance sm:text-4xl">{b.title}</h2>
                     {b.subtitle ? <p className="line-clamp-2 text-sm text-white/90 sm:text-lg">{b.subtitle}</p> : null}
                     {b.href ? (
@@ -148,7 +103,7 @@ export function BannerSlider({ banners }: { banners: PublicBanner[] }) {
                       </span>
                     ) : null}
                   </div>
-                </BannerLink>
+                </TapLink>
               </li>
             );
           })}

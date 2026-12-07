@@ -53,7 +53,7 @@ import {
 import Link from "@/components/site/link";
 import { toneFor } from "../news/category-tone";
 import { ImagePlaceholder, MediaImage } from "../news/media-image";
-import { useT } from "@/i18n/client";
+import { useT, useTitleCase } from "@/i18n/client";
 import { distanceText, placeHref } from "@/lib/place-links";
 
 /* Small pieces shared by place lists, the map card and the place page. Client components (for the reader's language), rendered on the server too. */
@@ -150,10 +150,11 @@ export function OpenNowLine({ open, label }: { open: boolean | null; label: stri
 
 export function VerifiedVisit() {
   const t = useT();
+  const tc = useTitleCase();
   return (
     <span className="verified-visit-badge inline-flex items-center gap-1 rounded-full bg-pandan-100 px-2 py-0.5 text-xs font-bold text-pandan-800 dark:bg-pandan-900 dark:text-pandan-100">
       <ShieldCheck className="size-3.5" aria-hidden />
-      {t("Verified visit")}
+      {tc(t("Verified visit"))}
     </span>
   );
 }
@@ -163,13 +164,14 @@ export function VerifiedVisit() {
  */
 export function SupporterBadge({ className }: { className?: string }) {
   const t = useT();
+  const tc = useTitleCase();
   return (
     <span
       className={`supporter-badge inline-flex h-6 items-center gap-1 rounded-full bg-gula-100 px-2 text-xs font-bold text-gula-800 dark:bg-gula-800 dark:text-marigold-100 ${className ?? ""}`}
       title={t("This business pays for a plan that helps keep Cendol Satay running. It doesn't change rankings or reviews.")}
     >
       <HeartHandshake className="size-3.5" aria-hidden />
-      {t("Supporting business")}
+      {tc(t("Supporting business"))}
     </span>
   );
 }

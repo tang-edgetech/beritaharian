@@ -7,17 +7,20 @@ use App\Models\Site\Banner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
-/** The home page slider, for every reader. */
+/** The home page banners, for every reader. */
 class BannerController extends Controller
 {
-    /** GET /public/banners — live banners in slider order, in the reader's language. */
+    /** GET /public/banners — live banners, premium first, each level capped at what the page shows, in the reader's language. */
     public function index(): JsonResponse
     {
         $locale = app()->getLocale();
-        $banners = Banner::live()->ordered()->with('image')->whereNotNull('image_id')->limit(Banner::MAX_LIVE)->get();
+        $banners = Banner::live()->ordered()->with('image')->whereNotNull('image_id')->get()
+            ->groupBy('level')
+            ->flatMap(fn ($group, $level) => $group->take(Banner::LEVEL_RULES[$level]['max'] ?? 0));
 
         return response()->json(['data' => $banners->map(fn (Banner $b) => [
             'id' => $b->ulid,
+            'level' => $b->level,
             'title' => $b->getTranslation('title', $locale),
             'subtitle' => $b->getTranslation('subtitle', $locale) ?: null,
             'button_label' => $b->getTranslation('button_label', $locale) ?: null,
