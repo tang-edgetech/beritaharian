@@ -25,21 +25,7 @@ class BannerController extends Controller
             ? $query->forSection($section)->limit(Banner::SECTION_MAX)->get()
             : $query->forHome()->get()->groupBy('level')->flatMap(fn ($group, $level) => $group->take(Banner::LEVEL_RULES[$level]['max'] ?? 0));
 
-        return response()->json(['data' => $banners->map(fn (Banner $b) => [
-            'id' => $b->ulid,
-            'level' => $b->level,
-            'section' => $b->section,
-            'title' => $b->getTranslation('title', $locale),
-            'subtitle' => $b->getTranslation('subtitle', $locale) ?: null,
-            'button_label' => $b->getTranslation('button_label', $locale) ?: null,
-            'image' => $b->image?->toPublic(),
-            'action' => $b->action_type,
-            'href' => $b->href(),
-            'is_sponsored' => $b->is_sponsored,
-            'starts_at' => $b->starts_at?->toIso8601String(),
-            // so the site can drop the banner from its cache when it ends, and show "until …"
-            'ends_at' => $b->ends_at?->toIso8601String(),
-        ])->values()]);
+        return response()->json(['data' => $banners->map(fn (Banner $b) => $b->toPublic($locale))->values()]);
     }
 
     /** POST /public/banners/{banner}/click — counts a tap (no personal data kept). */

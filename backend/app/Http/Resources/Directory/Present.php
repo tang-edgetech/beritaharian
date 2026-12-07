@@ -171,6 +171,8 @@ class Present
             'sub_ratings' => collect(Review::SUB_RATINGS)->mapWithKeys(fn ($k) => [$k => ($v = $subs->pluck($k)->filter())->isNotEmpty() ? round($v->avg(), 1) : null]),
             'is_claimed' => $b->is_claimed,
             'is_supporter' => SupporterBadges::has($b->id),
+            // a live website at /site/{slug}: the place page shows a "Visit Website" button
+            'has_website' => (bool) $b->site?->setRelation('business', $b)->isOnline(),
             'logo' => $b->logo?->toPublic(),
             'photos' => $b->photos->map(fn (Media $m) => $m->toPublic())->all(),
             'community_photos' => $b->communityPhotos->map(fn (Media $m) => $m->toPublic())->all(),

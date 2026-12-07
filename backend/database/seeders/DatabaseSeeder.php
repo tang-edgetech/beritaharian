@@ -8,7 +8,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call([RolesAndPermissionsSeeder::class, NewsSeeder::class, DirectorySeeder::class, IncidentTypeSeeder::class, MonetisationSeeder::class, MalayNamesSeeder::class, ChineseNamesSeeder::class, SubCategorySeeder::class]);
+        $this->call([RolesAndPermissionsSeeder::class, NewsSeeder::class, DirectorySeeder::class, IncidentTypeSeeder::class, MonetisationSeeder::class, WebsiteSeeder::class, MalayNamesSeeder::class, ChineseNamesSeeder::class, SubCategorySeeder::class]);
 
         // The primary account (username "super-admin"); see PrimaryAdminSeeder.
         $this->call(PrimaryAdminSeeder::class);

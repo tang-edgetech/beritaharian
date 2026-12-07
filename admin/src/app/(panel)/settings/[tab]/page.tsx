@@ -197,6 +197,13 @@ const BILLING: SettingSection[] = [
     ],
   },
   {
+    title: "Business Websites",
+    description: "Website perks and prices per plan are set on each plan under Billing > Plans.",
+    fields: [
+      { key: "site_custom_layout_price", label: "Custom Layout Starts From (RM)", type: "number", hint: "Shown to owners who want a layout beyond the templates. You quote the final price and send an invoice." },
+    ],
+  },
+  {
     title: "Wording on Invoices",
     fields: [
       { key: "invoice_notes", label: "Standard Note to Customers", type: "textarea" },
@@ -252,9 +259,23 @@ const EXTRA: SettingSection[] = [
     ],
   },
   {
-    title: "Integrations",
-    description: "Maps and WhatsApp keys are added in later phases. Payment gateways are under Settings › Payments. Secret keys live in the server's .env file, never here.",
-    fields: [{ key: "google_analytics_id", label: "Google Analytics ID", type: "text", placeholder: "G-XXXXXXXXXX" }],
+    title: "Search Engine Verification",
+    description: "Proves to Google and Bing that you own the site, so you can use Search Console and Bing Webmaster Tools. Choose the \"HTML tag\" method there and paste only the code inside content=\"…\".",
+    fields: [
+      { key: "google_site_verification", label: "Google Search Console Code", type: "text", placeholder: "aBcD1234_efGh5678" },
+      { key: "bing_site_verification", label: "Bing Webmaster Code", type: "text", placeholder: "1A2B3C4D5E6F7A8B9C0D" },
+    ],
+  },
+  {
+    title: "Analytics and Pixels",
+    description: "Leave a box empty to switch that tool off. They only load on the live site (not on previews), and only IDs are kept here; secret keys stay in the server's .env file. Payment gateways are under Settings › Payments.",
+    fields: [
+      { key: "google_analytics_id", label: "Google Analytics 4 ID", type: "text", placeholder: "G-XXXXXXXXXX" },
+      { key: "google_tag_manager_id", label: "Google Tag Manager ID", hint: "Only if you manage tags in Tag Manager. Don't also add the same Analytics ID there and above, or visits count twice.", type: "text", placeholder: "GTM-XXXXXXX" },
+      { key: "meta_pixel_id", label: "Meta (Facebook) Pixel ID", type: "text", placeholder: "123456789012345" },
+      { key: "tiktok_pixel_id", label: "TikTok Pixel ID", type: "text", placeholder: "C4ABCDEF1234567890" },
+      { key: "clarity_project_id", label: "Microsoft Clarity Project ID", hint: "Free heatmaps and session recordings.", type: "text", placeholder: "abcd1234ef" },
+    ],
   },
 ];
 

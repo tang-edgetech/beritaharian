@@ -30,6 +30,9 @@ function perk(t: Translate, field: PlanFeatureField, features: PlanFeatures): { 
   const n = Number(value) || 0;
   if (field.key === "max_photos") return { text: t("{count} photos on the listing", { count: n }), included: true };
   if (field.key === "slot_discount_percent") return { text: n ? t("{percent}% off promotion slots", { percent: n }) : t("Discount on promotion slots"), included: n > 0 };
+  if (field.key === "site_sections") return { text: n ? t("Website with up to {count} sections", { count: n }) : t("Website sections"), included: n > 0 && features.website };
+  if (field.key === "site_pages") return { text: n > 1 ? t("{count} website pages", { count: n }) : t("One-page website"), included: features.website };
+  if (field.key === "featured_tier") return { text: n ? t("Featured strip, tier {count}", { count: n }) : t("Featured strip"), included: n > 0 };
   return { text: `${field.label}: ${n}`, included: n > 0 };
 }
 

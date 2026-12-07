@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Site\MarqueeItem;
+use App\Services\SettingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
@@ -13,6 +14,9 @@ class MarqueeController extends Controller
     /** GET /public/marquee — live lines, urgent first, in the reader's language. */
     public function index(): JsonResponse
     {
+        if (! app(SettingService::class)->get('general', 'marquee_enabled', true)) {
+            return response()->json(['data' => []]);
+        }
         $locale = app()->getLocale();
         $items = MarqueeItem::live()->ordered()->limit(MarqueeItem::MAX_LIVE)->get();
 

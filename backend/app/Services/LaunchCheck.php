@@ -92,9 +92,9 @@ class LaunchCheck
             $online = app(OnlinePayments::class);
             $add('Payments', 'Online payment keys set', $online->gatewayReady('billplz') || $online->gatewayReady('paypal'),
                 'Set the Billplz and/or PayPal keys in .env, or turn off online payments in Settings › Payments.');
-            $add('Payments', 'Billplz takes real money', ! $online->gatewayReady('billplz') || ! config('payments.billplz.sandbox'),
+            $add('Payments', 'Billplz takes real money', ! $online->gatewayReady('billplz') || ! app(Payments\GatewayKeys::class)->sandbox('billplz'),
                 'Billplz is still in sandbox mode: set BILLPLZ_SANDBOX=false with the live account keys.');
-            $add('Payments', 'PayPal takes real money', ! $online->gatewayReady('paypal') || ! config('payments.paypal.sandbox'),
+            $add('Payments', 'PayPal takes real money', ! $online->gatewayReady('paypal') || ! app(Payments\GatewayKeys::class)->sandbox('paypal'),
                 'PayPal is still in sandbox mode: set PAYPAL_SANDBOX=false with the live app keys.');
         }
         $add('Company', 'Contact email filled in', filled($this->settings->get('general', 'contact_email')), 'Fill in Settings › General › contact email (shown on the About and Privacy pages).', self::WARN);

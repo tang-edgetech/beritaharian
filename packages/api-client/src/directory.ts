@@ -206,6 +206,8 @@ export interface PlaceDetail {
   sub_ratings: Record<SubRatingKey, number | null>;
   is_claimed: boolean;
   is_supporter: boolean;
+  /** a live website at /site/{slug} */
+  has_website?: boolean;
   logo: MediaItem | null;
   photos: MediaItem[];
   /** approved photos readers sent, credited by first name */

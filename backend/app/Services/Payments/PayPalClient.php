@@ -17,14 +17,16 @@ use Throwable;
  */
 class PayPalClient
 {
+    public function __construct(private GatewayKeys $keys) {}
+
     public function configured(): bool
     {
-        return filled(config('payments.paypal.client_id')) && filled(config('payments.paypal.client_secret'));
+        return filled($this->keys->get('paypal', 'client_id')) && filled($this->keys->get('paypal', 'client_secret'));
     }
 
     public function sandbox(): bool
     {
-        return (bool) config('payments.paypal.sandbox');
+        return (bool) $this->keys->sandbox('paypal');
     }
 
     public function baseUrl(): string
@@ -101,13 +103,33 @@ class PayPalClient
         ];
     }
 
+    /** Settings › Payments "Test Keys": can we sign in to PayPal with the saved keys? Returns a problem, or null when they work. */
+    public function checkKeys(): ?string
+    {
+        if (! $this->configured()) {
+            return 'Add the Client ID and Client Secret first.';
+        }
+        try {
+            $response = Http::baseUrl($this->baseUrl())
+                ->withBasicAuth((string) $this->keys->get('paypal', 'client_id'), (string) $this->keys->get('paypal', 'client_secret'))
+                ->asForm()->acceptJson()->timeout(15)
+                ->post('/v1/oauth2/token', ['grant_type' => 'client_credentials']);
+        } catch (Throwable) {
+            return 'We could not reach PayPal. Please try again in a minute.';
+        }
+
+        return $response->successful()
+            ? null
+            : ($this->sandbox() ? 'PayPal did not accept these keys. Sandbox mode needs the keys from the Sandbox tab of your PayPal app.' : 'PayPal did not accept these keys. Live mode needs the keys from the Live tab of your PayPal app.');
+    }
+
     private function token(): string
     {
-        $key = 'paypal:token:'.($this->sandbox() ? 'sandbox' : 'live').':'.md5((string) config('payments.paypal.client_id'));
+        $key = 'paypal:token:'.($this->sandbox() ? 'sandbox' : 'live').':'.hash('sha256', $this->keys->get('paypal', 'client_id').':'.$this->keys->get('paypal', 'client_secret'));
 
         return Cache::remember($key, now()->addMinutes(30), function () {
             $response = Http::baseUrl($this->baseUrl())
-                ->withBasicAuth((string) config('payments.paypal.client_id'), (string) config('payments.paypal.client_secret'))
+                ->withBasicAuth((string) $this->keys->get('paypal', 'client_id'), (string) $this->keys->get('paypal', 'client_secret'))
                 ->asForm()->acceptJson()->timeout(20)
                 ->post('/v1/oauth2/token', ['grant_type' => 'client_credentials']);
             if (! $response->successful() || ! $response->json('access_token')) {

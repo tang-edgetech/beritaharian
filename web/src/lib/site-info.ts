@@ -31,6 +31,18 @@ export interface SiteInfo {
   registrationNo: string | null;
   address: string | null;
   social: Record<string, string | null>;
+  /** Admin › Settings › Extra: search engine ownership codes and visitor-counting IDs. */
+  tracking: Tracking;
+}
+
+export interface Tracking {
+  googleVerification: string | null;
+  bingVerification: string | null;
+  googleAnalytics: string | null;
+  tagManager: string | null;
+  metaPixel: string | null;
+  tiktokPixel: string | null;
+  clarity: string | null;
 }
 
 export async function getSiteInfo(): Promise<SiteInfo> {
@@ -41,6 +53,7 @@ export async function getSiteInfo(): Promise<SiteInfo> {
   else cacheLife("seconds");
   const general = (result?.data.general ?? {}) as Record<string, unknown>;
   const company = (result?.data.company ?? {}) as Record<string, unknown>;
+  const extra = (result?.data.extra ?? {}) as Record<string, unknown>;
   const text = (value: unknown) => (typeof value === "string" && value.trim() !== "" ? value.trim() : null);
   return {
     siteName: text(general.site_name) ?? "Cendol Satay",
@@ -50,6 +63,15 @@ export async function getSiteInfo(): Promise<SiteInfo> {
     registrationNo: text(company.registration_no),
     address: text(company.address),
     social: (general.social_links as Record<string, string | null> | undefined) ?? {},
+    tracking: {
+      googleVerification: text(extra.google_site_verification),
+      bingVerification: text(extra.bing_site_verification),
+      googleAnalytics: text(extra.google_analytics_id),
+      tagManager: text(extra.google_tag_manager_id),
+      metaPixel: text(extra.meta_pixel_id),
+      tiktokPixel: text(extra.tiktok_pixel_id),
+      clarity: text(extra.clarity_project_id),
+    },
   };
 }
 

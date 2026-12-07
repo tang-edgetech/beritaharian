@@ -1,6 +1,7 @@
 import { BottomTabBar } from "@/components/site/site-client";
 import { SiteFooter, SiteHeader, SiteMarquee } from "@/components/site/site-chrome";
-import { ALLOW_INDEXING, getEnabledLanguages, jsonLd, SITE_URL } from "@/lib/site-info";
+import { TrackingScripts } from "@/components/site/tracking-scripts";
+import { ALLOW_INDEXING, getEnabledLanguages, getSiteInfo, jsonLd, SITE_URL } from "@/lib/site-info";
 import { HTML_LANG, LOCALES, type Lang } from "@/i18n/config";
 import { LangProvider } from "@/i18n/client";
 import { getLang, getServerT } from "@/i18n/server";
@@ -16,6 +17,7 @@ export function generateStaticParams(): { lang: Lang }[] {
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
   const t = await getServerT();
+  const { tracking } = await getSiteInfo();
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
     title: {
@@ -36,6 +38,11 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: { card: "summary_large_image" },
     // Staging and local copies stay out of search engines; see robots.ts.
     robots: ALLOW_INDEXING ? undefined : { index: false, follow: false },
+    // Search Console / Bing Webmaster ownership codes from Admin › Settings › Extra
+    verification: {
+      google: tracking.googleVerification ?? undefined,
+      other: tracking.bingVerification ? { "msvalidate.01": tracking.bingVerification } : undefined,
+    },
   };
 }
 
@@ -100,6 +107,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <SiteFooter />
           <Suspense fallback={null}>
             <BottomTabBar />
+          </Suspense>
+          <Suspense fallback={null}>
+            <TrackingScripts />
           </Suspense>
         </LangProvider>
       </body>

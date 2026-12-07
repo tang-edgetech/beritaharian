@@ -7,6 +7,7 @@ use App\Models\Billing\Plan;
 use App\Models\Billing\Subscription;
 use App\Models\Media;
 use App\Models\News\Article;
+use App\Models\Site\BusinessSite;
 use App\Models\User;
 use App\Services\SiteCache;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -113,6 +115,12 @@ class Business extends Model
     public function photos(): MorphMany
     {
         return $this->morphMany(Media::class, 'mediable')->where('collection', 'gallery')->orderBy('position');
+    }
+
+    /** Its website at /site/{slug}, if the owner has started one. */
+    public function site(): HasOne
+    {
+        return $this->hasOne(BusinessSite::class);
     }
 
     public function subscriptions(): HasMany

@@ -106,6 +106,26 @@ class Banner extends Model
         static::deleted($refresh);
     }
 
+    /** The shape every reader gets (home page, news sections, business websites). */
+    public function toPublic(string $locale): array
+    {
+        return [
+            'id' => $this->ulid,
+            'level' => $this->level,
+            'section' => $this->section,
+            'title' => $this->getTranslation('title', $locale),
+            'subtitle' => $this->getTranslation('subtitle', $locale) ?: null,
+            'button_label' => $this->getTranslation('button_label', $locale) ?: null,
+            'image' => $this->image?->toPublic(),
+            'action' => $this->action_type,
+            'href' => $this->href(),
+            'is_sponsored' => $this->is_sponsored,
+            'starts_at' => $this->starts_at?->toIso8601String(),
+            // so the site can drop the banner from its cache when it ends, and show "until …"
+            'ends_at' => $this->ends_at?->toIso8601String(),
+        ];
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->useLogName('site')

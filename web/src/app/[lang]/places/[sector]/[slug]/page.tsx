@@ -169,6 +169,15 @@ async function PlaceContent({ params }: Props) {
 
         <aside className="place-side flex flex-col gap-6 lg:sticky lg:top-4 lg:self-start">
           <PlaceActions slug={place.slug} placeId={place.id} base={base} isClaimed={place.is_claimed} />
+          {place.has_website ? (
+            <Link
+              href={`/site/${place.slug}`}
+              className="place-website-link inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gula-900 px-5 font-bold text-coconut hover:bg-gula-800 dark:bg-coconut dark:text-gula-900 dark:hover:bg-santan-100"
+            >
+              <Globe className="size-4" aria-hidden />
+              {tc(t("Visit website"))}
+            </Link>
+          ) : null}
           <Contacts place={place} t={t} tc={tc} />
         </aside>
       </div>

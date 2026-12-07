@@ -24,16 +24,19 @@ const turnstile = "https://challenges.cloudflare.com";
 const tiles = "https://tile.openstreetmap.org https://*.tile.openstreetmap.org";
 // Google Maps photos for places linked to Google (shown with the photographer's credit)
 const googlePhotos = "https://*.googleusercontent.com";
+// Analytics and ad pixels switched on in Admin › Settings › Extra (Google Analytics / Tag Manager, Meta, TikTok, Clarity)
+const trackers =
+  "https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://connect.facebook.net https://www.facebook.com https://analytics.tiktok.com https://*.tiktok.com https://www.clarity.ms https://*.clarity.ms";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval'" : ""} ${turnstile} ${extra}`,
+  `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval'" : ""} ${turnstile} ${trackers} ${extra}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${api} ${tiles} ${googlePhotos} ${extra}`,
+  `img-src 'self' data: blob: ${api} ${tiles} ${googlePhotos} ${trackers} ${extra}`,
   `media-src 'self' blob: ${api} ${extra}`,
   "font-src 'self' data:",
-  `connect-src 'self' ${api} ${turnstile} ${isDev ? "ws: wss:" : ""} ${extra}`,
-  `frame-src ${turnstile}`,
+  `connect-src 'self' ${api} ${turnstile} ${trackers} ${isDev ? "ws: wss:" : ""} ${extra}`,
+  `frame-src ${turnstile} https://www.googletagmanager.com`,
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

@@ -19,15 +19,19 @@ use App\Http\Controllers\Api\Admin\Directory\GoogleController;
 use App\Http\Controllers\Api\Admin\Directory\PhotoController as PhotoModerationController;
 use App\Http\Controllers\Api\Admin\Directory\ReviewController as ReviewModerationController;
 use App\Http\Controllers\Api\Admin\Directory\SectorController;
+use App\Http\Controllers\Api\Admin\Directory\SiteController as AdminSiteController;
+use App\Http\Controllers\Api\Admin\Directory\SiteTemplateController;
 use App\Http\Controllers\Api\Admin\LogController;
 use App\Http\Controllers\Api\Admin\MarqueeController as AdminMarqueeController;
 use App\Http\Controllers\Api\Admin\News\ArticleController;
 use App\Http\Controllers\Api\Admin\News\CategoryController;
+use App\Http\Controllers\Api\Admin\PaymentGatewayController as AdminPaymentGatewayController;
 use App\Http\Controllers\Api\Admin\RoleController;
 use App\Http\Controllers\Api\Admin\SettingController;
 use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BusinessSalesController;
+use App\Http\Controllers\Api\BusinessSiteController;
 use App\Http\Controllers\Api\ClientErrorController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\PaymentGatewayController;
@@ -38,6 +42,7 @@ use App\Http\Controllers\Api\Public\BannerController as PublicBannerController;
 use App\Http\Controllers\Api\Public\MarqueeController as PublicMarqueeController;
 use App\Http\Controllers\Api\Public\NewsController;
 use App\Http\Controllers\Api\Public\PlaceController;
+use App\Http\Controllers\Api\Public\SiteController as PublicSiteController;
 use App\Http\Controllers\Api\Public\SitemapController;
 use App\Http\Controllers\Api\Public\SponsoredController;
 use App\Http\Controllers\Api\PushDeviceController;
@@ -91,6 +96,10 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     // Running marquee under the header
     Route::get('marquee', [PublicMarqueeController::class, 'index']);
     Route::post('marquee/{item}/click', [PublicMarqueeController::class, 'click'])->middleware('throttle:30,1');
+    // Business websites hosted here (/site/{slug})
+    Route::get('sites', [PublicSiteController::class, 'index']);
+    Route::get('sites/{slug}', [PublicSiteController::class, 'show']);
+    Route::post('sites/{slug}/view', [PublicSiteController::class, 'view'])->middleware('throttle:30,1');
 
     // Verified civic alerts (staff-written) and the kinds of incident readers can report
     Route::get('alert-types', [AlertController::class, 'types']);
@@ -190,6 +199,11 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
         Route::post('businesses/{business}/invoices/{number}/checkout', [BusinessSalesController::class, 'checkout'])->middleware('throttle:10,1,pay-online');
         Route::get('businesses/{business}/receipts/{payment}/pdf', [BusinessSalesController::class, 'receiptPdf']);
         Route::get('businesses/{business}/stats', [BusinessSalesController::class, 'stats']);
+        Route::get('businesses/{business}/site', [BusinessSiteController::class, 'show']);
+        Route::put('businesses/{business}/site', [BusinessSiteController::class, 'update'])->middleware('throttle:60,1,owner-site');
+        Route::post('businesses/{business}/site/submit', [BusinessSiteController::class, 'submit'])->middleware('throttle:10,1,owner-site-submit');
+        Route::post('businesses/{business}/site/withdraw', [BusinessSiteController::class, 'withdraw']);
+        Route::get('businesses/{business}/site/preview', [BusinessSiteController::class, 'preview']);
 
         // Civic reports the reader sent
         Route::get('reports', [ReportAccountController::class, 'index']);
@@ -228,7 +242,9 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
         });
 
         Route::middleware('permission:settings.manage')->group(function () {
-            Route::get('payment-gateways', [SettingController::class, 'paymentGateways']);
+            Route::get('payment-gateways', [AdminPaymentGatewayController::class, 'index']);
+            Route::put('payment-gateways/{gateway}', [AdminPaymentGatewayController::class, 'update'])->middleware('throttle:10,1');
+            Route::post('payment-gateways/{gateway}/test', [AdminPaymentGatewayController::class, 'test'])->middleware('throttle:6,1');
             Route::get('alert-channels', [SettingController::class, 'alertChannels']);
             Route::post('alert-channels/test', [SettingController::class, 'testAlert'])->middleware('throttle:5,1');
             Route::get('settings/{group}', [SettingController::class, 'show']);
@@ -371,6 +387,8 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
             Route::get('marquee', [AdminMarqueeController::class, 'index']);
             Route::post('marquee', [AdminMarqueeController::class, 'store'])->middleware('throttle:30,1');
             Route::put('marquee/order', [AdminMarqueeController::class, 'reorder']);
+            Route::get('marquee/visibility', [AdminMarqueeController::class, 'visibility']);
+            Route::put('marquee/visibility', [AdminMarqueeController::class, 'setVisibility']);
             Route::post('marquee/bulk', [AdminMarqueeController::class, 'bulk']);
             Route::get('marquee/{item}', [AdminMarqueeController::class, 'show']);
             Route::put('marquee/{item}', [AdminMarqueeController::class, 'update']);
@@ -382,6 +400,26 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
         | and ownership claims, reviews.moderate checks receipts, flagged and reported reviews.
         */
         Route::prefix('directory')->group(function () {
+            // Business websites and their templates
+            Route::middleware('permission:sites.manage')->group(function () {
+                Route::get('sites', [AdminSiteController::class, 'index']);
+                Route::post('sites', [AdminSiteController::class, 'store']);
+                Route::post('sites/bulk', [AdminSiteController::class, 'bulk']);
+                Route::get('sites/{site}', [AdminSiteController::class, 'show']);
+                Route::put('sites/{site}', [AdminSiteController::class, 'update']);
+                Route::delete('sites/{site}', [AdminSiteController::class, 'destroy']);
+                Route::post('sites/{site}/approve', [AdminSiteController::class, 'approve']);
+                Route::post('sites/{site}/reject', [AdminSiteController::class, 'reject']);
+                Route::post('sites/{site}/suspend', [AdminSiteController::class, 'suspend']);
+                Route::post('sites/{site}/restore', [AdminSiteController::class, 'restore']);
+                Route::get('site-templates', [SiteTemplateController::class, 'index']);
+                Route::post('site-templates', [SiteTemplateController::class, 'store']);
+                Route::put('site-templates/order', [SiteTemplateController::class, 'reorder']);
+                Route::get('site-templates/{template}', [SiteTemplateController::class, 'show']);
+                Route::put('site-templates/{template}', [SiteTemplateController::class, 'update']);
+                Route::delete('site-templates/{template}', [SiteTemplateController::class, 'destroy']);
+            });
+
             Route::middleware('permission:directory.manage|directory.claims|reviews.moderate|directory.photos')->group(function () {
                 Route::get('summary', [BusinessController::class, 'summary']);
                 Route::get('sectors', [SectorController::class, 'index']);

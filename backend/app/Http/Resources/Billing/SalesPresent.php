@@ -53,6 +53,8 @@ class SalesPresent
             'description' => $p->getTranslation('description', app()->getLocale()) ?: null,
             'price_sen' => $p->price_sen,
             'price' => Money::format($p->price_sen),
+            // "from RM1 a day": worked out from the plan's own (adjustable) price, never stored
+            'price_per_day' => Money::format((int) round($p->price_sen / ($p->interval === 'year' ? 365 : 30))),
             'interval' => $p->interval,
             'is_free' => $p->isFree(),
             'is_default' => $p->is_default,

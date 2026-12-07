@@ -15,16 +15,18 @@ use Throwable;
  */
 class BillplzClient
 {
+    public function __construct(private GatewayKeys $keys) {}
+
     public function configured(): bool
     {
-        return filled(config('payments.billplz.api_key'))
-            && filled(config('payments.billplz.collection_id'))
-            && filled(config('payments.billplz.x_signature_key'));
+        return filled($this->keys->get('billplz', 'api_key'))
+            && filled($this->keys->get('billplz', 'collection_id'))
+            && filled($this->keys->get('billplz', 'x_signature_key'));
     }
 
     public function sandbox(): bool
     {
-        return (bool) config('payments.billplz.sandbox');
+        return (bool) $this->keys->sandbox('billplz');
     }
 
     public function baseUrl(): string
@@ -41,7 +43,7 @@ class BillplzClient
     public function createBill(array $bill, ?string $optionCode = null): array
     {
         $payload = [
-            'collection_id' => config('payments.billplz.collection_id'),
+            'collection_id' => $this->keys->get('billplz', 'collection_id'),
             // Billplz needs an email or a mobile number
             'email' => $bill['email'] ?: null,
             'mobile' => $bill['email'] ? null : ($bill['mobile'] ?? null),
@@ -117,7 +119,7 @@ class BillplzClient
      */
     public function validSignature(array $data, string $prefix = ''): bool
     {
-        $key = (string) config('payments.billplz.x_signature_key');
+        $key = (string) $this->keys->get('billplz', 'x_signature_key');
         $given = $data['x_signature'] ?? null;
         if ($key === '' || ! is_string($given) || $given === '') {
             return false;
@@ -140,10 +142,30 @@ class BillplzClient
         return implode('|', $parts);
     }
 
+    /** Settings › Payments "Test Keys": does Billplz accept the API key, and does the collection exist? Returns a problem, or null when they work. */
+    public function checkKeys(): ?string
+    {
+        if (! $this->configured()) {
+            return 'Add the API Secret Key, Collection ID and X Signature Key first.';
+        }
+        try {
+            $response = $this->request()->timeout(15)->get('/v3/collections/'.rawurlencode((string) $this->keys->get('billplz', 'collection_id')));
+        } catch (Throwable) {
+            return 'We could not reach Billplz. Please try again in a minute.';
+        }
+
+        return match (true) {
+            $response->successful() => null,
+            $response->status() === 401 => $this->sandbox() ? 'Billplz did not accept the API key. Sandbox mode needs the key from billplz-sandbox.com.' : 'Billplz did not accept the API key. Live mode needs the key from billplz.com.',
+            $response->status() === 404 => 'The API key works, but Billplz has no collection with that ID.',
+            default => 'Billplz answered with an error. Please check the keys and try again.',
+        };
+    }
+
     private function request(): PendingRequest
     {
         return Http::baseUrl($this->baseUrl())
-            ->withBasicAuth((string) config('payments.billplz.api_key'), '')
+            ->withBasicAuth((string) $this->keys->get('billplz', 'api_key'), '')
             ->acceptJson()
             ->timeout(20); // no automatic retry: a repeated POST could open a second bill
     }

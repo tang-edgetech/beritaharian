@@ -66,9 +66,16 @@ export const MALAYSIAN_STATES = [
 
 /** Downloads a PDF or CSV from the API and saves it with the server's file name. */
 export async function saveFile(path: string, query?: Query): Promise<void> {
+  // Chrome blocks downloads on pages that aren't on HTTPS ("insecure download blocked"); a PDF can still be
+  // opened in its own tab, where the browser's viewer has Download and Print buttons. Open the tab inside the click.
+  const viewer = !window.isSecureContext && /\/(pdf|receipt|slip|attachment|document)$/i.test(path) ? window.open("", "_blank") : null;
   try {
     const { blob, filename } = await api.download(path, query);
     const url = URL.createObjectURL(blob);
+    if (viewer) {
+      viewer.location.href = url;
+      return;
+    }
     const link = document.createElement("a");
     link.href = url;
     link.download = filename;
@@ -77,6 +84,7 @@ export async function saveFile(path: string, query?: Query): Promise<void> {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   } catch (error) {
+    viewer?.close();
     notify.error(error, "We couldn't prepare that file. Please try again.");
   }
 }

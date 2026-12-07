@@ -1,7 +1,8 @@
 <?php
 
 /*
-| Online payment gateways. Keys live only here (from .env), never in the database or the admin panel.
+| Online payment gateways. Keys can be typed into Admin › Settings › Payments (stored encrypted, write-only);
+| a key saved there wins, otherwise the .env value below is used (App\Services\Payments\GatewayKeys).
 | Each gateway starts in sandbox mode: test accounts, test money. Switch a gateway to live by setting its
 | *_SANDBOX=false together with the live keys from that gateway's production account.
 | Which methods readers see is chosen in Admin › Settings › Payments.

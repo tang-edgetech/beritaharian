@@ -6,9 +6,6 @@ use App\Exceptions\FriendlyException;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\AdminIpAllowlist;
 use App\Services\Alerts\AlertSender;
-use App\Services\Payments\BillplzClient;
-use App\Services\Payments\OnlinePayments;
-use App\Services\Payments\PayPalClient;
 use App\Services\Security\Captcha;
 use App\Services\SettingService;
 use App\Services\SiteCache;
@@ -34,6 +31,13 @@ class SettingController extends Controller
         $this->ensureGroup($group);
         $data = $request->validate($this->settings->rules($group), [
             'enabled_locales.contains' => 'English is always on, because every story is written in English first.',
+            'google_site_verification.regex' => 'Paste only the code inside content="…", not the whole meta tag.',
+            'bing_site_verification.regex' => 'Paste only the code inside content="…", not the whole meta tag.',
+            'google_analytics_id.regex' => 'A Google Analytics 4 ID looks like G-ABC123XYZ.',
+            'google_tag_manager_id.regex' => 'A Tag Manager ID looks like GTM-ABC1234.',
+            'meta_pixel_id.regex' => 'A Meta Pixel ID is a number, like 123456789012345.',
+            'tiktok_pixel_id.regex' => 'A TikTok Pixel ID is capital letters and numbers, like C4ABCDEF1234567890.',
+            'clarity_project_id.regex' => 'A Clarity project ID is lower-case letters and numbers, like abcd1234ef.',
         ]);
         if ($group === 'security' && array_key_exists('admin_ip_allowlist', $data)) {
             $data['admin_ip_allowlist'] = $this->checkAllowlist($request, $data['admin_ip_allowlist']);
@@ -56,34 +60,6 @@ class SettingController extends Controller
             'message' => $changes ? Str::headline($group).' settings saved.' : 'Nothing changed.',
             'data' => $this->settings->group($group),
         ]);
-    }
-
-    /**
-     * GET /admin/payment-gateways: whether each gateway's keys are set and whether it is in sandbox mode,
-     * for Settings › Payments. Never returns the keys themselves.
-     */
-    public function paymentGateways(OnlinePayments $online, BillplzClient $billplz, PayPalClient $paypal): JsonResponse
-    {
-        return response()->json(['data' => [
-            [
-                'key' => 'billplz',
-                'label' => 'Billplz',
-                'methods' => ['fpx', 'card', 'duitnow_qr', 'ewallet'],
-                'configured' => $online->gatewayReady('billplz'),
-                'sandbox' => $billplz->sandbox(),
-                'env' => ['BILLPLZ_SANDBOX', 'BILLPLZ_API_KEY', 'BILLPLZ_COLLECTION_ID', 'BILLPLZ_X_SIGNATURE_KEY'],
-                'callback_url' => route('payments.billplz.callback'),
-            ],
-            [
-                'key' => 'paypal',
-                'label' => 'PayPal',
-                'methods' => ['paypal'],
-                'configured' => $online->gatewayReady('paypal'),
-                'sandbox' => $paypal->sandbox(),
-                'env' => ['PAYPAL_SANDBOX', 'PAYPAL_CLIENT_ID', 'PAYPAL_CLIENT_SECRET'],
-                'callback_url' => null,
-            ],
-        ]]);
     }
 
     /** GET /admin/alert-channels: whether the Telegram and WhatsApp keys are set, for Settings › Deploy. Never returns the keys. */

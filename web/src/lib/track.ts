@@ -22,3 +22,12 @@ export function trackPlaceView(slug: string) {
   recentViews.set(slug, now);
   ping(`public/places/${encodeURIComponent(slug)}/view`);
 }
+
+/** One visit of a business website (/site/{slug}), for the owner's Website tab. */
+export function trackSiteView(slug: string) {
+  const key = `site:${slug}`;
+  const now = Date.now();
+  if (now - (recentViews.get(key) ?? 0) < 5000) return;
+  recentViews.set(key, now);
+  ping(`public/sites/${encodeURIComponent(slug)}/view`);
+}

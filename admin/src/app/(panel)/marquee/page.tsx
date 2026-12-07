@@ -1,6 +1,7 @@
 "use client";
 
 import { MarqueeListing, MarqueeTabs } from "@/components/marquee/marquee-listing";
+import { MarqueeVisibility } from "@/components/marquee/marquee-visibility";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
@@ -21,6 +22,7 @@ export default function MarqueePage() {
           </Button>
         }
       />
+      <MarqueeVisibility />
       <MarqueeTabs />
       <MarqueeListing />
     </>

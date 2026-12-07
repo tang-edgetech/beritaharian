@@ -12,7 +12,9 @@ use Spatie\Translatable\HasTranslations;
 /**
  * A listing plan. Perks live in `features`:
  *   max_photos (int), badge (bool: "Supporting business" badge), stats (bool: page-view stats),
- *   slot_discount_percent (int: off promotion bookings).
+ *   slot_discount_percent (int: off promotion bookings),
+ *   website (bool: a business website at /site/{slug}), site_all_templates (bool: every template, not only starters),
+ *   site_sections (int), site_pages (int), featured_tier (int 0-3: place in the labelled Featured strip, 0 = none).
  * Perks never change review order or the normal list order.
  */
 class Plan extends Model
@@ -26,6 +28,11 @@ class Plan extends Model
         'badge' => ['label' => '"Supporting business" badge', 'type' => 'boolean', 'default' => false],
         'stats' => ['label' => 'Page views and contact taps', 'type' => 'boolean', 'default' => false],
         'slot_discount_percent' => ['label' => 'Discount on promotion slots (%)', 'type' => 'number', 'default' => 0],
+        'website' => ['label' => 'Business website', 'type' => 'boolean', 'default' => false],
+        'site_all_templates' => ['label' => 'Every website template', 'type' => 'boolean', 'default' => false],
+        'site_sections' => ['label' => 'Website sections', 'type' => 'number', 'default' => 0],
+        'site_pages' => ['label' => 'Website pages', 'type' => 'number', 'default' => 1],
+        'featured_tier' => ['label' => 'Featured strip tier (0 = none)', 'type' => 'number', 'default' => 0],
     ];
 
     public array $translatable = ['name', 'description'];

@@ -20,6 +20,14 @@ export interface PlanFeatures {
   /** page views and contact taps for the owner */
   stats: boolean;
   slot_discount_percent: number;
+  /** a business website at /site/{slug} */
+  website: boolean;
+  /** every template, not only the starters */
+  site_all_templates: boolean;
+  site_sections: number;
+  site_pages: number;
+  /** 0 = not featured; 1-3 = place in the labelled Featured strip, higher first */
+  featured_tier: number;
 }
 
 export interface PlanFeatureField {
@@ -35,6 +43,8 @@ export interface Plan {
   price_sen: number;
   /** formatted, e.g. "RM 79.00" */
   price: string;
+  /** the price worked out per day, e.g. "RM 0.97", for "from RM1 a day" */
+  price_per_day: string;
   interval: PlanInterval;
   is_free: boolean;
   /** the free plan every listing starts on */

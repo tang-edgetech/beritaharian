@@ -203,6 +203,7 @@ class SubscriptionService
     private function refreshListing(Subscription $s): void
     {
         $slug = $s->business?->slug;
-        $this->cache->refresh(array_filter(['places', $slug ? "place-{$slug}" : null]));
+        // a plan starting or ending also brings the business's website online or takes it offline
+        $this->cache->refresh(array_filter(['places', 'sites', $slug ? "place-{$slug}" : null, $slug ? "site-{$slug}" : null]));
     }
 }

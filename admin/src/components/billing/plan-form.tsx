@@ -31,6 +31,11 @@ const PERK_HINTS: Partial<Record<keyof PlanFeatures, string>> = {
   badge: "A small “Supporting business” badge on the listing and map pin.",
   stats: "The owner sees how many people viewed the listing and tapped a contact button.",
   slot_discount_percent: "Taken off the price of every promotion booking. 0 for none.",
+  website: "The owner can build a website from our templates, hosted at /site/their-name.",
+  site_all_templates: "Off: only the starter templates. On: every template.",
+  site_sections: "How many sections the website can show, e.g. 5 for a simple one-page site.",
+  site_pages: "1 puts everything on one page. More lets the owner split sections into pages such as Menu or Gallery.",
+  featured_tier: "0 for none. 1 to 3 shows the business in the labelled Featured strip; higher tiers come first.",
 };
 
 interface PlanFormProps {
@@ -51,7 +56,7 @@ export function PlanForm({ plan, fields, onSaved }: PlanFormProps) {
     is_active: plan?.is_active ?? true,
     is_default: plan?.is_default ?? false,
   });
-  const [features, setFeatures] = useState<Partial<PlanFeatures>>(() => ({ ...(plan?.features ?? { max_photos: 5, badge: false, stats: false, slot_discount_percent: 0 }) }));
+  const [features, setFeatures] = useState<Partial<PlanFeatures>>(() => ({ ...(plan?.features ?? { max_photos: 5, badge: false, stats: false, slot_discount_percent: 0, website: false, site_all_templates: false, site_sections: 0, site_pages: 1, featured_tier: 0 }) }));
   const [translated, setTranslated] = useState(() => translationsFrom(plan?.translations));
   const [slugTouched, setSlugTouched] = useState(Boolean(plan));
   const [errors, setErrors] = useState<Record<string, string>>({});

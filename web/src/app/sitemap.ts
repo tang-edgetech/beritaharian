@@ -3,10 +3,11 @@ import { alertHref } from "@/lib/alert-links";
 import { sectionHref } from "@/lib/news";
 import { placeHref } from "@/lib/place-links";
 import { getEnabledLanguages, getSitemapData, SITE_URL } from "@/lib/site-info";
+import { getSiteList, siteHref } from "@/lib/sites";
 
 /** /sitemap.xml: every public page, so search engines find new stories, places and alerts quickly. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const data = await getSitemapData();
+  const [data, sites] = await Promise.all([getSitemapData(), getSiteList()]);
   const enabled = await getEnabledLanguages();
   const url = (path: string) => `${SITE_URL}${path}`;
   // each English page lists its Bahasa Melayu (/ms/...) and Chinese (/zh/...) copies (hreflang), for the languages switched on
@@ -48,5 +49,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...data.articles.map((a) => ({ url: url(`/news/${a.category ?? "local"}/${a.slug}`), lastModified: date(a.updated_at), priority: 0.8 })),
     ...data.places.map((p) => ({ url: url(placeHref(p.sector, p.slug)), lastModified: date(p.updated_at), priority: 0.6 })),
     ...data.alerts.map((a) => ({ url: url(alertHref(a.ref)), lastModified: date(a.updated_at), priority: 0.5 })),
+    ...sites.map((s) => ({ url: url(siteHref(s.slug)), lastModified: date(s.updated_at), priority: 0.6 })),
   ]);
 }

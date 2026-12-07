@@ -21,6 +21,8 @@ return [
         'seo_title' => ['default' => 'Cendol Satay · Melaka news & places', 'rules' => 'nullable|string|max:70', 'public' => true],
         'seo_description' => ['default' => null, 'rules' => 'nullable|string|max:160', 'public' => true],
         'maintenance_mode' => ['default' => false, 'rules' => 'boolean', 'public' => true],
+        // the running marquee under the header; off hides it everywhere without touching the lines
+        'marquee_enabled' => ['default' => true, 'rules' => 'boolean', 'public' => true],
         'maintenance_message' => ['default' => 'We are making some improvements. Please check back soon.', 'rules' => 'nullable|string|max:200', 'public' => true],
     ],
     'security' => [
@@ -64,6 +66,8 @@ return [
         'reminder_days' => ['default' => 3, 'rules' => 'required|integer|min:1|max:60', 'public' => false],
         'renewal_notice_days' => ['default' => 7, 'rules' => 'required|integer|min:1|max:30', 'public' => false],
         'grace_days' => ['default' => 7, 'rules' => 'required|integer|min:0|max:30', 'public' => false],
+        // business websites: the starting price shown for a custom layout (quoted and invoiced separately)
+        'site_custom_layout_price' => ['default' => 300, 'rules' => 'required|numeric|min:0|max:100000', 'public' => true],
         'expense_categories' => [
             'default' => ['Hosting & software', 'Marketing', 'Printing & stationery', 'Transport', 'Equipment', 'Bank charges', 'Professional fees', 'Other'],
             'rules' => 'required|array|min:1',
@@ -89,7 +93,7 @@ return [
         'reference_prefix' => ['default' => 'MLK', 'rules' => 'required|string|max:8|regex:/^[A-Z0-9]+$/', 'public' => false],
         'default_agency' => ['default' => 'PDRM IPD Melaka Tengah', 'rules' => 'nullable|string|max:150', 'public' => false],
     ],
-    // Paying invoices online. Gateway keys are in .env (config/payments.php), never here.
+    // Paying invoices online. Gateway keys are kept encrypted in payment_credentials (Settings › Payments) or .env, never here.
     /*
     | Deploy & monitoring: read by scripts/server/deploy.sh and watchdog.sh (to be added).
     | Bot tokens and API keys stay in .env (DEPLOY_* / TELEGRAM_* / WHATSAPP_*), never here.
@@ -125,7 +129,15 @@ return [
         ],
     ],
     'extra' => [
-        'google_analytics_id' => ['default' => null, 'rules' => 'nullable|string|max:30', 'public' => true],
+        // Search engine ownership checks: only the code from the meta tag's content="…" part.
+        'google_site_verification' => ['default' => null, 'rules' => ['nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9_-]+$/'], 'public' => true],
+        'bing_site_verification' => ['default' => null, 'rules' => ['nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9_-]+$/'], 'public' => true],
+        // Visitor counting and ad pixels. The public site only loads them on the live site (NEXT_PUBLIC_ALLOW_INDEXING=true).
+        'google_analytics_id' => ['default' => null, 'rules' => ['nullable', 'string', 'max:30', 'regex:/^G-[A-Z0-9]{4,20}$/'], 'public' => true],
+        'google_tag_manager_id' => ['default' => null, 'rules' => ['nullable', 'string', 'max:30', 'regex:/^GTM-[A-Z0-9]{4,20}$/'], 'public' => true],
+        'meta_pixel_id' => ['default' => null, 'rules' => ['nullable', 'string', 'regex:/^[0-9]{6,20}$/'], 'public' => true],
+        'tiktok_pixel_id' => ['default' => null, 'rules' => ['nullable', 'string', 'regex:/^[A-Z0-9]{8,30}$/'], 'public' => true],
+        'clarity_project_id' => ['default' => null, 'rules' => ['nullable', 'string', 'regex:/^[a-z0-9]{6,20}$/'], 'public' => true],
         'items_per_page_default' => ['default' => 25, 'rules' => 'required|in:10,25,50,100', 'public' => false],
     ],
 ];

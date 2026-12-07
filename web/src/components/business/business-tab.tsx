@@ -8,6 +8,7 @@ import { InvoicesPanel } from "./invoices-panel";
 import { PlanPanel } from "./plan-panel";
 import { PromotePanel } from "./promote-panel";
 import { StatsPanel } from "./stats-panel";
+import { WEBSITE_VIEWS, WebsitePanel } from "./website/website-panel";
 import { readerApi, requireReader } from "@/lib/auth";
 import { placeHref } from "@/lib/place-links";
 import type { BusinessFull } from "@cendol/api-client";
@@ -23,6 +24,7 @@ const TABS = [
   { key: "photos", label: msg("Photos") },
   { key: "reviews", label: msg("Reviews") },
   { key: "plan", label: msg("Plan") },
+  { key: "website", label: msg("Website") },
   { key: "promote", label: msg("Promote") },
   { key: "invoices", label: msg("Invoices") },
   { key: "stats", label: msg("Stats") },
@@ -30,7 +32,12 @@ const TABS = [
 
 /** The owner's tools for one place. Each tab is its own address (see app/my-business/[id]/[tab]). */
 export function BusinessTab() {
-  const { id, tab } = useParams<{ id: string; tab: string }>();
+  const params = useParams<{ id: string; tab?: string; view?: string }>();
+  const { id } = params;
+  // /my-business/{id}/website/{view} is part of the Website tab
+  const view = params.view ?? "";
+  const tab = params.tab ?? (params.view !== undefined ? "website" : "");
+  const knownView = WEBSITE_VIEWS.some((v) => v.key === view);
   const router = useRouter();
   const t = useT();
   const tc = useTitleCase();
@@ -47,16 +54,16 @@ export function BusinessTab() {
   }, [id]);
 
   useEffect(() => {
-    if (requireReader(router, `/my-business/${id}/${tab}`)) return;
+    if (requireReader(router, `/my-business/${id}/${tab}${view ? `/${view}` : ""}`)) return;
     load();
-  }, [router, id, tab, load]);
+  }, [router, id, tab, view, load]);
 
   // on a phone the tab row scrolls sideways: keep the open tab in view
   useEffect(() => {
     tabsRef.current?.querySelector("[aria-current=page]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [tab, place]);
 
-  if (!current) notFound();
+  if (!current || !knownView) notFound();
 
   return (
     <div className="business-page site-container flex flex-col gap-5 py-6">
@@ -107,6 +114,8 @@ export function BusinessTab() {
             <PromotePanel place={place} />
           ) : tab === "invoices" ? (
             <InvoicesPanel placeId={place.id} />
+          ) : tab === "website" ? (
+            <WebsitePanel placeId={place.id} view={view} />
           ) : tab === "stats" ? (
             <StatsPanel placeId={place.id} />
           ) : (

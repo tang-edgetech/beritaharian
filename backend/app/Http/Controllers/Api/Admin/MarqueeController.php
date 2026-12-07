@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Directory\Business;
 use App\Models\Site\MarqueeItem;
+use App\Services\SettingService;
 use App\Services\SiteCache;
 use App\Support\Translations;
 use Illuminate\Database\Eloquent\Builder;
@@ -43,6 +44,29 @@ class MarqueeController extends Controller
             'data' => collect($page->items())->map(fn (MarqueeItem $m) => $this->present($m)),
             'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'from' => $page->firstItem(), 'to' => $page->lastItem(),
                 'live' => MarqueeItem::live()->count(), 'max_live' => MarqueeItem::MAX_LIVE],
+        ]);
+    }
+
+    /** GET /admin/marquee/visibility — whether the marquee shows on the public site at all. */
+    public function visibility(SettingService $settings): JsonResponse
+    {
+        return response()->json(['data' => ['enabled' => (bool) $settings->get('general', 'marquee_enabled', true)]]);
+    }
+
+    /** PUT /admin/marquee/visibility { enabled } — hide or show the whole marquee; the lines stay as they are. */
+    public function setVisibility(Request $request, SettingService $settings): JsonResponse
+    {
+        $enabled = $request->validate(['enabled' => ['required', 'boolean']])['enabled'];
+        if ($settings->update('general', ['marquee_enabled' => (bool) $enabled])) {
+            activity('settings')->causedBy($request->user())->event('updated')
+                ->withProperties(['group' => 'general', 'attributes' => ['marquee_enabled' => (bool) $enabled]])
+                ->log($enabled ? 'Marquee switched on' : 'Marquee switched off');
+            app(SiteCache::class)->refresh(['marquee', 'settings']);
+        }
+
+        return response()->json([
+            'message' => $enabled ? 'The marquee is showing on the public site.' : 'The marquee is hidden from the public site. Your lines are kept.',
+            'data' => ['enabled' => (bool) $enabled],
         ]);
     }
 
