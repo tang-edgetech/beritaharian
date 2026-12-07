@@ -100,7 +100,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const permissions = user?.permissions ?? [];
     return {
       user,
-      isLoading: !ready || (hasToken && me.isPending),
+      // right after sign-in the profile has no permission list yet: keep loading until it does,
+      // so nobody briefly sees "can't use the admin panel"
+      isLoading: !ready || (hasToken && (me.isPending || (me.isFetching && !user?.permissions))),
       hasToken,
       twoFactorSetupRequired: me.data?.two_factor_setup_required ?? false,
       passwordChangeRequired: me.data?.password_change_required ?? false,
