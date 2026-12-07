@@ -59,3 +59,11 @@ html {
     background: var(--scrollbar-track);
   }
 }
+
+/* for swipe areas (e.g. the home banner slider) that have their own arrows and dots */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

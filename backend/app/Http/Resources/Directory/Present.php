@@ -5,9 +5,11 @@ namespace App\Http\Resources\Directory;
 use App\Models\Directory\Business;
 use App\Models\Directory\BusinessClaim;
 use App\Models\Directory\BusinessLocation;
+use App\Models\Directory\PhotoSubmission;
 use App\Models\Directory\Review;
 use App\Models\Directory\Sector;
 use App\Models\Media;
+use App\Models\News\Article;
 use App\Services\Billing\SupporterBadges;
 use App\Services\Directory\DetailSchema;
 use App\Services\Directory\OpeningHours;
@@ -118,6 +120,37 @@ class Present
     }
 
     /** The full place page. */
+    /** A business featured in a story: enough for a small card that links to its page. */
+    public static function featured(Business $b): array
+    {
+        $location = $b->locations->first();
+
+        return [
+            'slug' => $b->slug,
+            'name' => $b->displayName(),
+            'sector' => self::sectorRef($b->sector),
+            'area' => $location?->area?->getTranslation('name', app()->getLocale()),
+            'rating_avg' => $b->rating_avg,
+            'rating_count' => $b->rating_count,
+            'logo' => $b->logo?->toPublic(),
+            'photo' => $b->photos->first()?->toPublic(),
+        ];
+    }
+
+    /** Live stories that feature this business, newest first (a card each). */
+    public static function stories(Business $b, int $limit = 4): array
+    {
+        return $b->articles()->live()->with(['category', 'cover'])->latest('published_at')->limit($limit)->get()
+            ->map(fn (Article $a) => [
+                'slug' => $a->slug,
+                'title' => $a->getTranslation('title', $a->contentLanguage()),
+                'category' => $a->category ? ['slug' => $a->category->slug, 'name' => $a->category->getTranslation('name', app()->getLocale()), 'color' => $a->category->color] : null,
+                'published_at' => $a->published_at?->toIso8601String(),
+                'is_promotion' => (bool) $a->is_promotion,
+                'cover' => $a->cover?->toPublic(),
+            ])->all();
+    }
+
     public static function detail(Business $b): array
     {
         $visible = $b->reviews()->visible();
@@ -140,10 +173,32 @@ class Present
             'is_supporter' => SupporterBadges::has($b->id),
             'logo' => $b->logo?->toPublic(),
             'photos' => $b->photos->map(fn (Media $m) => $m->toPublic())->all(),
+            'community_photos' => $b->communityPhotos->map(fn (Media $m) => $m->toPublic())->all(),
             'locations' => $b->locations->map(fn (BusinessLocation $l) => self::location($l))->all(),
             'reviews' => $b->reviews()->visible()->with(['user', 'photos', 'reply', 'location'])->latest('published_at')->limit(3)->get()
                 ->map(fn (Review $r) => self::review($r))->all(),
+            'stories' => self::stories($b),
             'updated_at' => $b->updated_at?->toIso8601String(),
+        ];
+    }
+
+    /** A photo a reader sent, as staff see it while checking. */
+    public static function adminPhoto(PhotoSubmission $s): array
+    {
+        $b = $s->business;
+
+        return [
+            'id' => $s->ulid,
+            'status' => $s->status,
+            'caption' => $s->caption,
+            'photo' => $s->media?->toPublic(),
+            'checks' => $s->checks,
+            'reason' => $s->reject_reason,
+            'place' => $b ? ['id' => $b->ulid, 'slug' => $b->slug, 'name' => $b->displayName(), 'sector' => self::sectorRef($b->sector)] : null,
+            'sender' => $s->user ? ['id' => $s->user->id, 'name' => $s->user->name, 'email' => $s->user->email] : null,
+            'reviewer' => $s->reviewer?->name,
+            'reviewed_at' => $s->reviewed_at?->toIso8601String(),
+            'created_at' => $s->created_at?->toIso8601String(),
         ];
     }
 

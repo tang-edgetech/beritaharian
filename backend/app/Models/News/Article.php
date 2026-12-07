@@ -3,6 +3,7 @@
 namespace App\Models\News;
 
 use App\Models\Area;
+use App\Models\Directory\Business;
 use App\Models\Media;
 use App\Models\Tag;
 use App\Models\User;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
@@ -56,6 +58,7 @@ class Article extends Model
         return [
             'is_breaking' => 'boolean',
             'is_featured' => 'boolean',
+            'is_promotion' => 'boolean',
             'verified_at' => 'datetime',
             'published_at' => 'datetime',
             'corrected_at' => 'datetime',
@@ -87,6 +90,12 @@ class Article extends Model
     public function area(): BelongsTo
     {
         return $this->belongsTo(Area::class);
+    }
+
+    /** Businesses featured in the story, in the order the newsroom chose. */
+    public function businesses(): BelongsToMany
+    {
+        return $this->belongsToMany(Business::class)->withPivot('position')->withTimestamps()->orderByPivot('position');
     }
 
     public function tags(): MorphToMany

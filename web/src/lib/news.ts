@@ -1,4 +1,4 @@
-import type { AreaGroup, HomeData, NewsCategory, Paginated, PublicArticle } from "@cendol/api-client";
+import type { AreaGroup, HomeData, NewsCategory, Paginated, PublicArticle, PublicBanner } from "@cendol/api-client";
 import { cacheLife, cacheTag } from "next/cache";
 import { getLang } from "@/i18n/server";
 
@@ -96,6 +96,20 @@ export async function getTag(slug: string): Promise<{ name: string; slug: string
   return result.ok ? result.data.data : null;
 }
 
+/** A news section's page. Business has its own home at /business (a finder for shops and services, with its news). */
+export function sectionHref(slug: string): string {
+  return slug === "business" ? "/business" : `/news/${slug}`;
+}
+
 export function articleHref(article: Pick<PublicArticle, "slug" | "category">): string {
   return `/news/${article.category?.slug ?? "local"}/${article.slug}`;
+}
+
+/** The home page slider's banners, in order. Dropped from the cache when staff change one. */
+export async function getBanners(): Promise<PublicBanner[]> {
+  "use cache";
+  cacheTag("banners");
+  const result = await getJson<{ data: PublicBanner[] }>("public/banners");
+  lifetime(result.ok);
+  return result.ok ? result.data.data : [];
 }

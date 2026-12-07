@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin\News;
 use App\Exceptions\FriendlyException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\News\ArticleResource;
+use App\Models\Directory\Business;
 use App\Models\News\Article;
 use App\Models\News\ArticleSource;
 use App\Services\MediaService;
@@ -77,7 +78,7 @@ class ArticleController extends Controller
     {
         $this->ensureCanSee($request, $article);
 
-        return (new ArticleResource($article->load(['author', 'category', 'area', 'cover', 'tags', 'sources', 'verifier', 'publisher'])))->full();
+        return (new ArticleResource($article->load(['author', 'category', 'area', 'cover', 'tags', 'sources', 'businesses', 'verifier', 'publisher'])))->full();
     }
 
     public function store(Request $request): JsonResponse
@@ -86,7 +87,7 @@ class ArticleController extends Controller
 
         return response()->json([
             'message' => 'Draft saved.',
-            'data' => (new ArticleResource($article->load(['author', 'category', 'area', 'cover', 'tags', 'sources'])))->full(),
+            'data' => (new ArticleResource($article->load(['author', 'category', 'area', 'cover', 'tags', 'sources', 'businesses'])))->full(),
         ], 201);
     }
 
@@ -96,7 +97,7 @@ class ArticleController extends Controller
 
         return response()->json([
             'message' => $article->isLive() ? 'Changes are live.' : 'Draft saved.',
-            'data' => (new ArticleResource($article->load(['author', 'category', 'area', 'cover', 'tags', 'sources'])))->full(),
+            'data' => (new ArticleResource($article->load(['author', 'category', 'area', 'cover', 'tags', 'sources', 'businesses'])))->full(),
         ]);
     }
 
@@ -134,7 +135,7 @@ class ArticleController extends Controller
 
         return response()->json([
             'message' => $message,
-            'data' => (new ArticleResource($article->fresh()->load(['author', 'category', 'area', 'cover', 'tags', 'sources', 'verifier', 'publisher'])))->full(),
+            'data' => (new ArticleResource($article->fresh()->load(['author', 'category', 'area', 'cover', 'tags', 'sources', 'businesses', 'verifier', 'publisher'])))->full(),
         ]);
     }
 
@@ -180,6 +181,22 @@ class ArticleController extends Controller
             'snapshot' => $r->snapshot,
             'created_at' => $r->created_at?->toIso8601String(),
         ])]);
+    }
+
+    /** GET /admin/news/businesses?q= — places to feature in a story (name, web address and area), up to 10. */
+    public function businesses(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->query('q'));
+        $found = Business::query()->where('status', '!=', Business::SUSPENDED)
+            ->when($q !== '', fn (Builder $b) => $b->where(fn (Builder $w) => $w->where('search_text', 'like', '%'.$q.'%')->orWhere('slug', 'like', '%'.$q.'%')))
+            ->with(['locations.area', 'sector'])->orderBy('slug')->limit(10)->get();
+
+        return response()->json(['data' => $found->map(fn (Business $b) => [
+            'slug' => $b->slug,
+            'name' => $b->displayName(),
+            'area' => $b->locations->first()?->area?->getTranslation('name', 'en'),
+            'sector' => $b->sector?->getTranslation('name', 'en'),
+        ])->all()]);
     }
 
     /** POST /admin/news/media (multipart: image, alt?) — a picture for a cover or inside the story. */
@@ -244,6 +261,9 @@ class ArticleController extends Controller
             'cover_caption' => ['nullable', 'string', 'max:300'],
             'cover_credit' => ['nullable', 'string', 'max:120'],
             'is_breaking' => ['boolean'],
+            'is_promotion' => ['boolean'],
+            'businesses' => ['nullable', 'array', 'max:6'],
+            'businesses.*' => ['string', 'exists:businesses,slug'],
             'change_note' => ['nullable', 'string', 'max:255'],
             'is_correction' => ['boolean'],
             ...$translations,
@@ -253,6 +273,8 @@ class ArticleController extends Controller
             'excerpt.max' => 'Keep the summary under 300 characters.',
             'sources.*.label.required' => 'Each source needs a name, e.g. "JKR Melaka statement".',
             'sources.*.url.url' => 'Source links must start with http:// or https://.',
+            'businesses.max' => 'A story can feature up to 6 businesses.',
+            'businesses.*.exists' => 'One of the businesses no longer exists. Remove it and save again.',
             ...$messages,
         ]);
     }

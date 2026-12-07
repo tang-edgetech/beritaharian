@@ -5,6 +5,7 @@ import type { PublicArticle } from "@cendol/api-client";
 import Link from "@/components/site/link";
 import { toneFor } from "./category-tone";
 import { ImagePlaceholder, MediaImage } from "./media-image";
+import { PromotionTag } from "./promotion-tag";
 import { TruthBadge } from "./truth-badge";
 
 function Kicker({ article }: { article: PublicArticle }) {
@@ -13,6 +14,7 @@ function Kicker({ article }: { article: PublicArticle }) {
     <span className="article-kicker flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold tracking-wide uppercase">
       {article.category ? <span className={tone.text}>{article.category.name}</span> : null}
       {article.area ? <span className="text-santan-500 dark:text-santan-400">{article.area.name}</span> : null}
+      {article.is_promotion ? <PromotionTag /> : null}
     </span>
   );
 }

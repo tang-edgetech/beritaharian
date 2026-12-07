@@ -11,6 +11,7 @@ use App\Models\Directory\BusinessLocation;
 use App\Models\Directory\Review;
 use App\Models\Directory\Sector;
 use App\Services\Directory\DetailSchema;
+use App\Services\Directory\GooglePlaces;
 use App\Services\Directory\OpeningHours;
 use App\Services\SettingService;
 use Illuminate\Database\Eloquent\Builder;
@@ -107,7 +108,7 @@ class PlaceController extends Controller
     /** GET /public/places/{slug} */
     public function show(string $slug): JsonResponse
     {
-        $business = $this->find($slug)->load(['sector.parent', 'logo', 'photos', 'locations.area', 'locations.hours']);
+        $business = $this->find($slug)->load(['sector.parent', 'logo', 'photos', 'locations.area', 'locations.hours', 'communityPhotos']);
 
         return response()->json(['data' => Present::detail($business)]);
     }
@@ -130,6 +131,15 @@ class PlaceController extends Controller
             'data' => collect($page->items())->map(fn (Review $r) => Present::review($r)),
             'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total()],
         ]);
+    }
+
+    /** GET /public/places/{slug}/google — Google's rating and a few photos, or null when not linked or turned off. */
+    public function google(string $slug, GooglePlaces $google): JsonResponse
+    {
+        $business = $this->find($slug);
+        $summary = $business->google_place_id ? $google->summary($business->google_place_id) : null;
+
+        return response()->json(['data' => $summary])->header('Cache-Control', 'public, max-age=600');
     }
 
     private function find(string $slug): Business

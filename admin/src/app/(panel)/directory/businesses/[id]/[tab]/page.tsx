@@ -3,6 +3,7 @@
 import { useConfirm } from "@/components/confirm-dialog";
 import { AuditListing } from "@/components/logs/audit-listing";
 import { BusinessForm } from "@/components/directory/business-form";
+import { BusinessGoogle } from "@/components/directory/business-google";
 import { BusinessPhotos } from "@/components/directory/business-photos";
 import { BusinessStatusPanel } from "@/components/directory/business-status-panel";
 import { BusinessStatusBadge } from "@/components/directory/directory-badges";
@@ -23,7 +24,7 @@ import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
 import { useMemo } from "react";
 
-const TABS = ["details", "photos", "reviews", "owners", "activity"] as const;
+const TABS = ["details", "photos", "google", "reviews", "owners", "activity"] as const;
 
 function OwnersTab({ business }: { business: BusinessFull }) {
   const { can } = useAuth();
@@ -105,6 +106,7 @@ export default function PlaceDetailPage() {
   const tabs = [
     { href: `/directory/businesses/${id}/details`, label: "Details" },
     { href: `/directory/businesses/${id}/photos`, label: "Photos" },
+    ...(can("directory.manage") ? [{ href: `/directory/businesses/${id}/google`, label: "Google" }] : []),
     ...(can("reviews.moderate") ? [{ href: `/directory/businesses/${id}/reviews`, label: b ? `Reviews (${b.rating_count})` : "Reviews" }] : []),
     { href: `/directory/businesses/${id}/owners`, label: "Owners" },
     ...(can("audit.view") ? [{ href: `/directory/businesses/${id}/activity`, label: "Activity" }] : []),
@@ -148,6 +150,7 @@ export default function PlaceDetailPage() {
             </div>
           ) : null}
           {tab === "photos" ? <BusinessPhotos key={b.updated_at} business={b} /> : null}
+          {tab === "google" && can("directory.manage") ? <BusinessGoogle business={b} /> : null}
           {tab === "reviews" && can("reviews.moderate") ? (
             <ReviewListing name={`place-reviews-${b.id}`} extraQuery={reviewQuery} showPlace={false} emptyTitle="No reviews yet" emptyDescription="Reviews from readers show here, whatever their status." />
           ) : null}

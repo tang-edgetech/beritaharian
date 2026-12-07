@@ -1,3 +1,4 @@
+import type { SectorRef } from "./directory";
 /* Shapes returned by the Laravel API. Keep in sync with app/Http/Resources and controllers. */
 
 /** Languages readers can choose: English (source), Bahasa Melayu, Simplified Chinese. */
@@ -499,6 +500,8 @@ export interface AdminArticle {
   truth_label: TruthLabel | null;
   is_breaking: boolean;
   is_featured: boolean;
+  /** paid for or arranged with a business; readers see a "Promotion" label */
+  is_promotion: boolean;
   reading_minutes: number;
   view_count: number;
   review_note: string | null;
@@ -520,8 +523,18 @@ export interface AdminArticle {
   /** full view only: the Bahasa Melayu and Chinese versions */
   translations?: Record<TranslatedLocale, ArticleTranslation>;
   tags?: string[];
+  /** full view only: businesses featured in the story, in order */
+  businesses?: { slug: string; name: string }[];
   sources?: ArticleSourceItem[];
   actions?: ArticleAction[];
+}
+
+/** GET /admin/news/businesses?q= — a place that can be featured in a story. */
+export interface FeaturableBusiness {
+  slug: string;
+  name: string;
+  area: string | null;
+  sector: string | null;
 }
 
 /**
@@ -571,6 +584,8 @@ export interface PublicArticle {
   excerpt: string | null;
   truth_label: TruthLabel | null;
   is_breaking: boolean;
+  /** paid for or arranged with a business: always shown as "Promotion" */
+  is_promotion?: boolean;
   reading_minutes: number;
   published_at: string | null;
   corrected_at: string | null;
@@ -580,9 +595,33 @@ export interface PublicArticle {
   cover: MediaItem | null;
   body?: RichTextNode | null;
   tags?: { name: string; slug: string }[];
+  /** full view only: places in the story */
+  businesses?: FeaturedPlace[];
   sources?: { kind: string; label: string; url: string | null }[];
   corrections?: { note: string | null; at: string | null }[];
   updated_at?: string | null;
+}
+
+/** A business featured in a story: a small card linking to its page. */
+export interface FeaturedPlace {
+  slug: string;
+  name: string;
+  sector: SectorRef | null;
+  area: string | null;
+  rating_avg: number | null;
+  rating_count: number;
+  logo: MediaItem | null;
+  photo: MediaItem | null;
+}
+
+/** A story about a place, listed on the place's page. */
+export interface PlaceStory {
+  slug: string;
+  title: string;
+  category: CategoryRef | null;
+  published_at: string | null;
+  is_promotion: boolean;
+  cover: MediaItem | null;
 }
 
 export interface HomeSection {
@@ -596,4 +635,43 @@ export interface HomeData {
   breaking: PublicArticle[];
   sections: HomeSection[];
   categories: NewsCategory[];
+}
+
+/** What a banner does when tapped. */
+export type BannerAction = "link" | "new_tab" | "whatsapp" | "email" | "none";
+
+/** A home page slider banner, as readers get it (GET /public/banners). `href` is ready to use. */
+export interface PublicBanner {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  button_label: string | null;
+  image: MediaItem | null;
+  action: BannerAction;
+  href: string | null;
+  is_sponsored: boolean;
+  ends_at: string | null;
+}
+
+/** A banner in the admin (GET /admin/banners). */
+export interface AdminBanner {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  button_label: string | null;
+  image: MediaItem | null;
+  action_type: BannerAction;
+  action_value: string | null;
+  action_message: string | null;
+  href: string | null;
+  is_sponsored: boolean;
+  is_active: boolean;
+  state: "live" | "scheduled" | "ended" | "off";
+  starts_at: string | null;
+  ends_at: string | null;
+  position: number;
+  clicks: number;
+  created_at: string | null;
+  /** detail endpoint only */
+  translations?: Partial<Record<TranslatedLocale, { title: string | null; subtitle: string | null; button_label: string | null }>>;
 }

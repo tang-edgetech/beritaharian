@@ -26,7 +26,7 @@ export function StatsPanel({ placeId }: { placeId: string }) {
         <p className="text-sm text-santan-600 dark:text-santan-300">
           {t("Page views and taps on your call, WhatsApp, website and directions buttons come with the Pro and Premium plans.")}
         </p>
-        <Link href={`/business/${placeId}/plan`} className={buttonClass.primary}>
+        <Link href={`/my-business/${placeId}/plan`} className={buttonClass.primary}>
           {t("See the plans")}
         </Link>
       </div>

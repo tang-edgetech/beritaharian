@@ -267,5 +267,22 @@
     "We could not start the online payment just now. Please try again in a moment, or pay by bank transfer.": "Kami tidak dapat memulakan bayaran dalam talian sekarang. Sila cuba lagi sebentar, atau bayar melalui pindahan bank.",
     "We could not start the PayPal payment just now. Please try again in a moment, or choose another way to pay.": "Kami tidak dapat memulakan bayaran PayPal sekarang. Sila cuba lagi sebentar, atau pilih cara bayaran lain.",
     "PayPal is not available just now. Please choose another way to pay.": "PayPal tidak tersedia buat masa ini. Sila pilih cara bayaran lain.",
-    "Or pay online from the invoice page: FPX online banking, card, DuitNow QR, e-wallet or PayPal, depending on what is offered there.": "Atau bayar dalam talian di halaman invois: perbankan dalam talian FPX, kad, DuitNow QR, e-dompet atau PayPal, mengikut pilihan yang ditawarkan di sana."
+    "Or pay online from the invoice page: FPX online banking, card, DuitNow QR, e-wallet or PayPal, depending on what is offered there.": "Atau bayar dalam talian di halaman invois: perbankan dalam talian FPX, kad, DuitNow QR, e-dompet atau PayPal, mengikut pilihan yang ditawarkan di sana.",
+    ":name already shows :count photos from visitors. Remove one from the place first.": ":name sudah memaparkan :count foto daripada pengunjung. Buang satu daripada tempat itu dahulu.",
+    "Only approved photos can be taken down.": "Hanya foto yang diluluskan boleh diturunkan.",
+    "Thanks! Our team will check your photo before it shows on the page.": "Terima kasih! Pasukan kami akan menyemak foto anda sebelum dipaparkan.",
+    "This photo has already been checked.": "Foto ini sudah disemak.",
+    "This photo has already been sent for this place.": "Foto ini sudah dihantar untuk tempat ini.",
+    "This photo is a very thin strip. Please send a normal photo, not a panorama or a screenshot of a page.": "Foto ini terlalu sempit. Sila hantar foto biasa, bukan panorama atau tangkapan skrin halaman.",
+    "This photo is too bright (washed out). Please try another.": "Foto ini terlalu terang (pudar). Sila cuba foto lain.",
+    "This photo is too dark to see the place. Please try one taken in better light.": "Foto ini terlalu gelap untuk melihat tempat itu. Sila cuba foto yang diambil dalam cahaya lebih baik.",
+    "This photo is too small (:w × :h). Please send one at least 800 × 600 pixels.": "Foto ini terlalu kecil (:w × :h). Sila hantar sekurang-kurangnya 800 × 600 piksel.",
+    "This photo looks blurry. Please hold the phone still and try again.": "Foto ini kelihatan kabur. Sila pegang telefon dengan stabil dan cuba lagi.",
+    "This place isn't taking photos right now.": "Tempat ini tidak menerima foto buat masa ini.",
+    "You have :count photos for this place waiting to be checked. Please wait until our team has looked at them.": "Anda mempunyai :count foto untuk tempat ini yang menunggu semakan. Sila tunggu sehingga pasukan kami menyemaknya.",
+    "You've sent a lot of photos today. Please try again tomorrow.": "Anda telah menghantar banyak foto hari ini. Sila cuba lagi esok.",
+    "Please choose a photo.": "Sila pilih foto.",
+    "Please send a JPG, PNG or WebP photo.": "Sila hantar foto JPG, PNG atau WebP.",
+    "This photo is over 10 MB. Please send a smaller one.": "Foto ini melebihi 10 MB. Sila hantar yang lebih kecil.",
+    "Keep the caption under 200 characters.": "Pastikan kapsyen kurang daripada 200 aksara."
 }

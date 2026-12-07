@@ -1,6 +1,6 @@
 /* Places directory (Peta Melaka): sectors, places, branches, reviews, claims. */
 
-import type { AdminTranslations, CategoryColor, MediaItem, TranslatedLocale, TranslationsInput } from "./types";
+import type { AdminTranslations, CategoryColor, MediaItem, PlaceStory, TranslatedLocale, TranslationsInput } from "./types";
 
 export type SectorFieldType = "boolean" | "text" | "number" | "select" | "multiselect";
 export type BusinessStatus = "pending" | "active" | "suspended";
@@ -208,8 +208,12 @@ export interface PlaceDetail {
   is_supporter: boolean;
   logo: MediaItem | null;
   photos: MediaItem[];
+  /** approved photos readers sent, credited by first name */
+  community_photos?: MediaItem[];
   locations: PlaceLocation[];
   reviews: PublicReview[];
+  /** live stories that feature this place, newest first */
+  stories?: PlaceStory[];
   updated_at: string | null;
 }
 
@@ -358,6 +362,7 @@ export interface DirectorySummary {
   claims: number;
   reviews_to_check: number;
   reported_reviews: number;
+  photos_to_check?: number;
 }
 
 export interface GeocodeResult {
@@ -370,4 +375,66 @@ export interface GeocodeResult {
 export interface MyBusinesses {
   places: BusinessListItem[];
   claims: BusinessClaim[];
+}
+
+export type PhotoSubmissionStatus = "pending" | "approved" | "rejected";
+
+/** What the upload checks measured. */
+export interface PhotoChecks {
+  width: number;
+  height: number;
+  bytes: number;
+  sharpness: number;
+  brightness: number;
+  dhash?: string;
+}
+
+/** A photo I sent for a place (GET/POST /me/places/{slug}/photos). */
+export interface MyPlacePhoto {
+  id: string;
+  status: PhotoSubmissionStatus;
+  caption: string | null;
+  thumb: string | null;
+  reason: string | null;
+  created_at: string | null;
+}
+
+/** A reader's photo as staff see it (GET /admin/directory/photos). */
+export interface AdminPlacePhoto {
+  id: string;
+  status: PhotoSubmissionStatus;
+  caption: string | null;
+  photo: MediaItem | null;
+  checks: PhotoChecks | null;
+  reason: string | null;
+  place: { id: string; slug: string; name: string; sector: SectorRef | null } | null;
+  sender: { id: number; name: string; email: string } | null;
+  reviewer: string | null;
+  reviewed_at: string | null;
+  created_at: string | null;
+}
+
+/** Google's rating and a few photos for a linked place (GET /public/places/{slug}/google). Show with "Google" and each author's credit. */
+export interface GooglePlaceSummary {
+  rating: number | null;
+  rating_count: number | null;
+  maps_url: string | null;
+  photos: { url: string; width: number | null; height: number | null; authors: { name: string; url: string | null }[] }[];
+}
+
+/** A match from GET /admin/directory/google/search. */
+export interface GooglePlaceMatch {
+  place_id: string;
+  name: string;
+  address: string | null;
+  rating: number | null;
+  rating_count: number | null;
+  maps_url: string | null;
+}
+
+/** GET|PUT /admin/directory/businesses/{id}/google */
+export interface GoogleLink {
+  enabled: boolean;
+  place_id: string | null;
+  summary: GooglePlaceSummary | null;
 }

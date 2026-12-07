@@ -1,7 +1,7 @@
 import { localePath } from "@/i18n/config";
 import { getLang, getServerT } from "@/i18n/server";
 import { LEGAL_LINKS } from "@/lib/legal-links";
-import { getCategories } from "@/lib/news";
+import { getCategories, sectionHref } from "@/lib/news";
 import { Search, Siren } from "lucide-react";
 import Image from "next/image";
 import Link from "@/components/site/link";
@@ -71,7 +71,7 @@ async function SectionNav() {
         {categories.map((c) => (
           <li key={c.slug}>
             <Link
-              href={`/news/${c.slug}`}
+              href={sectionHref(c.slug)}
               className="section-nav-link inline-flex h-8 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap text-santan-700 hover:bg-santan-100 hover:text-gula-900 dark:text-santan-300 dark:hover:bg-santan-800 dark:hover:text-coconut"
             >
               {c.name}

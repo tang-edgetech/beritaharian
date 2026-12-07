@@ -15,6 +15,6 @@ export default function BusinessPage({ params }: { params: RouteParams<"id"> }) 
 
 async function Go({ params }: { params: RouteParams<"id"> }) {
   const [{ id }, lang] = await Promise.all([params, getLang()]);
-  redirect(localePath(lang, `/business/${id}/listing`));
+  redirect(localePath(lang, `/my-business/${id}/listing`));
   return null;
 }

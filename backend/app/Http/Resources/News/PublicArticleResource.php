@@ -2,6 +2,8 @@
 
 namespace App\Http\Resources\News;
 
+use App\Http\Resources\Directory\Present;
+use App\Models\Directory\Business;
 use App\Models\News\Article;
 use App\Models\News\ArticleSource;
 use Illuminate\Http\Request;
@@ -36,6 +38,8 @@ class PublicArticleResource extends JsonResource
             'excerpt' => $this->getTranslation('excerpt', $lang, false) ?: null,
             'truth_label' => $this->truth_label,
             'is_breaking' => $this->is_breaking,
+            // paid for or arranged with a business: always shown as "Promotion"
+            'is_promotion' => (bool) $this->is_promotion,
             'reading_minutes' => $this->reading_minutes,
             'published_at' => $this->published_at?->toIso8601String(),
             'corrected_at' => $this->corrected_at?->toIso8601String(),
@@ -51,6 +55,9 @@ class PublicArticleResource extends JsonResource
             $data += [
                 'body' => $this->getTranslation('body', $lang, false) ?: null,
                 'tags' => $this->tags->map(fn ($t) => ['name' => $t->name, 'slug' => $t->slug])->all(),
+                // places in the story that readers can visit (hidden ones are left out)
+                'businesses' => $this->businesses->filter(fn (Business $b) => $b->status === Business::ACTIVE)
+                    ->map(fn (Business $b) => Present::featured($b))->values()->all(),
                 'sources' => $this->sources->map(fn ($s) => [
                     'kind' => ArticleSource::KINDS[$s->kind] ?? $s->kind, 'label' => $s->label, 'url' => $s->url,
                 ])->all(),

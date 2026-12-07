@@ -115,7 +115,7 @@ class NewsController extends Controller
 
     public function show(string $slug): JsonResponse
     {
-        $article = Article::live()->with([...self::CARD, 'tags', 'sources', 'corrections'])->where('slug', $slug)->first()
+        $article = Article::live()->with([...self::CARD, 'tags', 'sources', 'corrections', 'businesses.sector.parent', 'businesses.logo', 'businesses.photos', 'businesses.locations.area'])->where('slug', $slug)->first()
             ?? throw new FriendlyException('We couldn\'t find that story. It may have been moved or taken down.', 'NOT_FOUND', 404);
 
         $related = Article::live()->with(self::CARD)->whereKeyNot($article->id)

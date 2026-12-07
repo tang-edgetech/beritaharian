@@ -14,6 +14,9 @@ use App\Http\Controllers\Api\Admin\Civic\IncidentController;
 use App\Http\Controllers\Api\Admin\Civic\IncidentTypeController;
 use App\Http\Controllers\Api\Admin\Directory\BusinessController;
 use App\Http\Controllers\Api\Admin\Directory\ClaimController;
+use App\Http\Controllers\Api\Admin\BannerController as AdminBannerController;
+use App\Http\Controllers\Api\Admin\Directory\GoogleController;
+use App\Http\Controllers\Api\Admin\Directory\PhotoController as PhotoModerationController;
 use App\Http\Controllers\Api\Admin\Directory\ReviewController as ReviewModerationController;
 use App\Http\Controllers\Api\Admin\Directory\SectorController;
 use App\Http\Controllers\Api\Admin\LogController;
@@ -28,7 +31,9 @@ use App\Http\Controllers\Api\ClientErrorController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\PaymentGatewayController;
 use App\Http\Controllers\Api\PlaceAccountController;
+use App\Http\Controllers\Api\PlacePhotoController;
 use App\Http\Controllers\Api\Public\AlertController;
+use App\Http\Controllers\Api\Public\BannerController as PublicBannerController;
 use App\Http\Controllers\Api\Public\NewsController;
 use App\Http\Controllers\Api\Public\PlaceController;
 use App\Http\Controllers\Api\Public\SitemapController;
@@ -73,6 +78,11 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     Route::get('places/suggest', [PlaceController::class, 'suggest'])->middleware('throttle:120,1');
     Route::get('places/{slug}', [PlaceController::class, 'show']);
     Route::get('places/{slug}/reviews', [PlaceController::class, 'reviews']);
+    Route::get('places/{slug}/google', [PlaceController::class, 'google'])->middleware('throttle:120,1');
+
+    // Home page banner slider
+    Route::get('banners', [PublicBannerController::class, 'index']);
+    Route::post('banners/{banner}/click', [PublicBannerController::class, 'click'])->middleware('throttle:30,1');
 
     // Verified civic alerts (staff-written) and the kinds of incident readers can report
     Route::get('alert-types', [AlertController::class, 'types']);
@@ -133,6 +143,8 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
         Route::get('places/{slug}', [PlaceAccountController::class, 'status']);
         Route::post('places/{slug}/reviews', [PlaceAccountController::class, 'writeReview'])->middleware('throttle:10,1,write-review');
         Route::post('places/{slug}/claims', [PlaceAccountController::class, 'claim'])->middleware('throttle:5,1,claim-place');
+        Route::get('places/{slug}/photos', [PlacePhotoController::class, 'index']);
+        Route::post('places/{slug}/photos', [PlacePhotoController::class, 'store'])->middleware('throttle:20,1,place-photo');
         Route::post('places', [PlaceAccountController::class, 'suggest'])->middleware(['throttle:5,1,suggest-place', 'captcha']);
         Route::get('reviews', [PlaceAccountController::class, 'myReviews']);
         Route::delete('reviews/{review}', [PlaceAccountController::class, 'deleteReview']);
@@ -222,6 +234,7 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
                 Route::post('articles/{article}/workflow', [ArticleController::class, 'workflow']);
                 Route::get('categories', [CategoryController::class, 'index']);
                 Route::get('areas', [CategoryController::class, 'areas']);
+                Route::get('businesses', [ArticleController::class, 'businesses']);
             });
             Route::middleware('permission:news.write|news.edit_any')->group(function () {
                 Route::post('articles', [ArticleController::class, 'store']);
@@ -332,12 +345,23 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
             });
         });
 
+        // Home page banner slider
+        Route::middleware('permission:banners.manage')->group(function () {
+            Route::get('banners', [AdminBannerController::class, 'index']);
+            Route::post('banners', [AdminBannerController::class, 'store'])->middleware('throttle:30,1');
+            Route::put('banners/order', [AdminBannerController::class, 'reorder']);
+            Route::post('banners/bulk', [AdminBannerController::class, 'bulk']);
+            Route::get('banners/{banner}', [AdminBannerController::class, 'show']);
+            Route::post('banners/{banner}', [AdminBannerController::class, 'update'])->middleware('throttle:30,1');
+            Route::delete('banners/{banner}', [AdminBannerController::class, 'destroy']);
+        });
+
         /*
         | Places directory: directory.manage edits places and sectors, directory.claims approves new places
         | and ownership claims, reviews.moderate checks receipts, flagged and reported reviews.
         */
         Route::prefix('directory')->group(function () {
-            Route::middleware('permission:directory.manage|directory.claims|reviews.moderate')->group(function () {
+            Route::middleware('permission:directory.manage|directory.claims|reviews.moderate|directory.photos')->group(function () {
                 Route::get('summary', [BusinessController::class, 'summary']);
                 Route::get('sectors', [SectorController::class, 'index']);
                 Route::get('areas', [BusinessController::class, 'areas']);
@@ -356,6 +380,9 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
                 Route::put('businesses/{business}/photos/order', [BusinessController::class, 'reorderPhotos']);
                 Route::delete('businesses/{business}/photos/{media}', [BusinessController::class, 'removePhoto']);
                 Route::delete('businesses/{business}/members/{user}', [BusinessController::class, 'removeMember']);
+                Route::get('google/search', [GoogleController::class, 'search'])->middleware('throttle:30,1');
+                Route::get('businesses/{business}/google', [GoogleController::class, 'show']);
+                Route::put('businesses/{business}/google', [GoogleController::class, 'update']);
                 Route::post('sectors', [SectorController::class, 'store']);
                 Route::put('sectors/order', [SectorController::class, 'reorder']);
                 Route::get('sectors/{sector}', [SectorController::class, 'show']);
@@ -367,6 +394,11 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
                 Route::get('claims/{claim}', [ClaimController::class, 'show']);
                 Route::post('claims/{claim}/decide', [ClaimController::class, 'decide']);
                 Route::get('claims/{claim}/document', [ClaimController::class, 'document']);
+            });
+            Route::middleware('permission:directory.photos')->group(function () {
+                Route::get('photos', [PhotoModerationController::class, 'index']);
+                Route::post('photos/bulk', [PhotoModerationController::class, 'bulk']);
+                Route::post('photos/{submission}/decide', [PhotoModerationController::class, 'decide']);
             });
             Route::middleware('permission:reviews.moderate')->group(function () {
                 Route::get('reviews', [ReviewModerationController::class, 'index']);

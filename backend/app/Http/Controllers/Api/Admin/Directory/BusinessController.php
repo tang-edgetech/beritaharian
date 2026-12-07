@@ -8,6 +8,7 @@ use App\Http\Resources\Directory\Present;
 use App\Models\Area;
 use App\Models\Directory\Business;
 use App\Models\Directory\BusinessClaim;
+use App\Models\Directory\PhotoSubmission;
 use App\Models\Directory\Review;
 use App\Models\Directory\Sector;
 use App\Models\User;
@@ -70,6 +71,7 @@ class BusinessController extends Controller
             'claims' => $user->can('directory.claims') ? BusinessClaim::where('status', BusinessClaim::PENDING)->count() : 0,
             'reviews_to_check' => $user->can('reviews.moderate') ? Review::whereIn('status', [Review::PENDING, Review::HELD])->count() : 0,
             'reported_reviews' => $user->can('reviews.moderate') ? Review::where('status', Review::VISIBLE)->where('open_reports', '>', 0)->count() : 0,
+            'photos_to_check' => $user->can('directory.photos') ? PhotoSubmission::where('status', PhotoSubmission::PENDING)->count() : 0,
         ]]);
     }
 

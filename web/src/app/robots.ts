@@ -16,7 +16,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: [
           "/account",
-          "/business",
+          "/my-business",
           "/login",
           "/register",
           "/verify",

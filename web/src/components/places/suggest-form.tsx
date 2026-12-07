@@ -82,7 +82,7 @@ export function SuggestForm({ sectors, areas }: { sectors: Sector[]; areas: Area
         ...captcha.fields,
       });
       setFlash(result.message);
-      router.push(isOwner ? "/business" : "/places");
+      router.push(isOwner ? "/my-business" : "/places");
     } catch (error) {
       setErrors(fieldErrors(error));
       setMessage(errorMessage(error));

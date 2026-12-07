@@ -85,7 +85,7 @@ export default function AccountPage() {
           <span className="inline-flex items-center gap-2"><Siren className="size-4" aria-hidden />{t("Your reports")}</span>
           <ChevronRight className="size-4" aria-hidden />
         </Link>
-        <Link href="/business" className="account-link-row inline-flex min-h-11 py-2 items-center justify-between rounded-xl bg-santan-100 px-4 font-semibold hover:bg-santan-200 dark:bg-santan-800 dark:hover:bg-santan-700">
+        <Link href="/my-business" className="account-link-row inline-flex min-h-11 py-2 items-center justify-between rounded-xl bg-santan-100 px-4 font-semibold hover:bg-santan-200 dark:bg-santan-800 dark:hover:bg-santan-700">
           <span className="inline-flex items-center gap-2"><Store className="size-4" aria-hidden />{t("Places you manage")}</span>
           <ChevronRight className="size-4" aria-hidden />
         </Link>

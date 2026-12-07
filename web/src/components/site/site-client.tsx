@@ -54,7 +54,7 @@ const TABS: Tab[] = [
   { href: "/places", label: msg("Places"), icon: Store, match: (p) => p.startsWith("/places") },
   { href: "/report", label: msg("Report"), icon: Plus, match: (p) => p.startsWith("/report") },
   { href: "/map", label: msg("Map"), icon: MapIcon, match: (p) => p.startsWith("/map") || p.startsWith("/alerts") },
-  { href: "/account", label: msg("Me"), icon: UserRound, match: (p) => ["/account", "/business", "/login", "/register", "/verify"].some((x) => p.startsWith(x)) },
+  { href: "/account", label: msg("Me"), icon: UserRound, match: (p) => ["/account", "/my-business", "/login", "/register", "/verify"].some((x) => p.startsWith(x)) },
 ];
 
 /** Phone navigation: the same five tabs the mobile app will have. */

@@ -6,6 +6,7 @@ use App\Models\Billing\Placement;
 use App\Models\Billing\Plan;
 use App\Models\Billing\Subscription;
 use App\Models\Media;
+use App\Models\News\Article;
 use App\Models\User;
 use App\Services\SiteCache;
 use Illuminate\Database\Eloquent\Builder;
@@ -80,6 +81,18 @@ class Business extends Model
     public function claims(): HasMany
     {
         return $this->hasMany(BusinessClaim::class);
+    }
+
+    /** Photos readers sent and staff approved ("Photos from visitors"). */
+    public function communityPhotos(): MorphMany
+    {
+        return $this->morphMany(Media::class, 'mediable')->where('collection', 'community')->orderBy('position');
+    }
+
+    /** Stories that feature this business (openings, anniversaries, promotions). */
+    public function articles(): BelongsToMany
+    {
+        return $this->belongsToMany(Article::class)->withTimestamps();
     }
 
     public function reviews(): HasMany

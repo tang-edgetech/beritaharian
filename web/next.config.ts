@@ -22,12 +22,14 @@ const httpsOnly = !isDev && (!api || api.startsWith("https://"));
 const extra = process.env.NEXT_PUBLIC_CSP_EXTRA_HOSTS ?? "";
 const turnstile = "https://challenges.cloudflare.com";
 const tiles = "https://tile.openstreetmap.org https://*.tile.openstreetmap.org";
+// Google Maps photos for places linked to Google (shown with the photographer's credit)
+const googlePhotos = "https://*.googleusercontent.com";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval'" : ""} ${turnstile} ${extra}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${api} ${tiles} ${extra}`,
+  `img-src 'self' data: blob: ${api} ${tiles} ${googlePhotos} ${extra}`,
   `media-src 'self' blob: ${api} ${extra}`,
   "font-src 'self' data:",
   `connect-src 'self' ${api} ${turnstile} ${isDev ? "ws: wss:" : ""} ${extra}`,

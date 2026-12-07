@@ -130,7 +130,7 @@ class OnlinePaymentTest extends TestCase
 
         // the browser coming back afterwards just lands on the invoice
         $this->get('/api/v1/payments/billplz/return/'.$checkout->ulid.'?'.http_build_query(['billplz' => $this->sign(['id' => 'zq0tm2wc', 'paid' => 'true', 'paid_at' => '2026-12-03 10:00:00 +0800'], 'billplz')]))
-            ->assertRedirect("https://cendolsatay.test/business/{$this->business->ulid}/invoices/{$this->number}?payment=paid");
+            ->assertRedirect("https://cendolsatay.test/my-business/{$this->business->ulid}/invoices/{$this->number}?payment=paid");
         $this->assertSame(1, Payment::count());
     }
 
@@ -144,7 +144,7 @@ class OnlinePaymentTest extends TestCase
 
         $checkout = PaymentCheckout::firstOrFail();
         $query = http_build_query(['billplz' => $this->sign(['id' => 'zq0tm2wc', 'paid' => 'false', 'paid_at' => ''], 'billplz')]);
-        $this->get("/api/v1/payments/billplz/return/{$checkout->ulid}?{$query}")->assertRedirect("https://cendolsatay.test/business/{$this->business->ulid}/invoices/{$this->number}?payment=failed");
+        $this->get("/api/v1/payments/billplz/return/{$checkout->ulid}?{$query}")->assertRedirect("https://cendolsatay.test/my-business/{$this->business->ulid}/invoices/{$this->number}?payment=failed");
         $this->assertSame(PaymentCheckout::FAILED, $checkout->fresh()->status);
         $this->assertSame(0, Payment::count());
 
@@ -173,7 +173,7 @@ class OnlinePaymentTest extends TestCase
         $this->assertSame(0, Payment::count());
 
         $this->get("/api/v1/payments/paypal/return/{$checkout->ulid}?token=ORDER-1")
-            ->assertRedirect("https://cendolsatay.test/business/{$this->business->ulid}/invoices/{$this->number}?payment=paid");
+            ->assertRedirect("https://cendolsatay.test/my-business/{$this->business->ulid}/invoices/{$this->number}?payment=paid");
         $this->get("/api/v1/payments/paypal/return/{$checkout->ulid}?token=ORDER-1")->assertRedirect(); // refresh: no second payment
 
         $payment = Payment::sole();
@@ -190,7 +190,7 @@ class OnlinePaymentTest extends TestCase
         $base = "/api/v1/me/businesses/{$this->business->ulid}/invoices/{$this->number}";
         $this->postJson("{$base}/checkout", ['method' => 'paypal'])->assertOk();
         $checkout = PaymentCheckout::firstOrFail();
-        $this->get("/api/v1/payments/paypal/cancel/{$checkout->ulid}")->assertRedirect("https://cendolsatay.test/business/{$this->business->ulid}/invoices/{$this->number}?payment=cancelled");
+        $this->get("/api/v1/payments/paypal/cancel/{$checkout->ulid}")->assertRedirect("https://cendolsatay.test/my-business/{$this->business->ulid}/invoices/{$this->number}?payment=cancelled");
         $this->assertSame(PaymentCheckout::CANCELLED, $checkout->fresh()->status);
         $this->getJson($base)->assertJsonPath('data.can_pay', true); // an abandoned checkout never blocks the invoice
 

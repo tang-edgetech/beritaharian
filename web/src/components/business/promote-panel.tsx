@@ -141,7 +141,7 @@ function BookingRow({ booking: b, placeId, onCancel }: { booking: Placement; pla
           {b.discount ? <span className="text-santan-500"> {t("(includes {amount} plan discount)", { amount: b.discount })}</span> : null}
         </span>
         {b.invoice ? (
-          <Link href={`/business/${placeId}/invoices/${encodeURIComponent(b.invoice.number)}`} className="font-semibold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
+          <Link href={`/my-business/${placeId}/invoices/${encodeURIComponent(b.invoice.number)}`} className="font-semibold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
             {t("Invoice {number}: {status}", { number: b.invoice.number, status: b.invoice.status_label })}
           </Link>
         ) : null}

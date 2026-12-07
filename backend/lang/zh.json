@@ -267,5 +267,22 @@
     "We could not start the online payment just now. Please try again in a moment, or pay by bank transfer.": "暂时无法开始在线付款。请稍后再试，或通过银行转账付款。",
     "We could not start the PayPal payment just now. Please try again in a moment, or choose another way to pay.": "暂时无法开始 PayPal 付款。请稍后再试，或选择其他付款方式。",
     "PayPal is not available just now. Please choose another way to pay.": "PayPal 目前无法使用，请选择其他付款方式。",
-    "Or pay online from the invoice page: FPX online banking, card, DuitNow QR, e-wallet or PayPal, depending on what is offered there.": "或在发票页面在线付款：FPX 网上银行、银行卡、DuitNow QR、电子钱包或 PayPal（以页面提供的方式为准）。"
+    "Or pay online from the invoice page: FPX online banking, card, DuitNow QR, e-wallet or PayPal, depending on what is offered there.": "或在发票页面在线付款：FPX 网上银行、银行卡、DuitNow QR、电子钱包或 PayPal（以页面提供的方式为准）。",
+    ":name already shows :count photos from visitors. Remove one from the place first.": ":name 已显示 :count 张访客照片。请先从该地点移除一张。",
+    "Only approved photos can be taken down.": "只有已批准的照片才能撤下。",
+    "Thanks! Our team will check your photo before it shows on the page.": "谢谢！我们的团队会在照片显示前先进行审核。",
+    "This photo has already been checked.": "这张照片已经审核过了。",
+    "This photo has already been sent for this place.": "这张照片已经为此地点发送过了。",
+    "This photo is a very thin strip. Please send a normal photo, not a panorama or a screenshot of a page.": "这张照片是一条细长条。请发送普通照片，不要全景图或网页截图。",
+    "This photo is too bright (washed out). Please try another.": "这张照片太亮（过曝）。请换一张试试。",
+    "This photo is too dark to see the place. Please try one taken in better light.": "这张照片太暗，看不清地点。请换一张光线更好的照片。",
+    "This photo is too small (:w × :h). Please send one at least 800 × 600 pixels.": "这张照片太小（:w × :h）。请发送至少 800 × 600 像素的照片。",
+    "This photo looks blurry. Please hold the phone still and try again.": "这张照片看起来模糊。请拿稳手机再试一次。",
+    "This place isn't taking photos right now.": "此地点目前不接受照片。",
+    "You have :count photos for this place waiting to be checked. Please wait until our team has looked at them.": "您有 :count 张此地点的照片正在等待审核。请等我们的团队审核完毕。",
+    "You've sent a lot of photos today. Please try again tomorrow.": "您今天已经发送了很多照片。请明天再试。",
+    "Please choose a photo.": "请选择照片。",
+    "Please send a JPG, PNG or WebP photo.": "请发送 JPG、PNG 或 WebP 照片。",
+    "This photo is over 10 MB. Please send a smaller one.": "这张照片超过 10 MB。请发送较小的照片。",
+    "Keep the caption under 200 characters.": "说明请少于 200 个字。"
 }

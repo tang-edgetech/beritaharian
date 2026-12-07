@@ -3,14 +3,13 @@ import {
   NewsBrowser,
   NewsBrowserSkeleton,
 } from "@/components/news/news-browser";
-import { BusinessHub } from "@/components/places/business-hub";
-import { alternatesFor } from "@/i18n/config";
+import { alternatesFor, localePath } from "@/i18n/config";
 import { getLang, getServerT } from "@/i18n/server";
 import { getCategories } from "@/lib/news";
 import { SectionPlaces } from "@/components/news/section-places";
 import type { RouteParams, SearchParams } from "@/types/routes";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = { params: RouteParams<"category">; searchParams: SearchParams };
@@ -48,6 +47,8 @@ export default function CategoryPage({ params, searchParams }: Props) {
 
 async function CategoryHeader({ params }: { params: Props["params"] }) {
   const { category } = await params;
+  // Business has its own home: the finder for shops and services, with its news
+  if (category === "business") permanentRedirect(localePath(await getLang(), "/business"));
   const found = (await getCategories()).find((c) => c.slug === category);
   if (!found) notFound();
   const tone = toneFor(found.color);
@@ -71,7 +72,7 @@ async function CategoryHeader({ params }: { params: Props["params"] }) {
 async function CategoryStories({ params, searchParams }: Props) {
   const { category } = await params;
   const t = await getServerT();
-  const stories = (
+  return (
     <NewsBrowser
       basePath={`/news/${category}`}
       fixed={{ category }}
@@ -79,13 +80,9 @@ async function CategoryStories({ params, searchParams }: Props) {
       empty={t("No stories in this section yet.")}
     />
   );
-  // Business is a finder for everyday services first, with its news below
-  if (category === "business") return <BusinessHub stories={stories} />;
-  return stories;
 }
 
 async function CategoryPlaces({ params }: { params: Props["params"] }) {
   const { category } = await params;
-  // the Business page already lists places in its finder
-  return category === "business" ? null : <SectionPlaces category={category} />;
+  return <SectionPlaces category={category} />;
 }

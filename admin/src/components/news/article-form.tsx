@@ -19,6 +19,7 @@ import { Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { CoverPicker, type CoverValue } from "./cover-picker";
 import { RichTextEditor } from "./rich-text-editor";
+import { BusinessPicker, type PickedBusiness } from "./business-picker";
 import { TagInput } from "./tag-input";
 
 interface SourceRow {
@@ -38,6 +39,8 @@ interface FormValues {
   cover: CoverValue;
   sources: SourceRow[];
   is_breaking: boolean;
+  is_promotion: boolean;
+  businesses: PickedBusiness[];
   change_note: string;
   is_correction: boolean;
 }
@@ -61,6 +64,8 @@ function initialValues(article?: AdminArticle): FormValues {
     },
     sources: (article?.sources ?? []).map((s) => ({ key: newKey(), kind: s.kind, label: s.label, url: s.url ?? "" })),
     is_breaking: article?.is_breaking ?? false,
+    is_promotion: article?.is_promotion ?? false,
+    businesses: article?.businesses ?? [],
     change_note: "",
     is_correction: false,
   };
@@ -131,6 +136,8 @@ export function ArticleForm({ article, onSaved, onDirtyChange }: ArticleFormProp
       cover_caption: values.cover.caption || null,
       cover_credit: values.cover.credit || null,
       is_breaking: values.is_breaking,
+      is_promotion: values.is_promotion,
+      businesses: values.businesses.map((b) => b.slug),
       change_note: values.change_note || null,
       is_correction: values.is_correction,
     };
@@ -235,6 +242,16 @@ export function ArticleForm({ article, onSaved, onDirtyChange }: ArticleFormProp
             <span className="text-xs text-muted-foreground">Shows in the red strip at the top of the home page for 24 hours.</span>
           </Label>
           <Switch id="article-breaking" checked={values.is_breaking} onCheckedChange={(v) => set("is_breaking", v)} disabled={readOnly} />
+        </div>
+        <FormField id="article-businesses" label="Businesses in this story (optional)" hint="Up to 6. Readers see a card for each, and the story shows on the business's page." error={errors.businesses} className="sm:col-span-2">
+          <BusinessPicker id="article-businesses" value={values.businesses} onChange={(businesses) => set("businesses", businesses)} disabled={readOnly} />
+        </FormField>
+        <div className="article-form-promotion flex items-start justify-between gap-4 rounded-lg border p-3 sm:col-span-2">
+          <Label htmlFor="article-promotion" className="flex flex-col items-start gap-0.5 font-normal">
+            <span className="font-medium">Promotion</span>
+            <span className="text-xs text-muted-foreground">Turn on when a business paid for or arranged this story (a sale, an anniversary). Readers see a “Promotion” label, so they always know.</span>
+          </Label>
+          <Switch id="article-promotion" checked={values.is_promotion} onCheckedChange={(v) => set("is_promotion", v)} disabled={readOnly} />
         </div>
       </fieldset>
 

@@ -42,6 +42,8 @@ import {
   LayoutTemplate,
   Megaphone,
   Repeat,
+  Images,
+  GalleryHorizontal,
   type LucideIcon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -90,6 +92,7 @@ const NAV: NavSection[] = [
       { href: "/directory/businesses", label: "Places", icon: MapPinned, permission: ["directory.manage", "directory.claims", "reviews.moderate"], count: (s) => s.directory?.new_places },
       { href: "/directory/categories", label: "Categories", icon: Shapes, permission: "directory.manage" },
       { href: "/directory/claims", label: "Ownership claims", icon: BadgeCheck, permission: "directory.claims", count: (s) => s.directory?.claims },
+      { href: "/directory/photos", label: "Visitor photos", icon: Images, permission: "directory.photos", count: (s) => s.directory?.photos_to_check },
       { href: "/reviews", label: "Reviews", icon: MessageSquareText, permission: "reviews.moderate", count: (s) => (s.directory ? s.directory.reviews_to_check + s.directory.reported_reviews : undefined) },
     ],
   },
@@ -123,6 +126,10 @@ const NAV: NavSection[] = [
       { href: "/billing/subscriptions/active", match: "/billing/subscriptions", label: "Subscriptions", icon: Repeat, permission: SALES_VIEW, count: (s) => s.sales?.subscriptions_past_due },
       { href: "/billing/promotions/review", match: "/billing/promotions", label: "Promotions", icon: Megaphone, permission: PROMOTIONS_VIEW, count: (s) => s.sales?.bookings_to_check },
     ],
+  },
+  {
+    title: "Home page",
+    items: [{ href: "/banners", label: "Banner slider", icon: GalleryHorizontal, permission: "banners.manage" }],
   },
   {
     title: "System",

@@ -110,7 +110,7 @@ export function PlanPanel({ placeId }: { placeId: string }) {
           </div>
           <div className="flex flex-wrap gap-2">
             {order.invoice ? (
-              <Link href={`/business/${placeId}/invoices/${encodeURIComponent(order.invoice.number)}`} className={buttonClass.primary}>
+              <Link href={`/my-business/${placeId}/invoices/${encodeURIComponent(order.invoice.number)}`} className={buttonClass.primary}>
                 <ReceiptText className="size-4" aria-hidden />
                 {t("Pay invoice")}
               </Link>
@@ -135,7 +135,7 @@ export function PlanPanel({ placeId }: { placeId: string }) {
           {current ? (
             <p className="plan-photos-used text-sm text-santan-600 dark:text-santan-300">
               {t("Photos: {used} of {max} used.", { used: data.photos_used, max: current.features.max_photos })}{" "}
-              <Link href={`/business/${placeId}/photos`} className="font-semibold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
+              <Link href={`/my-business/${placeId}/photos`} className="font-semibold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
                 {t("Manage photos")}
               </Link>
             </p>
@@ -147,7 +147,7 @@ export function PlanPanel({ placeId }: { placeId: string }) {
                 <p className="text-red-800 dark:text-red-200">
                   {t("The renewal invoice hasn't been paid yet.")}{" "}
                   {live.invoice ? (
-                    <Link href={`/business/${placeId}/invoices/${encodeURIComponent(live.invoice.number)}`} className="font-bold underline underline-offset-4">
+                    <Link href={`/my-business/${placeId}/invoices/${encodeURIComponent(live.invoice.number)}`} className="font-bold underline underline-offset-4">
                       {t("Pay invoice {number}", { number: live.invoice.number })}
                     </Link>
                   ) : null}
@@ -223,7 +223,7 @@ export function PlanPanel({ placeId }: { placeId: string }) {
                 <span className="flex items-center gap-2">
                   <StatusPill tone={subscriptionTone(s.status, s.cancel_at_period_end)}>{s.status_label}</StatusPill>
                   {s.invoice ? (
-                    <Link href={`/business/${placeId}/invoices/${encodeURIComponent(s.invoice.number)}`} className="font-semibold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
+                    <Link href={`/my-business/${placeId}/invoices/${encodeURIComponent(s.invoice.number)}`} className="font-semibold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
                       {s.invoice.number}
                     </Link>
                   ) : null}

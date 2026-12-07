@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { alertHref } from "@/lib/alert-links";
+import { sectionHref } from "@/lib/news";
 import { placeHref } from "@/lib/place-links";
 import { getEnabledLanguages, getSitemapData, SITE_URL } from "@/lib/site-info";
 
@@ -40,7 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return withTranslations([
     ...fixed,
-    ...data.categories.map((slug) => ({ url: url(`/news/${slug}`), changeFrequency: "hourly" as const, priority: 0.7 })),
+    ...data.categories.map((slug) => ({ url: url(sectionHref(slug)), changeFrequency: "hourly" as const, priority: 0.7 })),
     ...data.sectors.map((slug) => ({ url: url(`/places/${slug}`), changeFrequency: "daily" as const, priority: 0.6 })),
     ...data.areas.map((slug) => ({ url: url(`/areas/${slug}`), changeFrequency: "daily" as const, priority: 0.5 })),
     ...data.tags.map((slug) => ({ url: url(`/topics/${slug}`), changeFrequency: "weekly" as const, priority: 0.3 })),

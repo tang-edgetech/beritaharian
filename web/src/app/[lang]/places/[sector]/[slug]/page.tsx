@@ -3,6 +3,8 @@ import { ImagePlaceholder, MediaImage } from "@/components/news/media-image";
 import { OpenNowLine, SectorChip, Stars, SupporterBadge } from "@/components/places/place-bits";
 import { ContactLink, PlaceViewCounter } from "@/components/places/place-tracker";
 import { PlaceActions } from "@/components/places/place-actions";
+import { GoogleSummary } from "@/components/places/google-summary";
+import { PlaceStories } from "@/components/places/place-stories";
 import { ReviewItem } from "@/components/places/review-item";
 import { FlashMessage } from "@/components/site/flash-message";
 import { alternatesFor, localePath } from "@/i18n/config";
@@ -13,7 +15,7 @@ import { getPlace } from "@/lib/places";
 import type { RouteParams } from "@/types/routes";
 import type { CategoryColor, PlaceDetail, PlaceLocation } from "@cendol/api-client";
 import { MapView } from "@cendol/map";
-import { ArrowLeft, AtSign, Clock, Globe, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
+import { ArrowLeft, AtSign, Clock, Globe, ImagePlus, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "@/components/site/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -131,6 +133,14 @@ async function PlaceContent({ params }: Props) {
             ))}
           </section>
 
+          <VisitorPhotos place={place} base={base} t={t} />
+
+          <Suspense fallback={null}>
+            <GoogleSummary slug={place.slug} />
+          </Suspense>
+
+          <PlaceStories stories={place.stories} />
+
           <section id="reviews" className="place-reviews flex scroll-mt-20 flex-col gap-2" aria-labelledby="reviews-title">
             <div className="flex items-end justify-between gap-3 border-b-2 border-gula-900 pb-1 dark:border-santan-200">
               <h2 id="reviews-title" className="font-display text-xl font-black">
@@ -162,6 +172,42 @@ async function PlaceContent({ params }: Props) {
         </aside>
       </div>
     </article>
+  );
+}
+
+/** Photos readers sent and our team approved, credited by first name. */
+function VisitorPhotos({ place, base, t }: { place: PlaceDetail; base: string; t: Translate }) {
+  const photos = place.community_photos ?? [];
+  return (
+    <section className="place-visitor-photos flex flex-col gap-3" aria-labelledby="visitor-photos-title">
+      <div className="flex items-end justify-between gap-3 border-b-2 border-gula-900 pb-1 dark:border-santan-200">
+        <h2 id="visitor-photos-title" className="font-display text-xl font-black">
+          {t("Photos from visitors")}
+        </h2>
+        <Link href={`${base}/add-photos`} className="inline-flex items-center gap-1 text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300">
+          <ImagePlus className="size-4" aria-hidden />
+          {t("Add photos")}
+        </Link>
+      </div>
+      {photos.length ? (
+        <ul className="visitor-photo-grid grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+          {photos.slice(0, 12).map((p) => (
+            <li key={p.id}>
+              <a href={p.large ?? p.card ?? "#"} target="_blank" rel="noreferrer" title={t("Open the full photo")} className="group relative block overflow-hidden rounded-xl">
+                <MediaImage media={p} sizes="(min-width: 1024px) 15vw, (min-width: 640px) 30vw, 50vw" className="aspect-square w-full object-cover transition-transform group-hover:scale-105" />
+                {p.credit || p.caption ? (
+                  <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/70 to-transparent px-2 pt-6 pb-1.5 text-xs text-white">
+                    {[p.caption, p.credit ? t("Photo: {name}", { name: p.credit }) : null].filter(Boolean).join(" · ")}
+                  </span>
+                ) : null}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="rounded-card bg-santan-100 p-5 text-santan-600 dark:bg-santan-900 dark:text-santan-300">{t("No photos from visitors yet. Been here? Share what it looks like.")}</p>
+      )}
+    </section>
   );
 }
 

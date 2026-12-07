@@ -1,6 +1,8 @@
 import { toneFor } from "@/components/news/category-tone";
 import { MediaImage } from "@/components/news/media-image";
+import { PromotionTag } from "@/components/news/promotion-tag";
 import { RichText } from "@/components/news/rich-text";
+import { FeaturedPlaces } from "@/components/places/featured-places";
 import { ShareButtons } from "@/components/news/share-buttons";
 import { TruthBadge } from "@/components/news/truth-badge";
 import { ViewCounter } from "@/components/news/view-counter";
@@ -8,7 +10,7 @@ import { alternatesFor, intlLocale, localePath } from "@/i18n/config";
 import { getLang, getServerT } from "@/i18n/server";
 import { msg } from "@/i18n/translate";
 import { formatDateTime, formatLongDate } from "@/lib/format";
-import { articleHref, getArticle } from "@/lib/news";
+import { articleHref, getArticle, sectionHref } from "@/lib/news";
 import { SITE_URL } from "@/lib/site-info";
 import type { RouteParams } from "@/types/routes";
 import { ExternalLink, PencilLine } from "lucide-react";
@@ -109,7 +111,7 @@ async function ArticleContent({ params }: Props) {
           </Link>
           <span aria-hidden className="text-santan-400">/</span>
           {article.category ? (
-            <Link href={`/news/${article.category.slug}`} className={`font-bold ${tone.text} hover:underline`}>
+            <Link href={sectionHref(article.category.slug)} className={`font-bold ${tone.text} hover:underline`}>
               {article.category.name}
             </Link>
           ) : null}
@@ -122,7 +124,10 @@ async function ArticleContent({ params }: Props) {
             </>
           ) : null}
         </nav>
-        <TruthBadge label={article.truth_label} breaking={article.is_breaking} />
+        <div className="flex flex-wrap items-center gap-2">
+          {article.is_promotion ? <PromotionTag size="md" /> : null}
+          <TruthBadge label={article.truth_label} breaking={article.is_breaking} />
+        </div>
         {onlyEnglish ? (
           <p className="article-english-note w-fit rounded-full bg-marigold-100 px-3 py-1 text-sm font-semibold text-gula-900 dark:bg-gula-800 dark:text-marigold-100">
             {t("This story is only available in English for now.")}
@@ -162,7 +167,15 @@ async function ArticleContent({ params }: Props) {
           </p>
         ) : null}
 
+        {article.is_promotion ? (
+          <p className="promotion-note rounded-card border-l-4 border-marigold-400 bg-marigold-50 px-5 py-4 text-sm text-gula-800 dark:bg-gula-900 dark:text-gula-100">
+            <strong>{t("This is a promotion.")}</strong> {t("A business paid for or arranged this story. Our newsroom still checked the facts before it went up.")}
+          </p>
+        ) : null}
+
         <RichText doc={article.body} lang={storyLang} />
+
+        <FeaturedPlaces places={article.businesses ?? []} />
 
         {article.corrections?.length ? (
           <section className="article-corrections flex flex-col gap-3 rounded-card bg-santan-100 p-5 dark:bg-santan-900" aria-labelledby="corrections-title">

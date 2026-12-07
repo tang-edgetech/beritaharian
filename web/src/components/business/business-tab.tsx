@@ -28,7 +28,7 @@ const TABS = [
   { key: "stats", label: msg("Stats") },
 ] as const;
 
-/** The owner's tools for one place. Each tab is its own address (see app/business/[id]/[tab]). */
+/** The owner's tools for one place. Each tab is its own address (see app/my-business/[id]/[tab]). */
 export function BusinessTab() {
   const { id, tab } = useParams<{ id: string; tab: string }>();
   const router = useRouter();
@@ -46,7 +46,7 @@ export function BusinessTab() {
   }, [id]);
 
   useEffect(() => {
-    if (requireReader(router, `/business/${id}/${tab}`)) return;
+    if (requireReader(router, `/my-business/${id}/${tab}`)) return;
     load();
   }, [router, id, tab, load]);
 
@@ -59,7 +59,7 @@ export function BusinessTab() {
 
   return (
     <div className="business-page site-container flex flex-col gap-5 py-6">
-      <Link href="/business" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
+      <Link href="/my-business" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
         {t("Places you manage")}
       </Link>
@@ -88,7 +88,7 @@ export function BusinessTab() {
             {TABS.map((item) => (
               <Link
                 key={item.key}
-                href={`/business/${id}/${item.key}`}
+                href={`/my-business/${id}/${item.key}`}
                 aria-current={item.key === tab ? "page" : undefined}
                 className={`route-tab -mb-px inline-flex h-11 shrink-0 items-center border-b-2 px-3 text-sm font-bold whitespace-nowrap ${item.key === tab ? "is-active border-gula-900 text-gula-900 dark:border-marigold-400 dark:text-coconut" : "border-transparent text-santan-500 hover:text-gula-900 dark:hover:text-coconut"}`}
               >

@@ -2,7 +2,7 @@
 
 import { REVIEW_STATUS_LABEL } from "@/lib/place-links";
 import { usePlaceStatus } from "@/lib/place-status";
-import { BadgeCheck, PenLine, Store } from "lucide-react";
+import { BadgeCheck, ImagePlus, PenLine, Store } from "lucide-react";
 import Link from "@/components/site/link";
 import { useT } from "@/i18n/client";
 
@@ -20,7 +20,7 @@ export function PlaceActions({ slug, placeId, base, isClaimed }: { slug: string;
     <div className="place-actions flex flex-col gap-3">
       {status?.is_manager ? (
         <Link
-          href={`/business/${placeId}/listing`}
+          href={`/my-business/${placeId}/listing`}
           className="place-manage-link inline-flex h-12 items-center justify-center gap-2 rounded-full bg-pandan-700 px-5 font-bold text-white hover:bg-pandan-800"
         >
           <Store className="size-5" aria-hidden />
@@ -45,6 +45,13 @@ export function PlaceActions({ slug, placeId, base, isClaimed }: { slug: string;
           {mine?.status === "returned" ? t("Write your review again") : t("Write a review")}
         </Link>
       )}
+      <Link
+        href={`${base}/add-photos`}
+        className="place-add-photos inline-flex h-11 items-center justify-center gap-2 rounded-full border-2 border-gula-900 px-5 font-bold text-gula-900 hover:bg-santan-100 dark:border-santan-200 dark:text-coconut dark:hover:bg-santan-800"
+      >
+        <ImagePlus className="size-5" aria-hidden />
+        {t("Add photos")}
+      </Link>
       {mine?.status === "returned" && mine.moderation_note ? (
         <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">{t("Your last review was sent back: {note}", { note: mine.moderation_note })}</p>
       ) : null}

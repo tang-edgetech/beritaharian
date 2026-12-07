@@ -1,4 +1,4 @@
-import type { PlaceCard, PlaceDetail, PlacePin, PublicReview, Sector, SectorsMeta, SimplePage } from "@cendol/api-client";
+import type { GooglePlaceSummary, PlaceCard, PlaceDetail, PlacePin, PublicReview, Sector, SectorsMeta, SimplePage } from "@cendol/api-client";
 import { cacheLife, cacheTag } from "next/cache";
 import { placeQuery, type PlaceFilters } from "./place-links";
 import { getLang } from "@/i18n/server";
@@ -84,4 +84,13 @@ export async function getPlaceReviews(slug: string, sort: ReviewSort, rating: nu
   const result = await getJson<SimplePage<PublicReview>>(`public/places/${encodeURIComponent(slug)}/reviews?${params.toString()}`);
   lifetime(result.ok);
   return result.ok ? result.data : null;
+}
+
+/** Google's rating and a few photos for a place linked to Google Maps, or null (not linked, turned off, or Google is down). */
+export async function getGoogleSummary(slug: string): Promise<GooglePlaceSummary | null> {
+  "use cache";
+  cacheTag("places", `place-${slug}`);
+  const result = await getJson<{ data: GooglePlaceSummary | null }>(`public/places/${encodeURIComponent(slug)}/google`);
+  lifetime(result.ok);
+  return result.ok ? result.data.data : null;
 }

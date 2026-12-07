@@ -113,7 +113,7 @@ export function useDirectoryAreas() {
   });
 }
 
-export const DIRECTORY_PERMISSIONS = ["directory.manage", "directory.claims", "reviews.moderate"];
+export const DIRECTORY_PERMISSIONS = ["directory.manage", "directory.claims", "reviews.moderate", "directory.photos"];
 
 export function useDirectorySummary() {
   const { can } = useAuth();

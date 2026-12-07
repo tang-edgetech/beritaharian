@@ -70,4 +70,11 @@ return [
         'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
     ],
 
+    // Google Places API (New): a place's Google rating and a few photos. Off until a key is set.
+    'google_places' => [
+        'key' => env('GOOGLE_PLACES_KEY'),
+        // minutes the rating and photo links are reused before asking Google again
+        'cache_minutes' => (int) env('GOOGLE_PLACES_CACHE_MINUTES', 60),
+    ],
+
 ];

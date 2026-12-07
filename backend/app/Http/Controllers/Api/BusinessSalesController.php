@@ -241,7 +241,7 @@ class BusinessSalesController extends Controller
 
         // back to the same invoice page, in the payer's language
         $locale = app()->getLocale();
-        $returnPath = ($locale === 'en' ? '' : '/'.$locale).'/business/'.$business->getRouteKey().'/invoices/'.rawurlencode($invoice->number);
+        $returnPath = ($locale === 'en' ? '' : '/'.$locale).'/my-business/'.$business->getRouteKey().'/invoices/'.rawurlencode($invoice->number);
 
         return response()->json([
             'redirect_url' => $online->start($invoice, $request->user(), $data['method'], $data['choice'] ?? null, $returnPath),

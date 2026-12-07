@@ -5,6 +5,7 @@ namespace App\Services\News;
 use App\Exceptions\FriendlyException;
 use App\Jobs\SendPush;
 use App\Models\Area;
+use App\Models\Directory\Business;
 use App\Models\Media;
 use App\Models\News\Article;
 use App\Models\News\Category;
@@ -116,6 +117,7 @@ class ArticleService
                 $article->category_id = isset($data['category']) ? Category::where('slug', $data['category'])->value('id') : null;
                 $article->area_id = isset($data['area']) ? Area::where('slug', $data['area'])->value('id') : null;
                 $article->is_breaking = (bool) ($data['is_breaking'] ?? false);
+                $article->is_promotion = (bool) ($data['is_promotion'] ?? false);
                 $article->reading_minutes = max(1, (int) ceil(RichText::wordCount(RichText::toText($body)) / 200));
 
                 // the link stays the same once readers have seen it
@@ -145,6 +147,11 @@ class ArticleService
                     ]);
                 }
                 $this->attachCover($article, $data);
+                // featured businesses, by web address, in the chosen order
+                $slugs = collect($data['businesses'] ?? [])->unique()->values();
+                $ids = Business::whereIn('slug', $slugs)->pluck('id', 'slug');
+                $article->businesses()->sync($slugs->filter(fn ($slug) => $ids->has($slug))->values()
+                    ->mapWithKeys(fn ($slug, $i) => [$ids[$slug] => ['position' => $i]])->all());
             }
 
             $article->revisions()->create([

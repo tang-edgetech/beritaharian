@@ -5,21 +5,26 @@ import { LeadStory, RankedList, StoryCard } from "@/components/news/article-card
 import { toneFor } from "@/components/news/category-tone";
 import { alternatesFor } from "@/i18n/config";
 import { getLang, getServerT } from "@/i18n/server";
-import { getAreas, getHome } from "@/lib/news";
+import { getAreas, getBanners, getHome } from "@/lib/news";
+import { BannerSlider } from "@/components/home/banner-slider";
+import { DailyNeeds, QuickActions, TopPlaces } from "@/components/home/home-shortcuts";
 import type { Metadata } from "next";
 import type { HomeSection } from "@cendol/api-client";
 import { ArrowRight, Map as MapIcon, Store, Zap } from "lucide-react";
 import Link from "@/components/site/link";
 import { Suspense } from "react";
-import { articleHref } from "@/lib/news";
+import { articleHref, sectionHref } from "@/lib/news";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { alternates: alternatesFor(await getLang(), "/") };
 }
 
-/** The Kopitiam Board: lead story, "Hari ini" list, breaking strip, then a row per section. */
+/**
+ * The home page, built for doing things, not only reading: banner slider, urgent alerts, one-tap actions,
+ * top stories, "what do you need today?", top-rated places, then a row per news section and the area strip.
+ */
 export default async function HomePage() {
-  const [home, areas] = await Promise.all([getHome(), getAreas()]);
+  const [home, areas, banners] = await Promise.all([getHome(), getAreas(), getBanners()]);
   const t = await getServerT();
 
   if (!home) {
@@ -34,21 +39,28 @@ export default async function HomePage() {
 
   if (!home.lead) {
     return (
-      <div className="site-container flex flex-col items-start gap-3 py-16">
-        <FlashMessage className="self-stretch" />
-        <h1 className="page-heading">Apa cerita, Melaka?</h1>
-        <p className="page-lead">{t("The first stories are being written and checked. Check back soon.")}</p>
+      <div className="kopitiam-board flex flex-col gap-10 pt-6 pb-4">
+        <BannerSlider banners={banners} />
+        <div className="site-container flex flex-col items-start gap-3">
+          <FlashMessage className="self-stretch" />
+          <h1 className="page-heading">Apa cerita, Melaka?</h1>
+          <p className="page-lead">{t("The first stories are being written and checked. Check back soon.")}</p>
+        </div>
+        <QuickActions />
+        <DailyNeeds />
       </div>
     );
   }
 
   return (
-    <div className="kopitiam-board flex flex-col gap-12 pt-6">
+    <div className="kopitiam-board flex flex-col gap-10 pt-6 sm:gap-12">
       <h1 className="sr-only">{t("Cendol Satay: today's news from Melaka")}</h1>
       {/* one-time notes carried here, e.g. after closing an account */}
       <div className="board-flash site-container empty:hidden">
         <FlashMessage />
       </div>
+
+      <BannerSlider banners={banners} />
       {/* breaking news and live alerts sit together; the wrapper hides itself when both are empty */}
       <div className="board-urgent hidden flex-col gap-3 has-[section]:flex">
         {home.breaking.length ? (
@@ -76,6 +88,8 @@ export default async function HomePage() {
         </Suspense>
       </div>
 
+      <QuickActions />
+
       <section className="board-top site-container grid gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]" aria-label={t("Top stories")}>
         <LeadStory article={home.lead} />
         {home.today.length ? <RankedList articles={home.today} /> : null}
@@ -88,6 +102,12 @@ export default async function HomePage() {
           <SponsoredSlotBlock slot="shoutout_strip" />
         </Suspense>
       </div>
+
+      <DailyNeeds />
+
+      <Suspense fallback={null}>
+        <TopPlaces />
+      </Suspense>
 
       {/* busy sections get a full row; quieter ones share a grid so no row sits half empty */}
       {home.sections
@@ -167,7 +187,7 @@ async function SectionHead({ section }: { section: HomeSection }) {
         <span className={`size-3 rounded-full ${tone.dot}`} aria-hidden />
         {section.category.name}
       </h2>
-      <Link href={`/news/${section.category.slug}`} className={`inline-flex items-center gap-1 text-sm font-bold ${tone.text} hover:underline`}>
+      <Link href={sectionHref(section.category.slug)} className={`inline-flex items-center gap-1 text-sm font-bold ${tone.text} hover:underline`}>
         {t("More")} <span className="sr-only">{section.category.name}</span>
         <ArrowRight className="size-4" aria-hidden />
       </Link>

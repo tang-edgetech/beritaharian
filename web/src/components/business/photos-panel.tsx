@@ -102,7 +102,7 @@ export function PhotosPanel({ place, onChanged }: { place: BusinessFull; onChang
       {limitHit && plan ? (
         <p className="photo-limit-note rounded-xl bg-marigold-50 px-4 py-3 text-sm dark:bg-gula-900">
           {t("{count} of {max} photos on the {plan} plan.", { count: photos.length, max: plan.max, plan: plan.name })}{" "}
-          <Link href={`/business/${place.id}/plan`} className="font-bold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
+          <Link href={`/my-business/${place.id}/plan`} className="font-bold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
             {t("See plans with more photos")}
           </Link>
         </p>

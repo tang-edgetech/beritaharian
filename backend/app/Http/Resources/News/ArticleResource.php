@@ -40,6 +40,7 @@ class ArticleResource extends JsonResource
             'truth_label' => $this->truth_label,
             'is_breaking' => $this->is_breaking,
             'is_featured' => $this->is_featured,
+            'is_promotion' => (bool) $this->is_promotion,
             'reading_minutes' => $this->reading_minutes,
             'view_count' => $this->view_count,
             'review_note' => $this->review_note,
@@ -68,6 +69,7 @@ class ArticleResource extends JsonResource
                     'body' => $this->getTranslation('body', $locale, false) ?: null,
                 ]])->all(),
                 'tags' => $this->tags->pluck('name')->all(),
+                'businesses' => $this->businesses->map(fn ($b) => ['slug' => $b->slug, 'name' => $b->displayName()])->all(),
                 'sources' => $this->sources->map(fn ($s) => [
                     'kind' => $s->kind, 'kind_label' => ArticleSource::KINDS[$s->kind] ?? $s->kind, 'label' => $s->label, 'url' => $s->url,
                 ])->all(),

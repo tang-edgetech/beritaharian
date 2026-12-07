@@ -48,7 +48,7 @@ export function InvoicesPanel({ placeId }: { placeId: string }) {
             return (
               <li key={inv.number}>
                 <Link
-                  href={`/business/${placeId}/invoices/${encodeURIComponent(inv.number)}`}
+                  href={`/my-business/${placeId}/invoices/${encodeURIComponent(inv.number)}`}
                   className={`invoice-row flex flex-wrap items-center gap-x-4 gap-y-1 rounded-card border bg-white p-4 text-sm hover:shadow-md dark:bg-santan-900 ${inv.is_overdue ? "is-overdue border-red-300 dark:border-red-800" : "border-santan-200 dark:border-santan-800"}`}
                 >
                   <span className="flex min-w-0 flex-1 flex-col">

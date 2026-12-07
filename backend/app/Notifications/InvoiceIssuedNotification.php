@@ -56,7 +56,7 @@ class InvoiceIssuedNotification extends Notification
         }
         if ($invoice->customer?->business_id) {
             $base = rtrim((string) config('services.web.url'), '/').(app()->getLocale() === 'en' ? '' : '/'.app()->getLocale());
-            $mail->action(__('Pay or upload your bank slip'), $base."/business/{$invoice->customer->business?->ulid}/invoices/{$number}");
+            $mail->action(__('Pay or upload your bank slip'), $base."/my-business/{$invoice->customer->business?->ulid}/invoices/{$number}");
         }
 
         return $mail
