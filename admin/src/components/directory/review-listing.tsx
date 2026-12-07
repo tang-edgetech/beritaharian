@@ -18,9 +18,9 @@ export function ReviewTabs() {
     <RouteTabs
       label="Review queues"
       tabs={[
-        { href: "/reviews", label: "To check" },
+        { href: "/reviews", label: "To Check" },
         { href: "/reviews/reported", label: "Reported" },
-        { href: "/reviews/all", label: "All reviews" },
+        { href: "/reviews/all", label: "All Reviews" },
       ]}
     />
   );
@@ -46,16 +46,16 @@ export function ReviewListing({ name, extraQuery, showPlace = true, emptyTitle, 
         label: "Status",
         type: "select",
         options: [
-          { value: "pending", label: "Receipt to check" },
-          { value: "held", label: "Held for a read" },
+          { value: "pending", label: "Receipt to Check" },
+          { value: "held", label: "Held for a Read" },
           { value: "visible", label: "Shown" },
-          { value: "returned", label: "Sent back" },
-          { value: "removed", label: "Taken down" },
+          { value: "returned", label: "Sent Back" },
+          { value: "removed", label: "Taken Down" },
         ],
       },
-      { key: "proof", label: "Proof", type: "select", options: [{ value: "receipt", label: "Receipt photo" }, { value: "checkin", label: "Check-in" }] },
-      { key: "rating", label: "Stars", type: "select", options: [5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} star${n === 1 ? "" : "s"}` })) },
-      { key: "trashed", label: "Deleted", type: "select", options: [{ value: "with", label: "Include deleted by writers" }] },
+      { key: "proof", label: "Proof", type: "select", options: [{ value: "receipt", label: "Receipt Photo" }, { value: "checkin", label: "Check-In" }] },
+      { key: "rating", label: "Stars", type: "select", options: [5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} Star${n === 1 ? "" : "s"}` })) },
+      { key: "trashed", label: "Deleted", type: "select", options: [{ value: "with", label: "Include Deleted by Writers" }] },
     ],
     [],
   );
@@ -137,7 +137,7 @@ export function ReviewListing({ name, extraQuery, showPlace = true, emptyTitle, 
       label: "Approve",
       icon: CircleCheck,
       confirm: (n) => ({
-        title: `Approve ${n} ${n === 1 ? "review" : "reviews"}?`,
+        title: `Approve ${n} ${n === 1 ? "Review" : "Reviews"}?`,
         description: "Only reviews waiting for a check are affected. Their receipts count as checked and the reviews go up with a “Verified visit” badge.",
         confirmLabel: "Approve",
       }),
@@ -145,13 +145,13 @@ export function ReviewListing({ name, extraQuery, showPlace = true, emptyTitle, 
     },
     {
       key: "remove",
-      label: "Take down",
+      label: "Take Down",
       icon: EyeOff,
       danger: true,
       confirm: (n) => ({
-        title: `Take down ${n} ${n === 1 ? "review" : "reviews"}?`,
+        title: `Take Down ${n} ${n === 1 ? "Review" : "Reviews"}?`,
         description: "Only shown reviews are affected. Writers see the reason “This review breaks the review rules.” Open a review to give a specific reason.",
-        confirmLabel: "Take down",
+        confirmLabel: "Take Down",
         danger: true,
       }),
       run: bulk("remove", "This review breaks the review rules."),
@@ -171,7 +171,7 @@ export function ReviewListing({ name, extraQuery, showPlace = true, emptyTitle, 
       bulkActions={bulkActions}
       canSelectRow={(r) => !r.deleted_at}
       empty={{ title: emptyTitle, description: emptyDescription }}
-      rowActions={(r) => <IconAction icon={ScanSearch} label="Open and check" href={`/reviews/${r.id}`} />}
+      rowActions={(r) => <IconAction icon={ScanSearch} label="Open and Check" href={`/reviews/${r.id}`} />}
     />
   );
 }

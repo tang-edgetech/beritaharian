@@ -35,9 +35,9 @@ export default function PlansPage() {
 
   async function remove(plan: AdminPlan) {
     const ok = await confirm({
-      title: `Delete the ${plan.name} plan?`,
+      title: `Delete the ${plan.name} Plan?`,
       description: "Only plans nobody has ordered can be deleted. To stop new orders for a plan that's in use, turn it off instead.",
-      confirmLabel: "Delete plan",
+      confirmLabel: "Delete Plan",
       danger: true,
     });
     if (!ok) return;
@@ -61,7 +61,7 @@ export default function PlansPage() {
             <Button asChild>
               <Link href="/billing/plans/create">
                 <Plus />
-                Add plan
+                Add Plan
               </Link>
             </Button>
           ) : null
@@ -83,8 +83,8 @@ export default function PlansPage() {
               <Link href={`/billing/plans/${p.slug}`} className="plan-card-text flex min-w-0 flex-1 basis-56 flex-col">
                 <span className="plan-card-name flex flex-wrap items-center gap-2 font-medium">
                   <span className="hover:underline">{p.name}</span>
-                  {p.is_default ? <StatusBadge tone="good">Starting plan</StatusBadge> : null}
-                  {!p.is_active ? <StatusBadge tone="neutral">Off: no new orders</StatusBadge> : null}
+                  {p.is_default ? <StatusBadge tone="good">Starting Plan</StatusBadge> : null}
+                  {!p.is_active ? <StatusBadge tone="neutral">Off: No New Orders</StatusBadge> : null}
                 </span>
                 <span className="plan-card-perks truncate text-xs text-muted-foreground">{perkSummary(p.features, query.data.features)}</span>
               </Link>
@@ -99,7 +99,7 @@ export default function PlansPage() {
                 {canEdit ? (
                   <IconAction
                     icon={Trash2}
-                    label={p.is_default ? "Starting plan, can't delete" : p.live_count ? "In use, can't delete" : "Delete"}
+                    label={p.is_default ? "Starting Plan, Can't Delete" : p.live_count ? "In Use, Can't Delete" : "Delete"}
                     danger
                     disabled={p.is_default || Boolean(p.live_count)}
                     onClick={() => remove(p)}

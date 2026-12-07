@@ -100,13 +100,13 @@ export function BusinessStatusPanel({ business }: { business: BusinessFull }) {
 
       {business.submitted_note && business.submitted_note !== "sample" ? (
         <div className="business-submitted-note rounded-lg bg-muted/60 p-3 text-sm">
-          <p className="font-medium">Note from {business.created_by?.name ?? "the reader"}</p>
+          <p className="font-medium">Note From {business.created_by?.name ?? "the Reader"}</p>
           <p className="mt-1 whitespace-pre-line text-muted-foreground">{business.submitted_note}</p>
         </div>
       ) : null}
       {business.status === "suspended" && business.moderation_note ? (
         <div className="business-moderation-note rounded-lg bg-red-50 p-3 text-sm dark:bg-red-950/40">
-          <p className="font-medium">Why it was taken off</p>
+          <p className="font-medium">Why It Was Taken Off</p>
           <p className="mt-1 whitespace-pre-line">{business.moderation_note}</p>
         </div>
       ) : null}
@@ -114,29 +114,29 @@ export function BusinessStatusPanel({ business }: { business: BusinessFull }) {
       {!business.deleted_at ? (
         <div className="flex flex-col gap-2">
           {business.status === "pending" && can("directory.claims") ? (
-            <Button disabled={busy !== null} onClick={() => status("approve", { title: "Approve this place?", description: "It appears on the map straight away and readers can review it.", confirmLabel: "Approve" })}>
+            <Button disabled={busy !== null} onClick={() => status("approve", { title: "Approve This Place?", description: "It appears on the map straight away and readers can review it.", confirmLabel: "Approve" })}>
               {spin("approve") ?? <CircleCheck />}
-              Approve and put on the map
+              Approve and Put on the Map
             </Button>
           ) : null}
           {business.status === "suspended" && manage ? (
-            <Button variant="outline" disabled={busy !== null} onClick={() => status("reinstate", { title: "Put this place back on the map?", confirmLabel: "Put back" })}>
+            <Button variant="outline" disabled={busy !== null} onClick={() => status("reinstate", { title: "Put This Place Back on the Map?", confirmLabel: "Put Back" })}>
               {spin("reinstate") ?? <RotateCcw />}
-              Put back on the map
+              Put Back on the Map
             </Button>
           ) : null}
           {business.status !== "suspended" && manage ? (
             <>
-              <FormField id="business-status-note" label="Reason (needed to take it off the map)" error={noteError ?? undefined}>
+              <FormField id="business-status-note" label="Reason (Needed to Take It off the Map)" error={noteError ?? undefined}>
                 <Textarea id="business-status-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Closed for good, or the owner asked us to" />
               </FormField>
               <Button
                 variant="outline"
                 disabled={busy !== null}
-                onClick={() => status("suspend", { title: "Take this place off the map?", description: "The page and its reviews stop showing until you put it back.", confirmLabel: "Take off", danger: true })}
+                onClick={() => status("suspend", { title: "Take This Place off the Map?", description: "The page and its reviews stop showing until you put it back.", confirmLabel: "Take Off", danger: true })}
               >
                 {spin("suspend") ?? <EyeOff />}
-                Take off the map
+                Take off the Map
               </Button>
             </>
           ) : null}
@@ -144,7 +144,7 @@ export function BusinessStatusPanel({ business }: { business: BusinessFull }) {
             <Button variant="ghost" asChild>
               <a href={publicPlaceUrl(business.sector?.slug, business.slug)} target="_blank" rel="noopener">
                 <ExternalLink />
-                View on the site
+                View on the Site
               </a>
             </Button>
           ) : null}
@@ -182,7 +182,7 @@ export function BusinessStatusPanel({ business }: { business: BusinessFull }) {
         ) : (
           <Button variant="ghost" className="text-destructive hover:text-destructive" disabled={busy !== null} onClick={remove}>
             {spin("delete") ?? <Trash2 />}
-            Delete place
+            Delete Place
           </Button>
         )
       ) : null}

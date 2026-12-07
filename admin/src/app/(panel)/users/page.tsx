@@ -39,11 +39,11 @@ export default function UsersPage() {
         ],
       },
       { key: "role", label: "Role", type: "select", options: roles.data?.map((r) => ({ value: r.name, label: r.label })) ?? [] },
-      { key: "verified", label: "Account confirmed", type: "select", options: [{ value: "yes", label: "Confirmed" }, { value: "no", label: "Not yet" }] },
-      { key: "two_factor", label: "Two-step sign-in", type: "select", options: [{ value: "yes", label: "On" }, { value: "no", label: "Off" }] },
-      { key: "trashed", label: "Bin", type: "select", options: [{ value: "with", label: "Include people in the bin" }, { value: "only", label: "Only people in the bin" }] },
-      { key: "created_from", label: "Joined on or after", type: "date" },
-      { key: "created_to", label: "Joined on or before", type: "date" },
+      { key: "verified", label: "Account Confirmed", type: "select", options: [{ value: "yes", label: "Confirmed" }, { value: "no", label: "Not Yet" }] },
+      { key: "two_factor", label: "Two-Step Sign-In", type: "select", options: [{ value: "yes", label: "On" }, { value: "no", label: "Off" }] },
+      { key: "trashed", label: "Bin", type: "select", options: [{ value: "with", label: "Include People in the Bin" }, { value: "only", label: "Only People in the Bin" }] },
+      { key: "created_from", label: "Joined on or After", type: "date" },
+      { key: "created_to", label: "Joined on or Before", type: "date" },
     ],
     [roles.data],
   );
@@ -86,7 +86,7 @@ export default function UsersPage() {
         ),
       },
       { id: "phone", header: "Phone", hiddenByDefault: true, cell: (user) => user.phone ?? "—" },
-      { id: "last_login_at", header: "Last sign-in", sortKey: "last_login_at", cell: (user) => <span className="text-sm whitespace-nowrap">{formatRelative(user.last_login_at)}</span> },
+      { id: "last_login_at", header: "Last Sign-In", sortKey: "last_login_at", cell: (user) => <span className="text-sm whitespace-nowrap">{formatRelative(user.last_login_at)}</span> },
       { id: "created_at", header: "Joined", sortKey: "created_at", cell: (user) => <span className="text-sm whitespace-nowrap">{formatDate(user.created_at)}</span> },
     ],
     [],
@@ -101,7 +101,7 @@ export default function UsersPage() {
             label: "Suspend",
             icon: PauseCircle,
             confirm: (n: number) => ({
-              title: `Suspend ${n} ${n === 1 ? "person" : "people"}?`,
+              title: `Suspend ${n} ${n === 1 ? "Person" : "People"}?`,
               description: "They will be signed out and can't sign in until you activate them again.",
               confirmLabel: "Suspend",
               danger: true,
@@ -114,13 +114,13 @@ export default function UsersPage() {
       ? [
           {
             key: "delete",
-            label: "Move to bin",
+            label: "Move to Bin",
             icon: Trash2,
             danger: true,
             confirm: (n: number) => ({
-              title: `Move ${n} ${n === 1 ? "person" : "people"} to the bin?`,
+              title: `Move ${n} ${n === 1 ? "Person" : "People"} to the Bin?`,
               description: "They will be signed out. You can restore them later from the Bin filter.",
-              confirmLabel: "Move to bin",
+              confirmLabel: "Move to Bin",
               danger: true,
             }),
             run: bulk("delete"),
@@ -132,9 +132,9 @@ export default function UsersPage() {
 
   async function removeOne(user: User) {
     const ok = await confirm({
-      title: `Move ${user.name} to the bin?`,
+      title: `Move ${user.name} to the Bin?`,
       description: "They will be signed out straight away. You can restore them later.",
-      confirmLabel: "Move to bin",
+      confirmLabel: "Move to Bin",
       danger: true,
     });
     if (!ok) return;
@@ -167,7 +167,7 @@ export default function UsersPage() {
             <Button asChild>
               <Link href="/users/create">
                 <UserPlus />
-                Add user
+                Add User
               </Link>
             </Button>
           ) : null
@@ -183,15 +183,15 @@ export default function UsersPage() {
         defaultSort="-created_at"
         bulkActions={bulkActions}
         canSelectRow={(user) => user.id !== me?.id}
-        empty={{ title: "No users yet", description: "People appear here when they sign up or when you add them." }}
+        empty={{ title: "No Users Yet", description: "People appear here when they sign up or when you add them." }}
         rowActions={(user) => (
           <>
-            <IconAction icon={Eye} label="View details" href={`/users/${user.id}/profile`} />
+            <IconAction icon={Eye} label="View Details" href={`/users/${user.id}/profile`} />
             {can("users.update") && !user.deleted_at ? <IconAction icon={Pencil} label="Edit" href={`/users/${user.id}/profile`} /> : null}
-            {can("users.update") && !user.deleted_at ? <IconAction icon={ShieldCheck} label="Roles and access" href={`/users/${user.id}/access`} /> : null}
+            {can("users.update") && !user.deleted_at ? <IconAction icon={ShieldCheck} label="Roles and Access" href={`/users/${user.id}/access`} /> : null}
             {can("users.delete") && user.deleted_at ? <IconAction icon={ArchiveRestore} label="Restore" onClick={() => restoreOne(user)} /> : null}
             {can("users.delete") && !user.deleted_at ? (
-              <IconAction icon={Trash2} label={user.id === me?.id ? "You can't delete yourself" : "Move to bin"} danger onClick={() => removeOne(user)} disabled={user.id === me?.id} />
+              <IconAction icon={Trash2} label={user.id === me?.id ? "You can't delete yourself" : "Move to Bin"} danger onClick={() => removeOne(user)} disabled={user.id === me?.id} />
             ) : null}
           </>
         )}

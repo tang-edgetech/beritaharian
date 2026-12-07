@@ -7,6 +7,7 @@ import { GoogleSummary } from "@/components/places/google-summary";
 import { PlaceStories } from "@/components/places/place-stories";
 import { ReviewItem } from "@/components/places/review-item";
 import { FlashMessage } from "@/components/site/flash-message";
+import { SwipeRow } from "@/components/site/swipe-row";
 import { alternatesFor, localePath } from "@/i18n/config";
 import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import { plural, type Translate } from "@/i18n/translate";
@@ -220,15 +221,21 @@ function PhotoStrip({ place, t }: { place: PlaceDetail; t: Translate }) {
     <div className="place-photos grid gap-2 sm:grid-cols-[2fr_1fr]">
       <MediaImage media={first} sizes="(min-width: 640px) 66vw, 100vw" priority className="aspect-[16/10] w-full rounded-card object-cover sm:aspect-auto sm:h-80" />
       {rest.length ? (
-        <ul className="place-photos-more flex gap-2 overflow-x-auto sm:grid sm:grid-cols-2 sm:overflow-visible">
-          {rest.slice(0, 4).map((p) => (
-            <li key={p.id} className="shrink-0">
+        <SwipeRow
+          label={t("Photos")}
+          free
+          gap={8}
+          listClassName="place-photos-more flex gap-2 overflow-x-auto sm:grid sm:grid-cols-2 sm:overflow-visible"
+          slideClassName="w-40 sm:w-auto"
+          items={rest.slice(0, 4).map((p) => ({
+            key: p.id,
+            node: (
               <a href={p.large ?? p.card ?? "#"} target="_blank" rel="noreferrer" title={t("Open the full photo")} className="block">
                 <MediaImage media={p} sizes="(min-width: 640px) 16vw, 40vw" className="h-28 w-40 rounded-xl object-cover sm:h-[9.75rem] sm:w-full" />
               </a>
-            </li>
-          ))}
-        </ul>
+            ),
+          }))}
+        />
       ) : null}
     </div>
   );

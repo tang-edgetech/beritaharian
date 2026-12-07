@@ -215,7 +215,7 @@ export function NewsFilterBar({
               <option value="">{tc(t("All sections"))}</option>
               {categories.map((c) => (
                 <option key={c.slug} value={c.slug}>
-                  {c.name}
+                  {tc(c.name)}
                 </option>
               ))}
             </select>
@@ -232,13 +232,13 @@ export function NewsFilterBar({
             >
               <option value="">{tc(t("All of Melaka"))}</option>
               {areas.map((d) => (
-                <optgroup key={d.slug} label={d.name}>
+                <optgroup key={d.slug} label={tc(d.name)}>
                   <option value={d.slug}>
-                    {t("All of {area}", { area: d.name })}
+                    {tc(t("All of {area}", { area: d.name }))}
                   </option>
                   {d.children.map((c) => (
                     <option key={c.slug} value={c.slug}>
-                      {c.name}
+                      {tc(c.name)}
                     </option>
                   ))}
                 </optgroup>

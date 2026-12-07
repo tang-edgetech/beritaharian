@@ -17,8 +17,8 @@ import { useMemo } from "react";
 
 const STATUS: Record<PhotoSubmissionStatus, { label: string; tone: "warning" | "good" | "neutral" }> = {
   pending: { label: "Waiting", tone: "warning" },
-  approved: { label: "On the page", tone: "good" },
-  rejected: { label: "Turned down", tone: "neutral" },
+  approved: { label: "On the Page", tone: "good" },
+  rejected: { label: "Turned Down", tone: "neutral" },
 };
 
 /** Ready-made reasons, so turning down many photos stays quick and polite. */
@@ -73,8 +73,8 @@ export function PhotoListing({ decided }: { decided?: boolean }) {
               label: "Decision",
               type: "select",
               options: [
-                { value: "approved", label: "On the page" },
-                { value: "rejected", label: "Turned down" },
+                { value: "approved", label: "On the Page" },
+                { value: "rejected", label: "Turned Down" },
               ],
             },
           ]
@@ -91,19 +91,19 @@ export function PhotoListing({ decided }: { decided?: boolean }) {
     let reason: string | null = null;
     if (action === "approve") {
       const ok = await confirm({
-        title: "Approve this photo?",
+        title: "Approve This Photo?",
         description: `It goes on ${p.place?.name ?? "the place"} under “Photos from visitors”, credited to the sender's first name.`,
         confirmLabel: "Approve",
       });
       if (!ok) return;
     } else {
       reason = await askReason({
-        title: action === "reject" ? "Turn down this photo?" : "Take this photo off the page?",
+        title: action === "reject" ? "Turn Down This Photo?" : "Take This Photo off the Page?",
         description: "The photo is deleted. The sender sees your reason next to it, so keep it polite.",
-        label: "Reason (the sender will see this)",
+        label: "Reason (the Sender Will See This)",
         placeholder: REASON_HINT,
         requiredMessage: "Please write a short reason. The sender will see it.",
-        confirmLabel: action === "reject" ? "Turn down" : "Take off",
+        confirmLabel: action === "reject" ? "Turn Down" : "Take Off",
         danger: true,
       });
       if (reason === null) return;
@@ -139,14 +139,14 @@ export function PhotoListing({ decided }: { decided?: boolean }) {
         header: "Place",
         cell: (p) => (
           <span className="flex min-w-0 flex-col">
-            <span className="font-medium">{p.place?.name ?? "Deleted place"}</span>
+            <span className="font-medium">{p.place?.name ?? "Deleted Place"}</span>
             <span className="line-clamp-2 text-xs text-muted-foreground">{p.caption ?? "No caption"}</span>
           </span>
         ),
       },
       {
         id: "sender",
-        header: "Sent by",
+        header: "Sent By",
         cell: (p) => (
           <span className="flex min-w-0 flex-col text-sm">
             {p.sender?.name ?? "—"}
@@ -190,7 +190,7 @@ export function PhotoListing({ decided }: { decided?: boolean }) {
           label: "Approve",
           icon: CircleCheck,
           confirm: (n) => ({
-            title: `Approve ${n} ${n === 1 ? "photo" : "photos"}?`,
+            title: `Approve ${n} ${n === 1 ? "Photo" : "Photos"}?`,
             description: "They go on their place pages under “Photos from visitors”, credited to each sender's first name.",
             confirmLabel: "Approve",
           }),
@@ -198,17 +198,17 @@ export function PhotoListing({ decided }: { decided?: boolean }) {
         },
         {
           key: "reject",
-          label: "Turn down",
+          label: "Turn Down",
           icon: CircleX,
           danger: true,
           run: async (ids) => {
             const reason = await askReason({
-              title: `Turn down ${ids.length} ${ids.length === 1 ? "photo" : "photos"}?`,
+              title: `Turn Down ${ids.length} ${ids.length === 1 ? "Photo" : "Photos"}?`,
               description: "The photos are deleted. Each sender sees this reason, so keep it polite and general.",
-              label: "Reason (the senders will see this)",
+              label: "Reason (the Senders Will See This)",
               placeholder: REASON_HINT,
               requiredMessage: "Please write a short reason. Each sender will see it.",
-              confirmLabel: "Turn down",
+              confirmLabel: "Turn Down",
               danger: true,
             });
             if (reason === null) throw cancelled();
@@ -231,17 +231,17 @@ export function PhotoListing({ decided }: { decided?: boolean }) {
         bulkActions={bulkActions}
         empty={
           decided
-            ? { title: "No decided photos" }
-            : { title: "No photos waiting", description: "When a reader sends a photo of a place from the site, it shows up here for a check." }
+            ? { title: "No Decided Photos" }
+            : { title: "No Photos Waiting", description: "When a reader sends a photo of a place from the site, it shows up here for a check." }
         }
         rowActions={(p) =>
           p.status === "pending" ? (
             <>
               <IconAction icon={CircleCheck} label="Approve" onClick={() => decide(p, "approve")} />
-              <IconAction icon={CircleX} label="Turn down" onClick={() => decide(p, "reject")} />
+              <IconAction icon={CircleX} label="Turn Down" onClick={() => decide(p, "reject")} />
             </>
           ) : p.status === "approved" ? (
-            <IconAction icon={EyeOff} label="Take off the place page" onClick={() => decide(p, "withdraw")} />
+            <IconAction icon={EyeOff} label="Take off the Place Page" onClick={() => decide(p, "withdraw")} />
           ) : null
         }
       />

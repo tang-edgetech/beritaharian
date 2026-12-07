@@ -63,7 +63,7 @@ function HeadlineEditor({ placement, onSaved }: { placement: AdminPlacement; onS
     <form id="placement-headline-form" className="placement-headline-form flex flex-col gap-3" onSubmit={submit} noValidate>
       <FormField
         id="placement-headline"
-        label={shoutout ? "Shout-out text" : "Line under the name (optional)"}
+        label={shoutout ? "Shout-Out Text" : "Line Under the Name (Optional)"}
         error={error ?? undefined}
         hint={`${text.length}/120. Fix spelling or anything that breaks the rules. The owner sees the new text.`}
       >
@@ -72,7 +72,7 @@ function HeadlineEditor({ placement, onSaved }: { placement: AdminPlacement; onS
       <div className="flex justify-end">
         <Button type="submit" variant="outline" disabled={busy || text === (placement.headline ?? "")}>
           {busy ? <Loader2 className="animate-spin" /> : null}
-          Save text
+          Save Text
         </Button>
       </div>
     </form>
@@ -99,9 +99,9 @@ export function PlacementDetail({ id }: { id: string }) {
     let reason: string | null = null;
     if (action === "approve") {
       const ok = await confirm({
-        title: "Approve this booking?",
+        title: "Approve This Booking?",
         description: `An invoice for ${p.price} is issued and emailed to the owner. The booking runs on its dates once the invoice is paid.`,
-        confirmLabel: "Approve and invoice",
+        confirmLabel: "Approve and Invoice",
       });
       if (!ok) return;
     } else {
@@ -109,22 +109,22 @@ export function PlacementDetail({ id }: { id: string }) {
       reason = await askReason(
         action === "reject"
           ? {
-              title: "Don't accept this booking?",
+              title: "Don't Accept This Booking?",
               description: "The booking is closed and nothing is charged. The owner sees your reason, so keep it polite and say what would be accepted.",
-              label: "Reason (the owner will see this)",
+              label: "Reason (the Owner Will See This)",
               placeholder: "e.g. The text makes a health claim we can't publish. Please book again without it.",
               requiredMessage: "Please write a short reason. The owner will see it.",
-              confirmLabel: "Not accepted",
+              confirmLabel: "Not Accepted",
               danger: true,
             }
           : {
-              title: "Cancel this booking?",
+              title: "Cancel This Booking?",
               description: paid
                 ? "It stops showing straight away. It was paid, so refund or credit the owner from its invoice afterwards."
                 : "It won't show, and its unpaid invoice is cancelled. The owner sees your reason.",
-              label: "Reason (the owner will see this)",
+              label: "Reason (the Owner Will See This)",
               requiredMessage: "Please write a short reason. The owner will see it.",
-              confirmLabel: "Cancel booking",
+              confirmLabel: "Cancel Booking",
               danger: true,
             },
       );
@@ -157,14 +157,14 @@ export function PlacementDetail({ id }: { id: string }) {
             </Button>
             <Button variant="outline" className="text-destructive" disabled={busy} onClick={() => decide("reject")}>
               <X />
-              Not accepted
+              Not Accepted
             </Button>
           </>
         ) : null}
         {open && p.status !== "review" ? (
           <Button variant="outline" className="text-destructive" disabled={busy} onClick={() => decide("cancel")}>
             <Ban />
-            Cancel booking
+            Cancel Booking
           </Button>
         ) : null}
       </>
@@ -199,7 +199,7 @@ export function PlacementDetail({ id }: { id: string }) {
           <div className="placement-main flex min-w-0 flex-col gap-4">
             {p.review_note && (p.status === "rejected" || p.status === "cancelled") ? (
               <p className="placement-note rounded-xl border border-red-200 bg-red-50 p-4 text-sm dark:border-red-900 dark:bg-red-950/40">
-                <span className="font-semibold">{p.status === "rejected" ? "Not accepted" : "Cancelled"}:</span> {p.review_note}
+                <span className="font-semibold">{p.status === "rejected" ? "Not Accepted" : "Cancelled"}:</span> {p.review_note}
               </p>
             ) : null}
             {p.status === "cancelled" && p.paid_at ? (
@@ -220,7 +220,7 @@ export function PlacementDetail({ id }: { id: string }) {
             <section className="placement-preview-section panel-card flex flex-col gap-3" aria-labelledby="placement-preview-title">
               <div>
                 <h2 id="placement-preview-title" className="panel-card-title">
-                  How it looks
+                  How It Looks
                 </h2>
                 <p className="panel-card-description">A close preview of the public site. It always carries the “Sponsored” label.</p>
               </div>
@@ -290,7 +290,7 @@ export function PlacementDetail({ id }: { id: string }) {
                     <Button asChild variant="outline" size="sm" className="justify-start">
                       <Link href={invoiceHref(p.invoice)}>
                         <FileText />
-                        Open the invoice
+                        Open the Invoice
                       </Link>
                     </Button>
                   ) : null}
@@ -308,14 +308,14 @@ export function PlacementDetail({ id }: { id: string }) {
                     <Button asChild variant="outline" size="sm" className="justify-start">
                       <Link href={`/directory/businesses/${p.business.id}/details`}>
                         <MapPinned />
-                        Open the place
+                        Open the Place
                       </Link>
                     </Button>
                   ) : null}
                   <Button asChild variant="outline" size="sm" className="justify-start">
                     <a href={publicPlaceUrl(p.business.sector, p.business.slug)} target="_blank" rel="noreferrer">
                       <ExternalLink />
-                      See it on the site
+                      See It on the Site
                     </a>
                   </Button>
                 </>

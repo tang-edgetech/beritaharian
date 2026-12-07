@@ -1,3 +1,4 @@
+import { SwipeRow } from "@/components/site/swipe-row";
 import { getServerT, getServerTitleCase } from "@/i18n/server";
 import { getGoogleSummary } from "@/lib/places";
 import { ExternalLink, Star } from "lucide-react";
@@ -32,9 +33,16 @@ export async function GoogleSummary({ slug }: { slug: string }) {
         </p>
       ) : null}
       {google.photos.length ? (
-        <ul className="google-photos flex gap-2 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible">
-          {google.photos.map((p) => (
-            <li key={p.url} className="flex w-40 shrink-0 flex-col gap-1 sm:w-auto">
+        <SwipeRow
+          label={t("Photos")}
+          free
+          gap={8}
+          listClassName="google-photos flex gap-2 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible"
+          slideClassName="w-40 sm:w-auto"
+          items={google.photos.map((p) => ({
+            key: p.url,
+            node: (
+            <div className="flex flex-col gap-1">
               {/* Google's own photo links: not resized by us, and not cached past what Google allows */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.url} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-[4/3] w-full rounded-xl object-cover" />
@@ -54,9 +62,10 @@ export async function GoogleSummary({ slug }: { slug: string }) {
                     ))
                   : t("Google user")}
               </span>
-            </li>
-          ))}
-        </ul>
+            </div>
+            ),
+          }))}
+        />
       ) : null}
       <p className="text-xs text-santan-500">{t("Rating and photos from Google. Our own reviews below come from visits we checked.")}</p>
     </section>

@@ -31,9 +31,9 @@ export default function EditPlanPage() {
   async function remove() {
     if (!plan) return;
     const ok = await confirm({
-      title: `Delete the ${plan.name} plan?`,
-      description: "Only plans nobody has ever ordered can be deleted. To stop new orders for a plan that's in use, turn off “Owners can order this plan” instead.",
-      confirmLabel: "Delete plan",
+      title: `Delete the ${plan.name} Plan?`,
+      description: "Only plans nobody has ever ordered can be deleted. To stop new orders for a plan that's in use, turn off “Owners Can Order This Plan” instead.",
+      confirmLabel: "Delete Plan",
       danger: true,
     });
     if (!ok) return;
@@ -58,8 +58,8 @@ export default function EditPlanPage() {
               <span>{plan.is_free ? "Free" : `${plan.price} ${INTERVAL_LABEL[plan.interval].short}`}</span>
               <span aria-hidden>·</span>
               <span>{plan.live_count ?? 0} listing(s) on it now</span>
-              {plan.is_default ? <StatusBadge tone="good">Starting plan</StatusBadge> : null}
-              {!plan.is_active ? <StatusBadge tone="neutral">Off: no new orders</StatusBadge> : null}
+              {plan.is_default ? <StatusBadge tone="good">Starting Plan</StatusBadge> : null}
+              {!plan.is_active ? <StatusBadge tone="neutral">Off: No New Orders</StatusBadge> : null}
             </span>
           ) : null
         }
@@ -69,7 +69,7 @@ export default function EditPlanPage() {
               <Button asChild variant="outline">
                 <Link href={`/billing/subscriptions/all?plan=${plan.slug}`}>
                   <Repeat />
-                  See orders
+                  See Orders
                 </Link>
               </Button>
               {can("billing.plans") && !plan.is_default ? (
@@ -88,7 +88,7 @@ export default function EditPlanPage() {
         <p className="panel-card">{query.error.message}</p>
       ) : !can("billing.plans") ? (
         <section className="plan-readonly panel-card flex flex-col gap-2 text-sm">
-          <h2 className="panel-card-title">What the plan includes</h2>
+          <h2 className="panel-card-title">What the Plan Includes</h2>
           <p>{perkSummary(query.data.data.features, query.data.features)}</p>
           {query.data.data.description ? <p className="text-muted-foreground">{query.data.data.description}</p> : null}
         </section>

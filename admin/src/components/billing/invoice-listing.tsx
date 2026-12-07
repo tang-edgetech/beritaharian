@@ -24,18 +24,18 @@ const FILTERS: ListingFilter[] = [
     label: "Status",
     type: "select",
     options: [
-      { value: "open", label: "Waiting for money (any)" },
+      { value: "open", label: "Waiting for Money (Any)" },
       { value: "draft", label: "Draft" },
-      { value: "issued", label: "Awaiting payment" },
-      { value: "partially_paid", label: "Partly paid" },
+      { value: "issued", label: "Awaiting Payment" },
+      { value: "partially_paid", label: "Partly Paid" },
       { value: "paid", label: "Paid" },
       { value: "credited", label: "Credited" },
       { value: "void", label: "Void" },
     ],
   },
-  { key: "overdue", label: "Overdue", type: "select", options: [{ value: "yes", label: "Only overdue" }] },
-  { key: "issued_from", label: "Issued on or after", type: "date" },
-  { key: "issued_to", label: "Issued on or before", type: "date" },
+  { key: "overdue", label: "Overdue", type: "select", options: [{ value: "yes", label: "Only Overdue" }] },
+  { key: "issued_from", label: "Issued on or After", type: "date" },
+  { key: "issued_to", label: "Issued on or Before", type: "date" },
 ];
 
 const bulk = (action: string) => (ids: string[]) => api.post<MessageResponse>("admin/billing/invoices/bulk", { action, ids });
@@ -99,10 +99,10 @@ export function InvoiceListing({ name = "invoices", extraQuery, hideCustomer }: 
     ? [
         {
           key: "issue_drafts",
-          label: "Issue drafts",
+          label: "Issue Drafts",
           icon: Send,
           confirm: (n) => ({
-            title: `Issue ${n} ${n === 1 ? "invoice" : "invoices"}?`,
+            title: `Issue ${n} ${n === 1 ? "Invoice" : "Invoices"}?`,
             description: "Only drafts are issued. Each gets its official number and can no longer be edited.",
             confirmLabel: "Issue",
           }),
@@ -110,13 +110,13 @@ export function InvoiceListing({ name = "invoices", extraQuery, hideCustomer }: 
         },
         {
           key: "delete_drafts",
-          label: "Delete drafts",
+          label: "Delete Drafts",
           icon: Trash2,
           danger: true,
           confirm: (n) => ({
-            title: `Delete ${n} ${n === 1 ? "draft" : "drafts"}?`,
+            title: `Delete ${n} ${n === 1 ? "Draft" : "Drafts"}?`,
             description: "Only drafts are deleted. Issued invoices are always kept.",
-            confirmLabel: "Delete drafts",
+            confirmLabel: "Delete Drafts",
             danger: true,
           }),
           run: bulk("delete_drafts"),
@@ -135,7 +135,7 @@ export function InvoiceListing({ name = "invoices", extraQuery, hideCustomer }: 
   }
 
   async function removeDraft(invoice: Invoice) {
-    const ok = await confirm({ title: "Delete this draft?", description: "Drafts have no number yet, so nothing is lost from the records.", confirmLabel: "Delete", danger: true });
+    const ok = await confirm({ title: "Delete This Draft?", description: "Drafts have no number yet, so nothing is lost from the records.", confirmLabel: "Delete", danger: true });
     if (!ok) return;
     try {
       notify.success((await api.delete<MessageResponse>(`admin/billing/invoices/${invoice.id}`)).message);
@@ -157,21 +157,21 @@ export function InvoiceListing({ name = "invoices", extraQuery, hideCustomer }: 
       defaultSort="-created_at"
       bulkActions={bulkActions}
       empty={{
-        title: "No invoices yet",
+        title: "No Invoices Yet",
         description: "Create an invoice when a business books a promotion.",
         action: can("billing.manage") ? (
           <Button asChild size="sm">
-            <Link href="/billing/invoices/create">New invoice</Link>
+            <Link href="/billing/invoices/create">New Invoice</Link>
           </Button>
         ) : undefined,
       }}
       rowActions={(i) => (
         <>
           <IconAction icon={Eye} label="Open" href={`/billing/invoices/${i.id}/details`} />
-          {i.status === "draft" && can("billing.manage") ? <IconAction icon={Pencil} label="Edit draft" href={`/billing/invoices/${i.id}/edit`} /> : null}
+          {i.status === "draft" && can("billing.manage") ? <IconAction icon={Pencil} label="Edit Draft" href={`/billing/invoices/${i.id}/edit`} /> : null}
           <IconAction icon={Download} label="Download PDF" onClick={() => saveFile(`admin/billing/invoices/${i.id}/pdf`)} />
-          {can("billing.manage") ? <IconAction icon={Copy} label="Make a copy as a new draft" onClick={() => duplicate(i)} /> : null}
-          {i.status === "draft" && can("billing.manage") ? <IconAction icon={Trash2} label="Delete draft" danger onClick={() => removeDraft(i)} /> : null}
+          {can("billing.manage") ? <IconAction icon={Copy} label="Make a Copy as a New Draft" onClick={() => duplicate(i)} /> : null}
+          {i.status === "draft" && can("billing.manage") ? <IconAction icon={Trash2} label="Delete Draft" danger onClick={() => removeDraft(i)} /> : null}
         </>
       )}
     />

@@ -33,7 +33,7 @@ function OwnersTab({ business }: { business: BusinessFull }) {
 
   async function remove(member: BusinessFull["members"][number]) {
     const ok = await confirm({
-      title: `Stop ${member.name} managing this place?`,
+      title: `Stop ${member.name} Managing This Place?`,
       description: "They can no longer edit the listing or reply to reviews. They can send a new claim later.",
       confirmLabel: "Remove",
       danger: true,
@@ -51,7 +51,7 @@ function OwnersTab({ business }: { business: BusinessFull }) {
     <section className="business-owners panel-card flex flex-col gap-4" aria-labelledby="business-owners-title">
       <div>
         <h2 id="business-owners-title" className="panel-card-title">
-          People who manage this place
+          People Who Manage This Place
         </h2>
         <p className="panel-card-description">Owners edit the listing and reply to reviews from the public site. New owners come through claims.</p>
       </div>
@@ -76,7 +76,7 @@ function OwnersTab({ business }: { business: BusinessFull }) {
       )}
       {can("directory.claims") ? (
         <Button variant="outline" asChild className="self-start">
-          <Link href={`/directory/claims/decided?q=${encodeURIComponent(business.name)}`}>See claims for this place</Link>
+          <Link href={`/directory/claims/decided?q=${encodeURIComponent(business.name)}`}>See Claims for This Place</Link>
         </Button>
       ) : null}
       {business.pending_claims ? (
@@ -134,7 +134,7 @@ export default function PlaceDetailPage() {
         <div className="panel-card text-center">
           <p className="font-medium">{query.error.message}</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={() => query.refetch()}>
-            Try again
+            Try Again
           </Button>
         </div>
       ) : b ? (
@@ -152,7 +152,7 @@ export default function PlaceDetailPage() {
           {tab === "photos" ? <BusinessPhotos key={b.updated_at} business={b} /> : null}
           {tab === "google" && can("directory.manage") ? <BusinessGoogle business={b} /> : null}
           {tab === "reviews" && can("reviews.moderate") ? (
-            <ReviewListing name={`place-reviews-${b.id}`} extraQuery={reviewQuery} showPlace={false} emptyTitle="No reviews yet" emptyDescription="Reviews from readers show here, whatever their status." />
+            <ReviewListing name={`place-reviews-${b.id}`} extraQuery={reviewQuery} showPlace={false} emptyTitle="No Reviews Yet" emptyDescription="Reviews from readers show here, whatever their status." />
           ) : null}
           {tab === "owners" ? <OwnersTab business={b} /> : null}
           {tab === "activity" && can("audit.view") ? <AuditListing name={`place-activity-${b.id}`} extraQuery={{ "filter[subject_business]": b.id }} showAreaFilter={false} /> : null}

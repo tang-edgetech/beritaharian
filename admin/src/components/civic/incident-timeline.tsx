@@ -27,15 +27,15 @@ import { useState, type FormEvent } from "react";
 import { useIncidentMutation } from "./use-incident-action";
 
 const KIND: Record<IncidentUpdateKind, { label: string; icon: LucideIcon }> = {
-  submitted: { label: "Report received", icon: Inbox },
-  status: { label: "Status changed", icon: ArrowRightLeft },
-  note: { label: "Internal note", icon: NotebookPen },
-  message: { label: "Message to the reporter", icon: Mail },
-  reply: { label: "Reporter replied", icon: MessageCircleReply },
-  evidence: { label: "Files added", icon: FileUp },
+  submitted: { label: "Report Received", icon: Inbox },
+  status: { label: "Status Changed", icon: ArrowRightLeft },
+  note: { label: "Internal Note", icon: NotebookPen },
+  message: { label: "Message to the Reporter", icon: Mail },
+  reply: { label: "Reporter Replied", icon: MessageCircleReply },
+  evidence: { label: "Files Added", icon: FileUp },
   assigned: { label: "Assignment", icon: UserCheck },
-  alert: { label: "Public alert", icon: Radio },
-  handover: { label: "Handed to the police", icon: PackageCheck },
+  alert: { label: "Public Alert", icon: Radio },
+  handover: { label: "Handed to the Police", icon: PackageCheck },
 };
 
 function TimelineEntry({ item }: { item: IncidentTimelineItem }) {
@@ -61,7 +61,7 @@ function TimelineEntry({ item }: { item: IncidentTimelineItem }) {
           {item.visible_to_reporter ? (
             <span className="timeline-visible inline-flex items-center gap-1 rounded-full bg-pandan-50 px-2 text-xs text-pandan-800 dark:bg-pandan-900/60 dark:text-pandan-200">
               <Eye className="size-3" aria-hidden />
-              Reporter can see this
+              Reporter Can See This
             </span>
           ) : null}
         </p>
@@ -98,7 +98,7 @@ export function IncidentTimeline({ incident: i }: { incident: AdminIncidentDetai
       setError(toReporter ? "Please write your message first." : "Please write your note first.");
       return;
     }
-    if (toReporter && !(await confirm({ title: "Send this to the reporter?", description: "They see it on their report and get it by e-mail.", confirmLabel: "Send" }))) return;
+    if (toReporter && !(await confirm({ title: "Send This to the Reporter?", description: "They see it on their report and get it by e-mail.", confirmLabel: "Send" }))) return;
     const saved = await run("note", () => api.post(`admin/incidents/${i.ref}/notes`, { body: body.trim(), to_reporter: toReporter }));
     if (saved) setBody("");
   }
@@ -109,7 +109,7 @@ export function IncidentTimeline({ incident: i }: { incident: AdminIncidentDetai
     <div className="incident-timeline grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <section className="incident-timeline-list panel-card" aria-labelledby="incident-timeline-title">
         <h2 id="incident-timeline-title" className="panel-card-title mb-4">
-          Everything that happened, newest first
+          Everything That Happened, Newest First
         </h2>
         <ol className="timeline relative before:absolute before:top-2 before:bottom-2 before:left-4 before:w-px before:bg-border">
           {items.map((item) => (
@@ -120,11 +120,11 @@ export function IncidentTimeline({ incident: i }: { incident: AdminIncidentDetai
 
       {can("incidents.verify") ? (
         <form className="incident-composer panel-card flex flex-col gap-3 lg:sticky lg:top-20" onSubmit={submit} noValidate>
-          <h2 className="panel-card-title">Add to the timeline</h2>
+          <h2 className="panel-card-title">Add to the Timeline</h2>
           <div className="incident-composer-mode grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="radiogroup" aria-label="Who sees it">
             {[
-              { value: false, label: "Internal note", icon: NotebookPen },
-              { value: true, label: "Message reporter", icon: Mail },
+              { value: false, label: "Internal Note", icon: NotebookPen },
+              { value: true, label: "Message Reporter", icon: Mail },
             ].map((mode) => (
               <button
                 key={mode.label}
@@ -146,7 +146,7 @@ export function IncidentTimeline({ incident: i }: { incident: AdminIncidentDetai
             {toReporter ? "The reporter sees this on their report and gets it by e-mail. Keep it polite and plain." : "Only staff see notes."}
           </p>
           <Label htmlFor="incident-composer-body" className="sr-only">
-            {toReporter ? "Message to the reporter" : "Internal note"}
+            {toReporter ? "Message to the Reporter" : "Internal Note"}
           </Label>
           <Textarea
             id="incident-composer-body"
@@ -167,7 +167,7 @@ export function IncidentTimeline({ incident: i }: { incident: AdminIncidentDetai
           ) : null}
           <Button type="submit" disabled={busy !== null} className="self-end">
             {busy ? <Loader2 className="animate-spin" /> : toReporter ? <Send /> : <NotebookPen />}
-            {toReporter ? "Send to reporter" : "Add note"}
+            {toReporter ? "Send to Reporter" : "Add Note"}
           </Button>
         </form>
       ) : null}

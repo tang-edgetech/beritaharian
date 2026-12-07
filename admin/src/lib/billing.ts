@@ -34,27 +34,27 @@ export function firstOfMonth(): string {
 
 export const INVOICE_STATUS: Record<InvoiceStatus, { label: string; tone: StatusTone }> = {
   draft: { label: "Draft", tone: "neutral" },
-  issued: { label: "Awaiting payment", tone: "warning" },
-  partially_paid: { label: "Partly paid", tone: "warning" },
+  issued: { label: "Awaiting Payment", tone: "warning" },
+  partially_paid: { label: "Partly Paid", tone: "warning" },
   paid: { label: "Paid", tone: "good" },
   credited: { label: "Credited", tone: "good" },
   void: { label: "Void", tone: "danger" },
 };
 
 export const PAYMENT_STATUS: Record<PaymentStatus, { label: string; tone: StatusTone }> = {
-  pending: { label: "Waiting for check", tone: "warning" },
+  pending: { label: "Waiting for Check", tone: "warning" },
   confirmed: { label: "Confirmed", tone: "good" },
   rejected: { label: "Rejected", tone: "danger" },
 };
 
 export const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
-  { value: "bank_transfer", label: "Bank transfer" },
+  { value: "bank_transfer", label: "Bank Transfer" },
   { value: "duitnow", label: "DuitNow" },
   { value: "cash", label: "Cash" },
   { value: "cheque", label: "Cheque" },
   { value: "card", label: "Card" },
-  { value: "ewallet", label: "E-wallet" },
-  { value: "fpx", label: "FPX online banking" },
+  { value: "ewallet", label: "E-Wallet" },
+  { value: "fpx", label: "FPX Online Banking" },
   { value: "paypal", label: "PayPal" },
   { value: "other", label: "Other" },
 ];

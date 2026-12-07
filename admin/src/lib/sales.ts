@@ -25,8 +25,8 @@ export const SALES_VIEW = ["billing.view", "billing.plans"];
 export const PROMOTIONS_VIEW = ["billing.view", "placements.manage"];
 
 export const INTERVAL_LABEL: Record<PlanInterval, { short: string; long: string }> = {
-  month: { short: "/ month", long: "Every month" },
-  year: { short: "/ year", long: "Every year" },
+  month: { short: "/ month", long: "Every Month" },
+  year: { short: "/ year", long: "Every Year" },
 };
 
 export const SUBSCRIPTION_TONE: Record<SubscriptionStatus, StatusTone> = {
@@ -49,31 +49,31 @@ export const PLACEMENT_TONE: Record<PlacementStage, StatusTone> = {
 };
 
 export const SLOT_KINDS: { value: SlotKind; label: string; hint: string }[] = [
-  { value: "card", label: "Sponsored card", hint: "The place's photo, name, rating and area, shown as a card among other places." },
-  { value: "shoutout", label: "Shout-out", hint: "One short line of text written by the owner (up to 120 characters), linking to the place." },
+  { value: "card", label: "Sponsored Card", hint: "The place's photo, name, rating and area, shown as a card among other places." },
+  { value: "shoutout", label: "Shout-Out", hint: "One short line of text written by the owner (up to 120 characters), linking to the place." },
 ];
 
 export const SLOT_SCOPES: { value: SlotScope; label: string; hint: string }[] = [
-  { value: "none", label: "Whole site", hint: "One shared spot, e.g. the home page. Everyone books the same space." },
-  { value: "sector", label: "Per sector", hint: "Booked for one sector, e.g. only on Food & drink pages. Each sector has its own space." },
-  { value: "area", label: "Per area", hint: "Booked for one district or town. Each area has its own space." },
+  { value: "none", label: "Whole Site", hint: "One shared spot, e.g. the home page. Everyone books the same space." },
+  { value: "sector", label: "Per Sector", hint: "Booked for one sector, e.g. only on Food & drink pages. Each sector has its own space." },
+  { value: "area", label: "Per Area", hint: "Booked for one district or town. Each area has its own space." },
 ];
 
 export const SUBSCRIPTION_TABS: { key: string; label: string; description: string; statuses: SubscriptionStatus[] }[] = [
   { key: "active", label: "Active", description: "Plans running now, including ones set to stop at the end of their period.", statuses: ["active"] },
-  { key: "renewal-unpaid", label: "Renewal unpaid", description: "The renewal invoice wasn't paid in time. The listing keeps its perks for the grace period, then goes back to the free plan.", statuses: ["past_due"] },
-  { key: "waiting", label: "Waiting for payment", description: "New orders. The plan starts when the invoice is paid.", statuses: ["pending"] },
+  { key: "renewal-unpaid", label: "Renewal Unpaid", description: "The renewal invoice wasn't paid in time. The listing keeps its perks for the grace period, then goes back to the free plan.", statuses: ["past_due"] },
+  { key: "waiting", label: "Waiting for Payment", description: "New orders. The plan starts when the invoice is paid.", statuses: ["pending"] },
   { key: "ended", label: "Ended", description: "Plans that were cancelled or ran out.", statuses: ["cancelled", "expired"] },
   { key: "all", label: "All", description: "Every plan order, whatever its status.", statuses: [] },
 ];
 
 export const PLACEMENT_QUEUES: { key: PlacementQueue; label: string; description: string; count?: (s: SalesSummary) => number }[] = [
-  { key: "review", label: "To check", description: "New bookings. Check the dates and wording, then approve to send the invoice, or turn it down with a reason.", count: (s) => s.bookings_to_check },
-  { key: "awaiting", label: "Waiting for payment", description: "Approved and invoiced. A booking only runs once its invoice is paid." },
+  { key: "review", label: "To Check", description: "New bookings. Check the dates and wording, then approve to send the invoice, or turn it down with a reason.", count: (s) => s.bookings_to_check },
+  { key: "awaiting", label: "Waiting for Payment", description: "Approved and invoiced. A booking only runs once its invoice is paid." },
   { key: "upcoming", label: "Booked", description: "Paid bookings that start later." },
-  { key: "live", label: "Showing now", description: "Bookings on the site today. Drag them to set the order they show in within each slot.", count: (s) => s.bookings_live },
+  { key: "live", label: "Showing Now", description: "Bookings on the site today. Drag them to set the order they show in within each slot.", count: (s) => s.bookings_live },
   { key: "ended", label: "Ended", description: "Paid bookings that have finished." },
-  { key: "closed", label: "Not accepted or cancelled", description: "Bookings turned down by staff, or cancelled by staff or the owner." },
+  { key: "closed", label: "Not Accepted or Cancelled", description: "Bookings turned down by staff, or cancelled by staff or the owner." },
   { key: "all", label: "All", description: "Every booking, whatever its status." },
 ];
 

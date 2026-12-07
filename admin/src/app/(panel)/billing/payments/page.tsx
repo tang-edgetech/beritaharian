@@ -20,15 +20,15 @@ const FILTERS: ListingFilter[] = [
     label: "Status",
     type: "select",
     options: [
-      { value: "pending", label: "Waiting for check" },
+      { value: "pending", label: "Waiting for Check" },
       { value: "confirmed", label: "Confirmed" },
       { value: "rejected", label: "Rejected" },
     ],
   },
-  { key: "kind", label: "Type", type: "select", options: [{ value: "payment", label: "Money in" }, { value: "refund", label: "Refunds" }] },
+  { key: "kind", label: "Type", type: "select", options: [{ value: "payment", label: "Money In" }, { value: "refund", label: "Refunds" }] },
   { key: "method", label: "Method", type: "select", options: PAYMENT_METHODS },
-  { key: "paid_from", label: "On or after", type: "date" },
-  { key: "paid_to", label: "On or before", type: "date" },
+  { key: "paid_from", label: "On or After", type: "date" },
+  { key: "paid_to", label: "On or Before", type: "date" },
 ];
 
 export default function PaymentsPage() {
@@ -39,7 +39,7 @@ export default function PaymentsPage() {
       { id: "paid_on", header: "Date", sortKey: "paid_on", hideable: false, cell: (p) => <span className="text-sm whitespace-nowrap">{formatDate(p.paid_on)}</span> },
       {
         id: "receipt_number",
-        header: "Receipt no.",
+        header: "Receipt No.",
         sortKey: "receipt_number",
         cell: (p) => (
           <Link href={`/billing/payments/${p.id}`} className="font-medium tabular-nums hover:underline">
@@ -81,7 +81,7 @@ export default function PaymentsPage() {
           label: "Confirm",
           icon: CircleCheck,
           confirm: (n) => ({
-            title: `Confirm ${n} ${n === 1 ? "payment" : "payments"}?`,
+            title: `Confirm ${n} ${n === 1 ? "Payment" : "Payments"}?`,
             description: "Only do this after matching them against the bank statement. Each gets its receipt number and counts towards its invoice.",
             confirmLabel: "Confirm",
           }),
@@ -106,14 +106,14 @@ export default function PaymentsPage() {
         defaultSort="-paid_on"
         bulkActions={bulkActions}
         canSelectRow={(p) => p.status === "pending"}
-        empty={{ title: "No payments yet", description: "Record a payment from the invoice it pays." }}
+        empty={{ title: "No Payments Yet", description: "Record a payment from the invoice it pays." }}
         rowActions={(p) => (
           <>
             <IconAction icon={Eye} label="Open" href={`/billing/payments/${p.id}`} />
             {p.status === "confirmed" ? (
               <IconAction
                 icon={Download}
-                label={p.kind === "refund" ? "Download refund voucher" : "Download receipt"}
+                label={p.kind === "refund" ? "Download Refund Voucher" : "Download Receipt"}
                 onClick={() => saveFile(`admin/billing/payments/${p.id}/receipt`)}
               />
             ) : null}

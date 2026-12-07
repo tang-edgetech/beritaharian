@@ -43,14 +43,14 @@ export function AlertTranslationFields({ idPrefix, value, onChange, errors = {} 
         const half = Boolean(title.trim()) !== Boolean(summary.trim());
         return (
           <fieldset key={code} className={`alert-translation-fields alert-translation-fields-${code} flex flex-col gap-4 rounded-lg border p-3`}>
-            <legend className="px-1 text-sm font-medium">{heading} (optional)</legend>
+            <legend className="px-1 text-sm font-medium">{heading} (Optional)</legend>
             <p className="field-hint -mt-1">
               {half ? `Write both the title and the summary. Until then, ${name} readers see the English.` : `Readers who use the site in ${name} see this once both are written.`}
             </p>
             <FormField id={`${idPrefix}-title-${code}`} label={`Title in ${name}`} error={errors[`translations.${code}.public_title`]}>
               <Input id={`${idPrefix}-title-${code}`} lang={htmlLang} value={title} maxLength={150} onChange={(e) => set({ title: e.target.value })} />
             </FormField>
-            <FormField id={`${idPrefix}-summary-${code}`} label={`What people should know, in ${name}`} error={errors[`translations.${code}.public_summary`]}>
+            <FormField id={`${idPrefix}-summary-${code}`} label={`What People Should Know, in ${name}`} error={errors[`translations.${code}.public_summary`]}>
               <Textarea id={`${idPrefix}-summary-${code}`} lang={htmlLang} rows={4} value={summary} maxLength={3000} onChange={(e) => set({ summary: e.target.value })} />
             </FormField>
           </fieldset>

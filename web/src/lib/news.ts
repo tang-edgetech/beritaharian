@@ -115,6 +115,15 @@ export function articleHref(article: Pick<PublicArticle, "slug" | "category">): 
 }
 
 /** The home page slider's banners, in order. Dropped from the cache when staff change one. */
+/** Promotions pinned to the top of one news section (e.g. Events), for their dates only. */
+export async function getSectionBanners(section: string): Promise<PublicBanner[]> {
+  "use cache";
+  cacheTag("banners");
+  const result = await getJson<{ data: PublicBanner[] }>(`public/banners?section=${encodeURIComponent(section)}`);
+  lifetime(result.ok);
+  return result.ok ? result.data.data : [];
+}
+
 export async function getBanners(): Promise<PublicBanner[]> {
   "use cache";
   cacheTag("banners");

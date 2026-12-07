@@ -52,32 +52,32 @@ export function IncidentOverview({ incident: i }: { incident: AdminIncidentDetai
 
   async function askReporter() {
     const message = await askReason({
-      title: "Ask the reporter",
+      title: "Ask the Reporter",
       description: "They get this by e-mail and see it on their report. The report moves to “Waiting for reporter” until they reply.",
-      label: "Your question (the reporter will see this)",
+      label: "Your Question (the Reporter Will See This)",
       placeholder: "e.g. Could you send a photo that shows the street sign?",
       requiredMessage: "Please write your question first.",
-      confirmLabel: "Send question",
+      confirmLabel: "Send Question",
     });
     if (message) await act({ action: "request_info", message });
   }
 
   async function close() {
     const ok = await confirm({
-      title: "Close this report?",
+      title: "Close This Report?",
       description: i.alert.published_at ? "The public alert stays on the site, marked “Resolved”." : "Nothing changes on the public site.",
-      confirmLabel: "Close report",
+      confirmLabel: "Close Report",
     });
     if (ok) await act({ action: "close" });
   }
 
   async function reopen() {
     const message = await askReason({
-      title: "Reopen this report?",
+      title: "Reopen This Report?",
       description: i.alert.published_at
         ? "It goes back to “Checking”, the decision is cleared and the public alert is taken down."
         : "It goes back to “Checking” and the decision is cleared.",
-      label: "Why are you reopening it? (staff only)",
+      label: "Why Are You Reopening It? (Staff Only)",
       requiredMessage: "Please write a short reason for the record.",
       confirmLabel: "Reopen",
       danger: Boolean(i.alert.published_at),
@@ -90,7 +90,7 @@ export function IncidentOverview({ incident: i }: { incident: AdminIncidentDetai
       <div className="flex min-w-0 flex-col gap-4">
         <section className="incident-details panel-card flex flex-col gap-3" aria-labelledby="incident-details-title">
           <h2 id="incident-details-title" className="panel-card-title">
-            What was reported
+            What Was Reported
           </h2>
           <p className="incident-description text-sm whitespace-pre-line">{i.description}</p>
           <p className="field-hint">The reporter&apos;s own words. Never shown on the public site.</p>
@@ -116,9 +116,9 @@ export function IncidentOverview({ incident: i }: { incident: AdminIncidentDetai
             <dd>{formatDateTime(i.occurred_at)}</dd>
             <dt className="text-muted-foreground">Received</dt>
             <dd>{formatDateTime(i.created_at)}</dd>
-            <dt className="text-muted-foreground">Sent from</dt>
+            <dt className="text-muted-foreground">Sent From</dt>
             <dd className="font-mono text-xs">{i.submitted_ip ?? "—"}</dd>
-            <dt className="text-muted-foreground">Agreed to terms</dt>
+            <dt className="text-muted-foreground">Agreed to Terms</dt>
             <dd>{formatDateTime(i.consented_at)}</dd>
             <dt className="text-muted-foreground">Files</dt>
             <dd>
@@ -153,7 +153,7 @@ export function IncidentOverview({ incident: i }: { incident: AdminIncidentDetai
         <section className="incident-location panel-card flex flex-col gap-3" aria-labelledby="incident-location-title">
           <div>
             <h2 id="incident-location-title" className="panel-card-title">
-              Map and nearby reports
+              Map and Nearby Reports
             </h2>
             <p className="panel-card-description">This report in orange; other reports close by, sent within a few days, in grey. Click a grey pin to open it.</p>
           </div>
@@ -184,7 +184,7 @@ export function IncidentOverview({ incident: i }: { incident: AdminIncidentDetai
       <aside className="incident-side flex flex-col gap-4 lg:sticky lg:top-20" aria-label="Status and people">
         <section className="incident-next-step panel-card flex flex-col gap-3" aria-labelledby="incident-next-title">
           <h2 id="incident-next-title" className="panel-card-title">
-            Next step
+            Next Step
           </h2>
           <IncidentStatusBadge status={i.status} label={i.status_label} />
           <p className="text-sm text-muted-foreground">{nextStep(i)}</p>
@@ -196,13 +196,13 @@ export function IncidentOverview({ incident: i }: { incident: AdminIncidentDetai
               {i.status === "new" || i.status === "needs_info" ? (
                 <Button disabled={busy !== null} onClick={() => act({ action: "investigate" })}>
                   {spin("investigate") ?? <Search />}
-                  Start checking
+                  Start Checking
                 </Button>
               ) : null}
               {isOpen ? (
                 <Button variant="outline" disabled={busy !== null} onClick={askReporter}>
                   {spin("request_info") ?? <MessageCircleQuestion />}
-                  Ask the reporter
+                  Ask the Reporter
                 </Button>
               ) : null}
               {isOpen ? (
@@ -231,12 +231,12 @@ export function IncidentOverview({ incident: i }: { incident: AdminIncidentDetai
 
         <section className="incident-assignee panel-card flex flex-col gap-2" aria-labelledby="incident-assignee-title">
           <h2 id="incident-assignee-title" className="panel-card-title">
-            Assigned to
+            Assigned To
           </h2>
           {canAct ? (
             <>
               <Label htmlFor="incident-assignee-picker" className="sr-only">
-                Assigned to
+                Assigned To
               </Label>
               <Select
                 value={i.assignee ? String(i.assignee.id) : "none"}
@@ -252,14 +252,14 @@ export function IncidentOverview({ incident: i }: { incident: AdminIncidentDetai
                   {(verifiers.data ?? []).map((v) => (
                     <SelectItem key={v.id} value={String(v.id)}>
                       {v.name}
-                      {isMe(v) ? " (me)" : ""}
+                      {isMe(v) ? " (Me)" : ""}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               {!isMe(i.assignee) ? (
                 <Button variant="link" size="sm" className="h-auto self-start px-0" disabled={busy !== null} onClick={() => act({ action: "assign" })}>
-                  Assign to me
+                  Assign to Me
                 </Button>
               ) : null}
             </>
@@ -313,7 +313,7 @@ export function IncidentOverview({ incident: i }: { incident: AdminIncidentDetai
 
         <section className="incident-status-history panel-card flex flex-col gap-2" aria-labelledby="incident-history-title">
           <h2 id="incident-history-title" className="panel-card-title">
-            Status so far
+            Status so Far
           </h2>
           <ol className="flex flex-col gap-2 border-l pl-3 text-sm">
             {statusChanges.map((t) => (
@@ -327,7 +327,7 @@ export function IncidentOverview({ incident: i }: { incident: AdminIncidentDetai
             ))}
           </ol>
           <Button variant="link" size="sm" asChild className="h-auto self-start px-0">
-            <Link href={incidentUrl(i.ref, "timeline")}>See the full timeline</Link>
+            <Link href={incidentUrl(i.ref, "timeline")}>See the Full Timeline</Link>
           </Button>
         </section>
       </aside>

@@ -62,7 +62,7 @@ export function ShowingNowOrder() {
     <section id="showing-now" className="showing-now panel-card flex flex-col gap-4" aria-labelledby="showing-now-title">
       <div>
         <h2 id="showing-now-title" className="panel-card-title">
-          Order on the site
+          Order on the Site
         </h2>
         <p className="panel-card-description">
           {canOrder ? "Drag bookings within a slot to set the order they show in today. The first shows first." : "The order bookings show in today, within each slot."}

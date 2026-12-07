@@ -105,31 +105,31 @@ export function CustomerForm({ customer, onSaved }: { customer?: BillingCustomer
   return (
     <form className="customer-form flex flex-col gap-6" onSubmit={handleSubmit(save)} noValidate>
       <fieldset className="customer-form-identity panel-card flex flex-col gap-5" disabled={readOnly}>
-        <legend className="sr-only">Who they are</legend>
+        <legend className="sr-only">Who They Are</legend>
         <div>
-          <h2 className="panel-card-title">Who they are</h2>
+          <h2 className="panel-card-title">Who They Are</h2>
           <p className="panel-card-description">Printed in the &ldquo;Bill to&rdquo; box. Use the registered name for a company.</p>
         </div>
         <div className="customer-form-grid grid gap-5 sm:grid-cols-2">
           <FormField id="customer-name" label="Name" error={errors.name?.message} className="sm:col-span-2">
             <Input id="customer-name" autoComplete="organization" aria-invalid={Boolean(errors.name)} {...register("name")} />
           </FormField>
-          <FormField id="customer-registration" label="SSM or IC number (optional)" hint="Company or business registration number, or IC for a person.">
+          <FormField id="customer-registration" label="SSM or IC Number (Optional)" hint="Company or business registration number, or IC for a person.">
             <Input id="customer-registration" {...register("registration_no")} />
           </FormField>
-          <FormField id="customer-tax-id" label="Tax number (TIN, optional)" hint="Needed later for LHDN e-invoices.">
+          <FormField id="customer-tax-id" label="Tax Number (TIN, Optional)" hint="Needed later for LHDN e-invoices.">
             <Input id="customer-tax-id" {...register("tax_id")} />
           </FormField>
-          <FormField id="customer-sst" label="SST number (optional)">
+          <FormField id="customer-sst" label="SST Number (Optional)">
             <Input id="customer-sst" {...register("sst_no")} />
           </FormField>
-          <FormField id="customer-contact" label="Contact person (optional)">
+          <FormField id="customer-contact" label="Contact Person (Optional)">
             <Input id="customer-contact" {...register("contact_person")} />
           </FormField>
-          <FormField id="customer-email" label="Email (optional)" error={errors.email?.message} hint="Where invoices and receipts are sent.">
+          <FormField id="customer-email" label="Email (Optional)" error={errors.email?.message} hint="Where invoices and receipts are sent.">
             <Input id="customer-email" type="email" aria-invalid={Boolean(errors.email)} {...register("email")} />
           </FormField>
-          <FormField id="customer-phone" label="Phone (optional)">
+          <FormField id="customer-phone" label="Phone (Optional)">
             <Input id="customer-phone" type="tel" {...register("phone")} />
           </FormField>
         </div>
@@ -137,18 +137,18 @@ export function CustomerForm({ customer, onSaved }: { customer?: BillingCustomer
 
       <fieldset className="customer-form-address panel-card flex flex-col gap-5" disabled={readOnly}>
         <legend className="sr-only">Address</legend>
-        <h2 className="panel-card-title">Billing address</h2>
+        <h2 className="panel-card-title">Billing Address</h2>
         <div className="customer-form-grid grid gap-5 sm:grid-cols-2">
-          <FormField id="customer-line1" label="Address line 1" className="sm:col-span-2">
+          <FormField id="customer-line1" label="Address Line 1" className="sm:col-span-2">
             <Input id="customer-line1" autoComplete="address-line1" {...register("address.line1")} />
           </FormField>
-          <FormField id="customer-line2" label="Address line 2 (optional)" className="sm:col-span-2">
+          <FormField id="customer-line2" label="Address Line 2 (Optional)" className="sm:col-span-2">
             <Input id="customer-line2" autoComplete="address-line2" {...register("address.line2")} />
           </FormField>
           <FormField id="customer-postcode" label="Postcode">
             <Input id="customer-postcode" inputMode="numeric" autoComplete="postal-code" {...register("address.postcode")} />
           </FormField>
-          <FormField id="customer-city" label="Town or city">
+          <FormField id="customer-city" label="Town or City">
             <Input id="customer-city" autoComplete="address-level2" {...register("address.city")} />
           </FormField>
           <FormField id="customer-state" label="State">
@@ -179,7 +179,7 @@ export function CustomerForm({ customer, onSaved }: { customer?: BillingCustomer
 
       <fieldset className="customer-form-notes panel-card flex flex-col gap-3" disabled={readOnly}>
         <legend className="sr-only">Notes</legend>
-        <FormField id="customer-notes" label="Internal notes (optional)" hint="Only staff see this. It is never printed.">
+        <FormField id="customer-notes" label="Internal Notes (Optional)" hint="Only staff see this. It is never printed.">
           <Textarea id="customer-notes" rows={3} {...register("notes")} />
         </FormField>
       </fieldset>
@@ -188,7 +188,7 @@ export function CustomerForm({ customer, onSaved }: { customer?: BillingCustomer
         <div className="customer-form-actions flex justify-end gap-2">
           <Button type="submit" disabled={formState.isSubmitting || (customer && !formState.isDirty)}>
             {formState.isSubmitting ? <Loader2 className="animate-spin" /> : null}
-            {customer ? "Save changes" : "Add customer"}
+            {customer ? "Save Changes" : "Add Customer"}
           </Button>
         </div>
       ) : null}

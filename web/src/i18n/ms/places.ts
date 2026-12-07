@@ -370,4 +370,10 @@ export const places: Record<string, string> = {
   "Hot deal": "Tawaran hangat",
   "Limited offer": "Tawaran terhad",
   "Notice": "Notis",
+  "No road alerts right now. If you see a crash, flood or hazard, report it so others can avoid it.": "Tiada amaran jalan raya buat masa ini. Jika anda nampak kemalangan, banjir atau bahaya, laporkan supaya orang lain boleh mengelaknya.",
+  "On the roads now": "Di jalan raya sekarang",
+  "Promoted": "Dipromosikan",
+  "Report a road problem": "Laporkan masalah jalan",
+  "Until {date}": "Hingga {date}",
+  "on the roads": "di jalan raya",
 };

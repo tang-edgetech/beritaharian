@@ -36,7 +36,7 @@ export default function MarqueeOrderPage() {
 
   return (
     <>
-      <PageHeader back="/marquee" backLabel="All lines" title="Running order" description="Drag to set the order. Urgent lines always run first; up to 12 run at once. Ended lines aren't listed." />
+      <PageHeader back="/marquee" backLabel="All Lines" title="Running Order" description="Drag to set the order. Urgent lines always run first; up to 12 run at once. Ended lines aren't listed." />
       <MarqueeTabs />
       {query.isPending ? (
         <Skeleton className="h-72 w-full rounded-xl" />

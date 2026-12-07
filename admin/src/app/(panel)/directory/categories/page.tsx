@@ -75,11 +75,11 @@ export default function CategoriesPage() {
         </Link>
         {!s.is_active ? <StatusBadge tone="neutral">Hidden</StatusBadge> : null}
         <span className="hidden text-sm text-muted-foreground tabular-nums sm:inline">{s.places_count ?? 0} places</span>
-        {!sub ? <IconAction icon={Plus} label={`Add a sub-category to ${s.name}`} href={`/directory/categories/create?parent=${s.slug}`} /> : null}
+        {!sub ? <IconAction icon={Plus} label={`Add a Sub-Category to ${s.name}`} href={`/directory/categories/create?parent=${s.slug}`} /> : null}
         <IconAction icon={Pencil} label="Edit" href={`/directory/categories/${s.slug}`} />
         <IconAction
           icon={Trash2}
-          label={s.places_count ? "Has places, can't delete" : s.children_count ? "Has sub-categories, can't delete" : "Delete"}
+          label={s.places_count ? "Has Places, Can't Delete" : s.children_count ? "Has Sub-Categories, Can't Delete" : "Delete"}
           danger
           disabled={blocked}
           onClick={() => remove(s)}
@@ -97,7 +97,7 @@ export default function CategoriesPage() {
           <Button asChild>
             <Link href="/directory/categories/create">
               <Plus />
-              Add category
+              Add Category
             </Link>
           </Button>
         }

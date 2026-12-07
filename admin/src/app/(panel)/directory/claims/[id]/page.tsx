@@ -49,8 +49,8 @@ export default function ClaimDetailPage() {
     setNoteError(null);
     const ok = await confirm(
       action === "approve"
-        ? { title: `Let ${c.user?.name ?? "this person"} manage ${c.place?.name ?? "this place"}?`, description: "They can edit the listing and reply to reviews straight away.", confirmLabel: "Approve" }
-        : { title: "Turn this claim down?", description: "The person sees your reason. Their document is deleted.", confirmLabel: "Turn down", danger: true },
+        ? { title: `Let ${c.user?.name ?? "This Person"} Manage ${c.place?.name ?? "This Place"}?`, description: "They can edit the listing and reply to reviews straight away.", confirmLabel: "Approve" }
+        : { title: "Turn This Claim Down?", description: "The person sees your reason. Their document is deleted.", confirmLabel: "Turn Down", danger: true },
     );
     if (!ok) return;
     setBusy(action);
@@ -77,7 +77,7 @@ export default function ClaimDetailPage() {
       <PageHeader
         back="/directory/claims"
         backLabel="Claims"
-        title={c ? `Claim for ${c.place?.name ?? "a deleted place"}` : <Skeleton className="h-8 w-72" />}
+        title={c ? `Claim for ${c.place?.name ?? "a Deleted Place"}` : <Skeleton className="h-8 w-72" />}
         description={c ? <span className="flex flex-wrap items-center gap-2"><ClaimStatusBadge status={c.status} /> Sent {formatDateTime(c.created_at)}</span> : null}
       />
       {query.isPending ? (
@@ -89,14 +89,14 @@ export default function ClaimDetailPage() {
           <div className="flex min-w-0 flex-col gap-4">
             <section className="panel-card flex flex-col gap-3" aria-labelledby="claim-who-title">
               <h2 id="claim-who-title" className="panel-card-title">
-                Who is asking
+                Who Is Asking
               </h2>
               <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
                 <Fact label="Name">{c.user ? <Link href={`/users/${c.user.id}`} className="font-medium hover:underline">{c.user.name}</Link> : "—"}</Fact>
                 <Fact label="E-mail">{c.user?.email ?? "—"}</Fact>
                 <Fact label="Phone">{c.phone}</Fact>
                 <Fact label="Role">{c.role === "manager" ? "Manager" : "Owner"}</Fact>
-                {c.note ? <Fact label="Their note"><span className="whitespace-pre-line">{c.note}</span></Fact> : null}
+                {c.note ? <Fact label="Their Note"><span className="whitespace-pre-line">{c.note}</span></Fact> : null}
               </dl>
             </section>
 
@@ -105,8 +105,8 @@ export default function ClaimDetailPage() {
                 Proof
               </h2>
               <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-                <Fact label="SSM no. given">{c.ssm_number ?? "Not given"}</Fact>
-                <Fact label="SSM no. on listing">{c.place?.ssm_number ?? "Not on the listing yet"}</Fact>
+                <Fact label="SSM No. Given">{c.ssm_number ?? "Not given"}</Fact>
+                <Fact label="SSM No. on Listing">{c.place?.ssm_number ?? "Not on the listing yet"}</Fact>
               </dl>
               {ssmMismatch ? (
                 <p className="claim-mismatch flex items-start gap-2 rounded-lg bg-marigold-50 p-3 text-sm text-marigold-900 dark:bg-marigold-900/30 dark:text-marigold-100">
@@ -117,7 +117,7 @@ export default function ClaimDetailPage() {
               {c.has_document ? (
                 <Button variant="outline" className="self-start" onClick={() => saveFile(`admin/directory/claims/${c.id}/document`)}>
                   <Download />
-                  Download their document
+                  Download Their Document
                 </Button>
               ) : (
                 <p className="text-sm text-muted-foreground">{c.status === "rejected" ? "The document was deleted when the claim was turned down." : "No document uploaded."}</p>
@@ -126,7 +126,7 @@ export default function ClaimDetailPage() {
 
             <section className="panel-card flex flex-col gap-3" aria-labelledby="claim-place-title">
               <h2 id="claim-place-title" className="panel-card-title">
-                The place
+                The Place
               </h2>
               {c.place ? (
                 <Link href={`/directory/businesses/${c.place.id}/details`} className="font-medium hover:underline">
@@ -138,7 +138,7 @@ export default function ClaimDetailPage() {
               </p>
               {c.other_claims?.length ? (
                 <div className="flex flex-col gap-2">
-                  <h3 className="text-sm font-semibold">Other claims for this place</h3>
+                  <h3 className="text-sm font-semibold">Other Claims for This Place</h3>
                   <ul className="flex flex-col divide-y rounded-lg border text-sm">
                     {c.other_claims.map((o) => (
                       <li key={o.id} className="flex flex-wrap items-center gap-2 p-2.5">
@@ -159,7 +159,7 @@ export default function ClaimDetailPage() {
             <h2 className="panel-card-title">Decision</h2>
             {c.status === "pending" ? (
               <>
-                <FormField id="claim-note" label="Note (needed to turn it down)" error={noteError ?? undefined} hint="The person sees this.">
+                <FormField id="claim-note" label="Note (Needed to Turn It Down)" error={noteError ?? undefined} hint="The person sees this.">
                   <Textarea id="claim-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Please upload your SSM certificate" />
                 </FormField>
                 <Button disabled={busy !== null} onClick={() => decide("approve")}>
@@ -168,7 +168,7 @@ export default function ClaimDetailPage() {
                 </Button>
                 <Button variant="outline" disabled={busy !== null} onClick={() => decide("reject")}>
                   {busy === "reject" ? <Loader2 className="animate-spin" /> : <CircleX />}
-                  Turn down
+                  Turn Down
                 </Button>
               </>
             ) : (

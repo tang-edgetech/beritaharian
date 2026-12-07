@@ -37,7 +37,7 @@ function CheckPanel({ payment }: { payment: Payment }) {
     const ok = await confirm({
       title: `Confirm ${formatMoney(payment.amount_sen)}?`,
       description: "Only confirm after you have seen this money in the bank statement. It gets a receipt number and counts towards the invoice.",
-      confirmLabel: "Confirm payment",
+      confirmLabel: "Confirm Payment",
     });
     if (!ok) return;
     setBusy(true);
@@ -56,7 +56,7 @@ function CheckPanel({ payment }: { payment: Payment }) {
       setError("Please say why, so the person who recorded it knows what to fix.");
       return;
     }
-    const ok = await confirm({ title: "Reject this payment?", description: "It won't count towards the invoice. This can't be undone.", confirmLabel: "Reject", danger: true });
+    const ok = await confirm({ title: "Reject This Payment?", description: "It won't count towards the invoice. This can't be undone.", confirmLabel: "Reject", danger: true });
     if (!ok) return;
     setBusy(true);
     try {
@@ -72,16 +72,16 @@ function CheckPanel({ payment }: { payment: Payment }) {
   return (
     <section className="payment-check panel-card flex flex-col gap-4">
       <div>
-        <h2 className="panel-card-title">Check this payment</h2>
+        <h2 className="panel-card-title">Check This Payment</h2>
         <p className="panel-card-description">Match the amount, date and reference against the bank statement.</p>
       </div>
-      <FormField id="payment-reject-reason" label="Reason, if rejecting" error={error ?? undefined}>
+      <FormField id="payment-reject-reason" label="Reason, If Rejecting" error={error ?? undefined}>
         <Textarea id="payment-reject-reason" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Not found in the bank statement" />
       </FormField>
       <div className="flex flex-wrap gap-2">
         <Button onClick={approve} disabled={busy}>
           <CircleCheck />
-          Confirm payment
+          Confirm Payment
         </Button>
         <Button variant="outline" onClick={reject} disabled={busy}>
           <CircleX />
@@ -107,14 +107,14 @@ export default function PaymentDetailPage() {
       <PageHeader
         back="/billing/payments"
         backLabel="Payments"
-        title={payment ? (payment.receipt_number ?? (refund ? "Refund waiting for check" : "Payment waiting for check")) : <Skeleton className="h-8 w-56" />}
+        title={payment ? (payment.receipt_number ?? (refund ? "Refund Waiting for Check" : "Payment Waiting for Check")) : <Skeleton className="h-8 w-56" />}
         description={payment ? <PaymentStatusBadge status={payment.status} kind={payment.kind} /> : null}
         actions={
           payment?.status === "confirmed" ? (
             <>
               <Button variant="outline" onClick={() => openForPrint(`admin/billing/payments/${payment.id}/receipt`)}>
                 <Printer />
-                Print {refund ? "voucher" : "receipt"}
+                Print {refund ? "Voucher" : "Receipt"}
               </Button>
               <Button variant="outline" onClick={() => saveFile(`admin/billing/payments/${payment.id}/receipt`)}>
                 <Download />
@@ -161,13 +161,13 @@ export default function PaymentDetailPage() {
                   <dd className="whitespace-pre-line">{payment.notes}</dd>
                 </>
               ) : null}
-              <dt className="text-muted-foreground">Recorded by</dt>
+              <dt className="text-muted-foreground">Recorded By</dt>
               <dd>
                 {payment.recorded_by ?? "—"}, {formatDateTime(payment.created_at)}
               </dd>
               {payment.confirmed_at ? (
                 <>
-                  <dt className="text-muted-foreground">Confirmed by</dt>
+                  <dt className="text-muted-foreground">Confirmed By</dt>
                   <dd>
                     {payment.confirmed_by ?? "—"}, {formatDateTime(payment.confirmed_at)}
                   </dd>
@@ -175,7 +175,7 @@ export default function PaymentDetailPage() {
               ) : null}
               {payment.rejected_reason ? (
                 <>
-                  <dt className="text-muted-foreground">Rejected because</dt>
+                  <dt className="text-muted-foreground">Rejected Because</dt>
                   <dd>{payment.rejected_reason}</dd>
                 </>
               ) : null}
@@ -183,7 +183,7 @@ export default function PaymentDetailPage() {
             {payment.has_slip ? (
               <Button variant="outline" size="sm" className="self-start" onClick={() => saveFile(`admin/billing/payments/${payment.id}/slip`)}>
                 <Paperclip />
-                Download transfer slip
+                Download Transfer Slip
               </Button>
             ) : null}
           </section>

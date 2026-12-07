@@ -25,7 +25,7 @@ export default function CreditNoteDetailPage() {
     <>
       <PageHeader
         back="/billing/credit-notes"
-        backLabel="Credit notes"
+        backLabel="Credit Notes"
         title={note ? note.number : <Skeleton className="h-8 w-56" />}
         description={note ? `${note.customer?.name ?? ""} · ${formatDate(note.issue_date)}` : null}
         actions={
@@ -64,7 +64,7 @@ export default function CreditNoteDetailPage() {
             <dd>{note.reason}</dd>
             <dt className="text-muted-foreground">Credited</dt>
             <dd>{note.description}</dd>
-            <dt className="text-muted-foreground">Before tax</dt>
+            <dt className="text-muted-foreground">Before Tax</dt>
             <dd>
               <MoneyText sen={note.subtotal_sen} />
             </dd>
@@ -76,11 +76,11 @@ export default function CreditNoteDetailPage() {
                 </dd>
               </>
             ) : null}
-            <dt className="font-semibold">Total credit</dt>
+            <dt className="font-semibold">Total Credit</dt>
             <dd>
               <MoneyText sen={note.total_sen} className="font-heading text-lg font-bold" />
             </dd>
-            <dt className="text-muted-foreground">Issued by</dt>
+            <dt className="text-muted-foreground">Issued By</dt>
             <dd>
               {note.issued_by ?? "—"}, {formatDateTime(note.created_at)}
             </dd>

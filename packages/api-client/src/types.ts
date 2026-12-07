@@ -691,6 +691,9 @@ export interface AdminMarqueeItem {
 export interface PublicBanner {
   id: string;
   level: BannerLevel;
+  /** news section slug when pinned to a section page (e.g. "events"); null on the home page */
+  section: string | null;
+  starts_at: string | null;
   title: string;
   subtitle: string | null;
   button_label: string | null;
@@ -705,6 +708,10 @@ export interface PublicBanner {
 export interface AdminBanner {
   id: string;
   level: BannerLevel;
+  /** news section slug when pinned to a section page; null = home page */
+  section: string | null;
+  /** times it came into view on the site */
+  views: number;
   /** the advertiser, when the banner is for a listed business */
   business: { id: number; name: string; slug: string } | null;
   title: string;

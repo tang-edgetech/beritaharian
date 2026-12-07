@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Site\MarqueeItem;
 use App\Models\User;
+use Database\Seeders\NewsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -61,6 +62,26 @@ class MarqueeAndBannerLevelTest extends TestCase
         $reader->assignRole('member');
         Sanctum::actingAs($reader, ['*']);
         $this->getJson('/api/v1/admin/marquee')->assertForbidden();
+    }
+
+    public function test_promotions_pinned_to_a_section_show_only_there_for_their_dates_and_count_views(): void
+    {
+        $this->seed(NewsSeeder::class);
+        Sanctum::actingAs($this->admin, ['*']);
+        $add = fn (array $f) => $this->post('/api/v1/admin/banners', $f + ['action_type' => 'new_tab', 'action_value' => 'https://example.com/fair', 'image' => UploadedFile::fake()->image('e.jpg', 1200, 675)], ['Accept' => 'application/json']);
+
+        $add(['title' => 'Durian fair this weekend', 'section' => 'events', 'ends_at' => now()->addDays(3)->toIso8601String()])->assertCreated();
+        $add(['title' => 'Next month', 'section' => 'events', 'starts_at' => now()->addMonth()->toIso8601String()])->assertCreated();
+        $add(['title' => 'Nowhere', 'section' => 'no-such-section'])->assertUnprocessable()->assertJsonValidationErrors('section');
+
+        $this->getJson('/api/v1/public/banners')->assertOk()->assertJsonCount(0, 'data');
+        $pinned = $this->getJson('/api/v1/public/banners?section=events')->assertOk()->assertJsonCount(1, 'data')->json('data.0');
+        $this->assertSame('events', $pinned['section']);
+        $this->assertNotNull($pinned['ends_at']);
+
+        $this->postJson('/api/v1/public/banners/views', ['ids' => [$pinned['id'], $pinned['id']]])->assertNoContent();
+        $this->getJson('/api/v1/admin/banners?filter[placement]=events&sort=-views')->assertOk()
+            ->assertJsonCount(2, 'data')->assertJsonPath('data.0.views', 1);
     }
 
     public function test_banner_levels_set_order_and_picture_size(): void

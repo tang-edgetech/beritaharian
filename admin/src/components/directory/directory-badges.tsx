@@ -10,7 +10,7 @@ export function BusinessStatusBadge({ status, deleted }: { status: BusinessStatu
 }
 
 export function ReviewStatusBadge({ status, deleted }: { status: ReviewStatus; deleted?: boolean }) {
-  if (deleted) return <StatusBadge tone="neutral">Deleted by the writer</StatusBadge>;
+  if (deleted) return <StatusBadge tone="neutral">Deleted by the Writer</StatusBadge>;
   const s = REVIEW_STATUS[status];
   return <StatusBadge tone={s.tone}>{s.label}</StatusBadge>;
 }

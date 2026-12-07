@@ -38,7 +38,7 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
   if (i.status !== "verified" && i.status !== "closed") {
     return (
       <section className="incident-alert-unavailable panel-card flex flex-col items-start gap-3">
-        <h2 className="panel-card-title">No alert yet</h2>
+        <h2 className="panel-card-title">No Alert Yet</h2>
         <p className="text-sm text-muted-foreground">
           Public alerts are written after a report is verified. {i.status === "new" || i.status === "needs_info" || i.status === "investigating" ? "Decide this report first; you can publish the alert in the same step." : "This report was not verified, so it can't have an alert."}
         </p>
@@ -82,7 +82,7 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
       return;
     }
     const ok = await confirm({
-      title: "Publish this alert?",
+      title: "Publish This Alert?",
       description: "It appears on the public site and the alerts map straight away, with the text and photos below.",
       confirmLabel: "Publish",
     });
@@ -91,9 +91,9 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
 
   async function takeDown() {
     const ok = await confirm({
-      title: "Take this alert off the site?",
+      title: "Take This Alert off the Site?",
       description: "Its page and map pin disappear. The report stays verified and you can publish it again.",
-      confirmLabel: "Take down",
+      confirmLabel: "Take Down",
       danger: true,
     });
     if (ok) await save({ published: false }, "takedown");
@@ -116,7 +116,7 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
   }
 
   async function remove(photo: MediaItem) {
-    if (!(await confirm({ title: "Remove this photo from the alert?", description: "It is deleted from the public page. The original evidence is not affected.", confirmLabel: "Remove", danger: true }))) return;
+    if (!(await confirm({ title: "Remove This Photo From the Alert?", description: "It is deleted from the public page. The original evidence is not affected.", confirmLabel: "Remove", danger: true }))) return;
     const saved = await run("remove", () => api.delete<Result>(`admin/incidents/${i.ref}/photos/${photo.id}`));
     if (saved) setPhotos(saved.alert.photos);
   }
@@ -127,7 +127,7 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
         <form className="incident-alert-form panel-card flex flex-col gap-4" onSubmit={submit} noValidate>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h2 className="panel-card-title">Alert text</h2>
+              <h2 className="panel-card-title">Alert Text</h2>
               <p className="panel-card-description">
                 {published
                   ? `On the site since ${formatDateTime(i.alert.published_at)}${resolved ? `, marked resolved ${formatDateTime(i.alert.resolved_at)}` : ""}.`
@@ -140,13 +140,13 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
             <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
             <p>The reporter&apos;s own words are never shown publicly. Describe the event, not who is to blame: no names, number plates or accusations.</p>
           </div>
-          <FormField id="alert-edit-title" label="Public title" error={errors.public_title}>
+          <FormField id="alert-edit-title" label="Public Title" error={errors.public_title}>
             <Input id="alert-edit-title" value={title} maxLength={150} onChange={(e) => {
                       setTitle(e.target.value);
                       setErrors((e) => ({ ...e, public_title: "" }));
                     }} aria-invalid={Boolean(errors.public_title)} />
           </FormField>
-          <FormField id="alert-edit-summary" label="What people should know" error={errors.public_summary} hint="What happened, where, and what to do.">
+          <FormField id="alert-edit-summary" label="What People Should Know" error={errors.public_summary} hint="What happened, where, and what to do.">
             <Textarea id="alert-edit-summary" rows={5} value={summary} maxLength={3000} onChange={(e) => {
                       setSummary(e.target.value);
                       setErrors((e) => ({ ...e, public_summary: "" }));
@@ -154,7 +154,7 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
           </FormField>
           <AlertTranslationFields idPrefix="alert-edit" value={translated} onChange={setTranslated} errors={errors} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="alert-edit-place" label="Place name" error={errors.public_address} hint="A street or landmark, not a house number.">
+            <FormField id="alert-edit-place" label="Place Name" error={errors.public_address} hint="A street or landmark, not a house number.">
               <Input id="alert-edit-place" value={place} maxLength={200} onChange={(e) => setPlace(e.target.value)} />
             </FormField>
             <FormField id="alert-edit-severity" label="Severity" hint={SEVERITY[severity].hint}>
@@ -176,12 +176,12 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
             {published ? (
               <Button type="button" variant="outline" className="text-destructive hover:text-destructive" disabled={busy !== null} onClick={takeDown}>
                 {busy === "takedown" ? <Loader2 className="animate-spin" /> : <EyeOff />}
-                Take down
+                Take Down
               </Button>
             ) : null}
             <Button type="submit" variant={published ? "default" : "outline"} disabled={busy !== null}>
               {busy === "save" ? <Loader2 className="animate-spin" /> : <Save />}
-              Save text
+              Save Text
             </Button>
             {!published ? (
               <Button type="button" disabled={busy !== null} onClick={publish}>
@@ -195,7 +195,7 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
         <section className="incident-alert-photos panel-card flex flex-col gap-3" aria-labelledby="alert-photos-title">
           <div>
             <h2 id="alert-photos-title" className="panel-card-title">
-              Public photos
+              Public Photos
             </h2>
             <p className="panel-card-description">
               Upload copies you have already blurred outside the system: faces, number plates and anything personal. Originals are never published. The first photo is the
@@ -203,12 +203,12 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
             </p>
           </div>
           <div className="incident-alert-upload flex flex-wrap items-end gap-2">
-            <FormField id="alert-photo-alt" label="Describe the photo (for screen readers)" className="min-w-0 flex-1 basis-56">
+            <FormField id="alert-photo-alt" label="Describe the Photo (for Screen Readers)" className="min-w-0 flex-1 basis-56">
               <Input id="alert-photo-alt" value={alt} maxLength={200} placeholder="e.g. Flood water covering the road" onChange={(e) => setAlt(e.target.value)} />
             </FormField>
             <Button type="button" variant="outline" disabled={busy !== null} onClick={() => fileInput.current?.click()}>
               {busy === "photo" ? <Loader2 className="animate-spin" /> : <ImagePlus />}
-              Add blurred photo
+              Add Blurred Photo
             </Button>
             <input
               ref={fileInput}
@@ -234,7 +234,7 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
                     {photos.indexOf(p) === 0 ? <span className="font-medium">Cover · </span> : null}
                     <span className="text-muted-foreground">{p.alt || "No description"}</span>
                   </span>
-                  <IconAction icon={Trash2} label="Remove this photo" danger onClick={() => remove(p)} />
+                  <IconAction icon={Trash2} label="Remove This Photo" danger onClick={() => remove(p)} />
                 </div>
               )}
             />
@@ -245,7 +245,7 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
       </div>
 
       <aside className="incident-alert-preview flex flex-col gap-3 lg:sticky lg:top-20" aria-label="Preview">
-        <h2 className="text-sm font-medium text-muted-foreground">How it looks on the site</h2>
+        <h2 className="text-sm font-medium text-muted-foreground">How It Looks on the Site</h2>
         <article className="alert-preview-card overflow-hidden rounded-xl border bg-card shadow-sm">
           {photos[0]?.card ? (
             // eslint-disable-next-line @next/next/no-img-element -- photos come from the API's media folder
@@ -273,7 +273,7 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
           <Button variant="outline" asChild>
             <a href={publicAlertUrl(i.ref)} target="_blank" rel="noopener">
               <ExternalLink />
-              Open the public page
+              Open the Public Page
             </a>
           </Button>
         ) : null}

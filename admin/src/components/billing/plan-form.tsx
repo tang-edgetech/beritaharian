@@ -110,7 +110,7 @@ export function PlanForm({ plan, fields, onSaved }: PlanFormProps) {
         </FormField>
         <FormField
           id="plan-slug"
-          label="Short code"
+          label="Short Code"
           error={errors.slug}
           hint={plan ? "Used in links and reports. It can't be changed once the plan exists." : "Used in links and reports. Letters, numbers and dashes."}
         >
@@ -124,7 +124,7 @@ export function PlanForm({ plan, fields, onSaved }: PlanFormProps) {
             }}
           />
         </FormField>
-        <FormField id="plan-description" label="Description (optional)" error={errors.description} hint="Shown to owners when they compare plans." className="sm:col-span-2">
+        <FormField id="plan-description" label="Description (Optional)" error={errors.description} hint="Shown to owners when they compare plans." className="sm:col-span-2">
           <Textarea id="plan-description" rows={2} maxLength={300} value={values.description} onChange={(e) => setValues((v) => ({ ...v, description: e.target.value }))} />
         </FormField>
         <FormField
@@ -163,7 +163,7 @@ export function PlanForm({ plan, fields, onSaved }: PlanFormProps) {
       <section className="plan-form-perks panel-card flex flex-col gap-4" aria-labelledby="plan-perks-title">
         <div>
           <h2 id="plan-perks-title" className="panel-card-title">
-            What the plan includes
+            What the Plan Includes
           </h2>
           <p className="panel-card-description">Listings get these perks while the plan is running.</p>
         </div>
@@ -197,7 +197,7 @@ export function PlanForm({ plan, fields, onSaved }: PlanFormProps) {
       <section className="plan-form-switches panel-card flex flex-col gap-3">
         <div className="plan-active-switch flex items-start justify-between gap-4 rounded-lg border p-3">
           <Label htmlFor="plan-active" className="flex flex-col items-start gap-0.5 font-normal">
-            <span className="font-medium">Owners can order this plan</span>
+            <span className="font-medium">Owners Can Order This Plan</span>
             <span className="text-xs text-muted-foreground">Turn off to stop new orders. Listings already on it keep it until it ends.</span>
           </Label>
           <Switch id="plan-active" checked={values.is_active} onCheckedChange={(on) => setValues((v) => ({ ...v, is_active: on }))} />
@@ -205,7 +205,7 @@ export function PlanForm({ plan, fields, onSaved }: PlanFormProps) {
         <div className="plan-default-switch flex flex-col gap-1.5 rounded-lg border p-3">
           <div className="flex items-start justify-between gap-4">
             <Label htmlFor="plan-default" className="flex flex-col items-start gap-0.5 font-normal">
-              <span className="font-medium">Starting plan</span>
+              <span className="font-medium">Starting Plan</span>
               <span className="text-xs text-muted-foreground">
                 The free plan every listing is on until the owner orders another, and goes back to when a paid plan ends. Only one plan can be the starting plan, and it must be free.
               </span>
@@ -232,7 +232,7 @@ export function PlanForm({ plan, fields, onSaved }: PlanFormProps) {
       <div className="plan-form-actions flex justify-end">
         <Button type="submit" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" /> : null}
-          {plan ? "Save plan" : "Add plan"}
+          {plan ? "Save Plan" : "Add Plan"}
         </Button>
       </div>
     </form>

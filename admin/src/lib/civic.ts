@@ -31,13 +31,13 @@ export const INCIDENT_STATUS_TONE: Record<IncidentStatus, StatusTone> = {
 /** For the status filter; the API's own labels are used on badges. */
 export const INCIDENT_STATUS_OPTIONS: { value: IncidentStatus; label: string }[] = [
   { value: "new", label: "New" },
-  { value: "needs_info", label: "Waiting for reporter" },
+  { value: "needs_info", label: "Waiting for Reporter" },
   { value: "investigating", label: "Checking" },
   { value: "verified", label: "Verified" },
-  { value: "unconfirmed", label: "Could not confirm" },
+  { value: "unconfirmed", label: "Could Not Confirm" },
   { value: "rejected", label: "Rejected" },
   { value: "closed", label: "Closed" },
-  { value: "withdrawn", label: "Withdrawn by the reporter" },
+  { value: "withdrawn", label: "Withdrawn by the Reporter" },
 ];
 
 export const OPEN_STATUSES: IncidentStatus[] = ["new", "needs_info", "investigating"];
@@ -52,8 +52,8 @@ export const SEVERITY: Record<IncidentSeverity, { label: string; hint: string }>
 export const SEVERITIES: IncidentSeverity[] = ["low", "medium", "high", "critical"];
 
 export const QUEUES: { key: IncidentQueue; label: string; description: string; count?: (s: IncidentSummary) => number }[] = [
-  { key: "check", label: "To check", description: "New reports nobody has looked at yet. Oldest first.", count: (s) => s.to_check },
-  { key: "waiting", label: "Waiting for reporter", description: "We asked the reporter a question. Replies bring a report back with a “Reporter replied” badge.", count: (s) => s.waiting },
+  { key: "check", label: "To Check", description: "New reports nobody has looked at yet. Oldest first.", count: (s) => s.to_check },
+  { key: "waiting", label: "Waiting for Reporter", description: "We asked the reporter a question. Replies bring a report back with a “Reporter replied” badge.", count: (s) => s.waiting },
   { key: "checking", label: "Checking", description: "Reports someone is checking now.", count: (s) => s.checking },
   { key: "mine", label: "Mine", description: "Open reports assigned to you.", count: (s) => s.mine },
   { key: "alerts", label: "Alerts", description: "Reports published as public alerts, live or resolved.", count: (s) => s.live_alerts },

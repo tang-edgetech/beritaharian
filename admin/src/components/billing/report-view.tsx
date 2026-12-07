@@ -130,10 +130,10 @@ export function ReportToolbar({ endpoint, from, to, onChange, showDates = true }
     const y = today.getFullYear();
     const m = today.getMonth();
     return [
-      { label: "This month", from: iso(new Date(y, m, 1)), to: iso(today) },
-      { label: "Last month", from: iso(new Date(y, m - 1, 1)), to: iso(new Date(y, m, 0)) },
-      { label: "This year", from: `${y}-01-01`, to: iso(today) },
-      { label: "Last year", from: `${y - 1}-01-01`, to: `${y - 1}-12-31` },
+      { label: "This Month", from: iso(new Date(y, m, 1)), to: iso(today) },
+      { label: "Last Month", from: iso(new Date(y, m - 1, 1)), to: iso(new Date(y, m, 0)) },
+      { label: "This Year", from: `${y}-01-01`, to: iso(today) },
+      { label: "Last Year", from: `${y - 1}-01-01`, to: `${y - 1}-12-31` },
     ];
   })();
 

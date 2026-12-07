@@ -22,7 +22,7 @@ class BannerController extends Controller
 {
     public function __construct(private MediaService $media) {}
 
-    /** GET /admin/banners?filter[state]=live|scheduled|ended|off&filter[q]=&sort=position */
+    /** GET /admin/banners?filter[placement]=home|{section}&filter[state]=live|scheduled|ended|off&filter[q]=&sort=position */
     public function index(Request $request): JsonResponse
     {
         $page = QueryBuilder::for(Banner::query()->with(['image', 'business:id,name,slug']))
@@ -34,12 +34,13 @@ class BannerController extends Controller
                     'off' => $q->where('is_active', false),
                     default => $q,
                 }),
+                AllowedFilter::callback('placement', fn (Builder $q, $value) => $value === 'home' ? $q->forHome() : ($value === 'sections' ? $q->whereNotNull('section') : $q->forSection((string) $value))),
                 AllowedFilter::callback('level', fn (Builder $q, $value) => $q->where('level', $value)),
                 AllowedFilter::callback('action', fn (Builder $q, $value) => $q->where('action_type', $value)),
                 AllowedFilter::callback('q', fn (Builder $q, $value) => $q->where(fn (Builder $w) => $w
                     ->where('title', 'like', "%{$value}%")->orWhere('subtitle', 'like', "%{$value}%")->orWhere('action_value', 'like', "%{$value}%"))),
             )
-            ->allowedSorts('position', 'created_at', 'clicks', 'starts_at', 'ends_at')
+            ->allowedSorts('position', 'created_at', 'clicks', 'views', 'starts_at', 'ends_at')
             ->defaultSort('position')
             ->paginate($this->perPage($request))
             ->withQueryString();
@@ -126,11 +127,15 @@ class BannerController extends Controller
     private function validated(Request $request, bool $creating): array
     {
         $level = in_array($request->input('level'), Banner::LEVELS, true) ? $request->input('level') : 'premium';
-        [$minW, $minH] = Banner::LEVEL_RULES[$level]['min'];
+        $pinned = $request->filled('section');
+        [$minW, $minH] = $pinned ? Banner::SECTION_MIN : Banner::LEVEL_RULES[$level]['min'];
+        $best = $pinned ? '1200 × 675' : Banner::LEVEL_RULES[$level]['hint'];
         [$actionRules, $actionMessages] = Banner::actionRules($request->input('action_type', 'link'));
 
         return $request->validate([
             'level' => ['sometimes', Rule::in(Banner::LEVELS)],
+            // a news section slug pins it to that section instead of the home page
+            'section' => ['nullable', 'string', Rule::exists('categories', 'slug')],
             'business_slug' => ['nullable', 'string', Rule::exists('businesses', 'slug')],
             'title' => ['required', 'string', 'max:90'],
             'subtitle' => ['nullable', 'string', 'max:160'],
@@ -146,7 +151,8 @@ class BannerController extends Controller
             'image.required' => 'Please add a picture for the banner.',
             'image.mimes' => 'Please use a JPG, PNG or WebP picture.',
             'image.max' => 'The picture is over 8 MB. Please use a smaller one.',
-            'image.dimensions' => "The picture is too small for this level. Use one at least {$minW} × {$minH} pixels (".Banner::LEVEL_RULES[$level]['hint'].' looks best).',
+            'image.dimensions' => "The picture is too small. Use one at least {$minW} × {$minH} pixels ({$best} looks best).",
+            'section.exists' => 'Choose one of the news sections.',
             ...$actionMessages,
             'ends_at.after' => 'The end must be after the start.',
         ]);
@@ -160,6 +166,7 @@ class BannerController extends Controller
         $banner->fill([
             ...Banner::actionFields($data),
             'level' => $data['level'] ?? $banner->level ?? 'premium',
+            'section' => array_key_exists('section', $data) ? ($data['section'] ?: null) : $banner->section,
             'business_id' => filled($data['business_slug'] ?? null) ? Business::where('slug', $data['business_slug'])->value('id') : null,
             'is_sponsored' => (bool) ($data['is_sponsored'] ?? $banner->is_sponsored ?? false),
             'is_active' => (bool) ($data['is_active'] ?? $banner->is_active ?? true),
@@ -185,6 +192,7 @@ class BannerController extends Controller
         return [
             'id' => $b->ulid,
             'level' => $b->level,
+            'section' => $b->section,
             'business' => $b->business ? ['id' => $b->business->id, 'name' => $b->business->getTranslation('name', 'en'), 'slug' => $b->business->slug] : null,
             'title' => $b->getTranslation('title', 'en'),
             'subtitle' => $b->getTranslation('subtitle', 'en', false) ?: null,
@@ -201,6 +209,7 @@ class BannerController extends Controller
             'ends_at' => $b->ends_at?->toIso8601String(),
             'position' => $b->position,
             'clicks' => $b->clicks,
+            'views' => $b->views,
             'created_at' => $b->created_at?->toIso8601String(),
         ] + ($full ? ['translations' => Translations::present($b, ['title', 'subtitle', 'button_label'])] : []);
     }

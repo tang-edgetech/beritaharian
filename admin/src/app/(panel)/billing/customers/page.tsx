@@ -17,8 +17,8 @@ import Link from "next/link";
 import { useMemo } from "react";
 
 const FILTERS: ListingFilter[] = [
-  { key: "owing", label: "Balance", type: "select", options: [{ value: "yes", label: "Owes us money" }, { value: "no", label: "Nothing owed" }] },
-  { key: "trashed", label: "Archived", type: "select", options: [{ value: "with", label: "Include archived" }, { value: "only", label: "Only archived" }] },
+  { key: "owing", label: "Balance", type: "select", options: [{ value: "yes", label: "Owes Us Money" }, { value: "no", label: "Nothing Owed" }] },
+  { key: "trashed", label: "Archived", type: "select", options: [{ value: "with", label: "Include Archived" }, { value: "only", label: "Only Archived" }] },
 ];
 
 export default function CustomersPage() {
@@ -90,7 +90,7 @@ export default function CustomersPage() {
             <Button asChild>
               <Link href="/billing/customers/create">
                 <Building2 />
-                Add customer
+                Add Customer
               </Link>
             </Button>
           ) : null
@@ -105,21 +105,21 @@ export default function CustomersPage() {
         searchPlaceholder="Search by name, SSM number, email or phone"
         defaultSort="name"
         empty={{
-          title: "No customers yet",
+          title: "No Customers Yet",
           description: "Add the first business you will invoice.",
           action: can("billing.manage") ? (
             <Button asChild size="sm">
-              <Link href="/billing/customers/create">Add customer</Link>
+              <Link href="/billing/customers/create">Add Customer</Link>
             </Button>
           ) : undefined,
         }}
         rowActions={(c) => (
           <>
-            <IconAction icon={Eye} label="View details" href={`/billing/customers/${c.id}/details`} />
+            <IconAction icon={Eye} label="View Details" href={`/billing/customers/${c.id}/details`} />
             {can("billing.manage") && !c.deleted_at ? (
-              <IconAction icon={FilePlus2} label="New invoice for this customer" href={`/billing/invoices/create/${c.id}`} />
+              <IconAction icon={FilePlus2} label="New Invoice for This Customer" href={`/billing/invoices/create/${c.id}`} />
             ) : null}
-            {can("billing.reports") ? <IconAction icon={ScrollText} label="Statement of account" href={`/billing/customers/${c.id}/statement`} /> : null}
+            {can("billing.reports") ? <IconAction icon={ScrollText} label="Statement of Account" href={`/billing/customers/${c.id}/statement`} /> : null}
             {can("billing.manage") && c.deleted_at ? <IconAction icon={ArchiveRestore} label="Restore" onClick={() => restore(c)} /> : null}
             {can("billing.manage") && !c.deleted_at ? <IconAction icon={Archive} label="Archive" danger onClick={() => archive(c)} /> : null}
           </>

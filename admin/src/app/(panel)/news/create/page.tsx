@@ -12,7 +12,7 @@ export default function CreateArticlePage() {
       <PageHeader
         back="/news"
         backLabel="Stories"
-        title="Write a story"
+        title="Write a Story"
         description="Save a draft first. When it's ready, send it for fact-check from the story page."
       />
       <div className="article-create">

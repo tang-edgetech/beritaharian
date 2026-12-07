@@ -36,7 +36,7 @@ export function IncidentHandover({ incident: i }: { incident: AdminIncidentDetai
       </div>
       <aside className="incident-handover-explainer panel-card flex flex-col gap-2 text-sm lg:sticky lg:top-20" aria-labelledby="handover-explainer-title">
         <h2 id="handover-explainer-title" className="panel-card-title">
-          What is in a pack
+          What Is in a Pack
         </h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>
@@ -76,9 +76,9 @@ function HandoverForm({ incident: i, defaultAgency }: { incident: AdminIncidentD
     if (Object.keys(found).length) return;
 
     const ok = await confirm({
-      title: "Prepare the evidence pack?",
+      title: "Prepare the Evidence Pack?",
       description: `${ticked.length} file${ticked.length === 1 ? "" : "s"} for ${values.officer_name.trim()} (${values.agency.trim()}), police report ${values.police_report_no.trim()}. This is recorded on the report.`,
-      confirmLabel: "Prepare pack",
+      confirmLabel: "Prepare Pack",
     });
     if (!ok) return;
 
@@ -107,29 +107,29 @@ function HandoverForm({ incident: i, defaultAgency }: { incident: AdminIncidentD
   return (
     <form className="handover-form panel-card flex flex-col gap-4" onSubmit={submit} noValidate>
       <div>
-        <h2 className="panel-card-title">Hand evidence to the police</h2>
+        <h2 className="panel-card-title">Hand Evidence to the Police</h2>
         <p className="panel-card-description">Fill this in when an officer asks for the files. You get a ZIP pack to give them.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField id="handover-agency" label="Police station or agency" error={errors.agency} className="sm:col-span-2">
+        <FormField id="handover-agency" label="Police Station or Agency" error={errors.agency} className="sm:col-span-2">
           <Input id="handover-agency" value={values.agency} maxLength={150} onChange={(e) => set("agency", e.target.value)} />
         </FormField>
-        <FormField id="handover-officer" label="Officer's name" error={errors.officer_name}>
+        <FormField id="handover-officer" label="Officer's Name" error={errors.officer_name}>
           <Input id="handover-officer" value={values.officer_name} maxLength={150} onChange={(e) => set("officer_name", e.target.value)} autoComplete="off" />
         </FormField>
-        <FormField id="handover-officer-id" label="Officer or badge no. (optional)" error={errors.officer_id}>
+        <FormField id="handover-officer-id" label="Officer or Badge No. (Optional)" error={errors.officer_id}>
           <Input id="handover-officer-id" value={values.officer_id} maxLength={50} onChange={(e) => set("officer_id", e.target.value)} autoComplete="off" />
         </FormField>
-        <FormField id="handover-report-no" label="Police report no." error={errors.police_report_no} hint="From the officer's report (Repot Polis)." className="sm:col-span-2">
+        <FormField id="handover-report-no" label="Police Report No." error={errors.police_report_no} hint="From the officer's report (Repot Polis)." className="sm:col-span-2">
           <Input id="handover-report-no" value={values.police_report_no} maxLength={100} onChange={(e) => set("police_report_no", e.target.value)} autoComplete="off" />
         </FormField>
-        <FormField id="handover-notes" label="Notes (optional)" error={errors.notes} className="sm:col-span-2">
+        <FormField id="handover-notes" label="Notes (Optional)" error={errors.notes} className="sm:col-span-2">
           <Textarea id="handover-notes" rows={2} value={values.notes} onChange={(e) => set("notes", e.target.value)} />
         </FormField>
       </div>
       <div className="handover-files flex flex-col gap-2" role="group" aria-labelledby="handover-files-title">
         <p id="handover-files-title" className="text-sm font-medium">
-          Files to include
+          Files to Include
         </p>
         {i.evidence.length ? (
           <ul className="flex flex-col gap-1.5">
@@ -159,7 +159,7 @@ function HandoverForm({ incident: i, defaultAgency }: { incident: AdminIncidentD
       </div>
       <Button type="submit" disabled={busy} className="self-end">
         {busy ? <Loader2 className="animate-spin" /> : <PackagePlus />}
-        Prepare pack
+        Prepare Pack
       </Button>
     </form>
   );
@@ -183,7 +183,7 @@ function HandoverLog({ incident: i }: { incident: AdminIncidentDetail }) {
   return (
     <section className="handover-log panel-card flex flex-col gap-3" aria-labelledby="handover-log-title">
       <h2 id="handover-log-title" className="panel-card-title">
-        Packs handed over
+        Packs Handed Over
       </h2>
       {i.handovers.length ? (
         <ul className="flex flex-col divide-y rounded-lg border">
@@ -216,11 +216,11 @@ function HandoverLog({ incident: i }: { incident: AdminIncidentDetail }) {
               <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 text-xs">
                 <dt className="text-muted-foreground">Manifest SHA-256</dt>
                 <dd>
-                  <CopyHash value={h.manifest_sha256} label="manifest fingerprint" />
+                  <CopyHash value={h.manifest_sha256} label="Manifest Fingerprint" />
                 </dd>
                 <dt className="text-muted-foreground">Pack SHA-256</dt>
                 <dd>
-                  <CopyHash value={h.pack_sha256} label="pack fingerprint" />
+                  <CopyHash value={h.pack_sha256} label="Pack Fingerprint" />
                 </dd>
               </dl>
             </li>

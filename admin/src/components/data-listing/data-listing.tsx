@@ -339,7 +339,7 @@ export function DataListing<T extends RowData>({
                 </Button>
               </DropdownMenuTrigger>
             </TooltipTrigger>
-            <TooltipContent>Show or hide columns</TooltipContent>
+            <TooltipContent>Show or Hide Columns</TooltipContent>
           </Tooltip>
           <DropdownMenuContent align="end" className="data-listing-columns-menu">
             <DropdownMenuLabel>Columns</DropdownMenuLabel>
@@ -373,7 +373,7 @@ export function DataListing<T extends RowData>({
               <RotateCw className={result.isFetching ? "animate-spin" : undefined} />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Refresh the list</TooltipContent>
+          <TooltipContent>Refresh the List</TooltipContent>
         </Tooltip>
       </div>
 
@@ -389,7 +389,7 @@ export function DataListing<T extends RowData>({
             return <FilterChip key={filter.key} label={`${filter.label}: ${label}`} onRemove={() => update({ filters: { [filter.key]: null } })} />;
           })}
           <Button variant="link" size="sm" className="data-listing-clear-filters h-auto px-1" onClick={clearAll}>
-            Clear all
+            Clear All
           </Button>
         </div>
       ) : null}
@@ -397,7 +397,7 @@ export function DataListing<T extends RowData>({
       {/* bulk action bar */}
       {hasBulk && selectedIds.length ? (
         <div className="data-listing-bulk-bar flex flex-wrap items-center gap-2 rounded-lg border border-marigold-300 bg-marigold-50 px-3 py-2 dark:border-marigold-800 dark:bg-marigold-900/40">
-          <span className="data-listing-bulk-count text-sm font-semibold">{selectedIds.length} selected</span>
+          <span className="data-listing-bulk-count text-sm font-semibold">{selectedIds.length} Selected</span>
           <span className="mx-1 h-4 w-px bg-border" aria-hidden />
           {bulkActions.map((action) => (
             <Button
@@ -413,7 +413,7 @@ export function DataListing<T extends RowData>({
             </Button>
           ))}
           <Button size="sm" variant="ghost" className="data-listing-bulk-clear ml-auto" onClick={() => setRowSelection({})}>
-            Clear selection
+            Clear Selection
           </Button>
         </div>
       ) : null}
@@ -482,7 +482,7 @@ export function DataListing<T extends RowData>({
                   <p className="font-medium">We couldn&apos;t load this list.</p>
                   <p className="mt-1 text-sm text-muted-foreground">{result.error instanceof Error ? result.error.message : null}</p>
                   <Button variant="outline" size="sm" className="mt-4" onClick={() => result.refetch()}>
-                    Try again
+                    Try Again
                   </Button>
                 </TableCell>
               </TableRow>
@@ -490,7 +490,7 @@ export function DataListing<T extends RowData>({
               <TableRow>
                 <TableCell colSpan={visibleColumnCount} className="data-listing-empty py-14 text-center">
                   <p className="font-heading text-base font-bold">
-                    {activeFilters.length || params.q ? "Nothing matches these filters" : (empty?.title ?? "Nothing here yet")}
+                    {activeFilters.length || params.q ? "Nothing Matches These Filters" : (empty?.title ?? "Nothing Here Yet")}
                   </p>
                   <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
                     {activeFilters.length || params.q ? "Try a different search, or clear the filters." : empty?.description}
@@ -498,7 +498,7 @@ export function DataListing<T extends RowData>({
                   <div className="mt-4 flex justify-center gap-2">
                     {activeFilters.length || params.q ? (
                       <Button variant="outline" size="sm" onClick={clearAll}>
-                        Clear filters
+                        Clear Filters
                       </Button>
                     ) : (
                       empty?.action
@@ -580,7 +580,7 @@ export function DataListing<T extends RowData>({
         <div className="data-listing-pager flex items-center gap-3">
           <div className="data-listing-per-page flex items-center gap-2">
             <Label htmlFor={`${name}-per-page`} className="font-normal text-muted-foreground">
-              Per page
+              Per Page
             </Label>
             <Select value={String(params.perPage)} onValueChange={(value) => update({ perPage: Number(value) })}>
               <SelectTrigger id={`${name}-per-page`} size="sm" className="w-18">
@@ -632,7 +632,7 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
         type="button"
         className="filter-chip-remove inline-flex size-5 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
         aria-label={`Remove filter ${label}`}
-        title="Remove filter"
+        title="Remove Filter"
         onClick={onRemove}
       >
         <X className="size-3" />

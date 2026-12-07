@@ -12,9 +12,9 @@ import { notFound, useParams } from "next/navigation";
 
 const REPORTS = [
   { key: "sales", label: "Sales", about: "Every invoice issued in the period, with what was credited, paid and is still owed." },
-  { key: "collections", label: "Money received", about: "Receipts and refunds in the period, and totals by payment method. Use it to match the bank statement." },
+  { key: "collections", label: "Money Received", about: "Receipts and refunds in the period, and totals by payment method. Use it to match the bank statement." },
   { key: "outstanding", label: "Outstanding", about: "Who owes what today, grouped by how late it is." },
-  { key: "income-expenses", label: "Income & expenses", about: "Money in after refunds against money spent, month by month." },
+  { key: "income-expenses", label: "Income & Expenses", about: "Money in after refunds against money spent, month by month." },
   { key: "expenses", label: "Expenses", about: "Everything spent in the period, by category." },
   { key: "tax", label: "Tax", about: "Tax charged on invoices less credit notes. Only needed once you are registered for SST." },
 ] as const;
@@ -36,7 +36,7 @@ export default function ReportPage() {
 
   return (
     <>
-      <PageHeader title="Finance reports" description={current.about} />
+      <PageHeader title="Finance Reports" description={current.about} />
       <RouteTabs label="Reports" tabs={REPORTS.map((r) => ({ href: `/billing/reports/${r.key}`, label: r.label }))} />
       <ReportToolbar endpoint={endpoint} from={from} to={to} onChange={setPeriod} showDates={type !== "outstanding"} />
       {query.isPending ? (
@@ -45,7 +45,7 @@ export default function ReportPage() {
         <div className="panel-card text-center">
           <p className="font-medium">{query.error.message}</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={() => query.refetch()}>
-            Try again
+            Try Again
           </Button>
         </div>
       ) : (

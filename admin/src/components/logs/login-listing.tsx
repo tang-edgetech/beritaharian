@@ -22,9 +22,9 @@ function describeDevice(agent: string | null): string {
 const REVIEW_TONE: Record<LoginReviewStatus, StatusTone> = { noted: "neutral", fixed: "good", no_action: "neutral" };
 
 const REVIEWS: { status: LoginReviewStatus; label: string; icon: typeof NotebookPen; hint: string }[] = [
-  { status: "noted", label: "Mark as noted", icon: NotebookPen, hint: "Seen and written down, e.g. “Their own typo” or “Watching this IP”." },
-  { status: "fixed", label: "Mark as fixed", icon: Wrench, hint: "Sorted out, e.g. “Reset their password” or “Unlocked the account”." },
-  { status: "no_action", label: "No action needed", icon: CheckCheck, hint: "Nothing to do, e.g. “Forgot password, signed in a minute later”." },
+  { status: "noted", label: "Mark as Noted", icon: NotebookPen, hint: "Seen and written down, e.g. “Their own typo” or “Watching this IP”." },
+  { status: "fixed", label: "Mark as Fixed", icon: Wrench, hint: "Sorted out, e.g. “Reset their password” or “Unlocked the account”." },
+  { status: "no_action", label: "No Action Needed", icon: CheckCheck, hint: "Nothing to do, e.g. “Forgot password, signed in a minute later”." },
 ];
 
 const filters: ListingFilter[] = [
@@ -34,10 +34,10 @@ const filters: ListingFilter[] = [
     label: "Review",
     type: "select",
     options: [
-      { value: "to_review", label: "Failed, not reviewed" },
+      { value: "to_review", label: "Failed, Not Reviewed" },
       { value: "noted", label: "Noted" },
       { value: "fixed", label: "Fixed" },
-      { value: "no_action", label: "No action needed" },
+      { value: "no_action", label: "No Action Needed" },
     ],
   },
   { key: "date_from", label: "From", type: "date" },
@@ -93,11 +93,11 @@ export function LoginListing() {
               </span>
             </span>
           ) : (
-            <StatusBadge tone="warning">To review</StatusBadge>
+            <StatusBadge tone="warning">To Review</StatusBadge>
           ),
       },
       { id: "device", header: "Device", cell: (e) => <span className="text-sm">{describeDevice(e.user_agent)}</span> },
-      { id: "ip", header: "IP address", cell: (e) => <span className="font-mono text-xs">{e.ip ?? "—"}</span> },
+      { id: "ip", header: "IP Address", cell: (e) => <span className="font-mono text-xs">{e.ip ?? "—"}</span> },
     ],
     [],
   );
@@ -110,9 +110,9 @@ export function LoginListing() {
         icon: review.icon,
         run: async (ids: string[]) => {
           const note = await askRemark({
-            title: `${review.label}: ${ids.length} selected`,
+            title: `${review.label}: ${ids.length} Selected`,
             description: `${review.hint} Only failed sign-ins are marked; successful ones are skipped.`,
-            label: "Remark (optional)",
+            label: "Remark (Optional)",
             placeholder: "What you found or did",
             confirmLabel: review.label,
             optional: true,
@@ -123,12 +123,12 @@ export function LoginListing() {
       })),
       {
         key: "clear",
-        label: "Clear review",
+        label: "Clear Review",
         icon: Eraser,
         confirm: (count: number) => ({
-          title: `Clear the review on ${count} selected?`,
-          description: "Failed sign-ins go back to “To review” and their remarks are removed.",
-          confirmLabel: "Clear review",
+          title: `Clear the Review on ${count} Selected?`,
+          description: "Failed sign-ins go back to “To Review” and their remarks are removed.",
+          confirmLabel: "Clear Review",
         }),
         run: (ids: string[]) => api.post<{ message: string }>("admin/login-history/review", { ids: ids.map(Number), status: "clear" }),
       },
@@ -149,7 +149,7 @@ export function LoginListing() {
         getRowId={(e) => String(e.id)}
         searchPlaceholder="Search by email, phone, IP address or remark"
         defaultSort="-created_at"
-        empty={{ title: "No sign-ins yet" }}
+        empty={{ title: "No Sign-Ins Yet" }}
       />
       {remarkDialog}
     </>

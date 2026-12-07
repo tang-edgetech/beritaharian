@@ -49,16 +49,16 @@ function ResetPasswordForm() {
 
   return (
     <form className="reset-password-form flex flex-col gap-5" onSubmit={submit}>
-      <FormField id="reset-login" label="Email or phone" error={errors.login}>
+      <FormField id="reset-login" label="Email or Phone" error={errors.login}>
         <Input id="reset-login" autoComplete="username" value={login} onChange={(e) => setLogin(e.target.value)} required />
       </FormField>
-      <FormField id="reset-code" label="Code from the email" error={errors.code}>
+      <FormField id="reset-code" label="Code From the Email" error={errors.code}>
         <CodeInput id="reset-code" value={code} onChange={setCode} invalid={Boolean(errors.code)} />
       </FormField>
-      <FormField id="reset-password" label="New password" error={errors.password} hint="At least 10 characters.">
+      <FormField id="reset-password" label="New Password" error={errors.password} hint="At least 10 characters.">
         <PasswordInput id="reset-password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
       </FormField>
-      <FormField id="reset-password-confirmation" label="Type it again">
+      <FormField id="reset-password-confirmation" label="Type It Again">
         <PasswordInput
           id="reset-password-confirmation"
           autoComplete="new-password"
@@ -69,7 +69,7 @@ function ResetPasswordForm() {
       </FormField>
       <Button type="submit" size="lg" disabled={busy || code.length !== 6 || !password || password !== confirmation}>
         {busy ? <Loader2 className="animate-spin" /> : null}
-        Set new password
+        Set New Password
       </Button>
     </form>
   );
@@ -80,7 +80,7 @@ export default function ResetPasswordPage() {
     <section className="reset-password-page flex flex-col gap-6">
       <BackButton href="/forgot-password" />
       <div>
-        <h1 className="page-title">Set a new password</h1>
+        <h1 className="page-title">Set a New Password</h1>
         <p className="page-description">Signing in with the new password signs you out everywhere else.</p>
       </div>
       <Suspense>

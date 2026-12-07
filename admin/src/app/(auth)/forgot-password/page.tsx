@@ -32,18 +32,18 @@ export default function ForgotPasswordPage() {
 
   return (
     <section className="forgot-password-page flex flex-col gap-6">
-      <BackButton href="/login" label="Back to sign in" />
+      <BackButton href="/login" label="Back to Sign In" />
       <div>
-        <h1 className="page-title">Reset your password</h1>
+        <h1 className="page-title">Reset Your Password</h1>
         <p className="page-description">We&apos;ll email you a 6-digit code to set a new password.</p>
       </div>
       <form className="forgot-password-form flex flex-col gap-5" onSubmit={submit}>
-        <FormField id="forgot-login" label="Email or phone">
+        <FormField id="forgot-login" label="Email or Phone">
           <Input id="forgot-login" autoComplete="username" value={login} onChange={(e) => setLogin(e.target.value)} required />
         </FormField>
         <Button type="submit" size="lg" disabled={busy || !login}>
           {busy ? <Loader2 className="animate-spin" /> : null}
-          Send code
+          Send Code
         </Button>
       </form>
     </section>

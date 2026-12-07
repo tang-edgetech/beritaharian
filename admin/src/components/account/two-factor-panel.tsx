@@ -15,7 +15,7 @@ import { Copy, KeyRound, Loader2, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 /** The one-time list of recovery codes shown right after turning on two-step sign-in (or asking for new ones). */
-export function RecoveryCodes({ codes, onDone, doneLabel = "I've saved them" }: { codes: string[]; onDone: () => void; doneLabel?: string }) {
+export function RecoveryCodes({ codes, onDone, doneLabel = "I've Saved Them" }: { codes: string[]; onDone: () => void; doneLabel?: string }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(codes.join("\n"));
@@ -28,7 +28,7 @@ export function RecoveryCodes({ codes, onDone, doneLabel = "I've saved them" }: 
   return (
     <div className="recovery-codes @container flex flex-col gap-4 rounded-lg border border-marigold-300 bg-marigold-50 p-4 dark:border-marigold-800 dark:bg-marigold-900/30">
       <div>
-        <p className="font-medium">Save these recovery codes now</p>
+        <p className="font-medium">Save These Recovery Codes Now</p>
         <p className="text-sm text-muted-foreground">
           If you lose your phone, each code lets you sign in once. We won&apos;t show them again. Keep them in a password manager or print them.
         </p>
@@ -42,7 +42,7 @@ export function RecoveryCodes({ codes, onDone, doneLabel = "I've saved them" }: 
       </ul>
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" onClick={copy}>
-          <Copy /> Copy codes
+          <Copy /> Copy Codes
         </Button>
         <Button type="button" onClick={onDone}>
           {doneLabel}
@@ -107,7 +107,7 @@ export function TwoFactorSetupSteps({ variant = "card", onEnabled, onCancel }: T
       <div className="two-factor-setup-error flex flex-col items-start gap-3">
         <p className="text-sm text-destructive">{loadError}</p>
         <Button variant="outline" onClick={begin}>
-          Try again
+          Try Again
         </Button>
       </div>
     );
@@ -138,13 +138,13 @@ export function TwoFactorSetupSteps({ variant = "card", onEnabled, onCancel }: T
           <br />
           <strong>2.</strong> Enter the 6-digit code it shows.
         </p>
-        <FormField id="two-factor-setup-code" label="Code from the app" error={codeError}>
+        <FormField id="two-factor-setup-code" label="Code from the App" error={codeError}>
           <CodeInput id="two-factor-setup-code" value={code} onChange={setCode} onComplete={confirmSetup} disabled={busy} invalid={Boolean(codeError)} />
         </FormField>
         <div className={page ? "flex flex-col gap-2" : "flex gap-2"}>
           <Button size={page ? "lg" : "default"} onClick={() => confirmSetup()} disabled={code.length !== 6 || busy}>
             {busy ? <Loader2 className="animate-spin" /> : null}
-            Turn on
+            Turn On
           </Button>
           {onCancel ? (
             <Button variant="ghost" onClick={onCancel}>
@@ -172,9 +172,9 @@ export function TwoFactorPanel({ required }: { required: boolean }) {
   async function withPassword(action: "regenerate" | "disable") {
     if (action === "disable") {
       const ok = await confirm({
-        title: "Turn off two-step sign-in?",
+        title: "Turn Off Two-Step Sign-In?",
         description: "Anyone with your password could then sign in as you.",
-        confirmLabel: "Turn off",
+        confirmLabel: "Turn Off",
         danger: true,
       });
       if (!ok) return;
@@ -204,7 +204,7 @@ export function TwoFactorPanel({ required }: { required: boolean }) {
     <section className="two-factor-panel panel-card flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="panel-card-title">Two-step sign-in</h2>
+          <h2 className="panel-card-title">Two-Step Sign-In</h2>
           <p className="panel-card-description">After your password, you&apos;ll also enter a code from an app such as Google Authenticator or Microsoft Authenticator.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -219,7 +219,7 @@ export function TwoFactorPanel({ required }: { required: boolean }) {
         <div>
           <Button onClick={() => setSettingUp(true)}>
             <ShieldCheck />
-            Set up two-step sign-in
+            Set Up Two-Step Sign-In
           </Button>
         </div>
       ) : null}
@@ -239,7 +239,7 @@ export function TwoFactorPanel({ required }: { required: boolean }) {
         <div className="two-factor-manage flex flex-col gap-3 border-t pt-5">
           <FormField
             id="two-factor-password"
-            label="Your password"
+            label="Your Password"
             error={passwordError}
             hint={required ? "Needed to see new recovery codes." : "Needed to see new recovery codes or turn this off."}
             className="max-w-sm"
@@ -249,12 +249,12 @@ export function TwoFactorPanel({ required }: { required: boolean }) {
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" disabled={!password || busy !== null} onClick={() => withPassword("regenerate")}>
               {busy === "regenerate" ? <Loader2 className="animate-spin" /> : <KeyRound />}
-              New recovery codes
+              New Recovery Codes
             </Button>
             {!required ? (
               <Button variant="destructive" disabled={!password || busy !== null} onClick={() => withPassword("disable")}>
                 {busy === "disable" ? <Loader2 className="animate-spin" /> : null}
-                Turn off
+                Turn Off
               </Button>
             ) : null}
           </div>

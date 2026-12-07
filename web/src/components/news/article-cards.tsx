@@ -51,7 +51,7 @@ export async function LeadStory({ article }: { article: PublicArticle }) {
             <TruthBadge label={article.truth_label} breaking={article.is_breaking} onDark />
           </span>
           <h2 lang={article.lang} className="lead-story-title font-display text-2xl leading-tight font-black text-balance sm:text-4xl">{article.title}</h2>
-          {article.excerpt ? <p className="lead-story-excerpt line-clamp-3 max-w-2xl text-sm text-santan-200 sm:text-base">{article.excerpt}</p> : null}
+          {article.excerpt ? <p className="lead-story-excerpt line-clamp-3 text-sm text-santan-200 sm:text-base">{article.excerpt}</p> : null}
           <span className="text-xs text-santan-300">
             {article.author.name} · {formatDate(article.published_at, lang)}
             {article.area ? ` · ${article.area.name}` : ""}
@@ -62,14 +62,48 @@ export async function LeadStory({ article }: { article: PublicArticle }) {
   );
 }
 
+/**
+ * A shorter lead story for section boards: picture beside the words on wider screens, so the story,
+ * the list next to it and what follows all fit on one screen.
+ */
+export async function CompactLeadStory({ article }: { article: PublicArticle }) {
+  const lang = await getLang();
+  return (
+    <article className="compact-lead group overflow-hidden rounded-card border border-santan-200 bg-white dark:border-santan-800 dark:bg-santan-900">
+      <Link href={articleHref(article)} className="flex h-full flex-col sm:flex-row">
+        <div className="compact-lead-media relative aspect-video shrink-0 overflow-hidden sm:aspect-auto sm:w-2/5 sm:min-h-52">
+          {article.cover ? (
+            <MediaImage media={article.cover} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 40vw, 100vw" priority className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.02] sm:absolute sm:inset-0" />
+          ) : (
+            <ImagePlaceholder className="size-full sm:absolute sm:inset-0" />
+          )}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-2 p-4 sm:p-5">
+          <span className="flex flex-wrap items-center gap-2">
+            <Kicker article={article} />
+            <TruthBadge label={article.truth_label} breaking={article.is_breaking} />
+          </span>
+          <h2 lang={article.lang} className="font-display text-xl leading-snug font-black text-balance text-gula-900 group-hover:underline sm:text-2xl dark:text-coconut">
+            {article.title}
+          </h2>
+          {article.excerpt ? <p className="line-clamp-3 text-sm text-santan-700 dark:text-santan-300">{article.excerpt}</p> : null}
+          <span className="mt-auto text-xs text-santan-500 dark:text-santan-400">
+            {article.author.name} · {formatDate(article.published_at, lang)}
+          </span>
+        </div>
+      </Link>
+    </article>
+  );
+}
+
 /** "Hari ini": the numbered list beside the lead story. The title stays in Bahasa Melayu in both languages, as part of the brand. */
-export async function RankedList({ articles, title = "Hari ini" }: { articles: PublicArticle[]; title?: string }) {
+export async function RankedList({ articles, title = "Hari ini", subtitle }: { articles: PublicArticle[]; title?: string; subtitle?: string }) {
   const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
   return (
     <section className="ranked-list flex flex-col gap-1" aria-labelledby="ranked-list-title">
       <h2 id="ranked-list-title" className="ranked-list-title flex items-baseline gap-2 font-display text-xl font-black text-gula-900 dark:text-coconut">
         {title}
-        <span className="text-xs font-semibold tracking-wide text-santan-500 uppercase">{tc(t("most read today"))}</span>
+        <span className="text-xs font-semibold tracking-wide text-santan-500 uppercase">{subtitle ?? tc(t("most read today"))}</span>
       </h2>
       <ol className="ranked-list-items flex flex-col">
         {articles.map((article, index) => (

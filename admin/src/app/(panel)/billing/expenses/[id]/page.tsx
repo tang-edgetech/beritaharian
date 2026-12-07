@@ -27,7 +27,7 @@ export default function ExpenseDetailPage() {
         description={
           expense ? (
             <span className="flex flex-wrap items-center gap-2">
-              {expense.deleted_at ? <StatusBadge tone="neutral">In the bin</StatusBadge> : null}
+              {expense.deleted_at ? <StatusBadge tone="neutral">In the Bin</StatusBadge> : null}
               <span>
                 Recorded {formatDateTime(expense.created_at)}
                 {expense.recorded_by ? ` by ${expense.recorded_by}` : ""}

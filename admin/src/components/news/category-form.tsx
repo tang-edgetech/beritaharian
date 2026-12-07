@@ -71,7 +71,7 @@ export function CategoryForm({ category, onSaved }: { category?: AdminNewsCatego
             onChange={(e) => setValues((v) => ({ ...v, name: e.target.value, slug: slugTouched ? v.slug : toSlug(e.target.value) }))}
           />
         </FormField>
-        <FormField id="category-slug" label="Web address" error={errors.slug} hint={`cendolsatay.my/news/${values.slug || "…"}`}>
+        <FormField id="category-slug" label="Web Address" error={errors.slug} hint={`cendolsatay.my/news/${values.slug || "…"}`}>
           <Input
             id="category-slug"
             value={values.slug}
@@ -81,7 +81,7 @@ export function CategoryForm({ category, onSaved }: { category?: AdminNewsCatego
             }}
           />
         </FormField>
-        <FormField id="category-description" label="Description (optional)" hint="Shown at the top of the category page." className="sm:col-span-2">
+        <FormField id="category-description" label="Description (Optional)" hint="Shown at the top of the category page." className="sm:col-span-2">
           <Textarea id="category-description" rows={2} value={values.description} onChange={(e) => setValues((v) => ({ ...v, description: e.target.value }))} />
         </FormField>
         <fieldset className="category-colors flex flex-col gap-2 sm:col-span-2">
@@ -107,7 +107,7 @@ export function CategoryForm({ category, onSaved }: { category?: AdminNewsCatego
         </fieldset>
         <div className="flex items-start justify-between gap-4 rounded-lg border p-3 sm:col-span-2">
           <Label htmlFor="category-active" className="flex flex-col items-start gap-0.5 font-normal">
-            <span className="font-medium">Show on the site</span>
+            <span className="font-medium">Show on the Site</span>
             <span className="text-xs text-muted-foreground">Turn off to hide the category from menus while keeping its stories.</span>
           </Label>
           <Switch id="category-active" checked={values.is_active} onCheckedChange={(v) => setValues((s) => ({ ...s, is_active: v }))} />
@@ -124,7 +124,7 @@ export function CategoryForm({ category, onSaved }: { category?: AdminNewsCatego
       <div className="flex justify-end">
         <Button type="submit" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" /> : null}
-          {category ? "Save category" : "Add category"}
+          {category ? "Save Category" : "Add Category"}
         </Button>
       </div>
     </form>

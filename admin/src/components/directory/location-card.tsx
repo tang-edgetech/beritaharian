@@ -107,17 +107,17 @@ export function LocationCard({ index, value, onChange, onRemove, onMakePrimary, 
     <div className="location-card flex flex-col gap-4 p-4">
       <div className="location-card-head flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-heading font-bold">
-          {value.label || (index === 0 ? "Main address" : `Branch ${index + 1}`)}
+          {value.label || (index === 0 ? "Main Address" :`Branch ${index + 1}`)}
           {value.is_primary ? <span className="ml-2 text-xs font-semibold text-pandan-700 dark:text-pandan-300">Main</span> : null}
         </h3>
         <div className="flex gap-1">
-          {!value.is_primary ? <IconAction icon={Star} label="Make this the main address" onClick={onMakePrimary} /> : null}
-          {onRemove ? <IconAction icon={Trash2} label="Remove this branch" danger onClick={onRemove} /> : null}
+          {!value.is_primary ? <IconAction icon={Star} label="Make This the Main Address" onClick={onMakePrimary} /> : null}
+          {onRemove ? <IconAction icon={Trash2} label="Remove This Branch" danger onClick={onRemove} /> : null}
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField id={`${prefix}-label`} label="Branch name (optional)" hint="e.g. Jonker Street, AEON Bandaraya" error={errors.label}>
+        <FormField id={`${prefix}-label`} label="Branch Name (Optional)" hint="e.g. Jonker Street, AEON Bandaraya" error={errors.label}>
           <Input id={`${prefix}-label`} value={value.label} onChange={(e) => onChange({ label: e.target.value })} />
         </FormField>
         <FormField id={`${prefix}-area`} label="Area" error={errors.area}>
@@ -126,7 +126,7 @@ export function LocationCard({ index, value, onChange, onRemove, onMakePrimary, 
               <SelectValue placeholder="Choose an area" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">Not set</SelectItem>
+              <SelectItem value="none">Not Set</SelectItem>
               {(areas.data ?? []).map((district) => (
                 <SelectGroup key={district.slug}>
                   <SelectLabel>{district.name}</SelectLabel>
@@ -147,13 +147,13 @@ export function LocationCard({ index, value, onChange, onRemove, onMakePrimary, 
         <FormField id={`${prefix}-postcode`} label="Postcode" error={errors.postcode}>
           <Input id={`${prefix}-postcode`} inputMode="numeric" value={value.postcode} onChange={(e) => onChange({ postcode: e.target.value })} />
         </FormField>
-        <FormField id={`${prefix}-phone`} label="Branch phone (optional)" error={errors.phone}>
+        <FormField id={`${prefix}-phone`} label="Branch Phone (Optional)" error={errors.phone}>
           <Input id={`${prefix}-phone`} type="tel" value={value.phone} onChange={(e) => onChange({ phone: e.target.value })} />
         </FormField>
       </div>
 
       <div className="location-pin flex flex-col gap-2">
-        <span className="text-sm font-medium">Pin on the map</span>
+        <span className="text-sm font-medium">Pin on the Map</span>
         <div className="location-search flex flex-wrap gap-2">
           <Input
             id={`${prefix}-search`}
@@ -171,7 +171,7 @@ export function LocationCard({ index, value, onChange, onRemove, onMakePrimary, 
           />
           <Button type="button" variant="outline" onClick={findAddress} disabled={searching}>
             {searching ? <Loader2 className="animate-spin" /> : <Search />}
-            Find address
+            Find Address
           </Button>
         </div>
         {results?.length ? (
@@ -204,7 +204,7 @@ export function LocationCard({ index, value, onChange, onRemove, onMakePrimary, 
       </div>
 
       <HoursEditor id={`${prefix}-hours`} value={value.hours} onChange={(hours) => onChange({ hours })} errors={hourErrors} />
-      <FormField id={`${prefix}-hours-note`} label="Note about hours (optional)" hint="e.g. Closed on public holidays" error={errors.hours_note}>
+      <FormField id={`${prefix}-hours-note`} label="Note About Hours (Optional)" hint="e.g. Closed on public holidays" error={errors.hours_note}>
         <Input id={`${prefix}-hours-note`} value={value.hours_note} onChange={(e) => onChange({ hours_note: e.target.value })} />
       </FormField>
     </div>

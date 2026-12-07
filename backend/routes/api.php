@@ -87,6 +87,7 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     // Home page banner slider
     Route::get('banners', [PublicBannerController::class, 'index']);
     Route::post('banners/{banner}/click', [PublicBannerController::class, 'click'])->middleware('throttle:30,1');
+    Route::post('banners/views', [PublicBannerController::class, 'views'])->middleware('throttle:60,1');
     // Running marquee under the header
     Route::get('marquee', [PublicMarqueeController::class, 'index']);
     Route::post('marquee/{item}/click', [PublicMarqueeController::class, 'click'])->middleware('throttle:30,1');

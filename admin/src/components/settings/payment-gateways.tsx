@@ -16,10 +16,10 @@ interface Gateway {
 }
 
 const METHOD_LABELS: Record<string, string> = {
-  fpx: "FPX online banking",
+  fpx: "FPX Online Banking",
   card: "Cards",
   duitnow_qr: "DuitNow QR",
-  ewallet: "E-wallets",
+  ewallet: "E-Wallets",
   paypal: "PayPal",
 };
 
@@ -33,7 +33,7 @@ export function PaymentGateways() {
   return (
     <section className="payment-gateways panel-card flex flex-col gap-4">
       <div>
-        <h2 className="panel-card-title">Payment gateways</h2>
+        <h2 className="panel-card-title">Payment Gateways</h2>
         <p className="panel-card-description">
           Keys are set in the server&apos;s .env file, never here. Each gateway starts in sandbox mode, which takes test money only. Switch it to live with the
           live account&apos;s keys once your business account is approved.
@@ -50,11 +50,11 @@ export function PaymentGateways() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold">{g.label}</span>
                 {!g.configured ? (
-                  <StatusBadge tone="neutral">Keys not set</StatusBadge>
+                  <StatusBadge tone="neutral">Keys Not Set</StatusBadge>
                 ) : g.sandbox ? (
-                  <StatusBadge tone="warning">Sandbox · test money</StatusBadge>
+                  <StatusBadge tone="warning">Sandbox · Test Money</StatusBadge>
                 ) : (
-                  <StatusBadge tone="good">Live · real money</StatusBadge>
+                  <StatusBadge tone="good">Live · Real Money</StatusBadge>
                 )}
               </div>
               <p className="text-sm text-muted-foreground">{g.methods.map((m) => METHOD_LABELS[m] ?? m).join(" · ")}</p>

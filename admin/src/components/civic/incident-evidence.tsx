@@ -15,7 +15,7 @@ import { CopyHash } from "./copy-text";
 import { useIncidentMutation } from "./use-incident-action";
 
 export const KIND_ICON: Record<EvidenceKind, LucideIcon> = { image: FileImage, video: FileVideo, audio: FileAudio, document: FileText };
-export const KIND_LABEL: Record<EvidenceKind, string> = { image: "Photo", video: "Video", audio: "Voice recording", document: "Document" };
+export const KIND_LABEL: Record<EvidenceKind, string> = { image: "Photo", video: "Video", audio: "Voice Recording", document: "Document" };
 
 /** Downloads the original file (logged by the server). */
 export async function downloadEvidence(ref: string, file: IncidentEvidence) {
@@ -106,7 +106,7 @@ export function IncidentEvidenceTab({ incident: i }: { incident: AdminIncidentDe
           <>
             <Button type="button" variant="outline" className="shrink-0" disabled={busy !== null} onClick={() => input.current?.click()}>
               {busy === "upload" ? <Loader2 className="animate-spin" /> : <Upload />}
-              Add files
+              Add Files
             </Button>
             <input
               ref={input}
@@ -144,12 +144,12 @@ export function IncidentEvidenceTab({ incident: i }: { incident: AdminIncidentDe
                     <div className="evidence-actions flex gap-0.5">
                       <IconAction
                         icon={Eye}
-                        label={viewable ? "View (logged)" : "Download to view (logged)"}
+                        label={viewable ? "View (Logged)" : "Download to View (Logged)"}
                         href={viewable ? `${incidentUrl(i.ref, "evidence")}/${file.id}` : undefined}
                         onClick={viewable ? undefined : () => step(`dl-${file.id}`, () => downloadEvidence(i.ref, file))}
                       />
-                      <IconAction icon={ShieldCheck} label="Check the file is unchanged" disabled={working !== null} onClick={() => step(`check-${file.id}`, () => checkEvidence(i.ref, file))} />
-                      <IconAction icon={Download} label="Download the original (logged)" disabled={working !== null} onClick={() => step(`dl-${file.id}`, () => downloadEvidence(i.ref, file))} />
+                      <IconAction icon={ShieldCheck} label="Check the File Is Unchanged" disabled={working !== null} onClick={() => step(`check-${file.id}`, () => checkEvidence(i.ref, file))} />
+                      <IconAction icon={Download} label="Download the Original (Logged)" disabled={working !== null} onClick={() => step(`dl-${file.id}`, () => downloadEvidence(i.ref, file))} />
                     </div>
                   ) : (
                     <StatusBadge tone="neutral">Deleted {file.purged_at ? formatDateTime(file.purged_at) : ""}</StatusBadge>

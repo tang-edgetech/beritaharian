@@ -75,7 +75,7 @@ function SortableRow({ id, label, disabled, children }: { id: string; label: str
         type="button"
         className="sortable-handle flex h-auto cursor-grab touch-none items-center self-stretch rounded-l-xl px-2 text-muted-foreground hover:bg-muted hover:text-foreground active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"
         aria-label={label}
-        title="Drag to change the order"
+        title="Drag to Change the Order"
         disabled={disabled}
         {...attributes}
         {...listeners}

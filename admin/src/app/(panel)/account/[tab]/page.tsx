@@ -51,12 +51,12 @@ function ProfileForm({ user }: { user: User }) {
 
   return (
     <form className="account-profile-form panel-card flex flex-col gap-5" onSubmit={submit}>
-      <h2 className="panel-card-title">Your details</h2>
+      <h2 className="panel-card-title">Your Details</h2>
       <div className="grid gap-5 sm:grid-cols-2">
-        <FormField id="account-name" label="Full name" error={error}>
+        <FormField id="account-name" label="Full Name" error={error}>
           <Input id="account-name" value={name} onChange={(e) => setName(e.target.value)} required />
         </FormField>
-        <FormField id="account-display-name" label="Name shown on articles (optional)" hint="For example, a by-line like “Aisyah R.”">
+        <FormField id="account-display-name" label="Name Shown on Articles (Optional)" hint="For example, a by-line like “Aisyah R.”">
           <Input id="account-display-name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
         </FormField>
         <FormField id="account-email" label="Email" hint="Ask a super admin to change your sign-in email.">
@@ -82,7 +82,7 @@ function SessionsPanel() {
   });
 
   async function revoke(path: string, title: string) {
-    if (!(await confirm({ title, confirmLabel: "Sign out" }))) return;
+    if (!(await confirm({ title, confirmLabel: "Sign Out" }))) return;
     try {
       const result = await api.delete<MessageResponse>(path);
       notify.success(result.message);
@@ -98,11 +98,11 @@ function SessionsPanel() {
     <section className="sessions-panel panel-card flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="panel-card-title">Where you&apos;re signed in</h2>
+          <h2 className="panel-card-title">Where You&apos;re Signed In</h2>
           <p className="panel-card-description">Sign out anywhere you don&apos;t recognise.</p>
         </div>
-        <Button variant="outline" disabled={!others} onClick={() => revoke("account/sessions/others", "Sign out of all other devices?")}>
-          <LogOut /> Sign out everywhere else
+        <Button variant="outline" disabled={!others} onClick={() => revoke("account/sessions/others", "Sign Out of All Other Devices?")}>
+          <LogOut /> Sign Out Everywhere Else
         </Button>
       </div>
       {sessions.isPending ? (
@@ -115,12 +115,12 @@ function SessionsPanel() {
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="flex items-center gap-2 text-sm font-medium">
                   {session.device}
-                  {session.is_current ? <StatusBadge tone="good">This device</StatusBadge> : null}
+                  {session.is_current ? <StatusBadge tone="good">This Device</StatusBadge> : null}
                 </span>
                 <span className="text-xs text-muted-foreground">Last active {formatRelative(session.last_used_at ?? session.created_at)}</span>
               </span>
               {!session.is_current ? (
-                <IconAction icon={LogOut} label="Sign out this device" onClick={() => revoke(`account/sessions/${session.id}`, `Sign out “${session.device}”?`)} />
+                <IconAction icon={LogOut} label="Sign Out This Device" onClick={() => revoke(`account/sessions/${session.id}`, `Sign Out “${session.device}”?`)} />
               ) : null}
             </li>
           ))}
@@ -138,12 +138,12 @@ export default function AccountTabPage() {
 
   return (
     <>
-      <PageHeader title="My account" description="Your own details and sign-in security." />
+      <PageHeader title="My Account" description="Your own details and sign-in security." />
       <RouteTabs
         label="Account sections"
         tabs={[
           { href: "/account/profile", label: "Profile" },
-          { href: "/account/security", label: "Password & security" },
+          { href: "/account/security", label: "Password & Security" },
         ]}
       />
       {!user ? null : tab === "profile" ? (

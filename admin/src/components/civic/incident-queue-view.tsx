@@ -47,7 +47,7 @@ export function IncidentQueueView() {
 
   return (
     <>
-      <PageHeader title="Reports from readers" description={current.description} />
+      <PageHeader title="Reports From Readers" description={current.description} />
       <RouteTabs label="Report queues" tabs={tabs} />
       <div className="incident-queue grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <IncidentListing queue={current.key} selected={selected} onSelect={setSelected} />

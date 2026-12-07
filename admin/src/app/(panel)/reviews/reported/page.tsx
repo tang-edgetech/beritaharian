@@ -8,9 +8,9 @@ const QUEUE = { "filter[queue]": "reported" };
 export default function ReportedReviewsPage() {
   return (
     <>
-      <PageHeader back="/reviews" backLabel="Reviews to check" title="Reported reviews" description="Shown reviews that owners or readers reported. Reports never hide a review by themselves." />
+      <PageHeader back="/reviews" backLabel="Reviews to Check" title="Reported Reviews" description="Shown reviews that owners or readers reported. Reports never hide a review by themselves." />
       <ReviewTabs />
-      <ReviewListing name="reviews-reported" extraQuery={QUEUE} emptyTitle="No open reports" />
+      <ReviewListing name="reviews-reported" extraQuery={QUEUE} emptyTitle="No Open Reports" />
     </>
   );
 }

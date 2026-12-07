@@ -27,10 +27,10 @@ function StepHeading({ eyebrow, title, children }: { eyebrow: string; title: str
 function PasswordStep() {
   return (
     <>
-      <StepHeading eyebrow="First sign-in" title="Choose your own password">
+      <StepHeading eyebrow="First Sign-In" title="Choose Your Own Password">
         An admin set up your account with a password that only works for this first sign-in. Pick a new one that only you know.
       </StepHeading>
-      <ChangePasswordForm variant="page" currentLabel="Password you were given" submitLabel="Save my new password" />
+      <ChangePasswordForm variant="page" currentLabel="Password You Were Given" submitLabel="Save My New Password" />
     </>
   );
 }
@@ -39,7 +39,7 @@ function PasswordStep() {
 function TwoFactorStep({ onEnabled }: { onEnabled: (codes: string[]) => Promise<void> }) {
   return (
     <>
-      <StepHeading eyebrow="Required for your account" title="Turn on two-step sign-in">
+      <StepHeading eyebrow="Required for Your Account" title="Turn On Two-Step Sign-In">
         Each time you sign in you&apos;ll also enter a code from an app such as Google Authenticator or Microsoft Authenticator. It takes about a minute.
       </StepHeading>
       <TwoFactorSetupSteps variant="page" onEnabled={onEnabled} />
@@ -51,10 +51,10 @@ function TwoFactorStep({ onEnabled }: { onEnabled: (codes: string[]) => Promise<
 function RecoveryCodesStep({ codes, onDone }: { codes: string[]; onDone: () => void }) {
   return (
     <>
-      <StepHeading eyebrow="Two-step sign-in is on" title="Keep your recovery codes">
+      <StepHeading eyebrow="Two-Step Sign-In Is On" title="Keep Your Recovery Codes">
         Use one of these if you ever can&apos;t open your authenticator app.
       </StepHeading>
-      <RecoveryCodes codes={codes} onDone={onDone} doneLabel="I've saved them, open the admin" />
+      <RecoveryCodes codes={codes} onDone={onDone} doneLabel="I've Saved Them, Open the Admin" />
     </>
   );
 }
@@ -86,7 +86,7 @@ export default function SetupStepPage() {
     <section className="setup-step-page flex flex-col gap-6">
       <Button variant="ghost" size="sm" className="back-button -ml-2 self-start text-muted-foreground" onClick={() => void signOut()}>
         <ArrowLeft />
-        Sign out
+        Sign Out
       </Button>
       {!ready ? (
         <div className="setup-step-loading flex flex-col gap-3">

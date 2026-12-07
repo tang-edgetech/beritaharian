@@ -9,7 +9,7 @@ export default function CreateCustomerPage() {
 
   return (
     <>
-      <PageHeader back="/billing/customers" backLabel="Customers" title="Add customer" description="You can invoice them straight after saving." />
+      <PageHeader back="/billing/customers" backLabel="Customers" title="Add Customer" description="You can invoice them straight after saving." />
       <CustomerForm onSaved={(customer) => router.push(`/billing/customers/${customer.id}/details`)} />
     </>
   );

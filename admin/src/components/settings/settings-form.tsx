@@ -94,11 +94,11 @@ export function SettingsForm({ group, sections, footer }: SettingsFormProps) {
       {footer}
       <div className="settings-form-actions sticky bottom-4 flex justify-end gap-2">
         <Button type="button" variant="outline" disabled={!dirty || busy} onClick={() => setDraft(null)}>
-          Undo changes
+          Undo Changes
         </Button>
         <Button type="submit" disabled={!dirty || busy}>
           {busy ? <Loader2 className="animate-spin" /> : null}
-          Save settings
+          Save Settings
         </Button>
       </div>
     </form>
@@ -178,8 +178,8 @@ function SettingInput({ field, value, error, onChange }: { field: SettingField; 
                 <li key={v} className="setting-pick flex items-center gap-2 rounded-lg border bg-card py-1 pr-1 pl-3 text-sm">
                   <span className="w-5 text-xs text-muted-foreground tabular-nums">{i + 1}.</span>
                   <span className="min-w-0 flex-1 truncate">{labelOf(v)}</span>
-                  <IconAction icon={ArrowUp} label={`Move ${labelOf(v)} up`} disabled={i === 0} onClick={() => move(i, i - 1)} />
-                  <IconAction icon={ArrowDown} label={`Move ${labelOf(v)} down`} disabled={i === list.length - 1} onClick={() => move(i, i + 1)} />
+                  <IconAction icon={ArrowUp} label={`Move ${labelOf(v)} Up`} disabled={i === 0} onClick={() => move(i, i - 1)} />
+                  <IconAction icon={ArrowDown} label={`Move ${labelOf(v)} Down`} disabled={i === list.length - 1} onClick={() => move(i, i + 1)} />
                   <IconAction icon={X} label={`Remove ${labelOf(v)}`} danger onClick={() => onChange(list.filter((x) => x !== v))} />
                 </li>
               ))}

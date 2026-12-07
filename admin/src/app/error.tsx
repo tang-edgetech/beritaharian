@@ -14,10 +14,10 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
 
   return (
     <div className="page-error mx-auto flex max-w-xl flex-col items-start gap-4 p-8">
-      <h1 className="page-error-title text-2xl font-bold">Something went wrong on this page</h1>
+      <h1 className="page-error-title text-2xl font-bold">Something Went Wrong on This Page</h1>
       <p className="page-error-text text-muted-foreground">It has been logged for the team. Try again, or go back to the dashboard. Nothing you saved before this was lost.</p>
       <div className="flex gap-2">
-        <Button onClick={reset}>Try again</Button>
+        <Button onClick={reset}>Try Again</Button>
         <Button variant="outline" asChild>
           <a href="/dashboard">Dashboard</a>
         </Button>

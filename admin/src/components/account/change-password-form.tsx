@@ -20,7 +20,7 @@ interface ChangePasswordFormProps {
 }
 
 /** Current password, new password and the new one again. Changing it signs out every other device. */
-export function ChangePasswordForm({ variant = "card", currentLabel = "Current password", submitLabel = "Change password", onChanged }: ChangePasswordFormProps) {
+export function ChangePasswordForm({ variant = "card", currentLabel = "Current Password", submitLabel = "Change Password", onChanged }: ChangePasswordFormProps) {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [again, setAgain] = useState("");
@@ -65,10 +65,10 @@ export function ChangePasswordForm({ variant = "card", currentLabel = "Current p
         <FormField id="password-current" label={currentLabel} error={errors.current}>
           <PasswordInput id="password-current" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} aria-invalid={Boolean(errors.current)} required />
         </FormField>
-        <FormField id="password-new" label="New password" error={errors.next} hint="At least 10 characters.">
+        <FormField id="password-new" label="New Password" error={errors.next} hint="At least 10 characters.">
           <PasswordInput id="password-new" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} aria-invalid={Boolean(errors.next)} required />
         </FormField>
-        <FormField id="password-again" label="Type it again" error={again && again !== next ? "The two new passwords don't match." : undefined}>
+        <FormField id="password-again" label="Type It Again" error={again && again !== next ? "The two new passwords don't match." : undefined}>
           <PasswordInput id="password-again" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} aria-invalid={Boolean(again && again !== next)} required />
         </FormField>
       </div>

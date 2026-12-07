@@ -33,8 +33,8 @@ export function PlacementListing({ queue }: { queue: PlacementQueue }) {
   const filters = useMemo<ListingFilter[]>(
     () => [
       ...(slots.data?.length ? [{ key: "slot", label: "Slot", type: "select" as const, options: slots.data.map((s) => ({ value: s.slug, label: s.name })) }] : []),
-      { key: "from", label: "Running on or after", type: "date" },
-      { key: "to", label: "Running on or before", type: "date" },
+      { key: "from", label: "Running on or After", type: "date" },
+      { key: "to", label: "Running on or Before", type: "date" },
     ],
     [slots.data],
   );
@@ -111,9 +111,9 @@ export function PlacementListing({ queue }: { queue: PlacementQueue }) {
             label: "Approve",
             icon: Check,
             confirm: (n) => ({
-              title: `Approve ${n} ${n === 1 ? "booking" : "bookings"}?`,
+              title: `Approve ${n} ${n === 1 ? "Booking" : "Bookings"}?`,
               description: "Each owner gets an invoice by email. A booking only runs once its invoice is paid. Bookings already checked, or whose dates have passed, are skipped.",
-              confirmLabel: "Approve and invoice",
+              confirmLabel: "Approve and Invoice",
             }),
             run: async (ids) => {
               const result = await api.post<{ message: string }>("admin/billing/placements/bulk", { action: "approve", ids });
@@ -138,7 +138,7 @@ export function PlacementListing({ queue }: { queue: PlacementQueue }) {
       defaultSort={queue === "ended" || queue === "closed" || queue === "all" ? "-created_at" : "starts_on"}
       bulkActions={bulkActions}
       onRowClick={(p) => router.push(placementUrl(p.id))}
-      empty={{ title: "No bookings here", description: "Owners book promotions from their place's page on the public site." }}
+      empty={{ title: "No Bookings Here", description: "Owners book promotions from their place's page on the public site." }}
       rowActions={(p) => <IconAction icon={FolderOpen} label="Open" href={placementUrl(p.id)} />}
     />
   );

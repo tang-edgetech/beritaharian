@@ -5,7 +5,9 @@ import {
 } from "@/components/news/news-browser";
 import { alternatesFor, localePath } from "@/i18n/config";
 import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
-import { getCategories } from "@/lib/news";
+import { getCategories, getSectionBanners } from "@/lib/news";
+import { PinnedPromotions } from "@/components/home/banner-tiers";
+import { SectionTopBoard } from "@/components/news/section-top-board";
 import { SectionPlaces } from "@/components/news/section-places";
 import type { RouteParams, SearchParams } from "@/types/routes";
 import type { Metadata } from "next";
@@ -36,6 +38,12 @@ export default function CategoryPage({ params, searchParams }: Props) {
         <CategoryHeader params={params} />
       </Suspense>
       <Suspense fallback={null}>
+        <CategoryPinned params={params} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <CategoryBoard params={params} />
+      </Suspense>
+      <Suspense fallback={null}>
         <CategoryPlaces params={params} />
       </Suspense>
       <Suspense fallback={<NewsBrowserSkeleton />}>
@@ -52,7 +60,7 @@ async function CategoryHeader({ params }: { params: Props["params"] }) {
   const found = (await getCategories()).find((c) => c.slug === category);
   if (!found) notFound();
   const tone = toneFor(found.color);
-  const t = await getServerT();
+  const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
   return (
     <header className="flex flex-col gap-2">
       <span
@@ -61,7 +69,7 @@ async function CategoryHeader({ params }: { params: Props["params"] }) {
         <span className={`size-2 rounded-full ${tone.dot}`} aria-hidden />
         {t("Section")}
       </span>
-      <h1 className="page-heading">{found.name}</h1>
+      <h1 className="page-heading">{tc(found.name)}</h1>
       {found.description ? (
         <p className="page-lead">{found.description}</p>
       ) : null}
@@ -85,4 +93,16 @@ async function CategoryStories({ params, searchParams }: Props) {
 async function CategoryPlaces({ params }: { params: Props["params"] }) {
   const { category } = await params;
   return <SectionPlaces category={category} />;
+}
+
+/** Promotions pinned to this section for their dates (e.g. an event on the Events page). */
+async function CategoryPinned({ params }: { params: Props["params"] }) {
+  const { category } = await params;
+  return <PinnedPromotions banners={await getSectionBanners(category)} />;
+}
+
+/** The lead story, the latest and live alerts at the top of sections that have a board (Traffic & Roads). */
+async function CategoryBoard({ params }: { params: Props["params"] }) {
+  const { category } = await params;
+  return <SectionTopBoard section={category} />;
 }

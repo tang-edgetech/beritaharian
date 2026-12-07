@@ -20,7 +20,7 @@ export function ArticleBadges({ article }: { article: Pick<AdminArticle, "status
       {article.is_live && article.truth_label && article.truth_label !== "verified" ? (
         <StatusBadge tone={TRUTH_LABEL[article.truth_label].tone}>{TRUTH_LABEL[article.truth_label].label}</StatusBadge>
       ) : null}
-      {article.is_featured ? <StatusBadge tone="good">Lead story</StatusBadge> : null}
+      {article.is_featured ? <StatusBadge tone="good">Lead Story</StatusBadge> : null}
       {TRANSLATION_LANGUAGES.filter((l) => article.languages?.includes(l.code)).map((l) => (
         <Tooltip key={l.code}>
           <TooltipTrigger asChild>

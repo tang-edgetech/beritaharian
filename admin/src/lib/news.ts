@@ -5,8 +5,8 @@ import { api } from "./api";
 
 export const ARTICLE_STATUS: Record<ArticleStatus, { label: string; tone: StatusTone }> = {
   draft: { label: "Draft", tone: "neutral" },
-  in_review: { label: "Waiting for fact-check", tone: "warning" },
-  verified: { label: "Verified, ready to publish", tone: "good" },
+  in_review: { label: "Waiting for Fact-Check", tone: "warning" },
+  verified: { label: "Verified, Ready to Publish", tone: "good" },
   scheduled: { label: "Scheduled", tone: "warning" },
   published: { label: "Live", tone: "good" },
   archived: { label: "Archived", tone: "danger" },
@@ -19,18 +19,18 @@ export const TRUTH_LABEL: Record<TruthLabel, { label: string; tone: StatusTone }
 };
 
 export const SOURCE_KINDS: { value: SourceKind; label: string }[] = [
-  { value: "official", label: "Official statement" },
+  { value: "official", label: "Official Statement" },
   { value: "witness", label: "Witness" },
   { value: "document", label: "Document" },
-  { value: "media", label: "Other media" },
+  { value: "media", label: "Other Media" },
 ];
 
 export const CATEGORY_COLORS: { value: CategoryColor; label: string; swatch: string }[] = [
-  { value: "pandan", label: "Pandan green", swatch: "bg-pandan-600" },
+  { value: "pandan", label: "Pandan Green", swatch: "bg-pandan-600" },
   { value: "marigold", label: "Marigold", swatch: "bg-marigold-400" },
-  { value: "gula", label: "Gula melaka", swatch: "bg-gula-700" },
-  { value: "satay", label: "Satay orange", swatch: "bg-satay-500" },
-  { value: "santan", label: "Santan grey", swatch: "bg-santan-500" },
+  { value: "gula", label: "Gula Melaka", swatch: "bg-gula-700" },
+  { value: "satay", label: "Satay Orange", swatch: "bg-satay-500" },
+  { value: "santan", label: "Santan Grey", swatch: "bg-santan-500" },
 ];
 
 /** The public site's address for a story, for "View on site" links. */

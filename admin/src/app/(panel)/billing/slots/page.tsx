@@ -37,7 +37,7 @@ export default function SlotsPage() {
     const ok = await confirm({
       title: `Delete “${slot.name}”?`,
       description: "Only slots that have never been booked can be deleted. To stop new bookings, turn the slot off instead.",
-      confirmLabel: "Delete slot",
+      confirmLabel: "Delete Slot",
       danger: true,
     });
     if (!ok) return;
@@ -54,14 +54,14 @@ export default function SlotsPage() {
   return (
     <>
       <PageHeader
-        title="Promotion slots"
+        title="Promotion Slots"
         description="Places on the site where owners can book a sponsored card or a shout-out by the day. Drag to set the order owners see them in."
         actions={
           canEdit ? (
             <Button asChild>
               <Link href="/billing/slots/create">
                 <Plus />
-                Add slot
+                Add Slot
               </Link>
             </Button>
           ) : null
@@ -83,7 +83,7 @@ export default function SlotsPage() {
               <Link href={`/billing/slots/${s.slug}`} className="slot-card-text flex min-w-0 flex-1 basis-56 flex-col">
                 <span className="slot-card-name flex flex-wrap items-center gap-2 font-medium">
                   <span className="hover:underline">{s.name}</span>
-                  {!s.is_active ? <StatusBadge tone="neutral">Off: no new bookings</StatusBadge> : null}
+                  {!s.is_active ? <StatusBadge tone="neutral">Off: No New Bookings</StatusBadge> : null}
                 </span>
                 <span className="slot-card-meta truncate text-xs text-muted-foreground">
                   {SLOT_KINDS.find((k) => k.value === s.kind)?.label} · {SLOT_SCOPES.find((k) => k.value === s.scope)?.label} · up to {s.capacity} a day · {s.min_days}–{s.max_days} days
@@ -94,9 +94,9 @@ export default function SlotsPage() {
                 {s.live_count ?? 0} showing
               </span>
               <span className="slot-card-actions flex items-center gap-1">
-                {PROMOTIONS_VIEW.some((p) => can(p)) ? <IconAction icon={Megaphone} label="See bookings" href={`/billing/promotions/all?slot=${s.slug}`} /> : null}
+                {PROMOTIONS_VIEW.some((p) => can(p)) ? <IconAction icon={Megaphone} label="See Bookings" href={`/billing/promotions/all?slot=${s.slug}`} /> : null}
                 <IconAction icon={Pencil} label={canEdit ? "Edit" : "Open"} href={`/billing/slots/${s.slug}`} />
-                {canEdit ? <IconAction icon={Trash2} label={s.live_count ? "Showing now, can't delete" : "Delete"} danger disabled={Boolean(s.live_count)} onClick={() => remove(s)} /> : null}
+                {canEdit ? <IconAction icon={Trash2} label={s.live_count ? "Showing Now, Can't Delete" : "Delete"} danger disabled={Boolean(s.live_count)} onClick={() => remove(s)} /> : null}
               </span>
             </div>
           )}

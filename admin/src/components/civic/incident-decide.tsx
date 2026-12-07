@@ -23,7 +23,7 @@ type Outcome = "verify" | "unconfirm" | "reject";
 
 const OUTCOMES: { value: Outcome; label: string; hint: string; icon: typeof Ban }[] = [
   { value: "verify", label: "Verified", hint: "It happened as reported. You can publish a public alert.", icon: CircleCheckBig },
-  { value: "unconfirm", label: "Could not confirm", hint: "It may be true, but we can't prove it. Nothing goes public.", icon: CircleHelp },
+  { value: "unconfirm", label: "Could Not Confirm", hint: "It may be true, but we can't prove it. Nothing goes public.", icon: CircleHelp },
   { value: "reject", label: "Reject", hint: "Not a real incident, a duplicate, or breaks the rules.", icon: Ban },
 ];
 
@@ -54,7 +54,7 @@ export function IncidentDecide({ incident: i }: { incident: AdminIncidentDetail 
         </p>
         <p className="text-sm text-muted-foreground">To change the decision, reopen it from the overview first.</p>
         <Button variant="outline" asChild>
-          <Link href={incidentUrl(i.ref)}>Go to the overview</Link>
+          <Link href={incidentUrl(i.ref)}>Go to the Overview</Link>
         </Button>
       </section>
     );
@@ -73,10 +73,10 @@ export function IncidentDecide({ incident: i }: { incident: AdminIncidentDetail 
 
     const words = {
       verify: publish
-        ? { title: "Verify and publish the alert?", description: "The alert goes on the public site straight away and the reporter is told their report was confirmed.", confirmLabel: "Verify and publish" }
-        : { title: "Mark as verified?", description: "The report stays private. You can publish an alert later from the Alert tab.", confirmLabel: "Verify" },
-      unconfirm: { title: "Mark as “could not confirm”?", description: "The reporter gets your reason by e-mail. Nothing goes public.", confirmLabel: "Send and close" },
-      reject: { title: "Reject this report?", description: "The reporter gets your reason by e-mail. Its files are deleted after the retention period.", confirmLabel: "Reject", danger: true },
+        ? { title: "Verify and Publish the Alert?", description: "The alert goes on the public site straight away and the reporter is told their report was confirmed.", confirmLabel: "Verify and Publish" }
+        : { title: "Mark as Verified?", description: "The report stays private. You can publish an alert later from the Alert tab.", confirmLabel: "Verify" },
+      unconfirm: { title: "Mark as “Could Not Confirm”?", description: "The reporter gets your reason by e-mail. Nothing goes public.", confirmLabel: "Send and Close" },
+      reject: { title: "Reject This Report?", description: "The reporter gets your reason by e-mail. Its files are deleted after the retention period.", confirmLabel: "Reject", danger: true },
     }[outcome];
     if (!(await confirm(words))) return;
 
@@ -172,7 +172,7 @@ export function IncidentDecide({ incident: i }: { incident: AdminIncidentDetail 
             <div className="flex items-start justify-between gap-4">
               <Label htmlFor="incident-publish-switch" className="flex flex-col items-start gap-0.5 font-normal">
                 <span id="incident-publish-title" className="panel-card-title">
-                  Publish as a public alert
+                  Publish as a Public Alert
                 </span>
                 <span className="text-xs text-muted-foreground">Shown on the site and the alerts map straight away. You can edit or take it down later.</span>
               </Label>
@@ -187,27 +187,27 @@ export function IncidentDecide({ incident: i }: { incident: AdminIncidentDetail 
             </div>
             {publish ? (
               <div className="grid gap-4">
-                <FormField id="alert-title" label="Public title" error={errors.public_title} hint="Short and factual, e.g. “Flooding on Jalan Hang Jebat”.">
+                <FormField id="alert-title" label="Public Title" error={errors.public_title} hint="Short and factual, e.g. “Flooding on Jalan Hang Jebat”.">
                   <Input id="alert-title" value={title} maxLength={150} onChange={(e) => {
                       setTitle(e.target.value);
                       setErrors((e) => ({ ...e, public_title: "" }));
                     }} aria-invalid={Boolean(errors.public_title)} />
                 </FormField>
-                <FormField id="alert-summary" label="What people should know" error={errors.public_summary} hint="What happened, where, and what to do. Up to a few sentences.">
+                <FormField id="alert-summary" label="What People Should Know" error={errors.public_summary} hint="What happened, where, and what to do. Up to a few sentences.">
                   <Textarea id="alert-summary" rows={4} value={summary} maxLength={3000} onChange={(e) => {
                       setSummary(e.target.value);
                       setErrors((e) => ({ ...e, public_summary: "" }));
                     }} aria-invalid={Boolean(errors.public_summary)} />
                 </FormField>
                 <AlertTranslationFields idPrefix="alert" value={translated} onChange={setTranslated} errors={errors} />
-                <FormField id="alert-place" label="Place name (optional)" error={errors.public_address} hint="A street or landmark, e.g. “Jalan Hang Jebat”. Not a house number.">
+                <FormField id="alert-place" label="Place Name (Optional)" error={errors.public_address} hint="A street or landmark, e.g. “Jalan Hang Jebat”. Not a house number.">
                   <Input id="alert-place" value={place} maxLength={200} onChange={(e) => setPlace(e.target.value)} />
                 </FormField>
               </div>
             ) : null}
           </section>
 
-          <FormField id="decide-note" label="Note for the team (optional)" hint="Only staff see this." className="panel-card">
+          <FormField id="decide-note" label="Note for the Team (Optional)" hint="Only staff see this." className="panel-card">
             <Textarea id="decide-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
           </FormField>
         </>
@@ -228,7 +228,7 @@ export function IncidentDecide({ incident: i }: { incident: AdminIncidentDetail 
           </FormField>
           {outcome === "reject" ? (
             <div className="flex flex-col gap-2">
-              <FormField id="decide-duplicate" label="Duplicate of (optional)" error={errors.duplicate_of} hint="Another report's reference, if this is the same incident.">
+              <FormField id="decide-duplicate" label="Duplicate of (Optional)" error={errors.duplicate_of} hint="Another report's reference, if this is the same incident.">
                 <Input id="decide-duplicate" value={duplicateOf} placeholder="MLK-2026-000001" className="font-mono" onChange={(e) => setDuplicateOf(e.target.value)} />
               </FormField>
               {i.nearby.length ? (
@@ -259,7 +259,7 @@ export function IncidentDecide({ incident: i }: { incident: AdminIncidentDetail 
         </Button>
         <Button type="submit" variant={outcome === "reject" ? "destructive" : "default"} disabled={busy !== null}>
           {busy ? <Loader2 className="animate-spin" /> : null}
-          {outcome === "verify" ? (publish ? "Verify and publish" : "Verify") : outcome === "unconfirm" ? "Mark as could not confirm" : "Reject report"}
+          {outcome === "verify" ? (publish ? "Verify and Publish" : "Verify") : outcome === "unconfirm" ? "Mark as Could Not Confirm" : "Reject Report"}
         </Button>
       </div>
     </form>

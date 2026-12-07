@@ -121,19 +121,19 @@ export function UserForm({ section, user, onSaved }: UserFormProps) {
             <p className="panel-card-description">How this person signs in and how we contact them.</p>
           </div>
           <div className="user-form-grid grid gap-5 sm:grid-cols-2">
-            <FormField id="user-name" label="Full name" error={errors.name?.message}>
+            <FormField id="user-name" label="Full Name" error={errors.name?.message}>
               <Input id="user-name" autoComplete="off" aria-invalid={Boolean(errors.name)} {...register("name")} />
             </FormField>
-            <FormField id="user-username" label="Username (optional)" error={errors.username?.message} hint="Staff can sign in with it instead of their email, e.g. aisyah.editor.">
+            <FormField id="user-username" label="Username (Optional)" error={errors.username?.message} hint="Staff can sign in with it instead of their email, e.g. aisyah.editor.">
               <Input id="user-username" autoComplete="off" autoCapitalize="none" spellCheck={false} aria-invalid={Boolean(errors.username)} {...register("username")} />
             </FormField>
             <FormField id="user-email" label="Email" error={errors.email?.message}>
               <Input id="user-email" type="email" autoComplete="off" aria-invalid={Boolean(errors.email)} {...register("email")} />
             </FormField>
-            <FormField id="user-phone" label="Phone (optional)" error={errors.phone?.message} hint="Malaysian numbers like 012-345 6789 are fine.">
+            <FormField id="user-phone" label="Phone (Optional)" error={errors.phone?.message} hint="Malaysian numbers like 012-345 6789 are fine.">
               <Input id="user-phone" type="tel" autoComplete="off" {...register("phone")} />
             </FormField>
-            <FormField id="user-type" label="Local or tourist">
+            <FormField id="user-type" label="Local or Tourist">
               <Controller
                 control={control}
                 name="user_type"
@@ -143,9 +143,9 @@ export function UserForm({ section, user, onSaved }: UserFormProps) {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">Not set</SelectItem>
-                      <SelectItem value="local">Local (lives in Melaka)</SelectItem>
-                      <SelectItem value="tourist">Tourist / visitor</SelectItem>
+                      <SelectItem value="none">Not Set</SelectItem>
+                      <SelectItem value="local">Local (Lives in Melaka)</SelectItem>
+                      <SelectItem value="tourist">Tourist / Visitor</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -153,7 +153,7 @@ export function UserForm({ section, user, onSaved }: UserFormProps) {
             </FormField>
             <FormField
               id="user-password"
-              label={creating ? "Password" : "New password (optional)"}
+              label={creating ? "Password" : "New Password (Optional)"}
               error={errors.password?.message}
               hint={creating ? "At least 10 characters. They choose their own the first time they sign in." : "Leave empty to keep their current password. A new one here works for one sign-in, then they choose their own."}
             >
@@ -167,7 +167,7 @@ export function UserForm({ section, user, onSaved }: UserFormProps) {
                   render={({ field }) => <Switch id="user-verified" checked={field.value} onCheckedChange={field.onChange} />}
                 />
                 <Label htmlFor="user-verified" className="font-normal">
-                  Mark email as confirmed
+                  Mark Email as Confirmed
                 </Label>
               </div>
             ) : null}
@@ -182,7 +182,7 @@ export function UserForm({ section, user, onSaved }: UserFormProps) {
             <h2 className="panel-card-title">Access</h2>
             <p className="panel-card-description">Roles decide what this person can do. A person can have several.</p>
           </div>
-          <FormField id="user-status" label="Account status" hint={closed ? "This reader closed their own account. Their details were removed and it can't be reopened." : isSelf ? "You can't suspend your own account." : "Suspended and banned people are signed out and can't sign in."}>
+          <FormField id="user-status" label="Account Status" hint={closed ? "This reader closed their own account. Their details were removed and it can't be reopened." : isSelf ? "You can't suspend your own account." : "Suspended and banned people are signed out and can't sign in."}>
             <Controller
               control={control}
               name="status"
@@ -195,7 +195,7 @@ export function UserForm({ section, user, onSaved }: UserFormProps) {
                     <SelectItem value="active">Active</SelectItem>
                     <SelectItem value="suspended">Suspended</SelectItem>
                     <SelectItem value="banned">Banned</SelectItem>
-                    {closed ? <SelectItem value="closed">Closed by the reader</SelectItem> : null}
+                    {closed ? <SelectItem value="closed">Closed by the Reader</SelectItem> : null}
                   </SelectContent>
                 </Select>
               )}
@@ -248,11 +248,11 @@ export function UserForm({ section, user, onSaved }: UserFormProps) {
       {!readOnly ? (
         <div className="user-form-actions flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={() => form.reset()} disabled={!formState.isDirty || formState.isSubmitting}>
-            Undo changes
+            Undo Changes
           </Button>
           <Button type="submit" disabled={formState.isSubmitting || (!creating && !formState.isDirty)}>
             {formState.isSubmitting ? <Loader2 className="animate-spin" /> : null}
-            {creating ? "Add user" : "Save changes"}
+            {creating ? "Add User" : "Save Changes"}
           </Button>
         </div>
       ) : null}

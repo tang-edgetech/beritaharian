@@ -61,8 +61,8 @@ export async function SiteHeader() {
 }
 
 async function menuSections() {
-  const categories = await getCategories();
-  return categories.map((c) => ({ name: c.name, href: sectionHref(c.slug) }));
+  const [categories, tc] = await Promise.all([getCategories(), getServerTitleCase()]);
+  return categories.map((c) => ({ name: tc(c.name), href: sectionHref(c.slug) }));
 }
 
 /** The phone menu button and its sidebar; the language choice moves into the sidebar on small phones. */

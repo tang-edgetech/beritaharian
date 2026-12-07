@@ -16,7 +16,7 @@ export default function MarqueePage() {
           <Button asChild>
             <Link href="/marquee/create">
               <Plus />
-              Add line
+              Add Line
             </Link>
           </Button>
         }

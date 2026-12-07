@@ -196,7 +196,7 @@ export function ArticleForm({ article, onSaved, onDirtyChange }: ArticleFormProp
 
       <fieldset className="article-form-placing panel-card grid gap-5 sm:grid-cols-2" disabled={readOnly}>
         <legend className="sr-only">Where it goes</legend>
-        <h2 className="panel-card-title sm:col-span-2">Where it goes</h2>
+        <h2 className="panel-card-title sm:col-span-2">Where It Goes</h2>
         <FormField id="article-category" label="Category" error={errors.category}>
           <Select value={values.category} onValueChange={(v) => set("category", v)} disabled={readOnly}>
             <SelectTrigger id="article-category" className="w-full">
@@ -212,13 +212,13 @@ export function ArticleForm({ article, onSaved, onDirtyChange }: ArticleFormProp
             </SelectContent>
           </Select>
         </FormField>
-        <FormField id="article-area" label="Where in Melaka (optional)">
+        <FormField id="article-area" label="Where in Melaka (Optional)">
           <Select value={values.area || "none"} onValueChange={(v) => set("area", v === "none" ? "" : v)} disabled={readOnly}>
             <SelectTrigger id="article-area" className="w-full">
               <SelectValue placeholder="Choose a place" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">Not about one place</SelectItem>
+              <SelectItem value="none">Not About One Place</SelectItem>
               {(areas.data ?? []).map((district) => (
                 <SelectGroup key={district.slug}>
                   <SelectLabel>{district.name}</SelectLabel>
@@ -233,17 +233,17 @@ export function ArticleForm({ article, onSaved, onDirtyChange }: ArticleFormProp
             </SelectContent>
           </Select>
         </FormField>
-        <FormField id="article-tags" label="Topics (optional)" hint="Up to 10. Readers can tap a topic to see related stories." className="sm:col-span-2">
+        <FormField id="article-tags" label="Topics (Optional)" hint="Up to 10. Readers can tap a topic to see related stories." className="sm:col-span-2">
           <TagInput id="article-tags" value={values.tags} onChange={(tags) => set("tags", tags)} />
         </FormField>
         <div className="article-form-breaking flex items-start justify-between gap-4 rounded-lg border p-3 sm:col-span-2">
           <Label htmlFor="article-breaking" className="flex flex-col items-start gap-0.5 font-normal">
-            <span className="font-medium">Breaking news</span>
+            <span className="font-medium">Breaking News</span>
             <span className="text-xs text-muted-foreground">Shows in the red strip at the top of the home page for 24 hours.</span>
           </Label>
           <Switch id="article-breaking" checked={values.is_breaking} onCheckedChange={(v) => set("is_breaking", v)} disabled={readOnly} />
         </div>
-        <FormField id="article-businesses" label="Businesses in this story (optional)" hint="Up to 6. Readers see a card for each, and the story shows on the business's page." error={errors.businesses} className="sm:col-span-2">
+        <FormField id="article-businesses" label="Businesses in This Story (Optional)" hint="Up to 6. Readers see a card for each, and the story shows on the business's page." error={errors.businesses} className="sm:col-span-2">
           <BusinessPicker id="article-businesses" value={values.businesses} onChange={(businesses) => set("businesses", businesses)} disabled={readOnly} />
         </FormField>
         <div className="article-form-promotion flex items-start justify-between gap-4 rounded-lg border p-3 sm:col-span-2">
@@ -257,7 +257,7 @@ export function ArticleForm({ article, onSaved, onDirtyChange }: ArticleFormProp
 
       <fieldset className="article-form-cover panel-card flex flex-col gap-4" disabled={readOnly}>
         <legend className="sr-only">Cover photo</legend>
-        <h2 className="panel-card-title">Cover photo</h2>
+        <h2 className="panel-card-title">Cover Photo</h2>
         <CoverPicker value={values.cover} onChange={(cover) => set("cover", cover)} altError={errors.cover_alt} disabled={readOnly} />
       </fieldset>
 
@@ -276,7 +276,7 @@ export function ArticleForm({ article, onSaved, onDirtyChange }: ArticleFormProp
             onClick={() => set("sources", [...values.sources, { key: newKey(), kind: "official", label: "", url: "" }])}
           >
             <Plus />
-            Add source
+            Add Source
           </Button>
         </div>
         {values.sources.length ? (
@@ -325,7 +325,7 @@ export function ArticleForm({ article, onSaved, onDirtyChange }: ArticleFormProp
                     />
                     {errors[`sources.${index}.url`] ? <p className="field-error text-xs">{errors[`sources.${index}.url`]}</p> : null}
                   </div>
-                  <IconAction icon={Trash2} label="Remove this source" danger onClick={() => set("sources", values.sources.filter((s) => s.key !== row.key))} />
+                  <IconAction icon={Trash2} label="Remove This Source" danger onClick={() => set("sources", values.sources.filter((s) => s.key !== row.key))} />
                 </div>
               );
             }}
@@ -338,8 +338,8 @@ export function ArticleForm({ article, onSaved, onDirtyChange }: ArticleFormProp
       {live && !readOnly ? (
         <fieldset className="article-form-live-change panel-card flex flex-col gap-4 border-marigold-300 dark:border-marigold-800">
           <legend className="sr-only">Changing a live story</legend>
-          <h2 className="panel-card-title">This story is live</h2>
-          <FormField id="article-change-note" label="What did you change?" error={errors.change_note}>
+          <h2 className="panel-card-title">This Story Is Live</h2>
+          <FormField id="article-change-note" label="What Did You Change?" error={errors.change_note}>
             <Input
               id="article-change-note"
               value={values.change_note}
@@ -350,7 +350,7 @@ export function ArticleForm({ article, onSaved, onDirtyChange }: ArticleFormProp
           <div className="flex items-start gap-3">
             <Checkbox id="article-correction" checked={values.is_correction} onCheckedChange={(v) => set("is_correction", Boolean(v))} />
             <Label htmlFor="article-correction" className="flex flex-col items-start gap-0.5 font-normal">
-              <span className="font-medium">This corrects a fact</span>
+              <span className="font-medium">This Corrects a Fact</span>
               <span className="text-xs text-muted-foreground">Your note is shown under the story and it gets a “Corrected” label. Leave unticked for typos.</span>
             </Label>
           </div>
@@ -364,7 +364,7 @@ export function ArticleForm({ article, onSaved, onDirtyChange }: ArticleFormProp
           </span>
           <Button type="submit" disabled={busy || (Boolean(article) && !dirty && !values.change_note)}>
             {busy ? <Loader2 className="animate-spin" /> : <Save />}
-            {live ? "Save changes" : article ? "Save draft" : "Save draft"}
+            {live ? "Save Changes" : article ? "Save Draft" : "Save Draft"}
           </Button>
         </div>
       ) : null}

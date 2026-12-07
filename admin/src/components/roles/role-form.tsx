@@ -56,12 +56,12 @@ export function RoleForm({ role, onSaved }: RoleFormProps) {
   return (
     <form className="role-form flex flex-col gap-6" onSubmit={submit}>
       <section className="role-form-details panel-card flex flex-col gap-5">
-        <h2 className="panel-card-title">About this role</h2>
+        <h2 className="panel-card-title">About This Role</h2>
         <div className="grid gap-5 sm:grid-cols-2">
-          <FormField id="role-label" label="Role name" error={errors.label} hint={role?.is_system ? "Built-in roles keep their name." : undefined}>
+          <FormField id="role-label" label="Role Name" error={errors.label} hint={role?.is_system ? "Built-in roles keep their name." : undefined}>
             <Input id="role-label" value={label} onChange={(e) => setLabel(e.target.value)} disabled={role?.is_system} required maxLength={60} />
           </FormField>
-          <FormField id="role-description" label="What is it for?" error={errors.description}>
+          <FormField id="role-description" label="What Is It For?" error={errors.description}>
             <Textarea id="role-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={2} maxLength={200} />
           </FormField>
         </div>
@@ -117,7 +117,7 @@ export function RoleForm({ role, onSaved }: RoleFormProps) {
       <div className="role-form-actions flex justify-end">
         <Button type="submit" disabled={busy || !label.trim()}>
           {busy ? <Loader2 className="animate-spin" /> : null}
-          {role ? "Save role" : "Create role"}
+          {role ? "Save Role" : "Create Role"}
         </Button>
       </div>
     </form>

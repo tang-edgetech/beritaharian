@@ -72,10 +72,10 @@ export function IncidentListing({ queue, selected, onSelect }: IncidentListingPr
         options: (areas.data ?? []).flatMap((d) => [{ value: d.slug, label: d.name }, ...d.children.map((c) => ({ value: c.slug, label: `— ${c.name}` }))]),
       },
       { key: "severity", label: "Severity", type: "select", options: SEVERITIES.map((s) => ({ value: s, label: SEVERITY[s].label })) },
-      { key: "assigned", label: "Assigned", type: "select", options: [{ value: "me", label: "Assigned to me" }, { value: "none", label: "Not assigned" }] },
-      { key: "alert", label: "Public alert", type: "select", options: [{ value: "1", label: "Published as an alert" }, { value: "0", label: "No alert" }] },
-      { key: "from", label: "Received from", type: "date" },
-      { key: "to", label: "Received until", type: "date" },
+      { key: "assigned", label: "Assigned", type: "select", options: [{ value: "me", label: "Assigned to Me" }, { value: "none", label: "Not Assigned" }] },
+      { key: "alert", label: "Public Alert", type: "select", options: [{ value: "1", label: "Published as an Alert" }, { value: "0", label: "No Alert" }] },
+      { key: "from", label: "Received From", type: "date" },
+      { key: "to", label: "Received Until", type: "date" },
     ],
     [types.data, areas.data],
   );
@@ -157,7 +157,7 @@ export function IncidentListing({ queue, selected, onSelect }: IncidentListingPr
           </span>
         ),
       },
-      { id: "updated_at", header: "Last change", sortKey: "updated_at", hiddenByDefault: true, cell: (i) => <span className="text-sm whitespace-nowrap">{formatRelative(i.updated_at)}</span> },
+      { id: "updated_at", header: "Last Change", sortKey: "updated_at", hiddenByDefault: true, cell: (i) => <span className="text-sm whitespace-nowrap">{formatRelative(i.updated_at)}</span> },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- openFromLink only reads `wide`
     [wide],
@@ -167,15 +167,15 @@ export function IncidentListing({ queue, selected, onSelect }: IncidentListingPr
 
   const bulkActions: BulkAction[] = can("incidents.verify")
     ? [
-        { key: "assign_me", label: "Assign to me", icon: UserCheck, run: bulk("assign_me") },
+        { key: "assign_me", label: "Assign to Me", icon: UserCheck, run: bulk("assign_me") },
         {
           key: "investigate",
-          label: "Move to checking",
+          label: "Move to Checking",
           icon: Search,
           confirm: (n) => ({
-            title: `Move ${n} ${n === 1 ? "report" : "reports"} to “Checking”?`,
+            title: `Move ${n} ${n === 1 ? "Report" : "Reports"} to “Checking”?`,
             description: "Only new reports and reports waiting for the reporter move. Reports nobody is assigned to are assigned to you.",
-            confirmLabel: "Move to checking",
+            confirmLabel: "Move to Checking",
           }),
           run: bulk("investigate"),
         },
@@ -186,9 +186,9 @@ export function IncidentListing({ queue, selected, onSelect }: IncidentListingPr
           danger: true,
           run: async (ids) => {
             const reason = await askReason({
-              title: `Reject ${ids.length} ${ids.length === 1 ? "report" : "reports"}?`,
+              title: `Reject ${ids.length} ${ids.length === 1 ? "Report" : "Reports"}?`,
               description: "Only open reports are closed; decided ones are skipped. Each reporter gets this reason by e-mail, so keep it polite and general.",
-              label: "Reason (the reporters will see this)",
+              label: "Reason (the Reporters Will See This)",
               placeholder: "e.g. We could not find enough detail to check these reports.",
               requiredMessage: "Please write a short reason. Each reporter will see it.",
               confirmLabel: "Reject",
@@ -217,8 +217,8 @@ export function IncidentListing({ queue, selected, onSelect }: IncidentListingPr
         bulkActions={bulkActions}
         onRowClick={open}
         isRowActive={(i) => i.ref === selected}
-        empty={{ title: "Nothing in this queue", description: "Reports from readers arrive in “To check”. This list updates every time you open it." }}
-        rowActions={(i) => <IconAction icon={FolderOpen} label="Open the full report" href={incidentUrl(i.ref)} />}
+        empty={{ title: "Nothing in This Queue", description: "Reports from readers arrive in “To check”. This list updates every time you open it." }}
+        rowActions={(i) => <IconAction icon={FolderOpen} label="Open the Full Report" href={incidentUrl(i.ref)} />}
       />
       {reasonDialog}
     </>

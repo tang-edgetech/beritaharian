@@ -98,7 +98,7 @@ export function WorkflowPanel({ article, dirty }: WorkflowPanelProps) {
   }
 
   async function remove() {
-    const ok = await confirm({ title: "Delete this story?", description: "It is removed from the newsroom. This can't be undone from here.", confirmLabel: "Delete", danger: true });
+    const ok = await confirm({ title: "Delete This Story?", description: "It is removed from the newsroom. This can't be undone from here.", confirmLabel: "Delete", danger: true });
     if (!ok) return;
     try {
       notify.success((await api.delete<MessageResponse>(`admin/news/articles/${article.id}`)).message);
@@ -135,7 +135,7 @@ export function WorkflowPanel({ article, dirty }: WorkflowPanelProps) {
         {can("submit") ? (
           <Button onClick={() => run("submit")} disabled={busy !== null}>
             {spin("submit") ?? <Send />}
-            Send for fact-check
+            Send for Fact-Check
           </Button>
         ) : null}
         {can("verify") ? (
@@ -143,7 +143,7 @@ export function WorkflowPanel({ article, dirty }: WorkflowPanelProps) {
             onClick={() =>
               run("verify", {
                 confirm: {
-                  title: "Mark the facts as checked?",
+                  title: "Mark the Facts as Checked?",
                   description: "Only do this after checking every source. Your name is recorded as the verifier.",
                   confirmLabel: "Verified",
                 },
@@ -152,20 +152,20 @@ export function WorkflowPanel({ article, dirty }: WorkflowPanelProps) {
             disabled={busy !== null}
           >
             {spin("verify") ?? <BadgeCheck />}
-            Facts checked: verify
+            Facts Checked: Verify
           </Button>
         ) : null}
         {can("publish") ? (
           <>
             <Button
-              onClick={() => run("publish", { confirm: { title: "Publish this story now?", description: "It goes live on the site straight away.", confirmLabel: "Publish" } })}
+              onClick={() => run("publish", { confirm: { title: "Publish This Story Now?", description: "It goes live on the site straight away.", confirmLabel: "Publish" } })}
               disabled={busy !== null}
             >
               {spin("publish") ?? <Send />}
-              Publish now
+              Publish Now
             </Button>
             <div className="workflow-schedule flex flex-col gap-1.5 rounded-lg border p-3">
-              <FormField id="workflow-publish-at" label="Or schedule for later">
+              <FormField id="workflow-publish-at" label="Or Schedule for Later">
                 <Input id="workflow-publish-at" type="datetime-local" value={publishAt} onChange={(e) => setPublishAt(e.target.value)} />
               </FormField>
               <Button
@@ -187,9 +187,9 @@ export function WorkflowPanel({ article, dirty }: WorkflowPanelProps) {
             onClick={() =>
               run("publish_breaking", {
                 confirm: {
-                  title: "Publish as breaking news?",
+                  title: "Publish as Breaking News?",
                   description: "It goes live now, before fact-checking, with a “Developing” label. A verifier must check it as soon as possible.",
-                  confirmLabel: "Publish breaking news",
+                  confirmLabel: "Publish Breaking News",
                   danger: true,
                 },
               })
@@ -197,26 +197,26 @@ export function WorkflowPanel({ article, dirty }: WorkflowPanelProps) {
             disabled={busy !== null}
           >
             {spin("publish_breaking") ?? <Zap />}
-            Publish as breaking
+            Publish as Breaking
           </Button>
         ) : null}
         {can("feature") ? (
           <Button variant="outline" onClick={() => run(article.is_featured ? "unfeature" : "feature")} disabled={busy !== null}>
             {article.is_featured ? <StarOff /> : <Star />}
-            {article.is_featured ? "Stop being the lead story" : "Make it the lead story"}
+            {article.is_featured ? "Stop Being the Lead Story" : "Make It the Lead Story"}
           </Button>
         ) : null}
         {can("restore") ? (
           <Button variant="outline" onClick={() => run("restore")} disabled={busy !== null}>
             {spin("restore") ?? <ArchiveRestore />}
-            Restore to draft
+            Restore to Draft
           </Button>
         ) : null}
         {article.is_live ? (
           <Button asChild variant="ghost">
             <a href={publicArticleUrl(article.category?.slug, article.slug)} target="_blank" rel="noreferrer">
               <ExternalLink />
-              View on the site
+              View on the Site
             </a>
           </Button>
         ) : null}
@@ -224,14 +224,14 @@ export function WorkflowPanel({ article, dirty }: WorkflowPanelProps) {
 
       {needsNote ? (
         <div className="workflow-note-actions flex flex-col gap-2 border-t pt-4">
-          <FormField id="workflow-note" label="Note to the writer" error={noteError ?? undefined} hint="Needed when sending back, rejecting or taking down.">
+          <FormField id="workflow-note" label="Note to the Writer" error={noteError ?? undefined} hint="Needed when sending back, rejecting or taking down.">
             <Textarea id="workflow-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
           </FormField>
           <div className="flex flex-wrap gap-2">
             {can("send_back") ? (
               <Button variant="outline" size="sm" onClick={() => run("send_back", { needsNote: true })} disabled={busy !== null}>
                 {spin("send_back") ?? <Undo2 />}
-                Send back
+                Send Back
               </Button>
             ) : null}
             {can("reject") ? (
@@ -241,7 +241,7 @@ export function WorkflowPanel({ article, dirty }: WorkflowPanelProps) {
                 onClick={() =>
                   run("reject", {
                     needsNote: true,
-                    confirm: { title: "Reject this story?", description: "It is archived with your note. An editor can restore it later.", confirmLabel: "Reject", danger: true },
+                    confirm: { title: "Reject This Story?", description: "It is archived with your note. An editor can restore it later.", confirmLabel: "Reject", danger: true },
                   })
                 }
                 disabled={busy !== null}
@@ -257,13 +257,13 @@ export function WorkflowPanel({ article, dirty }: WorkflowPanelProps) {
                 onClick={() =>
                   run("archive", {
                     needsNote: true,
-                    confirm: { title: "Take this story off the site?", description: "Readers will no longer find it. You can restore it later.", confirmLabel: "Take down", danger: true },
+                    confirm: { title: "Take This Story Off the Site?", description: "Readers will no longer find it. You can restore it later.", confirmLabel: "Take Down", danger: true },
                   })
                 }
                 disabled={busy !== null}
               >
                 {spin("archive") ?? <Archive />}
-                Take off the site
+                Take Off the Site
               </Button>
             ) : null}
           </div>
@@ -273,7 +273,7 @@ export function WorkflowPanel({ article, dirty }: WorkflowPanelProps) {
       {can("delete") ? (
         <Button variant="ghost" size="sm" className="self-start text-destructive" onClick={remove}>
           <Trash2 />
-          Delete story
+          Delete Story
         </Button>
       ) : null}
 
@@ -282,7 +282,7 @@ export function WorkflowPanel({ article, dirty }: WorkflowPanelProps) {
         <dd className="text-foreground">{article.author?.name}</dd>
         {article.verified_by ? (
           <>
-            <dt>Verified by</dt>
+            <dt>Verified By</dt>
             <dd className="text-foreground">
               {article.verified_by}, {formatDateTime(article.verified_at)}
             </dd>
@@ -290,7 +290,7 @@ export function WorkflowPanel({ article, dirty }: WorkflowPanelProps) {
         ) : null}
         {article.published_by ? (
           <>
-            <dt>Published by</dt>
+            <dt>Published By</dt>
             <dd className="text-foreground">
               {article.published_by}, {formatDateTime(article.published_at)}
             </dd>

@@ -15,7 +15,7 @@ const AREAS = [
   { value: "users", label: "Users" },
   { value: "roles", label: "Roles" },
   { value: "settings", label: "Settings" },
-  { value: "auth", label: "Sign-in & security" },
+  { value: "auth", label: "Sign-In & Security" },
   { value: "billing", label: "Billing" },
   { value: "news", label: "Newsroom" },
   { value: "directory", label: "Places" },
@@ -25,9 +25,9 @@ const AREAS = [
 
 /** Field names as people say them. */
 const FIELD_LABELS: Record<string, string> = {
-  email_verified_at: "Email confirmed",
-  phone_verified_at: "Phone confirmed",
-  two_factor_confirmed_at: "Two-step sign-in",
+  email_verified_at: "Email Confirmed",
+  phone_verified_at: "Phone Confirmed",
+  two_factor_confirmed_at: "Two-Step Sign-In",
   status: "Status",
   name: "Name",
   email: "Email",
@@ -37,25 +37,25 @@ const FIELD_LABELS: Record<string, string> = {
   label: "Name",
   description: "Description",
   number: "Number",
-  receipt_number: "Receipt no.",
-  issue_date: "Invoice date",
-  due_date: "Due date",
+  receipt_number: "Receipt No.",
+  issue_date: "Invoice Date",
+  due_date: "Due Date",
   total_sen: "Total",
   paid_sen: "Paid",
   credited_sen: "Credited",
   refunded_sen: "Refunded",
   amount_sen: "Amount",
   tax_sen: "Tax",
-  void_reason: "Void reason",
-  rejected_reason: "Reject reason",
+  void_reason: "Void Reason",
+  rejected_reason: "Reject Reason",
   severity: "Severity",
-  assigned_to: "Assigned to",
+  assigned_to: "Assigned To",
   incident_type_id: "Type",
-  decision_note: "Decision note",
-  public_title: "Alert title",
-  public_summary: "Alert text",
-  public_address: "Alert place",
-  alert_published_at: "Alert on the site since",
+  decision_note: "Decision Note",
+  public_title: "Alert Title",
+  public_summary: "Alert Text",
+  public_address: "Alert Place",
+  alert_published_at: "Alert on the Site Since",
   resolved_at: "Resolved",
 };
 
@@ -119,7 +119,7 @@ export function AuditListing({ name = "audit", extraQuery, showAreaFilter = true
       { id: "by", header: "Who", cell: (e) => <span className="text-sm font-medium">{e.by.name}</span> },
       {
         id: "description",
-        header: "What happened",
+        header: "What Happened",
         cell: (e) => (
           <span className="flex flex-col gap-1">
             <span className="text-sm">{e.description}</span>
@@ -151,7 +151,7 @@ export function AuditListing({ name = "audit", extraQuery, showAreaFilter = true
       getRowId={(e) => String(e.id)}
       searchPlaceholder="Search what happened"
       defaultSort="-created_at"
-      empty={{ title: "Nothing recorded yet", description: "Changes to users, roles and settings appear here." }}
+      empty={{ title: "Nothing Recorded Yet", description: "Changes to users, roles and settings appear here." }}
     />
   );
 }

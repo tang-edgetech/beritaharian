@@ -50,7 +50,7 @@ export default function CategoriesPage() {
           <Button asChild>
             <Link href="/news/categories/create">
               <Plus />
-              Add category
+              Add Category
             </Link>
           </Button>
         }
@@ -75,7 +75,7 @@ export default function CategoriesPage() {
               {c.is_active === false ? <StatusBadge tone="neutral">Hidden</StatusBadge> : null}
               <span className="text-sm text-muted-foreground tabular-nums">{c.articles_count ?? 0} stories</span>
               <IconAction icon={Pencil} label="Edit" href={`/news/categories/${c.slug}`} />
-              <IconAction icon={Trash2} label={c.articles_count ? "Has stories, can't delete" : "Delete"} danger disabled={Boolean(c.articles_count)} onClick={() => remove(c)} />
+              <IconAction icon={Trash2} label={c.articles_count ? "Has Stories, Can't Delete" : "Delete"} danger disabled={Boolean(c.articles_count)} onClick={() => remove(c)} />
             </div>
           )}
         />

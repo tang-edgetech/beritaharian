@@ -2,7 +2,7 @@ import { formatMoney } from "@/lib/billing";
 import { formatDate } from "@/lib/format";
 import type { DocumentParty, Invoice } from "@cendol/api-client";
 
-function Party({ label, party, registrationLabel = "Reg. no." }: { label: string; party: DocumentParty | null | undefined; registrationLabel?: string }) {
+function Party({ label, party, registrationLabel = "Reg. No." }: { label: string; party: DocumentParty | null | undefined; registrationLabel?: string }) {
   return (
     <div className="document-party flex flex-col gap-0.5 rounded-lg border p-4 text-sm">
       <span className="document-party-label text-[0.68rem] font-semibold tracking-widest text-muted-foreground uppercase">{label}</span>
@@ -37,15 +37,15 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
     <article className="invoice-document panel-card flex flex-col gap-6" aria-label="Invoice preview">
       <div className="invoice-document-parties grid gap-4 md:grid-cols-2">
         <Party label="From" party={invoice.seller} />
-        <Party label="Bill to" party={buyer} registrationLabel="Reg. / IC no." />
+        <Party label="Bill To" party={buyer} registrationLabel="Reg. / IC No." />
       </div>
 
       <dl className="invoice-document-facts grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
         {[
-          ["Invoice no.", invoice.number ?? "Given when issued"],
-          ["Your reference", invoice.reference ?? "—"],
-          ["Invoice date", formatDate(invoice.issue_date)],
-          ["Due date", invoice.due_date ? formatDate(invoice.due_date) : "From payment terms"],
+          ["Invoice No.", invoice.number ?? "Given when issued"],
+          ["Your Reference", invoice.reference ?? "—"],
+          ["Invoice Date", formatDate(invoice.issue_date)],
+          ["Due Date",invoice.due_date ? formatDate(invoice.due_date) : "From payment terms"],
         ].map(([label, value]) => (
           <div key={label} className="invoice-document-fact flex justify-between gap-4 border-b pb-1.5">
             <dt className="text-muted-foreground">{label}</dt>
@@ -61,7 +61,7 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
               <th className="px-3 py-2">No.</th>
               <th className="px-3 py-2">Description</th>
               <th className="px-3 py-2 text-right">Qty</th>
-              <th className="px-3 py-2 text-right">Unit price</th>
+              <th className="px-3 py-2 text-right">Unit Price</th>
               {hasDiscount ? <th className="px-3 py-2 text-right">Discount</th> : null}
               {hasTax ? <th className="px-3 py-2 text-right">{taxLabel}</th> : null}
               <th className="px-3 py-2 text-right">Amount</th>
@@ -106,25 +106,25 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
         </dd>
         {invoice.credited_sen ? (
           <>
-            <dt className="text-muted-foreground">Less credit notes</dt>
+            <dt className="text-muted-foreground">Less Credit Notes</dt>
             <dd className="text-right">-{formatMoney(invoice.credited_sen)}</dd>
           </>
         ) : null}
         {invoice.paid_sen ? (
           <>
-            <dt className="text-muted-foreground">Less payments received</dt>
+            <dt className="text-muted-foreground">Less Payments Received</dt>
             <dd className="text-right">-{formatMoney(invoice.paid_sen)}</dd>
           </>
         ) : null}
         {invoice.refunded_sen ? (
           <>
-            <dt className="text-muted-foreground">Add refunds paid</dt>
+            <dt className="text-muted-foreground">Add Refunds Paid</dt>
             <dd className="text-right">{formatMoney(invoice.refunded_sen)}</dd>
           </>
         ) : null}
         {invoice.status !== "draft" ? (
           <>
-            <dt className="font-semibold">{invoice.balance_sen < 0 ? "We owe the customer" : "Balance due"}</dt>
+            <dt className="font-semibold">{invoice.balance_sen < 0 ? "We Owe the Customer" : "Balance Due"}</dt>
             <dd className={`text-right font-semibold ${invoice.balance_sen < 0 ? "text-destructive" : ""}`}>{formatMoney(Math.abs(invoice.balance_sen))}</dd>
           </>
         ) : null}

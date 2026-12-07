@@ -34,9 +34,9 @@ export default function RolesPage() {
 
   async function remove(role: Role) {
     const ok = await confirm({
-      title: `Delete the “${role.label}” role?`,
+      title: `Delete the “${role.label}” Role?`,
       description: "This can't be undone. Roles that people still have can't be deleted.",
-      confirmLabel: "Delete role",
+      confirmLabel: "Delete Role",
       danger: true,
     });
     if (!ok) return;
@@ -52,13 +52,13 @@ export default function RolesPage() {
   return (
     <>
       <PageHeader
-        title="Roles & permissions"
+        title="Roles & Permissions"
         description="Each role is a set of things a person may do. Drag the handle to change the order roles appear in."
         actions={
           <Button asChild>
             <Link href="/roles/create">
               <Plus />
-              New role
+              New Role
             </Link>
           </Button>
         }
@@ -82,7 +82,7 @@ export default function RolesPage() {
               <div className="role-row-text flex min-w-0 flex-1 flex-col">
                 <span className="role-row-title flex items-center gap-2 font-medium">
                   {role.label}
-                  {role.is_locked ? <StatusBadge tone="warning">Full access</StatusBadge> : role.is_system ? <StatusBadge tone="neutral">Built-in</StatusBadge> : null}
+                  {role.is_locked ? <StatusBadge tone="warning">Full Access</StatusBadge> : role.is_system ? <StatusBadge tone="neutral">Built-In</StatusBadge> : null}
                 </span>
                 {role.description ? <span className="role-row-description truncate text-sm text-muted-foreground">{role.description}</span> : null}
               </div>
@@ -96,11 +96,11 @@ export default function RolesPage() {
                 {role.is_locked ? (
                   <IconAction icon={Lock} label="Super admin always has every permission" disabled />
                 ) : (
-                  <IconAction icon={Pencil} label="Edit role" href={`/roles/${role.name}`} />
+                  <IconAction icon={Pencil} label="Edit Role" href={`/roles/${role.name}`} />
                 )}
                 <IconAction
                   icon={Trash2}
-                  label={role.is_system ? "Built-in roles can't be deleted" : "Delete role"}
+                  label={role.is_system ? "Built-in roles can't be deleted" : "Delete Role"}
                   danger
                   disabled={role.is_system}
                   onClick={() => remove(role)}

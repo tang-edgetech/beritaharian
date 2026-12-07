@@ -56,9 +56,9 @@ export default function TwoFactorChallengePage() {
 
   return (
     <section className="two-factor-page flex flex-col gap-6">
-      <BackButton href="/login" label="Back to sign in" />
+      <BackButton href="/login" label="Back to Sign In" />
       <div className="two-factor-page-heading">
-        <h1 className="page-title">Two-step sign-in</h1>
+        <h1 className="page-title">Two-Step Sign-In</h1>
         <p className="page-description">
           {useRecovery
             ? "Enter one of the recovery codes you saved when you turned on two-step sign-in. Each code works once."
@@ -73,7 +73,7 @@ export default function TwoFactorChallengePage() {
         }}
       >
         {useRecovery ? (
-          <FormField id="two-factor-recovery" label="Recovery code" error={error}>
+          <FormField id="two-factor-recovery" label="Recovery Code" error={error}>
             <Input
               id="two-factor-recovery"
               value={recoveryCode}
@@ -101,7 +101,7 @@ export default function TwoFactorChallengePage() {
               setError("");
             }}
           >
-            {useRecovery ? "Use my authenticator app instead" : "I can't use my phone"}
+            {useRecovery ? "Use My Authenticator App Instead" : "I Can't Use My Phone"}
           </Button>
         </div>
       </form>

@@ -30,12 +30,12 @@ export function SubscriptionListing({ tab, statuses }: { tab: string; statuses: 
         ? [
             {
               key: "ending",
-              label: "Ends within",
+              label: "Ends Within",
               type: "select" as const,
               options: [
-                { value: "7", label: "7 days" },
-                { value: "30", label: "30 days" },
-                { value: "60", label: "60 days" },
+                { value: "7", label: "7 Days" },
+                { value: "30", label: "30 Days" },
+                { value: "60", label: "60 Days" },
               ],
             },
           ]
@@ -65,7 +65,7 @@ export function SubscriptionListing({ tab, statuses }: { tab: string; statuses: 
       },
       {
         id: "current_period_end",
-        header: "Period ends",
+        header: "Period Ends",
         sortKey: "current_period_end",
         cell: (s) => <span className="text-sm whitespace-nowrap">{formatDate(s.current_period_end)}</span>,
       },
@@ -81,7 +81,7 @@ export function SubscriptionListing({ tab, statuses }: { tab: string; statuses: 
       },
       {
         id: "invoice",
-        header: "Latest invoice",
+        header: "Latest Invoice",
         cell: (s) =>
           s.invoice ? (
             <span className="subscription-invoice flex flex-col items-start gap-1">
@@ -122,7 +122,7 @@ export function SubscriptionListing({ tab, statuses }: { tab: string; statuses: 
       searchPlaceholder="Search place name"
       defaultSort={tab === "active" ? "current_period_end" : "-created_at"}
       onRowClick={(s) => router.push(subscriptionUrl(s.id))}
-      empty={{ title: "No plans here", description: "Owners order plans from their place's page on the public site." }}
+      empty={{ title: "No Plans Here", description: "Owners order plans from their place's page on the public site." }}
       rowActions={(s) => <IconAction icon={FolderOpen} label="Open" href={subscriptionUrl(s.id)} />}
     />
   );

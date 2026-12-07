@@ -76,13 +76,13 @@ export default function IncidentTypesPage() {
       <PageHeader
         back="/incidents/queue/check"
         backLabel="Reports"
-        title="Incident types"
+        title="Incident Types"
         description="The kinds of incident readers choose from when they send a report. Drag to change the order on the form."
         actions={
           <Button asChild>
             <Link href="/incidents/types/create">
               <Plus />
-              Add type
+              Add Type
             </Link>
           </Button>
         }

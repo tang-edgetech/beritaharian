@@ -27,7 +27,7 @@ export function IncidentPreview({ reference, onClose }: { reference: string; onC
           <p className="font-mono text-xs text-muted-foreground">{reference}</p>
           <h2 className="incident-preview-title font-heading text-base leading-snug font-bold">{i ? i.title : <Skeleton className="h-5 w-48" />}</h2>
         </div>
-        <IconAction icon={X} label="Close the preview" onClick={onClose} />
+        <IconAction icon={X} label="Close the Preview" onClick={onClose} />
       </div>
 
       {query.isPending ? (
@@ -85,7 +85,7 @@ export function IncidentPreview({ reference, onClose }: { reference: string; onC
           </dl>
 
           <div className="incident-preview-description">
-            <h3 className="text-sm font-medium">What the reporter wrote</h3>
+            <h3 className="text-sm font-medium">What the Reporter Wrote</h3>
             <p className="mt-1 line-clamp-6 text-sm whitespace-pre-line text-muted-foreground">{i.description}</p>
           </div>
 
@@ -93,13 +93,13 @@ export function IncidentPreview({ reference, onClose }: { reference: string; onC
             {can("incidents.verify") && !isMe(i.assignee) ? (
               <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => act({ action: "assign" })}>
                 {busy === "assign" ? <Loader2 className="animate-spin" /> : <UserCheck />}
-                Assign to me
+                Assign to Me
               </Button>
             ) : null}
             {can("incidents.verify") && (i.status === "new" || i.status === "needs_info") ? (
               <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => act({ action: "investigate" })}>
                 {busy === "investigate" ? <Loader2 className="animate-spin" /> : <Search />}
-                Move to checking
+                Move to Checking
               </Button>
             ) : null}
             <Button size="sm" asChild className="ml-auto">

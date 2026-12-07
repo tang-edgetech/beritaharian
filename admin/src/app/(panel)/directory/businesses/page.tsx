@@ -24,7 +24,7 @@ export default function PlacesPage() {
             <Button asChild>
               <Link href="/directory/businesses/create">
                 <Plus />
-                Add a place
+                Add a Place
               </Link>
             </Button>
           ) : null
@@ -33,17 +33,17 @@ export default function PlacesPage() {
       {s ? (
         <div className="directory-summary grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Link href="/directory/businesses?status=active" className="rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
-            <StatTile label="On the map">{s.places}</StatTile>
+            <StatTile label="On the Map">{s.places}</StatTile>
           </Link>
           {can("directory.claims") ? (
             <>
               <Link href="/directory/businesses?status=pending" className="rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
-                <StatTile label="Waiting for approval" tone={s.new_places ? "warning" : undefined}>
+                <StatTile label="Waiting for Approval" tone={s.new_places ? "warning" : undefined}>
                   {s.new_places}
                 </StatTile>
               </Link>
               <Link href="/directory/claims" className="rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
-                <StatTile label="Ownership claims" tone={s.claims ? "warning" : undefined}>
+                <StatTile label="Ownership Claims" tone={s.claims ? "warning" : undefined}>
                   {s.claims}
                 </StatTile>
               </Link>
@@ -51,7 +51,7 @@ export default function PlacesPage() {
           ) : null}
           {can("reviews.moderate") ? (
             <Link href="/reviews" className="rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
-              <StatTile label="Reviews to check" tone={s.reviews_to_check ? "warning" : undefined}>
+              <StatTile label="Reviews to Check" tone={s.reviews_to_check ? "warning" : undefined}>
                 {s.reviews_to_check}
                 {s.reported_reviews ? <span className="ml-2 text-sm font-semibold text-red-700 dark:text-red-300">{s.reported_reviews} reported</span> : null}
               </StatTile>

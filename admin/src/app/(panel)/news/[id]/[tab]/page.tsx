@@ -36,8 +36,8 @@ function HistoryTab({ id }: { id: string }) {
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="font-medium">{revision.editor}</span>
             <span className="text-muted-foreground">{formatDateTime(revision.created_at)}</span>
-            {revision.is_public_correction ? <StatusBadge tone="warning">Public correction</StatusBadge> : null}
-            {index === 0 ? <StatusBadge tone="good">Current version</StatusBadge> : null}
+            {revision.is_public_correction ? <StatusBadge tone="warning">Public Correction</StatusBadge> : null}
+            {index === 0 ? <StatusBadge tone="good">Current Version</StatusBadge> : null}
           </div>
           {revision.change_note ? <p className="text-sm">{revision.change_note}</p> : null}
           <p className="revision-headline font-heading font-bold">{revision.snapshot.title}</p>
@@ -63,13 +63,13 @@ function EnglishReference({ article }: { article: AdminArticle }) {
   return (
     <aside className="article-english-reference panel-card flex flex-col gap-3 lg:sticky lg:top-4" aria-labelledby="english-reference-title">
       <h2 id="english-reference-title" className="panel-card-title">
-        English version
+        English Version
       </h2>
       <p className="font-heading font-bold">{article.title || "No headline yet"}</p>
       {article.excerpt ? <p className="text-sm text-muted-foreground">{article.excerpt}</p> : null}
       <p className="text-xs text-muted-foreground">English is the source. Change facts there first, then update this version to match.</p>
       <Button variant="outline" size="sm" asChild>
-        <Link href={`/news/${article.id}/edit`}>Open the English version</Link>
+        <Link href={`/news/${article.id}/edit`}>Open the English Version</Link>
       </Button>
     </aside>
   );
@@ -103,7 +103,7 @@ export default function ArticleDetailPage() {
       <PageHeader
         back="/news"
         backLabel="Stories"
-        title={article ? article.title || "Untitled draft" : <Skeleton className="h-8 w-80" />}
+        title={article ? article.title || "Untitled Draft" : <Skeleton className="h-8 w-80" />}
         description={article ? `${article.category?.name ?? "No category yet"} · ${article.reading_minutes} min read · last changed ${formatDateTime(article.updated_at)}` : null}
       />
       <RouteTabs tabs={tabs} label="Story sections" />
@@ -113,7 +113,7 @@ export default function ArticleDetailPage() {
         <div className="panel-card text-center">
           <p className="font-medium">{query.error.message}</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={() => query.refetch()}>
-            Try again
+            Try Again
           </Button>
         </div>
       ) : article ? (

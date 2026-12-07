@@ -42,22 +42,22 @@ export function SubscriptionDetail({ id }: { id: string }) {
     const ok = await confirm(
       pending
         ? {
-            title: "Cancel this plan order?",
+            title: "Cancel This Plan Order?",
             description: "The order is cancelled and its unpaid invoice is voided. The listing stays on its current plan.",
-            confirmLabel: "Cancel order",
+            confirmLabel: "Cancel Order",
             danger: true,
           }
         : immediately
           ? {
-              title: `Stop the ${s.plan?.name ?? ""} plan now?`,
+              title: `Stop the ${s.plan?.name ?? ""} Plan Now?`,
               description: `${s.business?.name ?? "The listing"} goes back to the free plan straight away and loses its perks. Any unpaid renewal invoice is voided. Money already paid isn't refunded automatically: issue a credit note from the invoice if needed.`,
-              confirmLabel: "Stop now",
+              confirmLabel: "Stop Now",
               danger: true,
             }
           : {
-              title: "Stop at the end of the period?",
+              title: "Stop at the End of the Period?",
               description: `The plan keeps running until ${formatDate(s.current_period_end)}, then the listing goes back to the free plan. No renewal invoice is sent.`,
-              confirmLabel: "Stop at period end",
+              confirmLabel: "Stop at Period End",
             },
     );
     if (!ok) return;
@@ -81,19 +81,19 @@ export function SubscriptionDetail({ id }: { id: string }) {
         {s.status === "pending" ? (
           <Button variant="outline" className="text-destructive" disabled={busy} onClick={() => cancel(true)}>
             <OctagonX />
-            Cancel order
+            Cancel Order
           </Button>
         ) : null}
         {live && !s.cancel_at_period_end ? (
           <Button variant="outline" disabled={busy} onClick={() => cancel(false)}>
             <CalendarX />
-            Stop at period end
+            Stop at Period End
           </Button>
         ) : null}
         {live ? (
           <Button variant="outline" className="text-destructive" disabled={busy} onClick={() => cancel(true)}>
             <OctagonX />
-            Stop now
+            Stop Now
           </Button>
         ) : null}
       </>
@@ -136,7 +136,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
                   {s.price} {INTERVAL_LABEL[s.interval].short}
                   <span className="block text-xs text-muted-foreground">The price when ordered or last renewed.</span>
                 </dd>
-                <dt className="text-muted-foreground">This period</dt>
+                <dt className="text-muted-foreground">This Period</dt>
                 <dd>
                   {s.current_period_start ? `${formatDate(s.current_period_start)} to ${formatDate(s.current_period_end)}` : "Starts when the invoice is paid"}
                 </dd>
@@ -220,14 +220,14 @@ export function SubscriptionDetail({ id }: { id: string }) {
                   <Button asChild variant="outline" size="sm" className="justify-start">
                     <Link href={`/directory/businesses/${s.business.id}/details`}>
                       <MapPinned />
-                      Open the place
+                      Open the Place
                     </Link>
                   </Button>
                 ) : null}
                 <Button asChild variant="outline" size="sm" className="justify-start">
                   <a href={publicPlaceUrl(s.business.sector, s.business.slug)} target="_blank" rel="noreferrer">
                     <ExternalLink />
-                    See it on the site
+                    See It on the Site
                   </a>
                 </Button>
               </>

@@ -44,9 +44,9 @@ function CreditNoteForm({ invoice }: { invoice: Invoice }) {
     if (Object.keys(next).length) return;
 
     const ok = await confirm({
-      title: `Issue a credit note for ${formatMoney(total)}?`,
+      title: `Issue a Credit Note for ${formatMoney(total)}?`,
       description: `It gets its own number and reduces ${invoice.number}. Credit notes can't be edited or deleted.`,
-      confirmLabel: "Issue credit note",
+      confirmLabel: "Issue Credit Note",
     });
     if (!ok) return;
 
@@ -78,14 +78,14 @@ function CreditNoteForm({ invoice }: { invoice: Invoice }) {
         <FormField id="credit-reason" label="Reason" error={errors.reason} hint="Printed on the credit note." className="sm:col-span-2">
           <Input id="credit-reason" placeholder="e.g. Campaign ended a week early" value={values.reason} onChange={(e) => set("reason", e.target.value)} />
         </FormField>
-        <FormField id="credit-description" label="What is being credited" error={errors.description} className="sm:col-span-2">
+        <FormField id="credit-description" label="What Is Being Credited" error={errors.description} className="sm:col-span-2">
           <Input id="credit-description" placeholder="e.g. 1 week of pinned post not used" value={values.description} onChange={(e) => set("description", e.target.value)} />
         </FormField>
-        <FormField id="credit-amount" label="Amount before tax (RM)" error={errors.amount} hint={`Up to ${formatMoney(room)} can be credited.`}>
+        <FormField id="credit-amount" label="Amount Before Tax (RM)" error={errors.amount} hint={`Up to ${formatMoney(room)} can be credited.`}>
           <Input id="credit-amount" inputMode="decimal" value={values.amount} onChange={(e) => set("amount", e.target.value)} aria-invalid={Boolean(errors.amount)} />
         </FormField>
         {taxEnabled ? (
-          <FormField id="credit-tax" label={`${config.data?.tax_label ?? "SST"} rate (%)`}>
+          <FormField id="credit-tax" label={`${config.data?.tax_label ?? "SST"} Rate (%)`}>
             <Input id="credit-tax" inputMode="decimal" value={values.tax_rate} onChange={(e) => set("tax_rate", e.target.value)} />
           </FormField>
         ) : null}
@@ -93,13 +93,13 @@ function CreditNoteForm({ invoice }: { invoice: Invoice }) {
           <Input id="credit-date" type="date" max={todayInMalaysia()} value={values.issue_date} onChange={(e) => set("issue_date", e.target.value)} />
         </FormField>
         <p className="self-end text-sm sm:text-right">
-          Total credit: <strong className="tabular-nums">{formatMoney(total)}</strong>
+          Total Credit: <strong className="tabular-nums">{formatMoney(total)}</strong>
         </p>
       </section>
       <div className="flex justify-end">
         <Button type="submit" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" /> : null}
-          Issue credit note
+          Issue Credit Note
         </Button>
       </div>
     </form>
@@ -114,7 +114,7 @@ export default function CreateCreditNotePage() {
 
   return (
     <>
-      <PageHeader back={`/billing/invoices/${id}/credit-notes`} backLabel="Invoice credit notes" title="Issue a credit note" />
+      <PageHeader back={`/billing/invoices/${id}/credit-notes`} backLabel="Invoice Credit Notes" title="Issue a Credit Note" />
       {query.isPending ? (
         <Skeleton className="h-80 w-full rounded-xl" />
       ) : query.isError ? (

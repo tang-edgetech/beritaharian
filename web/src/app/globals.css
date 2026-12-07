@@ -90,7 +90,7 @@
     @apply font-display text-3xl leading-tight font-black text-gula-900 sm:text-4xl dark:text-coconut;
   }
   .page-lead {
-    @apply max-w-2xl text-santan-600 dark:text-santan-300;
+    @apply text-santan-600 dark:text-santan-300;
   }
 }
 

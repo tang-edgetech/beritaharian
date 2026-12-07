@@ -83,7 +83,7 @@ const NAV: NavSection[] = [
     title: "Newsroom",
     items: [
       { href: "/news", label: "Stories", icon: Newspaper, permission: ["news.write", "news.edit_any", "news.verify", "news.publish"] },
-      { href: "/news/review", label: "Review queue", icon: ClipboardCheck, permission: ["news.verify", "news.publish"] },
+      { href: "/news/review", label: "Review Queue", icon: ClipboardCheck, permission: ["news.verify", "news.publish"] },
       { href: "/news/categories", label: "Categories", icon: Tags, permission: "news.categories" },
     ],
   },
@@ -92,8 +92,8 @@ const NAV: NavSection[] = [
     items: [
       { href: "/directory/businesses", label: "Places", icon: MapPinned, permission: ["directory.manage", "directory.claims", "reviews.moderate"], count: (s) => s.directory?.new_places },
       { href: "/directory/categories", label: "Categories", icon: Shapes, permission: "directory.manage" },
-      { href: "/directory/claims", label: "Ownership claims", icon: BadgeCheck, permission: "directory.claims", count: (s) => s.directory?.claims },
-      { href: "/directory/photos", label: "Visitor photos", icon: Images, permission: "directory.photos", count: (s) => s.directory?.photos_to_check },
+      { href: "/directory/claims", label: "Ownership Claims", icon: BadgeCheck, permission: "directory.claims", count: (s) => s.directory?.claims },
+      { href: "/directory/photos", label: "Visitor Photos", icon: Images, permission: "directory.photos", count: (s) => s.directory?.photos_to_check },
       { href: "/reviews", label: "Reviews", icon: MessageSquareText, permission: "reviews.moderate", count: (s) => (s.directory ? s.directory.reviews_to_check + s.directory.reported_reviews : undefined) },
     ],
   },
@@ -101,16 +101,16 @@ const NAV: NavSection[] = [
     title: "Reports",
     items: [
       { href: "/incidents/queue/check", match: "/incidents", label: "Queue", icon: Inbox, permission: ["incidents.view", "incidents.verify", "incidents.export"], count: (s) => s.incidents?.to_check },
-      { href: "/incidents/queue/waiting", label: "Waiting for reporter", icon: MessageCircleQuestion, permission: ["incidents.view", "incidents.verify", "incidents.export"], count: (s) => s.incidents?.waiting },
+      { href: "/incidents/queue/waiting", label: "Waiting for Reporter", icon: MessageCircleQuestion, permission: ["incidents.view", "incidents.verify", "incidents.export"], count: (s) => s.incidents?.waiting },
       { href: "/incidents/queue/alerts", label: "Alerts", icon: Radio, permission: ["incidents.view", "incidents.verify", "incidents.export"], count: (s) => s.incidents?.live_alerts },
-      { href: "/incidents/types", label: "Incident types", icon: ListChecks, permission: "incidents.types" },
+      { href: "/incidents/types", label: "Incident Types", icon: ListChecks, permission: "incidents.types" },
     ],
   },
   {
     title: "People",
     items: [
       { href: "/users", label: "Users", icon: Users, permission: "users.view" },
-      { href: "/roles", label: "Roles & permissions", icon: KeyRound, permission: "roles.manage" },
+      { href: "/roles", label: "Roles & Permissions", icon: KeyRound, permission: "roles.manage" },
     ],
   },
   {
@@ -118,20 +118,20 @@ const NAV: NavSection[] = [
     items: [
       { href: "/billing/invoices", label: "Invoices", icon: FileText, permission: "billing.view" },
       { href: "/billing/payments", label: "Payments", icon: Banknote, permission: "billing.view" },
-      { href: "/billing/credit-notes", label: "Credit notes", icon: FileMinus, permission: "billing.view" },
+      { href: "/billing/credit-notes", label: "Credit Notes", icon: FileMinus, permission: "billing.view" },
       { href: "/billing/customers", label: "Customers", icon: Building2, permission: "billing.view" },
       { href: "/billing/expenses", label: "Expenses", icon: Wallet, permission: "billing.view" },
       { href: "/billing/reports", label: "Reports", icon: ChartColumn, permission: "billing.reports" },
       { href: "/billing/plans", label: "Plans", icon: Gem, permission: SALES_VIEW },
-      { href: "/billing/slots", label: "Promotion slots", icon: LayoutTemplate, permission: SALES_VIEW },
+      { href: "/billing/slots", label: "Promotion Slots", icon: LayoutTemplate, permission: SALES_VIEW },
       { href: "/billing/subscriptions/active", match: "/billing/subscriptions", label: "Subscriptions", icon: Repeat, permission: SALES_VIEW, count: (s) => s.sales?.subscriptions_past_due },
       { href: "/billing/promotions/review", match: "/billing/promotions", label: "Promotions", icon: Megaphone, permission: PROMOTIONS_VIEW, count: (s) => s.sales?.bookings_to_check },
     ],
   },
   {
-    title: "Home page",
+    title: "Home Page",
     items: [
-      { href: "/banners", label: "Home banners", icon: GalleryHorizontal, permission: "banners.manage" },
+      { href: "/banners", label: "Home Banners", icon: GalleryHorizontal, permission: "banners.manage" },
       { href: "/marquee", label: "Marquee", icon: TextCursorInput, permission: "banners.manage" },
     ],
   },
@@ -214,7 +214,7 @@ function ThemeToggle() {
       size="icon"
       className="theme-toggle"
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-      title={dark ? "Switch to light mode" : "Switch to dark mode"}
+      title={dark ? "Switch to Light Mode" : "Switch to Dark Mode"}
       onClick={() => setTheme(dark ? "light" : "dark")}
     >
       {dark ? <Sun /> : <Moon />}
@@ -233,7 +233,7 @@ function SidebarUser({ onNavigate }: { onNavigate?: () => void }) {
   const active = pathname.startsWith("/account");
 
   async function handleSignOut() {
-    if (await confirm({ title: "Sign out?", description: "You'll need your password to come back in.", confirmLabel: "Sign out" })) {
+    if (await confirm({ title: "Sign Out?", description: "You'll need your password to come back in.", confirmLabel: "Sign Out" })) {
       await signOut();
     }
   }
@@ -243,7 +243,7 @@ function SidebarUser({ onNavigate }: { onNavigate?: () => void }) {
       <Link
         href="/account/profile"
         onClick={onNavigate}
-        title="Open my profile"
+        title="Open My Profile"
         aria-current={active ? "page" : undefined}
         className={[
           "sidebar-user-link flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 transition-colors",
@@ -260,7 +260,7 @@ function SidebarUser({ onNavigate }: { onNavigate?: () => void }) {
       </Link>
       <IconAction
         icon={LogOut}
-        label="Sign out"
+        label="Sign Out"
         onClick={handleSignOut}
         className="sidebar-sign-out text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
       />
@@ -285,9 +285,9 @@ function NoAccess() {
   const { signOut } = useAuth();
   return (
     <div className="no-access flex min-h-dvh flex-col items-center justify-center gap-4 p-8 text-center">
-      <h1 className="page-title">This account can&apos;t use the admin panel</h1>
+      <h1 className="page-title">This Account Can&apos;t Use the Admin Panel</h1>
       <p className="page-description">Ask a super admin to give you a staff role, then sign in again.</p>
-      <Button onClick={() => signOut()}>Sign out</Button>
+      <Button onClick={() => signOut()}>Sign Out</Button>
     </div>
   );
 }

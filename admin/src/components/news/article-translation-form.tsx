@@ -114,12 +114,12 @@ export function ArticleTranslationForm({ article, language, onDirtyChange }: Art
         <legend className="sr-only">{name} version</legend>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 className="panel-card-title">{heading} version</h2>
+            <h2 className="panel-card-title">{heading} Version</h2>
             <p className="panel-card-description">
               Readers who use the site in {name} see this once it has a headline and a story. Until then they see the English.
             </p>
           </div>
-          {complete ? <StatusBadge tone="good">Ready for readers</StatusBadge> : empty ? <StatusBadge tone="neutral">Not translated</StatusBadge> : <StatusBadge tone="warning">Not finished</StatusBadge>}
+          {complete ? <StatusBadge tone="good">Ready for Readers</StatusBadge> : empty ? <StatusBadge tone="neutral">Not Translated</StatusBadge> : <StatusBadge tone="warning">Not Finished</StatusBadge>}
         </div>
         <FormField id={`article-title-${language}`} label="Headline" error={errors[`translations.${language}.title`]}>
           <Input
@@ -166,8 +166,8 @@ export function ArticleTranslationForm({ article, language, onDirtyChange }: Art
       {live && !readOnly ? (
         <fieldset className="article-form-live-change panel-card flex flex-col gap-4 border-marigold-300 dark:border-marigold-800">
           <legend className="sr-only">Changing a live story</legend>
-          <h2 className="panel-card-title">This story is live</h2>
-          <FormField id={`article-${language}-change-note`} label="What did you change?" error={errors.change_note}>
+          <h2 className="panel-card-title">This Story Is Live</h2>
+          <FormField id={`article-${language}-change-note`} label="What Did You Change?" error={errors.change_note}>
             <Input
               id={`article-${language}-change-note`}
               value={values.change_note}
@@ -178,7 +178,7 @@ export function ArticleTranslationForm({ article, language, onDirtyChange }: Art
           <div className="flex items-start gap-3">
             <Checkbox id={`article-${language}-correction`} checked={values.is_correction} onCheckedChange={(v) => set("is_correction", Boolean(v))} />
             <Label htmlFor={`article-${language}-correction`} className="flex flex-col items-start gap-0.5 font-normal">
-              <span className="font-medium">This corrects a fact</span>
+              <span className="font-medium">This Corrects a Fact</span>
               <span className="text-xs text-muted-foreground">Your note is shown under the story and it gets a “Corrected” label. Leave unticked for typos.</span>
             </Label>
           </div>
@@ -192,7 +192,7 @@ export function ArticleTranslationForm({ article, language, onDirtyChange }: Art
           </span>
           <Button type="submit" disabled={busy || (!dirty && !values.change_note)}>
             {busy ? <Loader2 className="animate-spin" /> : <Save />}
-            {live ? "Save changes" : `Save ${name} version`}
+            {live ? "Save Changes" : `Save ${name} Version`}
           </Button>
         </div>
       ) : null}

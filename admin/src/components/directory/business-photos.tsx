@@ -44,7 +44,7 @@ export function BusinessPhotos({ business }: { business: BusinessFull }) {
   }
 
   async function remove(media: MediaItem, what: string) {
-    if (!(await confirm({ title: `Remove this ${what}?`, description: "It is deleted from the place page.", confirmLabel: "Remove", danger: true }))) return;
+    if (!(await confirm({ title: `Remove This ${what === "logo" ? "Logo" : "Photo"}?`, description: "It is deleted from the place page.", confirmLabel: "Remove", danger: true }))) return;
     try {
       notify.success((await api.delete<MessageResponse>(`admin/directory/businesses/${business.id}/photos/${media.id}`)).message);
       setPhotos((p) => p.filter((x) => x.id !== media.id));
@@ -80,9 +80,9 @@ export function BusinessPhotos({ business }: { business: BusinessFull }) {
         <div className="flex gap-2">
           <Button type="button" variant="outline" disabled={busy !== null} onClick={() => logoInput.current?.click()}>
             {busy === "logo" ? <Loader2 className="animate-spin" /> : <ImagePlus />}
-            {business.logo ? "Change logo" : "Add logo"}
+            {business.logo ? "Change Logo" : "Add Logo"}
           </Button>
-          {business.logo ? <IconAction icon={Trash2} label="Remove the logo" danger onClick={() => remove(business.logo!, "logo")} /> : null}
+          {business.logo ? <IconAction icon={Trash2} label="Remove the Logo" danger onClick={() => remove(business.logo!, "logo")} /> : null}
         </div>
         <input ref={logoInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label="Choose a logo" onChange={(e) => upload(e.target.files, "logo")} />
       </section>
@@ -97,7 +97,7 @@ export function BusinessPhotos({ business }: { business: BusinessFull }) {
           </div>
           <Button type="button" disabled={busy !== null || photos.length >= 20} onClick={() => galleryInput.current?.click()}>
             {busy === "gallery" ? <Loader2 className="animate-spin" /> : <ImagePlus />}
-            Add photos
+            Add Photos
           </Button>
           <input
             ref={galleryInput}
@@ -124,7 +124,7 @@ export function BusinessPhotos({ business }: { business: BusinessFull }) {
                   {photos.indexOf(m) === 0 ? "Cover photo · " : ""}
                   {m.width && m.height ? `${m.width} × ${m.height}` : "Photo"}
                 </span>
-                <IconAction icon={Trash2} label="Remove this photo" danger onClick={() => remove(m, "photo")} />
+                <IconAction icon={Trash2} label="Remove This Photo" danger onClick={() => remove(m, "photo")} />
               </div>
             )}
           />
@@ -135,7 +135,7 @@ export function BusinessPhotos({ business }: { business: BusinessFull }) {
             className="gallery-empty flex min-h-40 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed text-sm text-muted-foreground hover:border-pandan-400 hover:text-foreground"
           >
             <ImagePlus className="size-6" />
-            Add the first photos
+            Add the First Photos
           </button>
         )}
       </section>

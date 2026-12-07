@@ -14,7 +14,7 @@ export default function CreatePlanPage() {
 
   return (
     <>
-      <PageHeader back="/billing/plans" backLabel="Plans" title="Add a plan" />
+      <PageHeader back="/billing/plans" backLabel="Plans" title="Add a Plan" />
       {!can("billing.plans") ? (
         <p className="panel-card">You don&apos;t have permission to add plans.</p>
       ) : plans.isPending ? (

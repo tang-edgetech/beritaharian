@@ -148,7 +148,7 @@ export function SlotForm({ slot, onSaved }: { slot?: AdminAdSlot; onSaved: (slot
         </FormField>
         <FormField
           id="slot-slug"
-          label="Short code"
+          label="Short Code"
           error={errors.slug}
           hint={slot ? "The site uses this to find the slot. It can't be changed once the slot exists." : "The site uses this to find the slot. Small letters, numbers and _."}
         >
@@ -162,11 +162,11 @@ export function SlotForm({ slot, onSaved }: { slot?: AdminAdSlot; onSaved: (slot
             }}
           />
         </FormField>
-        <FormField id="slot-description" label="Description (optional)" error={errors.description} hint="Tells owners where the promotion shows." className="sm:col-span-2">
+        <FormField id="slot-description" label="Description (Optional)" error={errors.description} hint="Tells owners where the promotion shows." className="sm:col-span-2">
           <Textarea id="slot-description" rows={2} maxLength={300} value={values.description} onChange={(e) => set({ description: e.target.value })} />
         </FormField>
-        <ChoiceCards id="slot-kind" legend="What shows" value={values.kind} options={SLOT_KINDS} onChange={(kind) => set({ kind })} error={errors.kind} />
-        <ChoiceCards id="slot-scope" legend="Where it can be booked" value={values.scope} options={SLOT_SCOPES} onChange={(scope) => set({ scope })} error={errors.scope} />
+        <ChoiceCards id="slot-kind" legend="What Shows" value={values.kind} options={SLOT_KINDS} onChange={(kind) => set({ kind })} error={errors.kind} />
+        <ChoiceCards id="slot-scope" legend="Where It Can Be Booked" value={values.scope} options={SLOT_SCOPES} onChange={(scope) => set({ scope })} error={errors.scope} />
       </section>
 
       <TranslationFields
@@ -181,13 +181,13 @@ export function SlotForm({ slot, onSaved }: { slot?: AdminAdSlot; onSaved: (slot
       <section className="slot-form-booking panel-card grid gap-5 sm:grid-cols-2" aria-labelledby="slot-booking-title">
         <div className="sm:col-span-2">
           <h2 id="slot-booking-title" className="panel-card-title">
-            Price and booking rules
+            Price and Booking Rules
           </h2>
           <p className="panel-card-description">A new price applies to new bookings only. Bookings already made keep their price.</p>
         </div>
         <FormField
           id="slot-price"
-          label="Price per day (RM)"
+          label="Price per Day (RM)"
           error={errors.price_per_day}
           hint={perDay > 0 && minDays > 0 ? `The shortest booking costs ${formatMoney(perDay * minDays)} before any plan discount.` : undefined}
         >
@@ -195,21 +195,21 @@ export function SlotForm({ slot, onSaved }: { slot?: AdminAdSlot; onSaved: (slot
         </FormField>
         <FormField
           id="slot-capacity"
-          label="How many can show on the same day"
+          label="How Many Can Show on the Same Day"
           error={errors.capacity}
           hint={values.scope === "none" ? "Bookings that can run on the same day. Owners can't book days that are full." : `Counted separately for each ${values.scope === "sector" ? "sector" : "area"}.`}
         >
           <Input id="slot-capacity" type="number" inputMode="numeric" min={1} max={50} step={1} value={values.capacity} onChange={(e) => set({ capacity: e.target.value })} />
         </FormField>
-        <FormField id="slot-min-days" label="Shortest booking (days)" error={errors.min_days}>
+        <FormField id="slot-min-days" label="Shortest Booking (Days)" error={errors.min_days}>
           <Input id="slot-min-days" type="number" inputMode="numeric" min={1} max={365} step={1} value={values.min_days} onChange={(e) => set({ min_days: e.target.value })} />
         </FormField>
-        <FormField id="slot-max-days" label="Longest booking (days)" error={errors.max_days}>
+        <FormField id="slot-max-days" label="Longest Booking (Days)" error={errors.max_days}>
           <Input id="slot-max-days" type="number" inputMode="numeric" min={1} max={365} step={1} value={values.max_days} onChange={(e) => set({ max_days: e.target.value })} />
         </FormField>
         <div className="slot-active-switch flex items-start justify-between gap-4 rounded-lg border p-3 sm:col-span-2">
           <Label htmlFor="slot-active" className="flex flex-col items-start gap-0.5 font-normal">
-            <span className="font-medium">Owners can book this slot</span>
+            <span className="font-medium">Owners Can Book This Slot</span>
             <span className="text-xs text-muted-foreground">Turn off to stop new bookings. Bookings already made still run.</span>
           </Label>
           <Switch id="slot-active" checked={values.is_active} onCheckedChange={(on) => set({ is_active: on })} />
@@ -219,7 +219,7 @@ export function SlotForm({ slot, onSaved }: { slot?: AdminAdSlot; onSaved: (slot
       <div className="slot-form-actions flex justify-end">
         <Button type="submit" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" /> : null}
-          {slot ? "Save slot" : "Add slot"}
+          {slot ? "Save Slot" : "Add Slot"}
         </Button>
       </div>
     </form>

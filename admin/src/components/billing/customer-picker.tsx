@@ -91,7 +91,7 @@ export function CustomerPicker({ id, value, onChange, invalid, disabled }: Custo
         <Button asChild variant="ghost" size="sm" className="justify-start">
           <Link href="/billing/customers/create">
             <Plus />
-            Add a new customer
+            Add a New Customer
           </Link>
         </Button>
       </PopoverContent>

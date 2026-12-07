@@ -12,7 +12,7 @@ function CreateCategory() {
 
   return (
     <>
-      <PageHeader back="/directory/categories" backLabel="Categories" title={parent ? "Add a sub-category" : "Add a category"} />
+      <PageHeader back="/directory/categories" backLabel="Categories" title={parent ? "Add a Sub-Category" : "Add a Category"} />
       <SectorForm defaultParent={parent} onSaved={(saved) => router.replace(`/directory/categories/${saved.slug}`)} />
     </>
   );

@@ -125,7 +125,7 @@ export async function BusinessHub({ stories }: { stories: ReactNode }) {
           >
             {tc(t("What do you need today?"))}
           </h2>
-          <p className="max-w-2xl text-pandan-100">
+          <p className="text-pandan-100">
             {t(
               "Shops and services around Melaka with opening hours, reviews from real customers and directions. Type what you need, or pick below.",
             )}

@@ -78,7 +78,7 @@ export default function CustomerDetailPage() {
             <Button asChild>
               <Link href={`/billing/invoices/create/${customer.id}`}>
                 <FilePlus2 />
-                New invoice
+                New Invoice
               </Link>
             </Button>
           ) : null
@@ -91,7 +91,7 @@ export default function CustomerDetailPage() {
         <div className="panel-card text-center">
           <p className="font-medium">{query.error.message}</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={() => query.refetch()}>
-            Try again
+            Try Again
           </Button>
         </div>
       ) : customer ? (

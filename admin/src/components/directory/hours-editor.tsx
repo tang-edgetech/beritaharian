@@ -48,7 +48,7 @@ export function HoursEditor({ id, value, onChange, errors = {} }: HoursEditorPro
   return (
     <fieldset className="hours-editor flex flex-col gap-3" aria-describedby={`${id}-hint`}>
       <div className="hours-editor-head flex flex-wrap items-center justify-between gap-2">
-        <legend className="text-sm font-medium">Opening hours</legend>
+        <legend className="text-sm font-medium">Opening Hours</legend>
         <div className="flex flex-wrap gap-1">
           <Button type="button" variant="outline" size="sm" onClick={copyMonday} disabled={!value.some((r) => r.day === 1)}>
             <Copy />
@@ -73,7 +73,7 @@ export function HoursEditor({ id, value, onChange, errors = {} }: HoursEditorPro
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 {rows.length === 0 ? <span className="hours-editor-closed pt-1.5 text-sm text-muted-foreground">Closed</span> : null}
                 {allDay ? (
-                  <span className="hours-editor-all-day pt-1.5 text-sm font-medium text-pandan-700 dark:text-pandan-300">Open 24 hours</span>
+                  <span className="hours-editor-all-day pt-1.5 text-sm font-medium text-pandan-700 dark:text-pandan-300">Open 24 Hours</span>
                 ) : (
                   rows.map(({ row, index }) => (
                     <div key={index} className="hours-editor-period flex flex-col gap-1">
@@ -96,7 +96,7 @@ export function HoursEditor({ id, value, onChange, errors = {} }: HoursEditorPro
                           aria-invalid={Boolean(errors[index])}
                         />
                         {row.closes !== "24:00" && row.closes <= row.opens ? <span className="text-xs text-muted-foreground">next day</span> : null}
-                        <IconAction icon={X} label={`Remove this ${name} period`} onClick={() => remove(index)} />
+                        <IconAction icon={X} label={`Remove This ${name} Period`} onClick={() => remove(index)} />
                       </div>
                       {errors[index] ? (
                         <p className="field-error" role="alert">
@@ -108,8 +108,8 @@ export function HoursEditor({ id, value, onChange, errors = {} }: HoursEditorPro
                 )}
               </div>
               <div className="hours-editor-day-actions flex shrink-0 gap-1">
-                {!allDay ? <IconAction icon={Plus} label={rows.length ? `Add another ${name} period` : `Add ${name} hours`} onClick={() => add(day)} /> : null}
-                <IconAction icon={Sun} label={allDay ? `${name} is open 24 hours` : `Open 24 hours on ${name}`} onClick={() => setAllDay(day)} disabled={allDay} />
+                {!allDay ? <IconAction icon={Plus} label={rows.length ? `Add Another ${name} Period` : `Add ${name} Hours`} onClick={() => add(day)} /> : null}
+                <IconAction icon={Sun} label={allDay ? `${name} Is Open 24 Hours` : `Open 24 Hours on ${name}`} onClick={() => setAllDay(day)} disabled={allDay} />
                 {rows.length ? <IconAction icon={Eraser} label={`Closed on ${name}`} onClick={() => closeDay(day)} /> : null}
               </div>
             </li>

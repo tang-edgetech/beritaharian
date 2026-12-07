@@ -13,10 +13,10 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   return (
     <html lang="en">
       <body className="admin-app global-error flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center">
-        <h1 className="text-2xl font-bold">The admin couldn&apos;t load</h1>
+        <h1 className="text-2xl font-bold">The Admin Couldn&apos;t Load</h1>
         <p className="text-muted-foreground">It has been logged for the team. Please try again in a minute.</p>
         <button type="button" onClick={reset} className="global-error-retry rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground">
-          Try again
+          Try Again
         </button>
       </body>
     </html>

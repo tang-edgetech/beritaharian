@@ -35,7 +35,7 @@ export function ClaimListing({ decided }: { decided?: boolean }) {
               type: "select",
               options: [
                 { value: "approved", label: "Approved" },
-                { value: "rejected", label: "Turned down" },
+                { value: "rejected", label: "Turned Down" },
               ],
             },
           ]
@@ -51,14 +51,14 @@ export function ClaimListing({ decided }: { decided?: boolean }) {
         hideable: false,
         cell: (c) => (
           <Link href={`/directory/claims/${c.id}`} className="claim-cell flex min-w-0 flex-col">
-            <span className="font-medium hover:underline">{c.place?.name ?? "Deleted place"}</span>
+            <span className="font-medium hover:underline">{c.place?.name ?? "Deleted Place"}</span>
             <span className="text-xs text-muted-foreground">{c.place?.is_claimed ? "Already has an owner" : "No owner yet"}</span>
           </Link>
         ),
       },
       {
         id: "user",
-        header: "Claimed by",
+        header: "Claimed By",
         cell: (c) => (
           <span className="flex min-w-0 flex-col text-sm">
             {c.user?.name ?? "—"}
@@ -93,8 +93,8 @@ export function ClaimListing({ decided }: { decided?: boolean }) {
       getRowId={(c) => c.id}
       searchPlaceholder="Search places, people, SSM numbers"
       defaultSort={decided ? "-decided_at" : "created_at"}
-      empty={decided ? { title: "No decided claims" } : { title: "No claims waiting", description: "When an owner claims their place from the site, it shows up here." }}
-      rowActions={(c) => <IconAction icon={ScanSearch} label="Open and decide" href={`/directory/claims/${c.id}`} />}
+      empty={decided ? { title: "No Decided Claims" } : { title: "No Claims Waiting", description: "When an owner claims their place from the site, it shows up here." }}
+      rowActions={(c) => <IconAction icon={ScanSearch} label="Open and Decide" href={`/directory/claims/${c.id}`} />}
     />
   );
 }

@@ -32,18 +32,18 @@ export function ReporterRepliedBadge() {
   return (
     <Badge variant="secondary" className="reporter-replied-badge border-transparent bg-pandan-600 text-white">
       <MessageCircleReply />
-      Reporter replied
+      Reporter Replied
     </Badge>
   );
 }
 
 export function LiveAlertBadge({ resolved }: { resolved?: boolean }) {
   return resolved ? (
-    <StatusBadge tone="neutral">Alert resolved</StatusBadge>
+    <StatusBadge tone="neutral">Alert Resolved</StatusBadge>
   ) : (
     <Badge variant="secondary" className="live-alert-badge border-transparent bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200">
       <Radio />
-      Live alert
+      Live Alert
     </Badge>
   );
 }

@@ -79,7 +79,7 @@ export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; 
             onChange={(e) => setValues((v) => ({ ...v, name: e.target.value, slug: slugTouched ? v.slug : toSlug(e.target.value) }))}
           />
         </FormField>
-        <FormField id="incident-type-slug" label="Short code" error={errors.slug} hint="Used in links and filters. Lowercase letters, numbers and dashes.">
+        <FormField id="incident-type-slug" label="Short Code" error={errors.slug} hint="Used in links and filters. Lowercase letters, numbers and dashes.">
           <Input
             id="incident-type-slug"
             value={values.slug}
@@ -89,7 +89,7 @@ export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; 
             }}
           />
         </FormField>
-        <FormField id="incident-type-description" label="Description (optional)" error={errors.description} hint="Helps readers pick the right type on the report form." className="sm:col-span-2">
+        <FormField id="incident-type-description" label="Description (Optional)" error={errors.description} hint="Helps readers pick the right type on the report form." className="sm:col-span-2">
           <Textarea id="incident-type-description" rows={2} value={values.description} onChange={(e) => setValues((v) => ({ ...v, description: e.target.value }))} />
         </FormField>
 
@@ -118,7 +118,7 @@ export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; 
           </div>
           <FormField
             id="incident-type-icon"
-            label="Or type any icon name"
+            label="Or Type Any Icon Name"
             error={errors.icon}
             hint={<>From lucide.dev/icons.{!isIconName(values.icon) ? " That name isn't known, so a shop icon would be used." : null}</>}
           >
@@ -128,7 +128,7 @@ export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; 
 
         <div className="incident-type-colors flex flex-col gap-2" role="group" aria-labelledby="incident-type-color-label">
           <span id="incident-type-color-label" className="text-sm font-medium">
-            Pin colour
+            Pin Colour
           </span>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Pin colour">
             {CATEGORY_COLORS.map((c) => (
@@ -148,7 +148,7 @@ export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; 
           </div>
         </div>
 
-        <FormField id="incident-type-severity" label="Starting severity" error={errors.default_severity} hint="New reports of this type start here. Verifiers can change it.">
+        <FormField id="incident-type-severity" label="Starting Severity" error={errors.default_severity} hint="New reports of this type start here. Verifiers can change it.">
           <Select value={values.default_severity} onValueChange={(v) => setValues((s) => ({ ...s, default_severity: v as IncidentSeverity }))}>
             <SelectTrigger id="incident-type-severity" className="w-full">
               <SelectValue />
@@ -165,7 +165,7 @@ export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; 
 
         <div className="flex items-start justify-between gap-4 rounded-lg border p-3 sm:col-span-2">
           <Label htmlFor="incident-type-active" className="flex flex-col items-start gap-0.5 font-normal">
-            <span className="font-medium">Readers can choose this type</span>
+            <span className="font-medium">Readers Can Choose This Type</span>
             <span className="text-xs text-muted-foreground">Turn off to hide it from the report form. Reports already sent keep it.</span>
           </Label>
           <Switch id="incident-type-active" checked={values.is_active} onCheckedChange={(v) => setValues((s) => ({ ...s, is_active: v }))} />
@@ -184,7 +184,7 @@ export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; 
       <div className="flex justify-end">
         <Button type="submit" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" /> : null}
-          {type ? "Save type" : "Add type"}
+          {type ? "Save Type" : "Add Type"}
         </Button>
       </div>
     </form>

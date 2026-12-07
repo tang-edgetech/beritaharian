@@ -36,7 +36,7 @@ export default function BannerOrderPage() {
 
   return (
     <>
-      <PageHeader back="/banners" backLabel="All banners" title="Banner order" description="Drag to set the order inside each level. The top one shows first. Ended banners aren't listed." />
+      <PageHeader back="/banners" backLabel="All Banners" title="Banner Order" description="Drag to set the order inside each level. The top one shows first. Ended banners aren't listed." />
       <BannerTabs />
       {query.isPending ? (
         <Skeleton className="h-72 w-full rounded-xl" />

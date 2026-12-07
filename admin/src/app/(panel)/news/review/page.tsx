@@ -9,10 +9,10 @@ export default function ReviewQueuePage() {
   return (
     <>
       <PageHeader
-        title="Review queue"
+        title="Review Queue"
         description="Stories waiting for you: fact-checks, developing stories to confirm, and verified stories ready to publish."
       />
-      <ArticleListing name="review-queue" extraQuery={QUEUE} emptyTitle="Nothing waiting" emptyDescription="New stories appear here when writers send them for fact-check." />
+      <ArticleListing name="review-queue" extraQuery={QUEUE} emptyTitle="Nothing Waiting" emptyDescription="New stories appear here when writers send them for fact-check." />
     </>
   );
 }

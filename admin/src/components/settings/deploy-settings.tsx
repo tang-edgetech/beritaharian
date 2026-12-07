@@ -12,23 +12,23 @@ import { useState } from "react";
 
 const SECTIONS: SettingSection[] = [
   {
-    title: "Automatic deploys",
+    title: "Automatic Deploys",
     description: "The server's deploy script checks GitHub on a timer. When there is a new push to the branch below, it pulls it, updates the site and sends an alert.",
     fields: [
-      { key: "auto_deploy", label: "Deploy new pushes automatically", type: "switch", hint: "Off: the script only reports that a new push is waiting." },
-      { key: "branch", label: "Branch to deploy", type: "text", placeholder: "main" },
-      { key: "check_minutes", label: "Check GitHub every (minutes)", type: "number", hint: "5 suits most sites." },
-      { key: "run_migrations", label: "Update the database after pulling", type: "switch", hint: "Runs the new database changes that come with a push." },
-      { key: "rebuild_sites", label: "Rebuild the public site and admin after pulling", type: "switch" },
+      { key: "auto_deploy", label: "Deploy New Pushes Automatically", type: "switch", hint: "Off: the script only reports that a new push is waiting." },
+      { key: "branch", label: "Branch to Deploy", type: "text", placeholder: "main" },
+      { key: "check_minutes", label: "Check GitHub Every (Minutes)", type: "number", hint: "5 suits most sites." },
+      { key: "run_migrations", label: "Update the Database After Pulling", type: "switch", hint: "Runs the new database changes that come with a push." },
+      { key: "rebuild_sites", label: "Rebuild the Public Site and Admin After Pulling", type: "switch" },
     ],
   },
   {
-    title: "Who gets alerts",
+    title: "Who Gets Alerts",
     description: "Bot tokens and API keys stay in the server's .env file. Here you only choose where the messages go.",
     fields: [
       {
         key: "notify_channels",
-        label: "Send alerts by",
+        label: "Send Alerts By",
         type: "checklist",
         options: [
           { value: "telegram", label: "Telegram" },
@@ -37,14 +37,14 @@ const SECTIONS: SettingSection[] = [
       },
       {
         key: "telegram_chat_ids",
-        label: "Telegram chat IDs",
+        label: "Telegram Chat IDs",
         type: "lines",
         placeholder: "-1001234567890",
         hint: "One per line. A group ID starts with -100. Add the bot to the group first, or use @channelname for a channel.",
       },
       {
         key: "whatsapp_numbers",
-        label: "WhatsApp numbers",
+        label: "WhatsApp Numbers",
         type: "lines",
         placeholder: "60123456789",
         hint: "One per line, with the country code. WhatsApp only delivers to a number that messaged the business number in the last 24 hours, unless approved templates are used.",
@@ -52,7 +52,7 @@ const SECTIONS: SettingSection[] = [
     ],
   },
   {
-    title: "What to send",
+    title: "What to Send",
     fields: [
       {
         key: "notify_events",
@@ -70,10 +70,10 @@ const SECTIONS: SettingSection[] = [
           { value: "daily_summary", label: "Daily summary" },
         ],
       },
-      { key: "daily_summary_time", label: "Daily summary at", type: "text", placeholder: "08:00", hint: "24-hour time, Malaysia time. Leave empty for no summary." },
+      { key: "daily_summary_time", label: "Daily Summary At", type: "text", placeholder: "08:00", hint: "24-hour time, Malaysia time. Leave empty for no summary." },
       {
         key: "expiry_reminder_days",
-        label: "Remind before expiry (days)",
+        label: "Remind Before Expiry (Days)",
         type: "lines",
         placeholder: "30",
         hint: "One number per line, e.g. 30, 7 and 1. Used for certificates, the domain and, later, plan renewals.",
@@ -81,18 +81,18 @@ const SECTIONS: SettingSection[] = [
     ],
   },
   {
-    title: "Watching the server",
+    title: "Watching the Server",
     fields: [
-      { key: "watch_minutes", label: "Check every (minutes)", type: "number" },
+      { key: "watch_minutes", label: "Check Every (Minutes)", type: "number" },
       {
         key: "watch_urls",
-        label: "Extra addresses to check",
+        label: "Extra Addresses to Check",
         type: "lines",
         placeholder: "https://cendolsatay.my/api/v1/health",
         hint: "The public site, admin and API are always checked. Add others here, one per line.",
       },
-      { key: "disk_warn_percent", label: "Warn when the disk is this full (%)", type: "number" },
-      { key: "memory_warn_percent", label: "Warn when memory is this full (%)", type: "number" },
+      { key: "disk_warn_percent", label: "Warn When the Disk Is This Full (%)", type: "number" },
+      { key: "memory_warn_percent", label: "Warn When Memory Is This Full (%)", type: "number" },
     ],
   },
 ];
@@ -128,12 +128,12 @@ function AlertChannels() {
     <section className="alert-channels panel-card flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="panel-card-title">Alert channels</h2>
+          <h2 className="panel-card-title">Alert Channels</h2>
           <p className="panel-card-description">Save the settings above first, then send a test to check every chat and number gets it.</p>
         </div>
         <Button variant="outline" onClick={sendTest} disabled={sending}>
           {sending ? <Loader2 className="animate-spin" /> : <Send />}
-          Send a test message
+          Send a Test Message
         </Button>
       </div>
       {channels.isPending ? (
@@ -146,7 +146,7 @@ function AlertChannels() {
             <li key={c.key} className="alert-channel flex flex-col gap-2 rounded-lg border p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold">{c.label}</span>
-                {c.configured ? <StatusBadge tone="good">Keys set</StatusBadge> : <StatusBadge tone="neutral">Keys not set</StatusBadge>}
+                {c.configured ? <StatusBadge tone="good">Keys Set</StatusBadge> : <StatusBadge tone="neutral">Keys Not Set</StatusBadge>}
               </div>
               {!c.configured ? (
                 <p className="text-sm">

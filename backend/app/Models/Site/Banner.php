@@ -22,6 +22,9 @@ use Spatie\Translatable\HasTranslations;
  *   basic     the "Promotions" tiles further down
  * A tap opens a page here or on another site, starts a WhatsApp chat, or writes an e-mail.
  * Banners for a partner or advertiser are labelled "Sponsored"; business_id names the advertiser, ready for paid levels.
+ *
+ * A banner with a section (a news section slug, e.g. "events") is instead pinned to the top of that section's page
+ * for its dates: a promoted event or offer. Taps and views are counted so staff can see how it does.
  */
 class Banner extends Model
 {
@@ -36,16 +39,21 @@ class Banner extends Model
         'basic' => ['max' => 8, 'min' => [600, 450], 'hint' => '800 × 600'],
     ];
 
+    /** Pinned promotions shown at once on a section page, and the smallest picture they need. */
+    public const SECTION_MAX = 3;
+
+    public const SECTION_MIN = [800, 450];
+
     /** Kept for older callers: premium slider size. */
     public const MAX_LIVE = 8;
 
     public array $translatable = ['title', 'subtitle', 'button_label'];
 
-    protected $fillable = ['level', 'business_id', 'title', 'subtitle', 'button_label', 'image_id', 'action_type', 'action_value', 'action_message', 'is_sponsored', 'is_active', 'starts_at', 'ends_at', 'position', 'created_by'];
+    protected $fillable = ['level', 'section', 'business_id', 'title', 'subtitle', 'button_label', 'image_id', 'action_type', 'action_value', 'action_message', 'is_sponsored', 'is_active', 'starts_at', 'ends_at', 'position', 'created_by'];
 
     protected function casts(): array
     {
-        return ['is_sponsored' => 'boolean', 'is_active' => 'boolean', 'starts_at' => 'datetime', 'ends_at' => 'datetime', 'position' => 'integer', 'clicks' => 'integer'];
+        return ['is_sponsored' => 'boolean', 'is_active' => 'boolean', 'starts_at' => 'datetime', 'ends_at' => 'datetime', 'position' => 'integer', 'clicks' => 'integer', 'views' => 'integer'];
     }
 
     public function uniqueIds(): array
@@ -73,6 +81,18 @@ class Banner extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /** Home page banners (not pinned to a section). */
+    public function scopeForHome(Builder $query): Builder
+    {
+        return $query->whereNull('section');
+    }
+
+    /** Promotions pinned to one news section. */
+    public function scopeForSection(Builder $query, string $section): Builder
+    {
+        return $query->where('section', $section);
+    }
+
     /** Premium first, then standard, then basic; inside a level, the order set by staff. */
     public function scopeOrdered(Builder $query): Builder
     {
@@ -89,7 +109,7 @@ class Banner extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->useLogName('site')
-            ->logOnly(['level', 'title', 'action_type', 'action_value', 'is_active', 'is_sponsored', 'starts_at', 'ends_at'])->logOnlyDirty()->dontSubmitEmptyLogs()
+            ->logOnly(['level', 'section', 'title', 'action_type', 'action_value', 'is_active', 'is_sponsored', 'starts_at', 'ends_at'])->logOnlyDirty()->dontSubmitEmptyLogs()
             ->setDescriptionForEvent(fn (string $event) => "Banner {$event}");
     }
 }

@@ -32,8 +32,8 @@ export default function EditSlotPage() {
     if (!slot) return;
     const ok = await confirm({
       title: `Delete “${slot.name}”?`,
-      description: "Only slots that have never been booked can be deleted. To stop new bookings, turn off “Owners can book this slot” instead.",
-      confirmLabel: "Delete slot",
+      description: "Only slots that have never been booked can be deleted. To stop new bookings, turn off “Owners Can Book This Slot” instead.",
+      confirmLabel: "Delete Slot",
       danger: true,
     });
     if (!ok) return;
@@ -50,7 +50,7 @@ export default function EditSlotPage() {
     <>
       <PageHeader
         back="/billing/slots"
-        backLabel="Promotion slots"
+        backLabel="Promotion Slots"
         title={slot ? slot.name : <Skeleton className="h-8 w-48" />}
         description={
           slot ? (
@@ -58,7 +58,7 @@ export default function EditSlotPage() {
               <span>{slot.price_per_day} a day</span>
               <span aria-hidden>·</span>
               <span>{slot.live_count ?? 0} showing today</span>
-              {!slot.is_active ? <StatusBadge tone="neutral">Off: no new bookings</StatusBadge> : null}
+              {!slot.is_active ? <StatusBadge tone="neutral">Off: No New Bookings</StatusBadge> : null}
             </span>
           ) : null
         }
@@ -69,7 +69,7 @@ export default function EditSlotPage() {
                 <Button asChild variant="outline">
                   <Link href={`/billing/promotions/all?slot=${slot.slug}`}>
                     <Megaphone />
-                    See bookings
+                    See Bookings
                   </Link>
                 </Button>
               ) : null}

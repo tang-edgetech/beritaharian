@@ -3,7 +3,7 @@
 import Link from "@/components/site/link";
 import type { BannerAction } from "@cendol/api-client";
 import { ArrowRight, AtSign, ExternalLink, MessageCircle, type LucideIcon } from "lucide-react";
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 
 const API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -30,6 +30,36 @@ export function countTap(kind: "banners" | "marquee", id: string) {
   } catch {
     // counting is a nice-to-have
   }
+}
+
+/**
+ * Counts banners as seen once at least half of the block is on screen (once per page view), so staff can
+ * compare views with taps. Attach the returned ref to the block that holds the banners.
+ */
+export function useCountViews<T extends HTMLElement>(ids: string[]) {
+  const ref = useRef<T>(null);
+  const key = ids.join(",");
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !key || !API || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        try {
+          const body = new FormData();
+          for (const id of key.split(",")) body.append("ids[]", id);
+          navigator.sendBeacon(`${API}/public/banners/views`, body);
+        } catch {
+          // counting is a nice-to-have
+        }
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [key]);
+  return ref;
 }
 
 /** The icon that says what a tap does. */

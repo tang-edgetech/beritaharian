@@ -102,7 +102,7 @@ export function BusinessGoogle({ business }: { business: BusinessFull }) {
     <section className="business-google panel-card flex flex-col gap-5" aria-labelledby="business-google-title">
       <div>
         <h2 id="business-google-title" className="panel-card-title">
-          Google listing
+          Google Listing
         </h2>
         <p className="panel-card-description">Show this place&apos;s Google rating and up to 6 Google photos on its page, credited to Google and each photographer. Readers&apos; own reviews stay separate.</p>
       </div>
@@ -129,7 +129,7 @@ export function BusinessGoogle({ business }: { business: BusinessFull }) {
           ) : null}
 
           <form onSubmit={search} className="google-search flex flex-col gap-2">
-            <Label htmlFor="google-q">{state.place_id ? "Link a different Google place" : "Find this place on Google"}</Label>
+            <Label htmlFor="google-q">{state.place_id ? "Link a Different Google Place" : "Find This Place on Google"}</Label>
             <div className="flex gap-2">
               <Input id="google-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name and area, e.g. Kopitiam Ah Seng Jonker" />
               <Button type="submit" disabled={searching || q.trim().length < 3}>

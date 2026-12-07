@@ -6,6 +6,7 @@ import { msg } from "@/i18n/translate";
 import { MessageSquareReply } from "lucide-react";
 import { formatDate } from "@/lib/format";
 import { MediaImage } from "../news/media-image";
+import { SwipeRow } from "../site/swipe-row";
 import { Stars, VerifiedVisit } from "./place-bits";
 import { ReviewTools } from "./review-tools";
 
@@ -40,15 +41,22 @@ export function ReviewItem({ review, slug }: { review: PublicReview; slug: strin
         </ul>
       ) : null}
       {review.photos.length ? (
-        <ul className="review-item-photos flex gap-2 overflow-x-auto">
-          {review.photos.map((photo) => (
-            <li key={photo.id} className="shrink-0">
+        <SwipeRow
+          label={t("Photos")}
+          swipeBelow={Infinity}
+          free
+          gap={8}
+          listClassName="review-item-photos flex gap-2 overflow-x-auto"
+          slideClassName="w-28"
+          items={review.photos.map((photo) => ({
+            key: photo.id,
+            node: (
               <a href={photo.large ?? photo.card ?? "#"} target="_blank" rel="noreferrer" className="block" title={t("Open the full photo")}>
                 <MediaImage media={photo} sizes="128px" className="size-28 rounded-xl object-cover" />
               </a>
-            </li>
-          ))}
-        </ul>
+            ),
+          }))}
+        />
       ) : null}
       {review.reply ? (
         <div className="review-item-reply flex gap-3 rounded-xl bg-santan-100 p-4 dark:bg-santan-900">

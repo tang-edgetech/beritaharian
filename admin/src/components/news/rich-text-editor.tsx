@@ -127,18 +127,18 @@ function Toolbar({ editor }: { editor: Editor }) {
 
   return (
     <div className="rich-text-toolbar flex flex-wrap items-center gap-0.5 border-b bg-muted/40 px-1.5 py-1" role="toolbar" aria-label="Formatting">
-      <ToolButton icon={Heading2} label="Section heading" active={state.h2} onClick={() => chain().toggleHeading({ level: 2 }).run()} />
-      <ToolButton icon={Heading3} label="Small heading" active={state.h3} onClick={() => chain().toggleHeading({ level: 3 }).run()} />
+      <ToolButton icon={Heading2} label="Section Heading" active={state.h2} onClick={() => chain().toggleHeading({ level: 2 }).run()} />
+      <ToolButton icon={Heading3} label="Small Heading" active={state.h3} onClick={() => chain().toggleHeading({ level: 3 }).run()} />
       <span className="mx-1 h-5 w-px bg-border" aria-hidden />
       <ToolButton icon={Bold} label="Bold" active={state.bold} onClick={() => chain().toggleBold().run()} />
       <ToolButton icon={Italic} label="Italic" active={state.italic} onClick={() => chain().toggleItalic().run()} />
-      <ToolButton icon={Strikethrough} label="Strike through" active={state.strike} onClick={() => chain().toggleStrike().run()} />
+      <ToolButton icon={Strikethrough} label="Strike Through" active={state.strike} onClick={() => chain().toggleStrike().run()} />
       <LinkButton editor={editor} active={state.link} />
       <span className="mx-1 h-5 w-px bg-border" aria-hidden />
-      <ToolButton icon={List} label="Bullet list" active={state.bullet} onClick={() => chain().toggleBulletList().run()} />
-      <ToolButton icon={ListOrdered} label="Numbered list" active={state.ordered} onClick={() => chain().toggleOrderedList().run()} />
+      <ToolButton icon={List} label="Bullet List" active={state.bullet} onClick={() => chain().toggleBulletList().run()} />
+      <ToolButton icon={ListOrdered} label="Numbered List" active={state.ordered} onClick={() => chain().toggleOrderedList().run()} />
       <ToolButton icon={Quote} label="Quote" active={state.quote} onClick={() => chain().toggleBlockquote().run()} />
-      <ToolButton icon={Minus} label="Divider line" onClick={() => chain().setHorizontalRule().run()} />
+      <ToolButton icon={Minus} label="Divider Line" onClick={() => chain().setHorizontalRule().run()} />
       <ImageButton editor={editor} />
       <span className="ml-auto flex gap-0.5">
         <ToolButton icon={Undo2} label="Undo" disabled={!state.canUndo} onClick={() => chain().undo().run()} />
@@ -191,7 +191,7 @@ function LinkButton({ editor, active }: { editor: Editor; active: boolean }) {
       </Tooltip>
       <PopoverContent align="start" className="rich-text-link-panel flex w-80 flex-col gap-2">
         <label htmlFor="rich-text-link-href" className="text-sm font-medium">
-          Link address
+          Link Address
         </label>
         <Input
           id="rich-text-link-href"
@@ -238,7 +238,7 @@ function ImageButton({ editor }: { editor: Editor }) {
 
   return (
     <>
-      <ToolButton icon={busy ? Loader2 : ImagePlus} label="Add a picture" disabled={busy} onClick={() => input.current?.click()} />
+      <ToolButton icon={busy ? Loader2 : ImagePlus} label="Add a Picture" disabled={busy} onClick={() => input.current?.click()} />
       <input
         ref={input}
         type="file"

@@ -38,9 +38,9 @@ function InvoiceActions({ invoice }: { invoice: Invoice }) {
 
   async function issue() {
     const ok = await confirm({
-      title: "Issue this invoice?",
+      title: "Issue This Invoice?",
       description: `It gets its official number and can't be edited afterwards. Total: ${formatMoney(invoice.total_sen)}.`,
-      confirmLabel: "Issue invoice",
+      confirmLabel: "Issue Invoice",
     });
     if (!ok) return;
     setBusy(true);
@@ -58,9 +58,9 @@ function InvoiceActions({ invoice }: { invoice: Invoice }) {
 
   async function emailToCustomer() {
     const ok = await confirm({
-      title: "Email this invoice to the customer?",
+      title: "Email This Invoice to the Customer?",
       description: `${invoice.customer?.name ?? "The customer"} gets the invoice as a PDF at their billing email address.`,
-      confirmLabel: "Send email",
+      confirmLabel: "Send Email",
     });
     if (!ok) return;
     setBusy(true);
@@ -103,7 +103,7 @@ function InvoiceActions({ invoice }: { invoice: Invoice }) {
         <Button asChild>
           <Link href={`${base}/record-payment`}>
             <Banknote />
-            Record payment
+            Record Payment
           </Link>
         </Button>
       ) : null}
@@ -111,7 +111,7 @@ function InvoiceActions({ invoice }: { invoice: Invoice }) {
         <Button asChild>
           <Link href={`${base}/record-refund`}>
             <Undo2 />
-            Record refund
+            Record Refund
           </Link>
         </Button>
       ) : null}
@@ -134,18 +134,18 @@ function InvoiceActions({ invoice }: { invoice: Invoice }) {
           <DropdownMenuContent align="end" className="w-60">
             {counted && can("billing.manage") ? (
               <DropdownMenuItem onSelect={emailToCustomer} disabled={busy}>
-                <Mail /> Email to customer
+                <Mail /> Email to Customer
               </DropdownMenuItem>
             ) : null}
             {can("billing.manage") ? (
               <DropdownMenuItem onSelect={duplicate}>
-                <Copy /> Copy as a new draft
+                <Copy /> Copy as a New Draft
               </DropdownMenuItem>
             ) : null}
             {counted && can("billing.approve") && invoice.total_sen > invoice.credited_sen ? (
               <DropdownMenuItem asChild>
                 <Link href={`${base}/credit-note`}>
-                  <FileMinus /> Issue a credit note
+                  <FileMinus /> Issue a Credit Note
                 </Link>
               </DropdownMenuItem>
             ) : null}
@@ -154,12 +154,12 @@ function InvoiceActions({ invoice }: { invoice: Invoice }) {
                 <DropdownMenuSeparator />
                 {hasMoney ? (
                   <DropdownMenuItem disabled>
-                    <Ban /> Can&apos;t void: it has payments or credits
+                    <Ban /> Can&apos;t Void: It Has Payments or Credits
                   </DropdownMenuItem>
                 ) : (
                   <DropdownMenuItem asChild variant="destructive">
                     <Link href={`${base}/void`}>
-                      <Ban /> Void this invoice
+                      <Ban /> Void This Invoice
                     </Link>
                   </DropdownMenuItem>
                 )}
@@ -181,7 +181,7 @@ function InvoiceFacts({ invoice }: { invoice: Invoice }) {
         <dd>
           <InvoiceStatusBadge status={invoice.status} overdue={invoice.is_overdue} />
         </dd>
-        <dt className="text-muted-foreground">Owed now</dt>
+        <dt className="text-muted-foreground">Owed Now</dt>
         <dd>
           <MoneyText sen={invoice.balance_sen} className="font-semibold" />
         </dd>
@@ -232,7 +232,7 @@ export default function InvoiceDetailPage() {
   const tabs = [
     { href: `/billing/invoices/${id}/details`, label: "Invoice" },
     { href: `/billing/invoices/${id}/payments`, label: `Payments${invoice?.payments?.length ? ` (${invoice.payments.length})` : ""}` },
-    { href: `/billing/invoices/${id}/credit-notes`, label: `Credit notes${invoice?.credit_notes?.length ? ` (${invoice.credit_notes.length})` : ""}` },
+    { href: `/billing/invoices/${id}/credit-notes`, label: `Credit Notes${invoice?.credit_notes?.length ? ` (${invoice.credit_notes.length})` : ""}` },
     ...(can("audit.view") ? [{ href: `/billing/invoices/${id}/activity`, label: "Activity" }] : []),
   ];
 
@@ -241,7 +241,7 @@ export default function InvoiceDetailPage() {
       <PageHeader
         back="/billing/invoices"
         backLabel="Invoices"
-        title={invoice ? (invoice.number ?? "Draft invoice") : <Skeleton className="h-8 w-56" />}
+        title={invoice ? (invoice.number ?? "Draft Invoice") : <Skeleton className="h-8 w-56" />}
         description={
           invoice ? (
             <span className="flex flex-wrap items-center gap-2">
@@ -267,7 +267,7 @@ export default function InvoiceDetailPage() {
         <div className="panel-card text-center">
           <p className="font-medium">{query.error.message}</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={() => query.refetch()}>
-            Try again
+            Try Again
           </Button>
         </div>
       ) : invoice ? (

@@ -20,7 +20,7 @@ export function PaymentTable({ payments }: { payments: Payment[] }) {
         <TableHeader>
           <TableRow>
             <TableHead>Date</TableHead>
-            <TableHead>Receipt no.</TableHead>
+            <TableHead>Receipt No.</TableHead>
             <TableHead>Method</TableHead>
             <TableHead>Reference</TableHead>
             <TableHead>Status</TableHead>
@@ -43,11 +43,11 @@ export function PaymentTable({ payments }: { payments: Payment[] }) {
               </TableCell>
               <TableCell>
                 <div className="flex justify-end gap-0.5">
-                  <IconAction icon={Eye} label="Open payment" href={`/billing/payments/${p.id}`} />
+                  <IconAction icon={Eye} label="Open Payment" href={`/billing/payments/${p.id}`} />
                   {p.status === "confirmed" ? (
                     <IconAction
                       icon={Download}
-                      label={p.kind === "refund" ? "Download refund voucher" : "Download receipt"}
+                      label={p.kind === "refund" ? "Download Refund Voucher" : "Download Receipt"}
                       onClick={() => saveFile(`admin/billing/payments/${p.id}/receipt`)}
                     />
                   ) : null}
@@ -71,7 +71,7 @@ export function CreditNoteTable({ notes }: { notes: CreditNote[] }) {
         <TableHeader>
           <TableRow>
             <TableHead>Date</TableHead>
-            <TableHead>Credit note no.</TableHead>
+            <TableHead>Credit Note No.</TableHead>
             <TableHead>Reason</TableHead>
             <TableHead className="text-right">Amount</TableHead>
             <TableHead className="text-right">Actions</TableHead>
@@ -88,7 +88,7 @@ export function CreditNoteTable({ notes }: { notes: CreditNote[] }) {
               </TableCell>
               <TableCell>
                 <div className="flex justify-end gap-0.5">
-                  <IconAction icon={Eye} label="Open credit note" href={`/billing/credit-notes/${n.id}`} />
+                  <IconAction icon={Eye} label="Open Credit Note" href={`/billing/credit-notes/${n.id}`} />
                   <IconAction icon={Download} label="Download PDF" onClick={() => saveFile(`admin/billing/credit-notes/${n.id}/pdf`)} />
                 </div>
               </TableCell>

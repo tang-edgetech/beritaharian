@@ -82,7 +82,7 @@ function DetailInput({ field, value, onChange, error }: { field: SectorField; va
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="unset">Not said</SelectItem>
+            <SelectItem value="unset">Not Said</SelectItem>
             <SelectItem value="yes">Yes</SelectItem>
             <SelectItem value="no">No</SelectItem>
           </SelectContent>
@@ -98,7 +98,7 @@ function DetailInput({ field, value, onChange, error }: { field: SectorField; va
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="unset">Not said</SelectItem>
+            <SelectItem value="unset">Not Said</SelectItem>
             {(field.options ?? []).map((o) => (
               <SelectItem key={o} value={o}>
                 {o}
@@ -187,7 +187,7 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
     set({ locations: values.locations.map((l) => (l.key === key ? { ...l, ...changes } : l)) });
 
   async function removeLocation(location: LocationDraft) {
-    if (location.id && !(await confirm({ title: "Remove this branch?", description: "Its pin and opening hours are removed when you save. Reviews of it stay on the place.", confirmLabel: "Remove", danger: true }))) return;
+    if (location.id && !(await confirm({ title: "Remove This Branch?", description: "Its pin and opening hours are removed when you save. Reviews of it stay on the place.", confirmLabel: "Remove", danger: true }))) return;
     const rest = values.locations.filter((l) => l.key !== location.key);
     if (location.is_primary && rest.length) rest[0] = { ...rest[0], is_primary: true };
     set({ locations: rest });
@@ -265,7 +265,7 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
     <form className="business-form flex min-w-0 flex-col gap-6" onSubmit={submit} noValidate>
       <section className="panel-card grid gap-5 sm:grid-cols-2" aria-labelledby="business-basics-title">
         <h2 id="business-basics-title" className="panel-card-title sm:col-span-2">
-          About the place
+          About the Place
         </h2>
         <FormField id="business-name" label="Name" error={errors.name}>
           <Input
@@ -285,8 +285,8 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
                   <SelectLabel>{main.name}</SelectLabel>
                   {[main, ...children].map((s) => (
                     <SelectItem key={s.slug} value={s.slug} className={s.parent ? "pl-6" : "font-medium"}>
-                      {s.parent ? s.name : `${s.name} (general)`}
-                      {s.is_active ? "" : " (hidden)"}
+                      {s.parent ? s.name : `${s.name} (General)`}
+                      {s.is_active ? "" : " (Hidden)"}
                     </SelectItem>
                   ))}
                 </SelectGroup>
@@ -294,7 +294,7 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
             </SelectContent>
           </Select>
         </FormField>
-        <FormField id="business-slug" label="Web address" error={errors.slug} hint={`/places/${values.sector || "…"}/${values.slug || "…"}`}>
+        <FormField id="business-slug" label="Web Address" error={errors.slug} hint={`/places/${values.sector || "…"}/${values.slug || "…"}`}>
           <Input
             id="business-slug"
             value={values.slug}
@@ -304,7 +304,7 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
             }}
           />
         </FormField>
-        <FormField id="business-ssm" label="SSM registration no. (optional)" error={errors.ssm_number}>
+        <FormField id="business-ssm" label="SSM Registration No. (Optional)" error={errors.ssm_number}>
           <Input id="business-ssm" value={values.ssm_number} onChange={(e) => set({ ssm_number: e.target.value })} />
         </FormField>
         <FormField id="business-description" label="Description" hint="A few friendly sentences: what it is known for, who it suits." error={errors.description} className="sm:col-span-2">
@@ -313,7 +313,7 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
         {!business ? (
           <div className="flex items-start justify-between gap-4 rounded-lg border p-3 sm:col-span-2">
             <Label htmlFor="business-go-live" className="flex flex-col items-start gap-0.5 font-normal">
-              <span className="font-medium">Put it on the map now</span>
+              <span className="font-medium">Put It on the Map Now</span>
               <span className="text-xs text-muted-foreground">Turn off to save it as waiting for approval.</span>
             </Label>
             <Switch id="business-go-live" checked={goLive} onCheckedChange={setGoLive} />
@@ -363,7 +363,7 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
 
       <section className="panel-card grid gap-5 sm:grid-cols-2" aria-labelledby="business-contacts-title">
         <h2 id="business-contacts-title" className="panel-card-title sm:col-span-2">
-          How to reach them
+          How to Reach Them
         </h2>
         {CONTACT_FIELDS.map((c) => (
           <FormField key={c.key} id={`contact-${c.key}`} label={c.label} error={errors[`contacts.${c.key}`]}>
@@ -382,13 +382,13 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 id="business-branches-title" className="panel-card-title">
-              Addresses and branches
+              Addresses and Branches
             </h2>
             <p className="panel-card-description">Each branch gets its own pin and opening hours. Drag to change the order.</p>
           </div>
           <Button type="button" variant="outline" onClick={() => set({ locations: [...values.locations, emptyLocation(false)] })}>
             <Plus />
-            Add a branch
+            Add a Branch
           </Button>
         </div>
         {errors.locations ? (
@@ -421,7 +421,7 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
         {dirty ? <span className="text-sm text-muted-foreground">Unsaved changes</span> : null}
         <Button type="submit" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" /> : null}
-          {business ? "Save place" : "Add place"}
+          {business ? "Save Place" : "Add Place"}
         </Button>
       </div>
     </form>

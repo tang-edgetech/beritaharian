@@ -44,14 +44,14 @@ export default function EvidenceViewerPage() {
       <PageHeader
         back={incidentUrl(ref, "evidence")}
         backLabel="Files"
-        title={file ? file.name : incident.isPending ? <Skeleton className="h-8 w-72" /> : "File not found"}
+        title={file ? file.name : incident.isPending ? <Skeleton className="h-8 w-72" /> : "File Not Found"}
         description={file ? `${KIND_LABEL[file.kind]} · ${fileSize(file.size)} · ${ref}` : null}
         actions={
           file?.kept ? (
             <>
               <Button variant="outline" onClick={() => checkEvidence(ref, file)}>
                 <ShieldCheck />
-                Check file
+                Check File
               </Button>
               <Button onClick={() => downloadEvidence(ref, file)}>
                 <Download />

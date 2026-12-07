@@ -2,11 +2,11 @@ import type { AdminBanner, BannerAction, BannerLevel } from "@cendol/api-client"
 import { AtSign, ExternalLink, Image, Link2, MessageCircle, type LucideIcon } from "lucide-react";
 
 export const BANNER_ACTIONS: { value: BannerAction; label: string; hint: string; icon: LucideIcon }[] = [
-  { value: "link", label: "Open a page", hint: "A page on this site (/places) or a full web address. Opens in the same tab.", icon: Link2 },
-  { value: "new_tab", label: "Open a website in a new tab", hint: "A full web address, e.g. an advertiser's site. Readers keep our page open.", icon: ExternalLink },
-  { value: "whatsapp", label: "Start a WhatsApp chat", hint: "For enquiries. Readers' WhatsApp opens with your greeting typed in.", icon: MessageCircle },
-  { value: "email", label: "Write an e-mail", hint: "Readers' e-mail app opens with the subject filled in.", icon: AtSign },
-  { value: "none", label: "Picture only", hint: "Nothing happens on tap.", icon: Image },
+  { value: "link", label: "Open a Page", hint: "A page on this site (/places) or a full web address. Opens in the same tab.", icon: Link2 },
+  { value: "new_tab", label: "Open a Website in a New Tab", hint: "A full web address, e.g. an advertiser's site. Readers keep our page open.", icon: ExternalLink },
+  { value: "whatsapp", label: "Start a WhatsApp Chat", hint: "For enquiries. Readers' WhatsApp opens with your greeting typed in.", icon: MessageCircle },
+  { value: "email", label: "Write an E-Mail", hint: "Readers' e-mail app opens with the subject filled in.", icon: AtSign },
+  { value: "none", label: "Picture Only", hint: "Nothing happens on tap.", icon: Image },
 ];
 
 export const BANNER_STATE: Record<AdminBanner["state"], { label: string; tone: "good" | "warning" | "neutral" }> = {
@@ -29,3 +29,12 @@ export const BANNER_LEVELS: { value: BannerLevel; label: string; hint: string; m
 ];
 
 export const levelOf = (level: BannerLevel) => BANNER_LEVELS.find((l) => l.value === level) ?? BANNER_LEVELS[0];
+
+/** A promotion pinned to the top of a news section (e.g. Events) for its dates. */
+export const SECTION_RULE = { label: "Pinned", hint: "Pinned to the top of one news section for its dates.", min: [800, 450] as [number, number], best: "1200 × 675", aspect: "aspect-video" };
+
+/** Picture rules for where a banner shows: a home page level, or pinned on a section. */
+export const ruleFor = (level: BannerLevel, section: string | null | undefined) => (section ? SECTION_RULE : levelOf(level));
+
+/** Taps per 100 views, e.g. "2.4%"; a dash until it has been seen. */
+export const tapRate = (b: Pick<AdminBanner, "clicks" | "views">) => (b.views ? `${((b.clicks / b.views) * 100).toFixed(1)}%` : "–");

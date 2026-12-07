@@ -27,9 +27,9 @@ export function BusinessListing() {
         label: "Status",
         type: "select",
         options: [
-          { value: "active", label: "On the map" },
-          { value: "pending", label: "Waiting for approval" },
-          { value: "suspended", label: "Taken off the map" },
+          { value: "active", label: "On the Map" },
+          { value: "pending", label: "Waiting for Approval" },
+          { value: "suspended", label: "Taken off the Map" },
         ],
       },
       { key: "sector", label: "Category", type: "select", options: groupSectors(sectors.data ?? []).flatMap(({ main, children }) => [{ value: main.slug, label: main.name }, ...children.map((c) => ({ value: c.slug, label: `— ${c.name}` }))]) },
@@ -39,8 +39,8 @@ export function BusinessListing() {
         type: "select",
         options: (areas.data ?? []).flatMap((d) => [{ value: d.slug, label: d.name }, ...d.children.map((c) => ({ value: c.slug, label: `— ${c.name}` }))]),
       },
-      { key: "claimed", label: "Owner", type: "select", options: [{ value: "yes", label: "Run by its owner" }, { value: "no", label: "Not claimed yet" }] },
-      { key: "trashed", label: "Deleted", type: "select", options: [{ value: "only", label: "Only deleted places" }, { value: "with", label: "Include deleted" }] },
+      { key: "claimed", label: "Owner", type: "select", options: [{ value: "yes", label: "Run by Its Owner" }, { value: "no", label: "Not Claimed Yet" }] },
+      { key: "trashed", label: "Deleted", type: "select", options: [{ value: "only", label: "Only Deleted Places" }, { value: "with", label: "Include Deleted" }] },
     ],
     [sectors.data, areas.data],
   );
@@ -83,7 +83,7 @@ export function BusinessListing() {
               <BadgeCheck className="size-4" /> Claimed
             </span>
           ) : (
-            <span className="text-sm text-muted-foreground">Not claimed</span>
+            <span className="text-sm text-muted-foreground">Not Claimed</span>
           ),
       },
       {
@@ -99,27 +99,27 @@ export function BusinessListing() {
         ),
       },
       { id: "reviews", header: "Reviews", sortKey: "reviews", hiddenByDefault: true, className: "text-right", cell: (b) => <span className="tabular-nums">{b.rating_count}</span> },
-      { id: "created_by", header: "Added by", hiddenByDefault: true, cell: (b) => <span className="text-sm">{b.created_by?.name ?? "—"}</span> },
-      { id: "updated_at", header: "Last change", sortKey: "updated_at", cell: (b) => <span className="text-sm whitespace-nowrap">{formatRelative(b.updated_at)}</span> },
+      { id: "created_by", header: "Added By", hiddenByDefault: true, cell: (b) => <span className="text-sm">{b.created_by?.name ?? "—"}</span> },
+      { id: "updated_at", header: "Last Change", sortKey: "updated_at", cell: (b) => <span className="text-sm whitespace-nowrap">{formatRelative(b.updated_at)}</span> },
     ],
     [],
   );
 
   const bulkActions: BulkAction[] = [
     ...(can("directory.claims")
-      ? [{ key: "approve", label: "Approve", icon: CircleCheck, confirm: (n: number) => ({ title: `Approve ${n} ${n === 1 ? "place" : "places"}?`, description: "Only places waiting for approval are affected. They appear on the map straight away.", confirmLabel: "Approve" }), run: bulk("approve") }]
+      ? [{ key: "approve", label: "Approve", icon: CircleCheck, confirm: (n: number) => ({ title: `Approve ${n} ${n === 1 ? "Place" : "Places"}?`, description: "Only places waiting for approval are affected. They appear on the map straight away.", confirmLabel: "Approve" }), run: bulk("approve") }]
       : []),
     ...(can("directory.manage")
       ? [
           {
             key: "suspend",
-            label: "Take off the map",
+            label: "Take off the Map",
             icon: EyeOff,
             danger: true,
             confirm: (n: number) => ({
-              title: `Take ${n} ${n === 1 ? "place" : "places"} off the map?`,
+              title: `Take ${n} ${n === 1 ? "Place" : "Places"} off the Map?`,
               description: "Their pages disappear from the site until you put them back. The reason saved is “Taken off the map by a moderator”; open a place to write a specific reason.",
-              confirmLabel: "Take off",
+              confirmLabel: "Take Off",
               danger: true,
             }),
             run: bulk("suspend", "Taken off the map by a moderator."),
@@ -129,7 +129,7 @@ export function BusinessListing() {
             label: "Delete",
             icon: Trash2,
             danger: true,
-            confirm: (n: number) => ({ title: `Delete ${n} ${n === 1 ? "place" : "places"}?`, description: "They go to the deleted list, where you can restore them.", confirmLabel: "Delete", danger: true }),
+            confirm: (n: number) => ({ title: `Delete ${n} ${n === 1 ? "Place" : "Places"}?`, description: "They go to the deleted list, where you can restore them.", confirmLabel: "Delete", danger: true }),
             run: bulk("delete"),
           },
         ]
@@ -148,19 +148,19 @@ export function BusinessListing() {
       bulkActions={bulkActions}
       canSelectRow={(b) => !b.deleted_at}
       empty={{
-        title: "No places found",
+        title: "No Places Found",
         description: "Try another search, or add the first place.",
         action: can("directory.manage") ? (
           <Button asChild size="sm">
-            <Link href="/directory/businesses/create">Add a place</Link>
+            <Link href="/directory/businesses/create">Add a Place</Link>
           </Button>
         ) : undefined,
       }}
       rowActions={(b) => (
         <>
-          <IconAction icon={Pencil} label="Open and edit" href={`/directory/businesses/${b.id}/details`} />
+          <IconAction icon={Pencil} label="Open and Edit" href={`/directory/businesses/${b.id}/details`} />
           {b.status === "active" && !b.deleted_at ? (
-            <IconAction icon={ExternalLink} label="View on the site" onClick={() => window.open(publicPlaceUrl(b.sector?.slug, b.slug), "_blank", "noopener")} />
+            <IconAction icon={ExternalLink} label="View on the Site" onClick={() => window.open(publicPlaceUrl(b.sector?.slug, b.slug), "_blank", "noopener")} />
           ) : null}
         </>
       )}

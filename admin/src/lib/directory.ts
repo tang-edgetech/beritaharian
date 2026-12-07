@@ -20,28 +20,28 @@ import { api } from "./api";
 import { useAuth } from "./auth";
 
 export const BUSINESS_STATUS: Record<BusinessStatus, { label: string; tone: StatusTone }> = {
-  pending: { label: "Waiting for approval", tone: "warning" },
-  active: { label: "On the map", tone: "good" },
-  suspended: { label: "Taken off the map", tone: "danger" },
+  pending: { label: "Waiting for Approval", tone: "warning" },
+  active: { label: "On the Map", tone: "good" },
+  suspended: { label: "Taken off the Map", tone: "danger" },
 };
 
 export const REVIEW_STATUS: Record<ReviewStatus, { label: string; tone: StatusTone }> = {
-  pending: { label: "Receipt to check", tone: "warning" },
-  held: { label: "Held for a read", tone: "warning" },
-  returned: { label: "Sent back", tone: "neutral" },
+  pending: { label: "Receipt to Check", tone: "warning" },
+  held: { label: "Held for a Read", tone: "warning" },
+  returned: { label: "Sent Back", tone: "neutral" },
   visible: { label: "Shown", tone: "good" },
-  removed: { label: "Taken down", tone: "danger" },
+  removed: { label: "Taken Down", tone: "danger" },
 };
 
 export const CLAIM_STATUS: Record<ClaimStatus, { label: string; tone: StatusTone }> = {
   pending: { label: "Waiting", tone: "warning" },
   approved: { label: "Approved", tone: "good" },
-  rejected: { label: "Turned down", tone: "neutral" },
+  rejected: { label: "Turned Down", tone: "neutral" },
 };
 
 export const PROOF_LABEL: Record<ProofKind, string> = {
-  receipt: "Receipt photo",
-  checkin: "Check-in at the place",
+  receipt: "Receipt Photo",
+  checkin: "Check-In at the Place",
 };
 
 /** The automatic checks, in plain words. */
@@ -54,7 +54,7 @@ export const FLAG_LABEL: Record<string, string> = {
 
 export const SUB_RATING_LABEL: Record<SubRatingKey, string> = {
   service: "Service",
-  value: "Value for money",
+  value: "Value for Money",
   cleanliness: "Cleanliness",
 };
 
@@ -69,11 +69,11 @@ export const CONTACT_FIELDS: { key: ContactKey; label: string; placeholder: stri
 ];
 
 export const FIELD_TYPES: { value: SectorFieldType; label: string; hint: string }[] = [
-  { value: "boolean", label: "Yes or no", hint: "e.g. Halal, Free parking" },
-  { value: "select", label: "One choice", hint: "e.g. Price range" },
-  { value: "multiselect", label: "Several choices", hint: "e.g. Cuisine" },
+  { value: "boolean", label: "Yes or No", hint: "e.g. Halal, Free parking" },
+  { value: "select", label: "One Choice", hint: "e.g. Price range" },
+  { value: "multiselect", label: "Several Choices", hint: "e.g. Cuisine" },
   { value: "number", label: "Number", hint: "e.g. Rooms, Seats" },
-  { value: "text", label: "Short text", hint: "e.g. Speciality" },
+  { value: "text", label: "Short Text", hint: "e.g. Speciality" },
 ];
 
 /** Common lucide icon names for sectors; any lucide name works. */

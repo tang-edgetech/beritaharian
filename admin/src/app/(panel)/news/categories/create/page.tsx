@@ -8,7 +8,7 @@ export default function CreateCategoryPage() {
   const router = useRouter();
   return (
     <>
-      <PageHeader back="/news/categories" backLabel="Categories" title="Add category" />
+      <PageHeader back="/news/categories" backLabel="Categories" title="Add Category" />
       <CategoryForm onSaved={() => router.push("/news/categories")} />
     </>
   );

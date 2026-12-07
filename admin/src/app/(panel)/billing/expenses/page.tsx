@@ -28,10 +28,10 @@ export default function ExpensesPage() {
   const filters = useMemo<ListingFilter[]>(
     () => [
       { key: "category", label: "Category", type: "select", options: (config.data?.expense_categories ?? []).map((c) => ({ value: c, label: c })) },
-      { key: "method", label: "Paid by", type: "select", options: PAYMENT_METHODS },
-      { key: "spent_from", label: "On or after", type: "date" },
-      { key: "spent_to", label: "On or before", type: "date" },
-      { key: "trashed", label: "Bin", type: "select", options: [{ value: "with", label: "Include the bin" }, { value: "only", label: "Only the bin" }] },
+      { key: "method", label: "Paid By", type: "select", options: PAYMENT_METHODS },
+      { key: "spent_from", label: "On or After", type: "date" },
+      { key: "spent_to", label: "On or Before", type: "date" },
+      { key: "trashed", label: "Bin", type: "select", options: [{ value: "with", label: "Include the Bin" }, { value: "only", label: "Only the Bin" }] },
     ],
     [config.data],
   );
@@ -41,7 +41,7 @@ export default function ExpensesPage() {
       { id: "spent_on", header: "Date", sortKey: "spent_on", hideable: false, cell: (e) => <span className="text-sm whitespace-nowrap">{formatDate(e.spent_on)}</span> },
       {
         id: "payee",
-        header: "Paid to",
+        header: "Paid To",
         sortKey: "payee",
         cell: (e) => (
           <Link href={`/billing/expenses/${e.id}`} className="expense-cell flex min-w-0 flex-col">
@@ -50,17 +50,17 @@ export default function ExpensesPage() {
           </Link>
         ),
       },
-      { id: "number", header: "Expense no.", sortKey: "number", cell: (e) => <span className="text-sm tabular-nums">{e.number}</span> },
+      { id: "number", header: "Expense No.", sortKey: "number", cell: (e) => <span className="text-sm tabular-nums">{e.number}</span> },
       { id: "category", header: "Category", sortKey: "category", cell: (e) => <span className="text-sm">{e.category}</span> },
-      { id: "method", header: "Paid by", hiddenByDefault: true, cell: (e) => e.method_label },
+      { id: "method", header: "Paid By", hiddenByDefault: true, cell: (e) => e.method_label },
       {
         id: "bill",
         header: "Bill",
         cell: (e) =>
           e.deleted_at ? (
-            <StatusBadge tone="neutral">In the bin</StatusBadge>
+            <StatusBadge tone="neutral">In the Bin</StatusBadge>
           ) : e.has_attachment ? (
-            <IconAction icon={Paperclip} label="Download the bill" onClick={() => saveFile(`admin/billing/expenses/${e.id}/attachment`)} />
+            <IconAction icon={Paperclip} label="Download the Bill" onClick={() => saveFile(`admin/billing/expenses/${e.id}/attachment`)} />
           ) : (
             <span className="text-xs text-muted-foreground">None</span>
           ),
@@ -72,9 +72,9 @@ export default function ExpensesPage() {
 
   async function remove(e: Expense) {
     const ok = await confirm({
-      title: `Move ${e.number} to the bin?`,
+      title: `Move ${e.number} to the Bin?`,
       description: "It stops counting in reports. You can restore it from the Bin filter.",
-      confirmLabel: "Move to bin",
+      confirmLabel: "Move to Bin",
       danger: true,
     });
     if (!ok) return;
@@ -105,7 +105,7 @@ export default function ExpensesPage() {
             <Button asChild>
               <Link href="/billing/expenses/create">
                 <ReceiptText />
-                Record expense
+                Record Expense
               </Link>
             </Button>
           ) : null
@@ -119,12 +119,12 @@ export default function ExpensesPage() {
         getRowId={(e) => e.id}
         searchPlaceholder="Search by supplier, description or number"
         defaultSort="-spent_on"
-        empty={{ title: "No expenses recorded", description: "Record hosting, printing, transport and other costs here." }}
+        empty={{ title: "No Expenses Recorded", description: "Record hosting, printing, transport and other costs here." }}
         rowActions={(e) => (
           <>
             <IconAction icon={Eye} label="Open" href={`/billing/expenses/${e.id}`} />
             {can("billing.manage") && e.deleted_at ? <IconAction icon={ArchiveRestore} label="Restore" onClick={() => restore(e)} /> : null}
-            {can("billing.manage") && !e.deleted_at ? <IconAction icon={Trash2} label="Move to bin" danger onClick={() => remove(e)} /> : null}
+            {can("billing.manage") && !e.deleted_at ? <IconAction icon={Trash2} label="Move to Bin" danger onClick={() => remove(e)} /> : null}
           </>
         )}
       />

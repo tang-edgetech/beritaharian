@@ -14,6 +14,6 @@ class DatabaseSeeder extends Seeder
         $this->call(PrimaryAdminSeeder::class);
 
         // real starting content: Melaka places and news briefs (see the data folder)
-        $this->call([MelakaListingsSeeder::class, MelakaNewsSeeder::class]);
+        $this->call([MelakaListingsSeeder::class, MelakaNewsSeeder::class, SampleMarqueeSeeder::class]);
     }
 }

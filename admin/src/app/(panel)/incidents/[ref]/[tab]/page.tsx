@@ -35,7 +35,7 @@ export default function IncidentDetailPage() {
     { href: incidentUrl(ref, "evidence"), label: i ? `Files (${i.evidence.length})` : "Files" },
     ...(can("incidents.verify") ? [{ href: incidentUrl(ref, "alert"), label: "Alert" }] : []),
     { href: incidentUrl(ref, "timeline"), label: i ? `Timeline (${i.timeline.length})` : "Timeline" },
-    ...(can("incidents.export") ? [{ href: incidentUrl(ref, "handover"), label: i?.handovers.length ? `Police handover (${i.handovers.length})` : "Police handover" }] : []),
+    ...(can("incidents.export") ? [{ href: incidentUrl(ref, "handover"), label: i?.handovers.length ? `Police Handover (${i.handovers.length})` : "Police Handover" }] : []),
     ...(can("audit.view") ? [{ href: incidentUrl(ref, "activity"), label: "Activity" }] : []),
   ];
   const allowed = tab === "decide" || tab === "alert" ? can("incidents.verify") : tab === "handover" ? can("incidents.export") : tab === "activity" ? can("audit.view") : true;
@@ -44,7 +44,7 @@ export default function IncidentDetailPage() {
     <>
       <PageHeader
         back="/incidents/queue/check"
-        backLabel="Report queue"
+        backLabel="Report Queue"
         title={i ? i.title : query.isError ? "Report" : <Skeleton className="h-8 w-72" />}
         description={
           i ? (
@@ -70,7 +70,7 @@ export default function IncidentDetailPage() {
         <div className="panel-card text-center">
           <p className="font-medium">{query.error.message}</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={() => query.refetch()}>
-            Try again
+            Try Again
           </Button>
         </div>
       ) : i ? (

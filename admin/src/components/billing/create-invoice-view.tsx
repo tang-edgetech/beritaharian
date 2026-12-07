@@ -24,7 +24,7 @@ export function CreateInvoiceView({ customerId }: { customerId: string | null })
       <PageHeader
         back="/billing/invoices"
         backLabel="Invoices"
-        title="New invoice"
+        title="New Invoice"
         description="Save it as a draft while you check it. Issuing gives it the next invoice number and locks it."
       />
       {customerId && customer.isPending ? (

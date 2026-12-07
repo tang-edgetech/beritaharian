@@ -83,7 +83,7 @@ export default function ReviewDetailPage() {
       <PageHeader
         back="/reviews"
         backLabel="Reviews"
-        title={r ? `Review of ${r.place?.name ?? "a deleted place"}` : <Skeleton className="h-8 w-72" />}
+        title={r ? `Review of ${r.place?.name ?? "a Deleted Place"}` : <Skeleton className="h-8 w-72" />}
         description={r ? <span className="flex flex-wrap items-center gap-2"><ReviewStatusBadge status={r.status} deleted={Boolean(r.deleted_at)} /> Written {formatDateTime(r.created_at)}</span> : null}
       />
       {query.isPending ? (
@@ -96,7 +96,7 @@ export default function ReviewDetailPage() {
             <article className="review-body panel-card flex flex-col gap-3" aria-labelledby="review-heading">
               <div className="flex flex-wrap items-center gap-3">
                 <Stars rating={r.rating} size="md" />
-                {r.is_verified_visit ? <StatusBadge tone="good">Verified visit</StatusBadge> : null}
+                {r.is_verified_visit ? <StatusBadge tone="good">Verified Visit</StatusBadge> : null}
               </div>
               <h2 id="review-heading" className="font-heading text-lg font-bold">
                 {r.title || <span className="sr-only">Review text</span>}
@@ -161,7 +161,7 @@ export default function ReviewDetailPage() {
               </dl>
               {r.reply ? (
                 <div className="review-reply rounded-lg bg-muted/60 p-3 text-sm">
-                  <p className="font-medium">Reply from the owner · {formatDate(r.reply.created_at)}</p>
+                  <p className="font-medium">Reply From the Owner ·{formatDate(r.reply.created_at)}</p>
                   <p className="mt-1 whitespace-pre-line">{r.reply.body}</p>
                 </div>
               ) : null}
@@ -169,7 +169,7 @@ export default function ReviewDetailPage() {
 
             <section className="review-proof panel-card flex flex-col gap-3" aria-labelledby="review-proof-title">
               <h2 id="review-proof-title" className="panel-card-title">
-                Proof of visit
+                Proof of Visit
               </h2>
               {r.proof ? (
                 <>
@@ -177,7 +177,7 @@ export default function ReviewDetailPage() {
                     {r.proof.kind === "receipt" ? <Receipt className="size-4" /> : <MapPinCheck className="size-4" />}
                     {PROOF_LABEL[r.proof.kind]}
                     <StatusBadge tone={r.proof.status === "confirmed" ? "good" : r.proof.status === "rejected" ? "danger" : "warning"}>
-                      {r.proof.status === "confirmed" ? "Checked" : r.proof.status === "rejected" ? "Not accepted" : "Not checked yet"}
+                      {r.proof.status === "confirmed" ? "Checked" : r.proof.status === "rejected" ? "Not Accepted" : "Not Checked Yet"}
                     </StatusBadge>
                   </p>
                   {r.proof.kind === "checkin" ? (
@@ -187,7 +187,7 @@ export default function ReviewDetailPage() {
                   ) : r.proof.has_file ? (
                     <Button variant="outline" className="self-start" onClick={() => openForPrint(`admin/directory/reviews/${r.id}/receipt`)}>
                       <Receipt />
-                      Open the receipt photo
+                      Open the Receipt Photo
                     </Button>
                   ) : (
                     <p className="text-sm text-muted-foreground">The receipt photo is no longer kept. Receipts are deleted 90 days after the check, or when a review is sent back.</p>
@@ -202,7 +202,7 @@ export default function ReviewDetailPage() {
             {r.flags.length ? (
               <section className="review-flags panel-card flex flex-col gap-2" aria-labelledby="review-flags-title">
                 <h2 id="review-flags-title" className="panel-card-title">
-                  Why it was held
+                  Why It Was Held
                 </h2>
                 <ul className="list-disc pl-5 text-sm">
                   {r.flags.map((f) => (
@@ -223,7 +223,7 @@ export default function ReviewDetailPage() {
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="font-medium">{rep.reason_label}</span>
                         <StatusBadge tone={rep.status === "open" ? "warning" : "neutral"}>{rep.status === "open" ? "Open" : "Closed"}</StatusBadge>
-                        {rep.is_manager ? <StatusBadge tone="neutral">From the owner</StatusBadge> : null}
+                        {rep.is_manager ? <StatusBadge tone="neutral">From the Owner</StatusBadge> : null}
                       </span>
                       {rep.note ? <span className="whitespace-pre-line">{rep.note}</span> : null}
                       <span className="text-xs text-muted-foreground">
@@ -245,26 +245,26 @@ export default function ReviewDetailPage() {
             {!r.deleted_at && r.status !== "returned" ? (
               <div className="flex flex-col gap-2">
                 {r.status !== "removed" ? (
-                  <FormField id="review-note" label="Reason (needed to send back or take down)" error={noteError ?? undefined} hint="The writer sees this.">
+                  <FormField id="review-note" label="Reason (Needed to Send Back or Take Down)" error={noteError ?? undefined} hint="The writer sees this.">
                     <Textarea id="review-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. The receipt is from a different shop" />
                   </FormField>
                 ) : null}
                 {waiting ? (
                   <>
-                    <Button disabled={busy !== null} onClick={() => run("approve", { title: "Approve this review?", description: "It goes up on the place page with a “Verified visit” badge, and the stars are recounted.", confirmLabel: "Approve" })}>
+                    <Button disabled={busy !== null} onClick={() => run("approve", { title: "Approve This Review?", description: "It goes up on the place page with a “Verified visit” badge, and the stars are recounted.", confirmLabel: "Approve" })}>
                       {spin("approve") ?? <CircleCheck />}
-                      Approve and show
+                      Approve and Show
                     </Button>
-                    <Button variant="outline" disabled={busy !== null} onClick={() => run("return", { title: "Send this review back?", description: "The writer sees your reason. A receipt photo is deleted.", confirmLabel: "Send back" }, true)}>
+                    <Button variant="outline" disabled={busy !== null} onClick={() => run("return", { title: "Send This Review Back?", description: "The writer sees your reason. A receipt photo is deleted.", confirmLabel: "Send Back" }, true)}>
                       {spin("return") ?? <Undo2 />}
-                      Send back to the writer
+                      Send Back to the Writer
                     </Button>
                   </>
                 ) : null}
                 {r.status === "visible" && r.open_reports ? (
-                  <Button variant="outline" disabled={busy !== null} onClick={() => run("dismiss_reports", { title: "Close the reports and keep the review?", confirmLabel: "Keep it up" })}>
+                  <Button variant="outline" disabled={busy !== null} onClick={() => run("dismiss_reports", { title: "Close the Reports and Keep the Review?", confirmLabel: "Keep It Up" })}>
                     {spin("dismiss_reports") ?? <FlagOff />}
-                    Keep it, close reports
+                    Keep It, Close Reports
                   </Button>
                 ) : null}
                 {r.status === "visible" ? (
@@ -272,16 +272,16 @@ export default function ReviewDetailPage() {
                     variant="outline"
                     className="text-destructive hover:text-destructive"
                     disabled={busy !== null}
-                    onClick={() => run("remove", { title: "Take this review down?", description: "It disappears from the place page and the stars are recounted. Open reports are closed.", confirmLabel: "Take down", danger: true }, true)}
+                    onClick={() => run("remove", { title: "Take This Review Down?", description: "It disappears from the place page and the stars are recounted. Open reports are closed.", confirmLabel: "Take Down", danger: true }, true)}
                   >
                     {spin("remove") ?? <EyeOff />}
-                    Take down
+                    Take Down
                   </Button>
                 ) : null}
                 {r.status === "removed" ? (
-                  <Button variant="outline" disabled={busy !== null} onClick={() => run("restore", { title: "Put this review back?", confirmLabel: "Put back" })}>
+                  <Button variant="outline" disabled={busy !== null} onClick={() => run("restore", { title: "Put This Review Back?", confirmLabel: "Put Back" })}>
                     {spin("restore") ?? <RotateCcw />}
-                    Put back
+                    Put Back
                   </Button>
                 ) : null}
               </div>
@@ -290,13 +290,13 @@ export default function ReviewDetailPage() {
               <Button variant="ghost" asChild>
                 <a href={publicPlaceUrl(r.place.sector, r.place.slug)} target="_blank" rel="noopener">
                   <ExternalLink />
-                  View the place page
+                  View the Place Page
                 </a>
               </Button>
             ) : null}
             {r.moderated_at ? (
               <dl className="review-history grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 border-t pt-3 text-sm">
-                <dt className="text-muted-foreground">Last check</dt>
+                <dt className="text-muted-foreground">Last Check</dt>
                 <dd>{formatDateTime(r.moderated_at)}</dd>
                 <dt className="text-muted-foreground">By</dt>
                 <dd>{r.moderator?.name ?? "—"}</dd>

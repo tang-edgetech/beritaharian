@@ -181,7 +181,7 @@ async function SectionHead({ section }: { section: HomeSection }) {
     <div className="topic-head flex items-end justify-between gap-4 border-b-2 border-gula-900 pb-2 dark:border-santan-200">
       <h2 id={`topic-${section.category.slug}`} className="flex items-center gap-2.5 font-display text-2xl font-black text-gula-900 dark:text-coconut">
         <span className={`size-3 rounded-full ${tone.dot}`} aria-hidden />
-        {section.category.name}
+        {tc(section.category.name)}
       </h2>
       <Link href={sectionHref(section.category.slug)} className={`inline-flex items-center gap-1 text-sm font-bold ${tone.text} hover:underline`}>
         {tc(t("More"))} <span className="sr-only">{section.category.name}</span>

@@ -15,7 +15,7 @@ const greeting = () => {
 const COMING = [
   { icon: Newspaper, title: "News", phase: "Phase 1", text: "Write, fact-check and publish articles." },
   { icon: Store, title: "Directory", phase: "Phase 2", text: "Business listings, claims and reviews." },
-  { icon: Siren, title: "Civic reports", phase: "Phase 3", text: "Incident reports, verification and evidence packs." },
+  { icon: Siren, title: "Civic Reports", phase: "Phase 3", text: "Incident reports, verification and evidence packs." },
 ];
 
 export default function DashboardPage() {
@@ -23,9 +23,9 @@ export default function DashboardPage() {
 
   const shortcuts = [
     can("users.view") && { href: "/users", icon: Users, label: "Users", text: "Find people, change roles, suspend accounts." },
-    can("roles.manage") && { href: "/roles", icon: KeyRound, label: "Roles & permissions", text: "Decide who can do what." },
+    can("roles.manage") && { href: "/roles", icon: KeyRound, label: "Roles & Permissions", text: "Decide who can do what." },
     can("settings.manage") && { href: "/settings/general", icon: Settings, label: "Settings", text: "Site name, languages, security rules." },
-    { href: "/account/security", icon: ShieldCheck, label: "Your security", text: user?.two_factor_enabled ? "Two-step sign-in is on." : "Turn on two-step sign-in." },
+    { href: "/account/security", icon: ShieldCheck, label: "Your Security", text: user?.two_factor_enabled ? "Two-step sign-in is on." : "Turn on two-step sign-in." },
   ].filter(Boolean) as { href: string; icon: typeof Users; label: string; text: string }[];
 
   return (
@@ -51,7 +51,7 @@ export default function DashboardPage() {
       </section>
 
       <section className="dashboard-coming flex flex-col gap-3">
-        <h2 className="font-heading text-lg font-bold">Coming next</h2>
+        <h2 className="font-heading text-lg font-bold">Coming Next</h2>
         <ul className="grid gap-3 sm:grid-cols-3">
           {COMING.map((item) => (
             <li key={item.title} className="dashboard-coming-item flex flex-col gap-2 rounded-xl border border-dashed p-4">
@@ -72,7 +72,7 @@ export default function DashboardPage() {
             <strong>Protect your account.</strong> Two-step sign-in stops anyone who learns your password from getting in.
           </p>
           <Button asChild size="sm">
-            <Link href="/account/security">Set it up</Link>
+            <Link href="/account/security">Set It Up</Link>
           </Button>
         </div>
       ) : null}

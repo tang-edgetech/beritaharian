@@ -79,7 +79,7 @@ export function ExpenseForm({ expense, onSaved }: { expense?: Expense; onSaved?:
     <form className="expense-form flex flex-col gap-6" onSubmit={submit} noValidate>
       <fieldset className="panel-card grid gap-5 sm:grid-cols-2" disabled={readOnly}>
         <legend className="sr-only">Expense</legend>
-        <FormField id="expense-date" label="Date paid" error={errors.spent_on}>
+        <FormField id="expense-date" label="Date Paid" error={errors.spent_on}>
           <Input id="expense-date" type="date" max={todayInMalaysia()} value={values.spent_on} onChange={(e) => set("spent_on", e.target.value)} />
         </FormField>
         <FormField id="expense-category" label="Category" error={errors.category} hint="Change the list in Settings › Billing.">
@@ -96,22 +96,22 @@ export function ExpenseForm({ expense, onSaved }: { expense?: Expense; onSaved?:
             </SelectContent>
           </Select>
         </FormField>
-        <FormField id="expense-payee" label="Paid to" error={errors.payee}>
+        <FormField id="expense-payee" label="Paid To" error={errors.payee}>
           <Input id="expense-payee" placeholder="e.g. Exabytes" value={values.payee} onChange={(e) => set("payee", e.target.value)} />
         </FormField>
-        <FormField id="expense-reference" label="Their bill or receipt number (optional)">
+        <FormField id="expense-reference" label="Their Bill or Receipt Number (Optional)">
           <Input id="expense-reference" value={values.reference} onChange={(e) => set("reference", e.target.value)} />
         </FormField>
-        <FormField id="expense-description" label="What it was for" error={errors.description} className="sm:col-span-2">
+        <FormField id="expense-description" label="What It Was For" error={errors.description} className="sm:col-span-2">
           <Input id="expense-description" placeholder="e.g. cPanel hosting, 12 months" value={values.description} onChange={(e) => set("description", e.target.value)} />
         </FormField>
-        <FormField id="expense-amount" label="Amount before tax (RM)" error={errors.amount}>
+        <FormField id="expense-amount" label="Amount Before Tax (RM)" error={errors.amount}>
           <Input id="expense-amount" inputMode="decimal" value={values.amount} onChange={(e) => set("amount", e.target.value)} aria-invalid={Boolean(errors.amount)} />
         </FormField>
-        <FormField id="expense-tax" label="Tax charged by the supplier (RM, optional)">
+        <FormField id="expense-tax" label="Tax Charged by the Supplier (RM, Optional)">
           <Input id="expense-tax" inputMode="decimal" value={values.tax} onChange={(e) => set("tax", e.target.value)} />
         </FormField>
-        <FormField id="expense-method" label="Paid by">
+        <FormField id="expense-method" label="Paid By">
           <Select value={values.method} onValueChange={(v) => set("method", v)} disabled={readOnly}>
             <SelectTrigger id="expense-method" className="w-full">
               <SelectValue />
@@ -126,11 +126,11 @@ export function ExpenseForm({ expense, onSaved }: { expense?: Expense; onSaved?:
           </Select>
         </FormField>
         <p className="self-end text-sm sm:text-right">
-          Total paid: <strong className="tabular-nums">{formatMoney(total)}</strong>
+          Total Paid: <strong className="tabular-nums">{formatMoney(total)}</strong>
         </p>
         <FormField
           id="expense-attachment"
-          label="Supplier's bill (PDF or photo)"
+          label="Supplier's Bill (PDF or Photo)"
           error={errors.attachment}
           hint="Kept privately for your records and the accountant. Up to 8 MB."
           className="sm:col-span-2"
@@ -147,13 +147,13 @@ export function ExpenseForm({ expense, onSaved }: { expense?: Expense; onSaved?:
               <span className="flex items-center gap-2">
                 <Checkbox id="expense-remove-attachment" checked={removeAttachment} onCheckedChange={(v) => setRemoveAttachment(Boolean(v))} />
                 <Label htmlFor="expense-remove-attachment" className="font-normal">
-                  Remove the attached bill
+                  Remove the Attached Bill
                 </Label>
               </span>
             ) : null}
           </div>
         ) : null}
-        <FormField id="expense-notes" label="Notes (optional)" className="sm:col-span-2">
+        <FormField id="expense-notes" label="Notes (Optional)" className="sm:col-span-2">
           <Textarea id="expense-notes" rows={2} value={values.notes} onChange={(e) => set("notes", e.target.value)} />
         </FormField>
       </fieldset>
@@ -161,7 +161,7 @@ export function ExpenseForm({ expense, onSaved }: { expense?: Expense; onSaved?:
         <div className="flex justify-end">
           <Button type="submit" disabled={busy}>
             {busy ? <Loader2 className="animate-spin" /> : null}
-            {expense ? "Save changes" : "Record expense"}
+            {expense ? "Save Changes" : "Record Expense"}
           </Button>
         </div>
       ) : null}

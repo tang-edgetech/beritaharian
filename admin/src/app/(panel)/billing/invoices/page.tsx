@@ -34,7 +34,7 @@ function SummaryTiles() {
   return (
     <div className="billing-summary grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <Link href="/billing/invoices?status=open" className="billing-summary-link rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
-        <StatTile label="Waiting for payment">{formatMoney(s.outstanding_sen)}</StatTile>
+        <StatTile label="Waiting for Payment">{formatMoney(s.outstanding_sen)}</StatTile>
       </Link>
       <Link href="/billing/invoices?overdue=yes" className="billing-summary-link rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
         <StatTile label={`Overdue (${s.overdue_count})`} tone={s.overdue_sen > 0 ? "danger" : undefined}>
@@ -42,12 +42,12 @@ function SummaryTiles() {
         </StatTile>
       </Link>
       <Link href="/billing/payments" className="billing-summary-link rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
-        <StatTile label="Received this month" tone="good">
+        <StatTile label="Received This Month" tone="good">
           {formatMoney(s.received_this_month_sen)}
         </StatTile>
       </Link>
       <Link href="/billing/payments?status=pending" className="billing-summary-link rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
-        <StatTile label="Payments to check" tone={s.pending_payments ? "warning" : undefined}>
+        <StatTile label="Payments to Check" tone={s.pending_payments ? "warning" : undefined}>
           {s.pending_payments}
         </StatTile>
       </Link>
@@ -69,7 +69,7 @@ export default function InvoicesPage() {
             <Button asChild>
               <Link href="/billing/invoices/create">
                 <FilePlus2 />
-                New invoice
+                New Invoice
               </Link>
             </Button>
           ) : null
@@ -81,7 +81,7 @@ export default function InvoicesPage() {
           <span className="flex-1">Your business address and bank account aren&apos;t set yet, so invoices won&apos;t show how to pay.</span>
           {can("settings.manage") ? (
             <Button asChild size="sm" variant="outline">
-              <Link href="/settings/company">Add company details</Link>
+              <Link href="/settings/company">Add Company Details</Link>
             </Button>
           ) : null}
         </div>

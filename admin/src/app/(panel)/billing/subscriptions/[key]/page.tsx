@@ -29,11 +29,11 @@ export default function SubscriptionsKeyPage() {
       <PageHeader title="Subscriptions" description={tab.description} />
       {summary.data ? (
         <div className="subscription-stats grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <StatTile label="Plans running">{summary.data.subscriptions_live}</StatTile>
-          <StatTile label="Renewal unpaid" tone={summary.data.subscriptions_past_due ? "danger" : undefined}>
+          <StatTile label="Plans Running">{summary.data.subscriptions_live}</StatTile>
+          <StatTile label="Renewal Unpaid" tone={summary.data.subscriptions_past_due ? "danger" : undefined}>
             {summary.data.subscriptions_past_due}
           </StatTile>
-          <StatTile label="Value per month">{summary.data.monthly_value}</StatTile>
+          <StatTile label="Value per Month">{summary.data.monthly_value}</StatTile>
         </div>
       ) : null}
       <RouteTabs label="Subscription status" tabs={tabs} />

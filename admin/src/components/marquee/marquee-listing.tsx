@@ -21,8 +21,8 @@ export function MarqueeTabs() {
     <RouteTabs
       label="Marquee"
       tabs={[
-        { href: "/marquee", label: "All lines" },
-        { href: "/marquee/order", label: "Running order" },
+        { href: "/marquee", label: "All Lines" },
+        { href: "/marquee/order", label: "Running Order" },
       ]}
     />
   );
@@ -112,8 +112,8 @@ export function MarqueeListing() {
   );
 
   const bulkActions: BulkAction[] = [
-    { key: "on", label: "Switch on", icon: Power, run: bulk("on") },
-    { key: "off", label: "Switch off", icon: PowerOff, run: bulk("off") },
+    { key: "on", label: "Switch On", icon: Power, run: bulk("on") },
+    { key: "off", label: "Switch Off", icon: PowerOff, run: bulk("off") },
     {
       key: "delete",
       label: "Delete",
@@ -134,10 +134,10 @@ export function MarqueeListing() {
       searchPlaceholder="Search lines and links"
       defaultSort="position"
       bulkActions={bulkActions}
-      empty={{ title: "No marquee lines yet", description: "Add a hot deal, a limited offer or an urgent notice to run under the site header." }}
+      empty={{ title: "No Marquee Lines Yet", description: "Add a hot deal, a limited offer or an urgent notice to run under the site header." }}
       rowActions={(m) => (
         <>
-          {m.href ? <IconAction icon={Eye} label="Try the link" onClick={() => window.open(m.href ?? "", "_blank", "noopener")} /> : null}
+          {m.href ? <IconAction icon={Eye} label="Try the Link" onClick={() => window.open(m.href ?? "", "_blank", "noopener")} /> : null}
           <IconAction icon={m.is_active ? EyeOff : Power} label={m.is_active ? "Switch off" : "Switch on"} onClick={() => toggle(m)} />
           <IconAction icon={Pencil} label="Edit" href={`/marquee/${m.id}`} />
           <IconAction icon={Trash2} label="Delete" danger onClick={() => remove(m)} />

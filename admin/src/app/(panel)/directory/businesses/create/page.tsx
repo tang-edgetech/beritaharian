@@ -9,7 +9,7 @@ export default function CreatePlacePage() {
 
   return (
     <>
-      <PageHeader back="/directory/businesses" backLabel="Places" title="Add a place" description="Fill in what you know. Photos can be added after saving." />
+      <PageHeader back="/directory/businesses" backLabel="Places" title="Add a Place" description="Fill in what you know. Photos can be added after saving." />
       <BusinessForm onSaved={(saved) => router.replace(`/directory/businesses/${saved.id}/details`)} />
     </>
   );

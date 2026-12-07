@@ -118,10 +118,10 @@ export function MarqueeForm({ item }: { item?: AdminMarqueeItem }) {
         <fieldset className="panel-card flex flex-col gap-4" disabled={busy}>
           <legend className="sr-only">On tap</legend>
           <div>
-            <h2 className="panel-card-title">When readers tap it</h2>
+            <h2 className="panel-card-title">When Readers Tap It</h2>
             <p className="panel-card-description">{action === "none" ? "Nothing happens on tap." : chosenAction?.hint}</p>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="When readers tap it">
+          <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="When Readers Tap It">
             {BANNER_ACTIONS.map((a) => (
               <label key={a.value} className={`flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm ${action === a.value ? "border-primary bg-primary/5 font-medium" : ""}`}>
                 <input type="radio" name="marquee-action" value={a.value} checked={action === a.value} onChange={() => setAction(a.value)} className="sr-only" />
@@ -168,7 +168,7 @@ export function MarqueeForm({ item }: { item?: AdminMarqueeItem }) {
           <legend className="sr-only">Running</legend>
           <div className="flex items-start justify-between gap-4">
             <Label htmlFor="marquee-active" className="flex flex-col items-start gap-0.5 font-normal">
-              <span className="font-medium">Switched on</span>
+              <span className="font-medium">Switched On</span>
               <span className="text-xs text-muted-foreground">Off keeps it here without running it.</span>
             </Label>
             <Switch id="marquee-active" checked={active} onCheckedChange={setActive} />
@@ -192,7 +192,7 @@ export function MarqueeForm({ item }: { item?: AdminMarqueeItem }) {
         </fieldset>
         <Button type="submit" disabled={busy} className="self-start">
           {busy ? <Loader2 className="animate-spin" /> : <Save />}
-          {item ? "Save line" : "Add line"}
+          {item ? "Save Line" : "Add Line"}
         </Button>
       </aside>
     </form>

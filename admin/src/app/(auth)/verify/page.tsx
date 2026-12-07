@@ -64,9 +64,9 @@ export default function VerifyAccountPage() {
 
   return (
     <section className="verify-page flex flex-col gap-6">
-      <BackButton href="/login" label="Back to sign in" />
+      <BackButton href="/login" label="Back to Sign In" />
       <div className="verify-page-heading">
-        <h1 className="page-title">Confirm your account</h1>
+        <h1 className="page-title">Confirm Your Account</h1>
         <p className="page-description">
           Enter the 6-digit code we emailed{pending?.destination ? <> to <strong className="text-foreground">{pending.destination}</strong></> : null}. It expires in 10 minutes.
         </p>
@@ -88,7 +88,7 @@ export default function VerifyAccountPage() {
           </Button>
           <Button type="button" variant="ghost" onClick={resend} disabled={sending}>
             {sending ? <Loader2 className="animate-spin" /> : null}
-            Send a new code
+            Send a New Code
           </Button>
         </div>
       </form>

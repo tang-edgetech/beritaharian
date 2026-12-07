@@ -52,7 +52,7 @@ export default function EditIncidentTypePage() {
     <>
       <PageHeader
         back="/incidents/types"
-        backLabel="Incident types"
+        backLabel="Incident Types"
         title={t ? t.name : <Skeleton className="h-8 w-48" />}
         description={
           t ? (

@@ -64,7 +64,7 @@ function LanguageCard({ language, idPrefix, value, onChange, english, fields, er
     >
       <legend className="sr-only">{name}</legend>
       <div>
-        <h2 className="panel-card-title">{title} (optional)</h2>
+        <h2 className="panel-card-title">{title} (Optional)</h2>
         <p className="panel-card-description">For readers who use the site in {name}. Leave a field blank and they see the English.</p>
       </div>
       {fields.includes("name") ? (

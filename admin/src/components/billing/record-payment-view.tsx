@@ -89,10 +89,10 @@ function PaymentForm({ invoice, refund }: { invoice: Invoice; refund: boolean })
             </>
           )}
         </div>
-        <FormField id="payment-amount" label={refund ? "Amount refunded (RM)" : "Amount received (RM)"} error={errors.amount}>
+        <FormField id="payment-amount" label={refund ? "Amount Refunded (RM)" : "Amount Received (RM)"} error={errors.amount}>
           <Input id="payment-amount" inputMode="decimal" value={values.amount} onChange={(e) => set("amount", e.target.value)} aria-invalid={Boolean(errors.amount)} />
         </FormField>
-        <FormField id="payment-date" label={refund ? "Date paid out" : "Date received"} error={errors.paid_on} hint="As shown on the bank statement.">
+        <FormField id="payment-date" label={refund ? "Date Paid Out" : "Date Received"} error={errors.paid_on} hint="As shown on the bank statement.">
           <Input id="payment-date" type="date" max={todayInMalaysia()} value={values.paid_on} onChange={(e) => set("paid_on", e.target.value)} />
         </FormField>
         <FormField id="payment-method" label="Method">
@@ -109,10 +109,10 @@ function PaymentForm({ invoice, refund }: { invoice: Invoice; refund: boolean })
             </SelectContent>
           </Select>
         </FormField>
-        <FormField id="payment-reference" label="Bank or cheque reference (optional)" hint="Helps match it against the bank statement.">
+        <FormField id="payment-reference" label="Bank or Cheque Reference (Optional)" hint="Helps match it against the bank statement.">
           <Input id="payment-reference" value={values.reference} onChange={(e) => set("reference", e.target.value)} />
         </FormField>
-        <FormField id="payment-notes" label="Notes (optional)" className="sm:col-span-2">
+        <FormField id="payment-notes" label="Notes (Optional)" className="sm:col-span-2">
           <Textarea id="payment-notes" rows={2} value={values.notes} onChange={(e) => set("notes", e.target.value)} />
         </FormField>
         {can("billing.approve") ? (
@@ -132,7 +132,7 @@ function PaymentForm({ invoice, refund }: { invoice: Invoice; refund: boolean })
       <div className="flex justify-end">
         <Button type="submit" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" /> : null}
-          {refund ? "Record refund" : "Record payment"}
+          {refund ? "Record Refund" : "Record Payment"}
         </Button>
       </div>
     </form>
@@ -148,7 +148,7 @@ export function RecordPaymentView({ refund }: { refund: boolean }) {
 
   return (
     <>
-      <PageHeader back={`/billing/invoices/${id}/payments`} backLabel="Invoice payments" title={refund ? "Record a refund" : "Record a payment"} />
+      <PageHeader back={`/billing/invoices/${id}/payments`} backLabel="Invoice Payments" title={refund ? "Record a Refund" : "Record a Payment"} />
       {query.isPending ? (
         <Skeleton className="h-80 w-full rounded-xl" />
       ) : query.isError ? (

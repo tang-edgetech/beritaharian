@@ -139,7 +139,7 @@ export function SectorForm({ sector, defaultParent, onSaved }: { sector?: AdminS
       <section className="panel-card grid gap-5 sm:grid-cols-2">
         <FormField
           id="sector-parent"
-          label="Sits under"
+          label="Sits Under"
           error={errors.parent}
           className="sm:col-span-2"
           hint={
@@ -164,7 +164,7 @@ export function SectorForm({ sector, defaultParent, onSaved }: { sector?: AdminS
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={NO_PARENT}>Nothing: it is a main category</SelectItem>
+              <SelectItem value={NO_PARENT}>Nothing: It Is a Main Category</SelectItem>
               {mainCategories.map((s) => (
                 <SelectItem key={s.slug} value={s.slug}>
                   {s.name}
@@ -176,7 +176,7 @@ export function SectorForm({ sector, defaultParent, onSaved }: { sector?: AdminS
         <FormField id="sector-name" label="Name" error={errors.name}>
           <Input id="sector-name" value={values.name} onChange={(e) => setValues((v) => ({ ...v, name: e.target.value, slug: slugTouched ? v.slug : toSlug(e.target.value) }))} />
         </FormField>
-        <FormField id="sector-slug" label="Web address" error={errors.slug} hint={`/places/${values.slug || "…"}`}>
+        <FormField id="sector-slug" label="Web Address" error={errors.slug} hint={`/places/${values.slug || "…"}`}>
           <Input
             id="sector-slug"
             value={values.slug}
@@ -186,7 +186,7 @@ export function SectorForm({ sector, defaultParent, onSaved }: { sector?: AdminS
             }}
           />
         </FormField>
-        <FormField id="sector-description" label="Description (optional)" hint="Shown at the top of the category's page." className="sm:col-span-2">
+        <FormField id="sector-description" label="Description (Optional)" hint="Shown at the top of the category's page." className="sm:col-span-2">
           <Textarea id="sector-description" rows={2} value={values.description} onChange={(e) => setValues((v) => ({ ...v, description: e.target.value }))} />
         </FormField>
         <FormField
@@ -213,7 +213,7 @@ export function SectorForm({ sector, defaultParent, onSaved }: { sector?: AdminS
           </div>
         </FormField>
         <fieldset className="sector-colors flex flex-col gap-2">
-          <legend className="text-sm font-medium">Pin colour</legend>
+          <legend className="text-sm font-medium">Pin Colour</legend>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Pin colour">
             {CATEGORY_COLORS.map((c) => (
               <button
@@ -233,7 +233,7 @@ export function SectorForm({ sector, defaultParent, onSaved }: { sector?: AdminS
         </fieldset>
         <div className="flex items-start justify-between gap-4 rounded-lg border p-3 sm:col-span-2">
           <Label htmlFor="sector-active" className="flex flex-col items-start gap-0.5 font-normal">
-            <span className="font-medium">Show on the site</span>
+            <span className="font-medium">Show on the Site</span>
             <span className="text-xs text-muted-foreground">Turn off to hide the category from menus, search and filters. Its places stay on the map.</span>
           </Label>
           <Switch id="sector-active" checked={values.is_active} onCheckedChange={(v) => setValues((s) => ({ ...s, is_active: v }))} />
@@ -253,7 +253,7 @@ export function SectorForm({ sector, defaultParent, onSaved }: { sector?: AdminS
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 id="sector-fields-title" className="panel-card-title">
-              Details places fill in
+              Details Places Fill In
             </h2>
             <p className="panel-card-description">e.g. Halal, Price range. Drag to set the order on the place page. Renaming a detail keeps the answers already given. Open “Translations” under a detail for its Bahasa Melayu and 中文 text.</p>
             {sector?.inherited_fields.length && values.parent === sector.parent ? (
@@ -265,7 +265,7 @@ export function SectorForm({ sector, defaultParent, onSaved }: { sector?: AdminS
           </div>
           <Button type="button" variant="outline" onClick={() => setFields((list) => [...list, newField()])}>
             <Plus />
-            Add a detail
+            Add a Detail
           </Button>
         </div>
         {fields.length ? (
@@ -298,22 +298,22 @@ export function SectorForm({ sector, defaultParent, onSaved }: { sector?: AdminS
                     </Select>
                   </FormField>
                   <div className="flex items-end pb-0.5">
-                    <IconAction icon={Trash2} label={`Remove ${f.label || "this detail"}`} danger onClick={() => setFields((list) => list.filter((x) => x.key !== f.key))} />
+                    <IconAction icon={Trash2} label={`Remove ${f.label || "This Detail"}`} danger onClick={() => setFields((list) => list.filter((x) => x.key !== f.key))} />
                   </div>
                   {hasOptions ? (
-                    <FormField id={`field-${f.key}-options`} label="Choices, one per line" error={fieldError(index, "options")} className="sm:col-span-2">
+                    <FormField id={`field-${f.key}-options`} label="Choices, One per Line" error={fieldError(index, "options")} className="sm:col-span-2">
                       <Textarea id={`field-${f.key}-options`} rows={3} value={f.options} onChange={(e) => setField(f.key, { options: e.target.value })} />
                     </FormField>
                   ) : null}
                   {f.type === "number" ? (
-                    <FormField id={`field-${f.key}-unit`} label="Unit (optional)" hint="e.g. stars, rooms" className="sm:col-span-2">
+                    <FormField id={`field-${f.key}-unit`} label="Unit (Optional)" hint="e.g. stars, rooms" className="sm:col-span-2">
                       <Input id={`field-${f.key}-unit`} value={f.unit} onChange={(e) => setField(f.key, { unit: e.target.value })} />
                     </FormField>
                   ) : null}
                   {canFilter ? (
                     <label className="sector-field-filterable flex items-center gap-2 text-sm sm:col-span-3">
                       <Checkbox checked={f.filterable} onCheckedChange={(on) => setField(f.key, { filterable: on === true })} />
-                      Readers can filter by this on the map
+                      Readers Can Filter by This on the Map
                     </label>
                   ) : null}
                   <SectorFieldTranslations
@@ -341,7 +341,7 @@ export function SectorForm({ sector, defaultParent, onSaved }: { sector?: AdminS
       <div className="flex justify-end">
         <Button type="submit" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" /> : null}
-          {sector ? "Save category" : "Add category"}
+          {sector ? "Save Category" : "Add Category"}
         </Button>
       </div>
     </form>

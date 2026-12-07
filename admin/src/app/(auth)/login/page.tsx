@@ -62,7 +62,7 @@ function LoginForm() {
 
   return (
     <form className="login-form flex flex-col gap-5" onSubmit={submit} noValidate>
-      <FormField id="login-email" label="Email, phone or username" error={errors.login}>
+      <FormField id="login-email" label="Email, Phone or Username" error={errors.login}>
         <Input
           id="login-email"
           name="login"
@@ -89,14 +89,14 @@ function LoginForm() {
       <div className="login-remember flex items-start gap-2.5">
         <Checkbox id="login-remember" checked={remember} onCheckedChange={(checked) => setRemember(checked === true)} className="mt-0.5" />
         <Label htmlFor="login-remember" className="flex flex-col items-start gap-0.5 font-normal">
-          <span className="text-sm font-medium">Stay signed in</span>
+          <span className="text-sm font-medium">Stay Signed In</span>
           <span className="text-xs text-muted-foreground">Keeps you signed in on this device for weeks, not hours. Leave it unticked on shared computers.</span>
         </Label>
       </div>
       <div className="login-form-actions flex flex-col gap-3">
         <Button type="submit" size="lg" disabled={busy || !login || !password}>
           {busy ? <Loader2 className="animate-spin" /> : null}
-          Sign in
+          Sign In
         </Button>
         <Link href="/forgot-password" className="text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
           Forgot your password?
@@ -110,7 +110,7 @@ export default function LoginPage() {
   return (
     <section className="login-page flex flex-col gap-6">
       <div className="login-page-heading">
-        <h1 className="page-title">Sign in</h1>
+        <h1 className="page-title">Sign In</h1>
         <p className="page-description">Use the email, phone number or username on your staff account.</p>
       </div>
       <Suspense>

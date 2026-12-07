@@ -9,7 +9,7 @@ export default function CreateUserPage() {
 
   return (
     <>
-      <PageHeader back="/users" backLabel="Users" title="Add user" description="Staff accounts get their role here. Members of the public usually sign up themselves." />
+      <PageHeader back="/users" backLabel="Users" title="Add User" description="Staff accounts get their role here. Members of the public usually sign up themselves." />
       <UserForm section="create" onSaved={(user) => router.push(`/users/${user.id}/profile`)} />
     </>
   );

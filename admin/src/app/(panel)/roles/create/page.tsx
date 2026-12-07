@@ -8,7 +8,7 @@ export default function CreateRolePage() {
   const router = useRouter();
   return (
     <>
-      <PageHeader back="/roles" backLabel="Roles" title="New role" description="Give it a clear name, like “Night desk” or “Directory moderator”." />
+      <PageHeader back="/roles" backLabel="Roles" title="New Role" description="Give it a clear name, like “Night desk” or “Directory moderator”." />
       <RoleForm onSaved={() => router.push("/roles")} />
     </>
   );

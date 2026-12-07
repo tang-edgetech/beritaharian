@@ -10,7 +10,7 @@ import { notFound, useParams } from "next/navigation";
 const VIEWS = [
   {
     key: "sign-ins",
-    label: "Sign-ins",
+    label: "Sign-Ins",
     permission: "logs.view",
     description: "Every sign-in, successful or failed. Tick failed ones to mark them noted, fixed or no action needed, with a remark.",
   },

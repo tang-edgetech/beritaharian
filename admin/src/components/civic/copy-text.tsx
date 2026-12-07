@@ -6,7 +6,7 @@ import { notify } from "@/lib/notify";
 import { Copy } from "lucide-react";
 
 /** A long value (SHA-256 fingerprint) shortened on screen, full in the tooltip, with a copy button. */
-export function CopyHash({ value, label = "fingerprint" }: { value: string; label?: string }) {
+export function CopyHash({ value, label = "Fingerprint" }: { value: string; label?: string }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
@@ -28,11 +28,11 @@ export function CopyHash({ value, label = "fingerprint" }: { value: string; labe
       </Tooltip>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button type="button" variant="ghost" size="icon-xs" className="copy-hash-button" aria-label={`Copy the full ${label}`} onClick={copy}>
+          <Button type="button" variant="ghost" size="icon-xs" className="copy-hash-button" aria-label={`Copy the Full ${label}`} onClick={copy}>
             <Copy />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Copy the full {label}</TooltipContent>
+        <TooltipContent>Copy the Full {label}</TooltipContent>
       </Tooltip>
     </span>
   );

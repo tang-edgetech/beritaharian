@@ -47,7 +47,7 @@ export function CoverPicker({ value, onChange, altError, disabled }: { value: Co
           className="cover-picker-empty flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed text-sm text-muted-foreground hover:border-pandan-400 hover:text-foreground"
         >
           {busy ? <Loader2 className="size-6 animate-spin" /> : <ImagePlus className="size-6" />}
-          {busy ? "Uploading…" : "Add a cover photo"}
+          {busy ? "Uploading…" : "Add a Cover Photo"}
           <span className="text-xs">JPG, PNG or WebP, at least 400 pixels wide</span>
         </button>
       )}
@@ -75,13 +75,13 @@ export function CoverPicker({ value, onChange, altError, disabled }: { value: Co
               Remove
             </Button>
           </div>
-          <FormField id="cover-alt" label="Describe the photo" error={altError} hint="For people using screen readers, e.g. “Flood water on Jalan Parameswara”.">
+          <FormField id="cover-alt" label="Describe the Photo" error={altError} hint="For people using screen readers, e.g. “Flood water on Jalan Parameswara”.">
             <Input id="cover-alt" value={value.alt} disabled={disabled} onChange={(e) => onChange({ ...value, alt: e.target.value })} />
           </FormField>
-          <FormField id="cover-caption" label="Caption (optional)">
+          <FormField id="cover-caption" label="Caption (Optional)">
             <Input id="cover-caption" value={value.caption} disabled={disabled} onChange={(e) => onChange({ ...value, caption: e.target.value })} />
           </FormField>
-          <FormField id="cover-credit" label="Photo credit (optional)" hint="Who took it. Only use photos you have permission to publish.">
+          <FormField id="cover-credit" label="Photo Credit (Optional)" hint="Who took it. Only use photos you have permission to publish.">
             <Input id="cover-credit" value={value.credit} disabled={disabled} onChange={(e) => onChange({ ...value, credit: e.target.value })} />
           </FormField>
         </>

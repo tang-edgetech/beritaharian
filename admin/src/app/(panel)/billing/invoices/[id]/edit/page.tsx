@@ -21,7 +21,7 @@ export default function EditInvoicePage() {
 
   return (
     <>
-      <PageHeader back={`/billing/invoices/${id}/details`} backLabel="Invoice" title="Edit draft invoice" />
+      <PageHeader back={`/billing/invoices/${id}/details`} backLabel="Invoice" title="Edit Draft Invoice" />
       {query.isPending ? (
         <Skeleton className="h-96 w-full rounded-xl" />
       ) : query.isError ? (
@@ -31,7 +31,7 @@ export default function EditInvoicePage() {
           <p className="font-medium">Invoice {invoice.number} has been issued, so it can no longer be edited.</p>
           <p className="text-sm text-muted-foreground">To correct it, issue a credit note, or void it if no payment has been made yet.</p>
           <Button asChild variant="outline" size="sm">
-            <Link href={`/billing/invoices/${id}/details`}>Back to the invoice</Link>
+            <Link href={`/billing/invoices/${id}/details`}>Back to the Invoice</Link>
           </Button>
         </div>
       ) : invoice ? (

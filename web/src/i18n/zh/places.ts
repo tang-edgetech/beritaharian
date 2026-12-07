@@ -369,4 +369,10 @@ export const places: Record<string, string> = {
   "Hot deal": "热门优惠",
   "Limited offer": "限时优惠",
   "Notice": "通知",
+  "No road alerts right now. If you see a crash, flood or hazard, report it so others can avoid it.": "目前没有道路警报。如果您看到车祸、水灾或危险路况，请报告，让其他人可以避开。",
+  "On the roads now": "当前路况",
+  "Promoted": "推广",
+  "Report a road problem": "报告道路问题",
+  "Until {date}": "截至 {date}",
+  "on the roads": "道路",
 };

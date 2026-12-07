@@ -49,7 +49,8 @@ const CIVIC_LINKS: Item[] = [
   { href: "/report", label: msg("Report something"), icon: Plus },
 ];
 
-const isHere = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+// "/" and "/news" (Latest) only light up on themselves, not on every page under them
+const isHere = (path: string, href: string) => (href === "/" || href === "/news" ? path === href : path === href || path.startsWith(`${href}/`));
 
 /**
  * Phones and tablets: a menu button that slides a sidebar in from the left, with groups that fold open.

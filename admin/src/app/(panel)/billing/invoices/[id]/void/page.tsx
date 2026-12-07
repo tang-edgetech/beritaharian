@@ -33,7 +33,7 @@ function VoidForm({ invoice }: { invoice: Invoice }) {
     const ok = await confirm({
       title: `Void ${invoice.number}?`,
       description: "The customer no longer owes this amount. The invoice and its number stay in the records, marked VOID. This can't be undone.",
-      confirmLabel: "Void invoice",
+      confirmLabel: "Void Invoice",
       danger: true,
     });
     if (!ok) return;
@@ -65,7 +65,7 @@ function VoidForm({ invoice }: { invoice: Invoice }) {
       <div className="flex justify-end">
         <Button type="submit" variant="destructive" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" /> : <Ban />}
-          Void invoice
+          Void Invoice
         </Button>
       </div>
     </form>
@@ -80,7 +80,7 @@ export default function VoidInvoicePage() {
 
   return (
     <>
-      <PageHeader back={`/billing/invoices/${id}/details`} backLabel="Invoice" title="Void invoice" />
+      <PageHeader back={`/billing/invoices/${id}/details`} backLabel="Invoice" title="Void Invoice" />
       {query.isPending ? (
         <Skeleton className="h-60 w-full rounded-xl" />
       ) : query.isError ? (

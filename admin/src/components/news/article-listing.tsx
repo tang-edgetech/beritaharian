@@ -28,10 +28,10 @@ export function ArticleListing({ name, extraQuery, emptyTitle, emptyDescription 
         label: "Status",
         type: "select",
         options: [
-          { value: "live", label: "Live on the site" },
+          { value: "live", label: "Live on the Site" },
           { value: "draft", label: "Draft" },
-          { value: "in_review", label: "Waiting for fact-check" },
-          { value: "verified", label: "Verified, ready to publish" },
+          { value: "in_review", label: "Waiting for Fact-Check" },
+          { value: "verified", label: "Verified, Ready to Publish" },
           { value: "scheduled", label: "Scheduled" },
           { value: "archived", label: "Archived" },
         ],
@@ -43,9 +43,9 @@ export function ArticleListing({ name, extraQuery, emptyTitle, emptyDescription 
         type: "select",
         options: (areas.data ?? []).flatMap((d) => [{ value: d.slug, label: d.name }, ...d.children.map((c) => ({ value: c.slug, label: `— ${c.name}` }))]),
       },
-      { key: "mine", label: "Writer", type: "select", options: [{ value: "yes", label: "Only my stories" }] },
+      { key: "mine", label: "Writer", type: "select", options: [{ value: "yes", label: "Only My Stories" }] },
       { key: "label", label: "Label", type: "select", options: [{ value: "developing", label: "Developing" }, { value: "corrected", label: "Corrected" }] },
-      { key: "breaking", label: "Breaking", type: "select", options: [{ value: "yes", label: "Breaking only" }] },
+      { key: "breaking", label: "Breaking", type: "select", options: [{ value: "yes", label: "Breaking Only" }] },
     ],
     [categories.data, areas.data],
   );
@@ -65,7 +65,7 @@ export function ArticleListing({ name, extraQuery, emptyTitle, emptyDescription 
               <span className="article-cell-thumb size-12 shrink-0 rounded-md bg-muted" aria-hidden />
             )}
             <span className="flex min-w-0 flex-col">
-              <span className="article-cell-title line-clamp-2 font-medium hover:underline">{a.title || "Untitled draft"}</span>
+              <span className="article-cell-title line-clamp-2 font-medium hover:underline">{a.title || "Untitled Draft"}</span>
               <span className="text-xs text-muted-foreground">
                 {a.category?.name ?? "No category"}
                 {a.area ? ` · ${a.area.name}` : ""}
@@ -83,7 +83,7 @@ export function ArticleListing({ name, extraQuery, emptyTitle, emptyDescription 
         cell: (a) => <span className="text-sm whitespace-nowrap">{a.published_at ? formatDate(a.published_at) : "—"}</span>,
       },
       { id: "views", header: "Reads", sortKey: "views", className: "text-right", cell: (a) => <span className="tabular-nums">{a.view_count.toLocaleString("en-MY")}</span> },
-      { id: "updated_at", header: "Last change", sortKey: "updated_at", cell: (a) => <span className="text-sm whitespace-nowrap">{formatRelative(a.updated_at)}</span> },
+      { id: "updated_at", header: "Last Change", sortKey: "updated_at", cell: (a) => <span className="text-sm whitespace-nowrap">{formatRelative(a.updated_at)}</span> },
     ],
     [],
   );
@@ -93,13 +93,13 @@ export function ArticleListing({ name, extraQuery, emptyTitle, emptyDescription 
       ? [
           {
             key: "archive",
-            label: "Take off the site",
+            label: "Take Off the Site",
             icon: Archive,
             danger: true,
-            confirm: (n: number) => ({ title: `Take ${n} ${n === 1 ? "story" : "stories"} off the site?`, description: "Only live stories are affected. You can restore them later.", confirmLabel: "Take down", danger: true }),
+            confirm: (n: number) => ({ title: `Take ${n} ${n === 1 ? "Story" : "Stories"} Off the Site?`, description: "Only live stories are affected. You can restore them later.", confirmLabel: "Take Down", danger: true }),
             run: bulk("archive"),
           },
-          { key: "restore", label: "Restore to drafts", icon: ArchiveRestore, run: bulk("restore") },
+          { key: "restore", label: "Restore to Drafts", icon: ArchiveRestore, run: bulk("restore") },
         ]
       : []),
     ...(can("news.delete")
@@ -109,7 +109,7 @@ export function ArticleListing({ name, extraQuery, emptyTitle, emptyDescription 
             label: "Delete",
             icon: Trash2,
             danger: true,
-            confirm: (n: number) => ({ title: `Delete ${n} ${n === 1 ? "story" : "stories"}?`, description: "Only drafts and archived stories are deleted.", confirmLabel: "Delete", danger: true }),
+            confirm: (n: number) => ({ title: `Delete ${n} ${n === 1 ? "Story" : "Stories"}?`, description: "Only drafts and archived stories are deleted.", confirmLabel: "Delete", danger: true }),
             run: bulk("delete"),
           },
         ]
@@ -132,15 +132,15 @@ export function ArticleListing({ name, extraQuery, emptyTitle, emptyDescription 
         description: emptyDescription,
         action: can("news.write") ? (
           <Button asChild size="sm">
-            <Link href="/news/create">Write a story</Link>
+            <Link href="/news/create">Write a Story</Link>
           </Button>
         ) : undefined,
       }}
       rowActions={(a) => (
         <>
-          <IconAction icon={Pencil} label={a.actions?.includes("edit") === false ? "Open" : "Open and edit"} href={`/news/${a.id}/edit`} />
+          <IconAction icon={Pencil} label={a.actions?.includes("edit") === false ? "Open" : "Open and Edit"} href={`/news/${a.id}/edit`} />
           {a.is_live ? (
-            <IconAction icon={ExternalLink} label="View on the site" onClick={() => window.open(publicArticleUrl(a.category?.slug, a.slug), "_blank", "noopener")} />
+            <IconAction icon={ExternalLink} label="View on the Site" onClick={() => window.open(publicArticleUrl(a.category?.slug, a.slug), "_blank", "noopener")} />
           ) : null}
         </>
       )}

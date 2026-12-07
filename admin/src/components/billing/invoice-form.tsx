@@ -106,9 +106,9 @@ export function InvoiceForm({ invoice, initialCustomer, onSaved }: InvoiceFormPr
   async function save(values: Values, issue: boolean) {
     if (issue) {
       const ok = await confirm({
-        title: "Issue this invoice?",
+        title: "Issue This Invoice?",
         description: `It gets its official number and can't be edited afterwards. Total: ${formatMoney(grandTotal)}. Mistakes are fixed with a credit note or by voiding it.`,
-        confirmLabel: "Issue invoice",
+        confirmLabel: "Issue Invoice",
       });
       if (!ok) return;
     }
@@ -153,25 +153,25 @@ export function InvoiceForm({ invoice, initialCustomer, onSaved }: InvoiceFormPr
   return (
     <form className="invoice-form flex flex-col gap-6" onSubmit={handleSubmit((v) => save(v, false))} noValidate>
       <section className="invoice-form-header panel-card grid gap-5 md:grid-cols-2">
-        <FormField id="invoice-customer" label="Bill to" error={errors.customer?.message as string | undefined} className="md:col-span-2">
+        <FormField id="invoice-customer" label="Bill To" error={errors.customer?.message as string | undefined} className="md:col-span-2">
           <Controller
             control={control}
             name="customer"
             render={({ field }) => <CustomerPicker id="invoice-customer" value={field.value} onChange={field.onChange} invalid={Boolean(errors.customer)} />}
           />
         </FormField>
-        <FormField id="invoice-issue-date" label="Invoice date" hint="Usually today. The number is given when you issue it.">
+        <FormField id="invoice-issue-date" label="Invoice Date" hint="Usually today. The number is given when you issue it.">
           <Input id="invoice-issue-date" type="date" {...register("issue_date")} />
         </FormField>
         <FormField
           id="invoice-due-date"
-          label="Due date (optional)"
+          label="Due Date (Optional)"
           error={errors.due_date?.message}
           hint={`Leave empty for ${config.data?.payment_terms_days ?? 14} days after the invoice date.`}
         >
           <Input id="invoice-due-date" type="date" {...register("due_date")} />
         </FormField>
-        <FormField id="invoice-reference" label="Reference (optional)" hint="The customer's PO number or campaign name. Printed on the invoice." className="md:col-span-2">
+        <FormField id="invoice-reference" label="Reference (Optional)" hint="The customer's PO number or campaign name. Printed on the invoice." className="md:col-span-2">
           <Input id="invoice-reference" {...register("reference")} />
         </FormField>
       </section>
@@ -179,7 +179,7 @@ export function InvoiceForm({ invoice, initialCustomer, onSaved }: InvoiceFormPr
       <section className="invoice-form-lines panel-card flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="panel-card-title">What you are charging for</h2>
+            <h2 className="panel-card-title">What You Are Charging For</h2>
             <p className="panel-card-description">
               Drag the handle to change the order.{" "}
               {taxEnabled ? `${taxLabel} is worked out per line.` : "Tax is off. Turn it on in Settings › Billing once you are registered for SST."}
@@ -187,7 +187,7 @@ export function InvoiceForm({ invoice, initialCustomer, onSaved }: InvoiceFormPr
           </div>
           <Button type="button" variant="outline" size="sm" onClick={() => lines.append(blankLine(config.data?.default_tax_rate ?? 0))}>
             <Plus />
-            Add line
+            Add Line
           </Button>
         </div>
         {errors.lines?.root?.message || errors.lines?.message ? <p className="field-error">{errors.lines?.root?.message ?? errors.lines?.message}</p> : null}
@@ -247,7 +247,7 @@ export function InvoiceForm({ invoice, initialCustomer, onSaved }: InvoiceFormPr
                     <span className="text-xs text-muted-foreground">Amount</span>
                     <span className="font-medium tabular-nums">{formatMoney(t.net + t.tax)}</span>
                   </span>
-                  <IconAction icon={Trash2} label="Remove this line" danger disabled={lines.fields.length === 1} onClick={() => lines.remove(index)} />
+                  <IconAction icon={Trash2} label="Remove This Line" danger disabled={lines.fields.length === 1} onClick={() => lines.remove(index)} />
                 </div>
               </div>
             );
@@ -275,10 +275,10 @@ export function InvoiceForm({ invoice, initialCustomer, onSaved }: InvoiceFormPr
       </section>
 
       <section className="invoice-form-notes panel-card grid gap-5 md:grid-cols-2">
-        <FormField id="invoice-notes" label="Note to the customer (optional)" hint="Leave empty to use the standard note from Settings › Billing.">
+        <FormField id="invoice-notes" label="Note to the Customer (Optional)" hint="Leave empty to use the standard note from Settings › Billing.">
           <Textarea id="invoice-notes" rows={3} {...register("notes")} />
         </FormField>
-        <FormField id="invoice-terms" label="Terms (optional)" hint="Leave empty to use the standard terms.">
+        <FormField id="invoice-terms" label="Terms (Optional)" hint="Leave empty to use the standard terms.">
           <Textarea id="invoice-terms" rows={3} {...register("terms")} />
         </FormField>
       </section>
@@ -286,11 +286,11 @@ export function InvoiceForm({ invoice, initialCustomer, onSaved }: InvoiceFormPr
       <div className="invoice-form-actions flex flex-wrap justify-end gap-2">
         <Button type="submit" variant="outline" disabled={submitting}>
           {submitting ? <Loader2 className="animate-spin" /> : null}
-          Save draft
+          Save Draft
         </Button>
         <Button type="button" disabled={submitting} onClick={handleSubmit((v) => save(v, true))}>
           <Send />
-          Save and issue
+          Save and Issue
         </Button>
       </div>
     </form>
