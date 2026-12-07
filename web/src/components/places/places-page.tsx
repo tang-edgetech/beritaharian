@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { PlacesExplorer } from "./places-explorer";
 import { FlashMessage } from "../site/flash-message";
 import { SponsoredSlotBlock } from "../sponsored/sponsored-bits";
+import { FeaturedStrip } from "./featured-strip";
 import { Suspense } from "react";
 
 /** The Peta Melaka list page, shared by /places and /places/[sector]. The first page is rendered here for search engines. */
@@ -56,6 +57,7 @@ export async function PlacesPageBody({ sectorSlug, searchParams }: { sectorSlug:
         sponsored={
           // paid spots sit in their own labelled boxes above the list; the list and map pins stay in their normal order
           <Suspense fallback={null}>
+            {sector ? <FeaturedStrip sector={sector.slug} limit={4} compact /> : null}
             {sector ? (
               <SponsoredSlotBlock slot="sector_top" sector={sector.slug} label={t("Sponsored: {sector}", { sector: sector.name })} />
             ) : (

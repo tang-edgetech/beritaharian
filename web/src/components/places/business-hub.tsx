@@ -17,6 +17,7 @@ import { toneFor } from "../news/category-tone";
 import { SectionPlaces } from "../news/section-places";
 import { SectorIcon } from "./place-bits";
 import { NeedSearch } from "./need-search";
+import { FeaturedStrip } from "./featured-strip";
 
 /*
   The Business section is a finder first: readers start from what they need today (a plumber, a car
@@ -160,6 +161,8 @@ export async function BusinessHub({ stories }: { stories: ReactNode }) {
           />
         </nav>
       </section>
+
+      <FeaturedStrip />
 
       <section
         className="business-needs flex flex-col gap-5"

@@ -76,6 +76,22 @@ export interface AlertDetail extends AlertCard {
   reported_by: string;
 }
 
+/** What readers say they see at an alert now. */
+export type AlertReactionStatus = "still_there" | "getting_worse" | "cleared";
+
+export interface AlertReactions {
+  /** staff can turn reactions off in Settings › Reports & Alerts */
+  enabled: boolean;
+  /** "what I see" answers are only taken while the alert is active */
+  open: boolean;
+  agree: number;
+  /** answers from the last fresh_hours only, in button order */
+  statuses: { key: AlertReactionStatus; count: number; last_at: string | null }[];
+  fresh_hours: number;
+  /** only from the signed-in endpoint */
+  mine?: { status: AlertReactionStatus | null; agreed: boolean };
+}
+
 // ---- the reporter ---------------------------------------------------------
 
 export interface MyReport {
@@ -254,6 +270,8 @@ export interface AdminIncidentDetail extends Omit<AdminIncident, "reporter"> {
     published_at: string | null;
     resolved_at: string | null;
     photos: MediaItem[];
+    /** null until the alert has been published */
+    reactions: AlertReactions | null;
     /** Bahasa Melayu title and summary; readers with "ms" get them once both are written */
     translations: AdminTranslations<"public_title" | "public_summary">;
   };

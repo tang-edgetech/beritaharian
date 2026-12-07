@@ -45,6 +45,18 @@ const REPORTS: SettingSection[] = [
     ],
   },
   {
+    title: "Public Alerts",
+    description: "What readers can do on a published alert.",
+    fields: [
+      {
+        key: "reactions_enabled",
+        label: "Let Readers React to Alerts",
+        type: "switch",
+        hint: "Signed-in readers can tap Still There, Getting Worse or No Longer There, and Agree. Counts show on the alert and on its Alert tab here.",
+      },
+    ],
+  },
+  {
     title: "Keeping Files",
     fields: [
       {

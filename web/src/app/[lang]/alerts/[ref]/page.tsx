@@ -1,3 +1,4 @@
+import { AlertReactions } from "@/components/civic/alert-reactions";
 import { AlertStateBadge, IncidentTypeChip, SeverityBadge } from "@/components/civic/alert-bits";
 import { MediaImage } from "@/components/news/media-image";
 import { ShareButtons } from "@/components/news/share-buttons";
@@ -122,6 +123,8 @@ async function AlertContent({ params }: Props) {
               {alert.reported_by}
             </Fact>
           </dl>
+
+          <AlertReactions alertRef={alert.ref} />
 
           <div className="alert-share flex flex-col gap-2">
             <h2 className="text-sm font-bold text-gula-900 dark:text-coconut">{tc(t("Share this alert"))}</h2>

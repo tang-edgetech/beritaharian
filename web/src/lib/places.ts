@@ -1,4 +1,4 @@
-import type { GooglePlaceSummary, PlaceCard, PlaceDetail, PlacePin, PublicReview, Sector, SectorsMeta, SimplePage } from "@cendol/api-client";
+import type { FeaturedStripPlace, GooglePlaceSummary, PlaceCard, PlaceDetail, PlacePin, PublicReview, Sector, SectorsMeta, SimplePage } from "@cendol/api-client";
 import { cacheLife, cacheTag } from "next/cache";
 import { placeQuery, type PlaceFilters } from "./place-links";
 import { getLang } from "@/i18n/server";
@@ -54,6 +54,15 @@ export async function getPlaces(filters: PlaceFilters): Promise<SimplePage<Place
   const result = await getJson<SimplePage<PlaceCard>>(`public/places?${placeQuery(filters, { per_page: 20 })}`);
   lifetime(result.ok);
   return result.ok ? result.data : null;
+}
+
+/** The labelled Featured strip: businesses on plans with a featured tier, all of Melaka or one category. */
+export async function getFeaturedPlaces(sector?: string): Promise<FeaturedStripPlace[]> {
+  "use cache";
+  cacheTag("places", "featured");
+  const result = await getJson<{ data: FeaturedStripPlace[] }>(`public/places/featured${sector ? `?sector=${encodeURIComponent(sector)}` : ""}`);
+  lifetime(result.ok);
+  return result.ok ? result.data.data : [];
 }
 
 export async function getPins(filters: PlaceFilters): Promise<PlacePin[]> {

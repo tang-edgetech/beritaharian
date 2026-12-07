@@ -92,6 +92,8 @@ return [
         'purge_rejected_days' => ['default' => 180, 'rules' => 'required|integer|min:30|max:3650', 'public' => true],
         'reference_prefix' => ['default' => 'MLK', 'rules' => 'required|string|max:8|regex:/^[A-Z0-9]+$/', 'public' => false],
         'default_agency' => ['default' => 'PDRM IPD Melaka Tengah', 'rules' => 'nullable|string|max:150', 'public' => false],
+        // signed-in readers can say what they see at an alert (Still There, Getting Worse, No Longer There) and agree with it
+        'reactions_enabled' => ['default' => true, 'rules' => 'boolean', 'public' => true],
     ],
     // Paying invoices online. Gateway keys are kept encrypted in payment_credentials (Settings › Payments) or .env, never here.
     /*

@@ -8,6 +8,7 @@ use App\Models\Civic\IncidentEvidence;
 use App\Models\Civic\IncidentType;
 use App\Models\Civic\IncidentUpdate;
 use App\Models\Media;
+use App\Services\Civic\AlertReactions;
 use App\Services\Civic\IncidentService;
 use App\Support\Translations;
 use Illuminate\Support\Str;
@@ -246,6 +247,8 @@ class IncidentPresent
                 'published_at' => $i->alert_published_at?->toIso8601String(),
                 'resolved_at' => $i->resolved_at?->toIso8601String(),
                 'photos' => $i->publicPhotos->map(fn (Media $m) => $m->toPublic())->all(),
+                // what readers say they see there now, and how many agree
+                'reactions' => $i->alert_published_at ? app(AlertReactions::class)->summary($i) : null,
             ],
             'evidence' => $i->evidences->map(fn (IncidentEvidence $e) => self::evidence($e))->all(),
             'timeline' => $i->updates->map(fn (IncidentUpdate $u) => self::update($u, $i))->all(),

@@ -614,6 +614,14 @@ export interface FeaturedPlace {
   photo: MediaItem | null;
 }
 
+/** GET /public/places/featured: a place in the labelled Featured strip (a plan perk; never changes normal lists). */
+export interface FeaturedStripPlace extends FeaturedPlace {
+  /** 1-3, higher shown first; shuffled fairly within a tier every hour */
+  tier: number;
+  /** a live website at /site/{slug} */
+  has_website: boolean;
+}
+
 /** A story about a place, listed on the place's page. */
 export interface PlaceStory {
   slug: string;

@@ -5,13 +5,11 @@ import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
 import { incidentUrl, OPEN_STATUSES, SEVERITIES, SEVERITY, useIsMe } from "@/lib/civic";
 import { ApiError, type AdminIncidentDetail, type IncidentActionInput, type IncidentSeverity } from "@cendol/api-client";
-import { Ban, CircleCheckBig, CircleHelp, Loader2, ShieldAlert } from "lucide-react";
+import { Ban, CircleCheckBig, CircleHelp, EyeOff, Loader2, Radio, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -25,6 +23,11 @@ const OUTCOMES: { value: Outcome; label: string; hint: string; icon: typeof Ban 
   { value: "verify", label: "Verified", hint: "It happened as reported. You can publish a public alert.", icon: CircleCheckBig },
   { value: "unconfirm", label: "Could Not Confirm", hint: "It may be true, but we can't prove it. Nothing goes public.", icon: CircleHelp },
   { value: "reject", label: "Reject", hint: "Not a real incident, a duplicate, or breaks the rules.", icon: Ban },
+];
+
+const PUBLISH_CHOICES: { value: boolean; label: string; hint: string; icon: typeof Ban }[] = [
+  { value: true, label: "Publish an Alert Now", hint: "Shown on the site and the alerts map straight away. You can edit or take it down later.", icon: Radio },
+  { value: false, label: "Keep It Private for Now", hint: "Only staff see it. You can publish from the Alert tab later.", icon: EyeOff },
 ];
 
 /** The full-page decision form: outcome, checklist, severity and, for verified reports, the public alert. */
@@ -168,15 +171,44 @@ export function IncidentDecide({ incident: i }: { incident: AdminIncidentDetail 
             </div>
           </section>
 
-          <section className="incident-publish panel-card flex flex-col gap-4" aria-labelledby="incident-publish-title">
-            <div className="flex items-start justify-between gap-4">
-              <Label htmlFor="incident-publish-switch" className="flex flex-col items-start gap-0.5 font-normal">
-                <span id="incident-publish-title" className="panel-card-title">
-                  Publish as a Public Alert
-                </span>
-                <span className="text-xs text-muted-foreground">Shown on the site and the alerts map straight away. You can edit or take it down later.</span>
-              </Label>
-              <Switch id="incident-publish-switch" checked={publish} onCheckedChange={setPublish} />
+          <section
+            className={[
+              "incident-publish panel-card flex flex-col gap-4 border-2",
+              publish ? "is-publishing border-satay-500 dark:border-satay-400" : "border-marigold-400 dark:border-marigold-500",
+            ].join(" ")}
+            aria-labelledby="incident-publish-title"
+          >
+            <div className="incident-publish-heading flex items-start gap-3">
+              <span className="incident-publish-icon flex size-10 shrink-0 items-center justify-center rounded-full bg-satay-100 text-satay-700 dark:bg-satay-900 dark:text-satay-200">
+                <Radio className="size-5" aria-hidden />
+              </span>
+              <div className="flex flex-col gap-0.5">
+                <h2 id="incident-publish-title" className="panel-card-title">
+                  Public Alert
+                </h2>
+                <p className="text-sm text-muted-foreground">Readers only see this report if you publish an alert. Choose one before you verify.</p>
+              </div>
+            </div>
+            <div className="incident-publish-options grid gap-2 sm:grid-cols-2" role="radiogroup" aria-labelledby="incident-publish-title">
+              {PUBLISH_CHOICES.map((choice) => (
+                <button
+                  key={String(choice.value)}
+                  type="button"
+                  role="radio"
+                  aria-checked={publish === choice.value}
+                  onClick={() => setPublish(choice.value)}
+                  className={[
+                    "incident-publish-option flex flex-col items-start gap-1 rounded-lg border-2 p-3 text-left transition-colors",
+                    publish === choice.value ? "is-selected border-foreground bg-muted" : "border-border hover:bg-muted/60",
+                  ].join(" ")}
+                >
+                  <span className="flex items-center gap-2 font-semibold">
+                    <choice.icon className="size-4" aria-hidden />
+                    {choice.label}
+                  </span>
+                  <span className="text-xs text-muted-foreground">{choice.hint}</span>
+                </button>
+              ))}
             </div>
             <div className="incident-publish-rules flex gap-2 rounded-lg bg-marigold-50 p-3 text-sm dark:bg-marigold-900/40">
               <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />

@@ -376,4 +376,7 @@ export const places: Record<string, string> = {
   "Report a road problem": "Laporkan masalah jalan",
   "Until {date}": "Hingga {date}",
   "on the roads": "di jalan raya",
+  "Businesses on our Premium and Signature plans. Featuring never changes rankings, search results or reviews.": "Perniagaan dalam pelan Premium dan Signature kami. Pilihan ini tidak pernah mengubah kedudukan, hasil carian atau ulasan.",
+  "Paid feature. Normal lists stay fair.": "Ciri berbayar. Senarai biasa kekal adil.",
+  "Visit {name}'s website": "Lawati laman web {name}",
 };

@@ -375,4 +375,7 @@ export const places: Record<string, string> = {
   "Report a road problem": "报告道路问题",
   "Until {date}": "截至 {date}",
   "on the roads": "道路",
+  "Businesses on our Premium and Signature plans. Featuring never changes rankings, search results or reviews.": "使用我们 Premium 和 Signature 配套的商家。精选不会改变排名、搜索结果或评价。",
+  "Paid feature. Normal lists stay fair.": "付费展示。一般列表保持公平。",
+  "Visit {name}'s website": "访问 {name} 的网站",
 };

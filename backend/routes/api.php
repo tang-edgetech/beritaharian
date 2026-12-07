@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AccountController;
+use App\Http\Controllers\Api\AlertReactionController;
 use App\Http\Controllers\Api\Admin\BannerController as AdminBannerController;
 use App\Http\Controllers\Api\Admin\Billing\CreditNoteController;
 use App\Http\Controllers\Api\Admin\Billing\CustomerController;
@@ -85,6 +86,7 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     Route::get('sectors', [PlaceController::class, 'sectors']);
     Route::get('places', [PlaceController::class, 'index']);
     Route::get('places/pins', [PlaceController::class, 'pins']);
+    Route::get('places/featured', [PlaceController::class, 'featured']);
     Route::get('places/suggest', [PlaceController::class, 'suggest'])->middleware('throttle:120,1');
     Route::get('places/{slug}', [PlaceController::class, 'show']);
     Route::get('places/{slug}/reviews', [PlaceController::class, 'reviews']);
@@ -107,6 +109,7 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     Route::get('alerts', [AlertController::class, 'index']);
     Route::get('alerts/pins', [AlertController::class, 'pins']);
     Route::get('alerts/{ref}', [AlertController::class, 'show']);
+    Route::get('alerts/{ref}/reactions', [AlertReactionController::class, 'summary']);
 
     // Paid promotions (always labelled Sponsored) and counters for owners' stats
     Route::get('sitemap', [SitemapController::class, 'index']);
@@ -213,6 +216,10 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
         Route::get('reports/{ref}', [ReportAccountController::class, 'show']);
         Route::post('reports/{ref}/updates', [ReportAccountController::class, 'update'])->middleware('throttle:20,1,report-reply');
         Route::post('reports/{ref}/withdraw', [ReportAccountController::class, 'withdraw']);
+        // reacting to someone else's public alert
+        Route::get('alerts/{ref}/reactions', [AlertReactionController::class, 'mine']);
+        Route::put('alerts/{ref}/reactions/status', [AlertReactionController::class, 'status'])->middleware('throttle:20,1,alert-react');
+        Route::post('alerts/{ref}/reactions/agree', [AlertReactionController::class, 'agree'])->middleware('throttle:20,1,alert-react');
     });
 
     Route::prefix('admin')->middleware(['admin.ip', 'permission:admin.access', 'password.changed', 'two-factor.enforced'])->group(function () {

@@ -15,6 +15,7 @@ import { ApiError, type AdminIncidentDetail, type AlertInput, type IncidentSever
 import { ExternalLink, EyeOff, ImagePlus, Loader2, MapPin, Radio, Save, ShieldAlert, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
+import { AlertReactionSummary } from "./alert-reaction-summary";
 import { AlertTranslationFields, alertTextsFrom, alertTextsPayload } from "./alert-translation-fields";
 import { IncidentTypeIcon, LiveAlertBadge, SeverityBadge } from "./incident-badges";
 import { useIncidentMutation } from "./use-incident-action";
@@ -124,6 +125,7 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
   return (
     <div className="incident-alert grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="flex min-w-0 flex-col gap-4">
+        {i.alert.reactions ? <AlertReactionSummary reactions={i.alert.reactions} /> : null}
         <form className="incident-alert-form panel-card flex flex-col gap-4" onSubmit={submit} noValidate>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>

@@ -11,6 +11,7 @@ use App\Models\Directory\BusinessLocation;
 use App\Models\Directory\Review;
 use App\Models\Directory\Sector;
 use App\Services\Directory\DetailSchema;
+use App\Services\Directory\FeaturedPlaces;
 use App\Services\Directory\GooglePlaces;
 use App\Services\Directory\OpeningHours;
 use App\Services\SettingService;
@@ -27,6 +28,18 @@ class PlaceController extends Controller
      * A main category's count includes its sub-categories. meta.quick_picks lists the slugs chosen
      * in Admin › Settings › Places for the quick-pick buttons, in order.
      */
+    /** GET /public/places/featured?sector=: the labelled Featured strip (paid plans with a featured tier). */
+    public function featured(Request $request, FeaturedPlaces $featured): JsonResponse
+    {
+        $slug = (string) $request->query('sector', '');
+        $sector = $slug !== '' ? Sector::where('slug', $slug)->first() : null;
+        if ($slug !== '' && ! $sector) {
+            return response()->json(['data' => []]);
+        }
+
+        return response()->json(['data' => $featured->list($sector)]);
+    }
+
     public function sectors(SettingService $settings): JsonResponse
     {
         $sectors = Sector::ordered()->where('is_active', true)->with('parent')

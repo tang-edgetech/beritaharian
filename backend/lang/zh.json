@@ -285,5 +285,11 @@
     "Please send a JPG, PNG or WebP photo.": "请发送 JPG、PNG 或 WebP 照片。",
     "This photo is over 10 MB. Please send a smaller one.": "这张照片超过 10 MB。请发送较小的照片。",
     "Keep the caption under 200 characters.": "说明请少于 200 个字。",
-    "That sign-in link has expired. Please try again.": "该登录链接已过期。请重试。"
+    "That sign-in link has expired. Please try again.": "该登录链接已过期。请重试。",
+    "Thanks. Others can see what you saw.": "谢谢。其他人可以看到你回报的情况。",
+    "Your answer was removed.": "你的回报已取消。",
+    "Thanks for confirming this alert.": "感谢你确认这则警报。",
+    "Removed your agree mark.": "已取消你的同意。",
+    "This alert is already resolved, so it no longer takes updates.": "这则警报已解决，不再接受回报。",
+    "Reactions are turned off for now.": "回报功能暂时关闭。"
 }
