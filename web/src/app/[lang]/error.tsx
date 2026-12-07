@@ -15,7 +15,7 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
   }, [error, path]);
 
   return (
-    <div className="page-error site-container flex max-w-2xl flex-col items-start gap-4 py-16">
+    <div className="page-error site-container flex flex-col items-start gap-4 py-16">
       <h1 className="page-heading">{t("Something went wrong on this page")}</h1>
       <p className="page-lead">{t("We've been told about it. Please try again, or head back to today's news.")}</p>
       <div className="flex flex-wrap gap-2">

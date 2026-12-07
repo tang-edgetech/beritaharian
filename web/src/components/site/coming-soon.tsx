@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 export function ComingSoon({ title, children, icon }: { title: string; children: ReactNode; icon: ReactNode }) {
   const t = useT();
   return (
-    <div className="coming-soon site-container flex max-w-2xl flex-col items-start gap-5 py-14">
+    <div className="coming-soon site-container flex flex-col items-start gap-5 py-14">
       <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-marigold-100 text-gula-900 dark:bg-gula-800 dark:text-marigold-200">{icon}</span>
       <h1 className="page-heading">{title}</h1>
       <div className="page-lead flex flex-col gap-3">{children}</div>

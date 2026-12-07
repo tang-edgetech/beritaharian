@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /** Read-only news for the public site and, later, the mobile app. No sign-in needed. */
@@ -70,7 +71,11 @@ class NewsController extends Controller
                 $area = Area::where('slug', $slug)->first();
                 $b->whereIn('area_id', $area ? $area->selfAndChildIds() : [0]);
             })
-            ->when($request->query('tag'), fn (Builder $b, $slug) => $b->whereHas('tags', fn (Builder $t) => $t->where('slug', $slug)));
+            ->when($request->query('tag'), fn (Builder $b, $slug) => $b->whereHas('tags', fn (Builder $t) => $t->where('slug', $slug)))
+            // how sure we are: verified, developing (still being checked) or corrected
+            ->when(in_array($request->query('label'), [Article::LABEL_VERIFIED, Article::LABEL_DEVELOPING, Article::LABEL_CORRECTED], true), fn (Builder $b) => $b->where('truth_label', $request->query('label')))
+            // today, this week or this month (Melaka time)
+            ->when(self::since((string) $request->query('when')), fn (Builder $b, $from) => $b->where('published_at', '>=', $from));
 
         if ($q !== '') {
             $query->where(function (Builder $b) use ($q) {
@@ -84,7 +89,28 @@ class NewsController extends Controller
 
         $perPage = min(24, max(6, (int) $request->query('per_page', 12)));
 
-        return PublicArticleResource::collection($query->latest('published_at')->paginate($perPage)->withQueryString());
+        match ($request->query('sort')) {
+            'oldest' => $query->oldest('published_at'),
+            'popular' => $query->orderByDesc('view_count')->latest('published_at'),
+            default => $query->latest('published_at'),
+        };
+
+        return PublicArticleResource::collection($query->orderByDesc('id')->paginate($perPage)->withQueryString());
+    }
+
+    /** Start of "today", "week" (last 7 days) or "month" (last 30 days) in Melaka time; null for anything else. */
+    private static function since(string $when): ?Carbon
+    {
+        $now = now('Asia/Kuala_Lumpur');
+        $from = match ($when) {
+            'today' => $now->startOfDay(),
+            'week' => $now->subDays(7),
+            'month' => $now->subDays(30),
+            default => null,
+        };
+
+        // compared in the database's own time zone
+        return $from?->setTimezone(config('app.timezone'));
     }
 
     public function show(string $slug): JsonResponse

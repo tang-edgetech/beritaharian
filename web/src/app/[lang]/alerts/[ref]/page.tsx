@@ -59,7 +59,7 @@ async function AlertContent({ params }: Props) {
   const where = [alert.place, alert.area?.name].filter(Boolean).join(" · ") || "Melaka";
 
   return (
-    <article className={`alert-page site-container flex max-w-4xl flex-col gap-6 py-6 ${resolved ? "is-resolved" : "is-active"}`}>
+    <article className={`alert-page site-container flex flex-col gap-6 py-6 ${resolved ? "is-resolved" : "is-active"}`}>
       <Link href="/alerts" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
         {t("All alerts")}
@@ -176,7 +176,7 @@ function Fact({ icon, label, children }: { icon: ReactNode; label: string; child
 
 function AlertSkeleton() {
   return (
-    <div className="alert-page site-container flex max-w-4xl flex-col gap-4 py-6" aria-busy>
+    <div className="alert-page site-container flex flex-col gap-4 py-6" aria-busy>
       <div className="h-6 w-40 animate-pulse rounded-full bg-santan-200 dark:bg-santan-800" />
       <div className="h-12 w-3/4 animate-pulse rounded-xl bg-santan-200 dark:bg-santan-800" />
       <div className="h-64 animate-pulse rounded-card bg-santan-100 dark:bg-santan-900" />

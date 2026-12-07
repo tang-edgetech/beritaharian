@@ -1,9 +1,9 @@
 import { toneFor } from "@/components/news/category-tone";
 import {
-  pageFrom,
-  StoryList,
-  StoryListSkeleton,
-} from "@/components/news/story-list";
+  NewsBrowser,
+  NewsBrowserSkeleton,
+} from "@/components/news/news-browser";
+import { BusinessHub } from "@/components/places/business-hub";
 import { alternatesFor } from "@/i18n/config";
 import { getLang, getServerT } from "@/i18n/server";
 import { getCategories } from "@/lib/news";
@@ -32,15 +32,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function CategoryPage({ params, searchParams }: Props) {
   return (
-    <div className="category-page site-container flex flex-col gap-8 py-8">
+    <div className="category-page site-container flex flex-col gap-6 py-6">
       <Suspense fallback={<div className="h-20" />}>
         <CategoryHeader params={params} />
       </Suspense>
-      <Suspense fallback={<StoryListSkeleton />}>
-        <CategoryStories params={params} searchParams={searchParams} />
-      </Suspense>
       <Suspense fallback={null}>
         <CategoryPlaces params={params} />
+      </Suspense>
+      <Suspense fallback={<NewsBrowserSkeleton />}>
+        <CategoryStories params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
@@ -70,18 +70,22 @@ async function CategoryHeader({ params }: { params: Props["params"] }) {
 
 async function CategoryStories({ params, searchParams }: Props) {
   const { category } = await params;
-  const page = pageFrom((await searchParams).page);
   const t = await getServerT();
-  return (
-    <StoryList
-      query={{ category, page }}
+  const stories = (
+    <NewsBrowser
       basePath={`/news/${category}`}
+      fixed={{ category }}
+      searchParams={searchParams}
       empty={t("No stories in this section yet.")}
     />
   );
+  // Business is a finder for everyday services first, with its news below
+  if (category === "business") return <BusinessHub stories={stories} />;
+  return stories;
 }
 
 async function CategoryPlaces({ params }: { params: Props["params"] }) {
   const { category } = await params;
-  return <SectionPlaces category={category} />;
+  // the Business page already lists places in its finder
+  return category === "business" ? null : <SectionPlaces category={category} />;
 }

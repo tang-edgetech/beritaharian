@@ -59,6 +59,9 @@ export interface ArticleListQuery {
   area?: string;
   tag?: string;
   q?: string;
+  when?: "today" | "week" | "month";
+  label?: "verified" | "developing" | "corrected";
+  sort?: "newest" | "popular" | "oldest";
   page?: number;
 }
 

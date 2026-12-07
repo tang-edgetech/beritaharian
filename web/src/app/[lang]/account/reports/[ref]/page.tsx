@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function MyReportPage({ params }: Props) {
   return (
-    <Suspense fallback={<div className="site-container h-96 max-w-3xl animate-pulse py-6" aria-busy />}>
+    <Suspense fallback={<div className="site-container h-96 animate-pulse py-6" aria-busy />}>
       <Body params={params} />
     </Suspense>
   );

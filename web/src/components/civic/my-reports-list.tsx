@@ -52,7 +52,7 @@ export function MyReportsList({ state }: { state: MyReportsFilter }) {
   const data = result?.key === key ? result.data : null;
 
   return (
-    <div className="my-reports-page site-container flex max-w-3xl flex-col gap-5 py-6">
+    <div className="my-reports-page site-container flex flex-col gap-5 py-6">
       <Link href="/account" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
         {t("Your account")}

@@ -138,6 +138,29 @@ class NewsTest extends TestCase
             ->assertOk()->assertJsonPath('data.status', 'draft')->assertJsonPath('data.review_note', 'Add the police statement.');
     }
 
+    public function test_readers_can_filter_and_sort_stories(): void
+    {
+        $publish = function (string $title, string $label, string $ago, int $views) {
+            $article = Article::where('ulid', $this->draft(['title' => $title])['id'])->firstOrFail();
+            $article->forceFill(['status' => Article::PUBLISHED, 'truth_label' => $label, 'published_at' => now()->sub($ago), 'view_count' => $views])->save();
+        };
+        $publish('Old verified story', 'verified', '20 days', 50);
+        $publish('Fresh developing story', 'developing', '1 hour', 5);
+        $publish('Corrected story this week', 'corrected', '3 days', 900);
+
+        $titles = fn (string $query) => collect($this->getJson("/api/v1/public/articles?{$query}")->assertOk()->json('data'))->pluck('title')->all();
+
+        $this->assertSame(['Fresh developing story', 'Corrected story this week', 'Old verified story'], $titles(''));
+        $this->assertSame(['Old verified story', 'Corrected story this week', 'Fresh developing story'], $titles('sort=oldest'));
+        $this->assertSame(['Corrected story this week', 'Old verified story', 'Fresh developing story'], $titles('sort=popular'));
+        $this->assertSame(['Fresh developing story', 'Corrected story this week'], $titles('when=week'));
+        $this->assertCount(3, $titles('when=month'));
+        $this->assertSame(['Old verified story'], $titles('label=verified'));
+        $this->assertSame(['Fresh developing story'], $titles('label=developing&when=week'));
+        // unknown values are ignored rather than failing
+        $this->assertCount(3, $titles('when=decade&label=maybe&sort=random'));
+    }
+
     public function test_breaking_news_publishes_as_developing_then_gets_verified(): void
     {
         $id = $this->draft(['title' => 'Fire at Jonker Street shophouse'])['id'];

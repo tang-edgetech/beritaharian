@@ -4,7 +4,7 @@ import { getServerT } from "@/i18n/server";
 export default async function NotFound() {
   const t = await getServerT();
   return (
-    <div className="not-found site-container flex max-w-2xl flex-col items-start gap-4 py-16">
+    <div className="not-found site-container flex flex-col items-start gap-4 py-16">
       <p className="font-display text-6xl font-black text-marigold-400">404</p>
       <h1 className="page-heading">{t("We couldn't find that page")}</h1>
       <p className="page-lead">{t("The story may have been moved or taken down. Try searching for it instead.")}</p>

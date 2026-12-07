@@ -50,7 +50,7 @@ export function InvoiceView() {
   const base = `me/businesses/${id}`;
 
   return (
-    <div className="invoice-page site-container flex max-w-3xl flex-col gap-5 py-6">
+    <div className="invoice-page site-container flex flex-col gap-5 py-6">
       <Link href={`/business/${id}/invoices`} className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
         {place ? t("Invoices for {name}", { name: place.name }) : t("All invoices")}

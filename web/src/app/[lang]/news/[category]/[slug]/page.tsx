@@ -1,4 +1,3 @@
-import { StoryCard } from "@/components/news/article-cards";
 import { toneFor } from "@/components/news/category-tone";
 import { MediaImage } from "@/components/news/media-image";
 import { RichText } from "@/components/news/rich-text";
@@ -103,7 +102,7 @@ async function ArticleContent({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
       <ViewCounter slug={article.slug} />
 
-      <header className="article-header site-container flex max-w-3xl flex-col gap-4">
+      <header className="article-header site-container flex flex-col gap-4">
         <nav className="article-breadcrumb flex flex-wrap items-center gap-2 text-sm" aria-label={t("Breadcrumb")}>
           <Link href="/news" className="text-santan-500 hover:underline">
             {t("News")}
@@ -142,8 +141,10 @@ async function ArticleContent({ params }: Props) {
         </div>
       </header>
 
+      <div className="article-layout site-container grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="article-column flex min-w-0 flex-col gap-10">
       {article.cover ? (
-        <figure className="article-cover site-container flex max-w-5xl flex-col gap-2">
+        <figure className="article-cover flex flex-col gap-2">
           <MediaImage media={article.cover} sizes="(min-width: 1024px) 1024px, 100vw" priority className="aspect-[16/9] w-full rounded-card object-cover" />
           {article.cover.caption || article.cover.credit ? (
             <figcaption className="text-sm text-santan-500">
@@ -154,7 +155,7 @@ async function ArticleContent({ params }: Props) {
         </figure>
       ) : null}
 
-      <div className="article-main site-container flex max-w-3xl flex-col gap-10">
+      <div className="article-main flex flex-col gap-10">
         {article.truth_label === "developing" ? (
           <p className="developing-note rounded-card border-l-4 border-satay-500 bg-gula-50 px-5 py-4 text-sm text-gula-800 dark:bg-gula-900 dark:text-gula-100">
             <strong>{t("This story is developing.")}</strong> {t("It was published quickly because it matters now. Our verifiers are still checking the facts, and we will update it.")}
@@ -220,25 +221,49 @@ async function ArticleContent({ params }: Props) {
         </div>
       </div>
 
-      {related.length ? (
-        <section className="related-stories site-container flex flex-col gap-5" aria-labelledby="related-title">
-          <h2 id="related-title" className="border-b-2 border-gula-900 pb-2 font-display text-2xl font-black text-gula-900 dark:border-santan-200 dark:text-coconut">
-            {t("More like this")}
-          </h2>
-          <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-            {related.map((r) => (
-              <StoryCard key={r.slug} article={r} />
-            ))}
-          </div>
-        </section>
-      ) : null}
+        </div>
+
+        <aside className="article-aside flex flex-col gap-5 lg:sticky lg:top-32" aria-label={t("More from Cendol Satay")}>
+          {related.length ? (
+            <section className="related-stories flex flex-col gap-1 rounded-card border border-santan-200 p-4 dark:border-santan-800" aria-labelledby="related-title">
+              <h2 id="related-title" className="font-display text-lg font-black text-gula-900 dark:text-coconut">
+                {t("More like this")}
+              </h2>
+              <ul className="flex flex-col">
+                {related.map((r) => (
+                  <li key={r.slug} className="related-story flex flex-col gap-1 border-b border-santan-200 py-3 last:border-0 dark:border-santan-800">
+                    <Link href={articleHref(r)} className="font-display leading-snug font-extrabold text-gula-900 hover:underline dark:text-coconut">
+                      {r.title}
+                    </Link>
+                    <span className="text-xs text-santan-500">{[r.category?.name, r.published_at ? formatLongDate(r.published_at, lang) : null].filter(Boolean).join(" · ")}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          <section className="article-aside-actions flex flex-col gap-3 rounded-card bg-santan-100 p-4 dark:bg-santan-900" aria-labelledby="aside-actions-title">
+            <h2 id="aside-actions-title" className="font-display text-lg font-black text-gula-900 dark:text-coconut">
+              {t("Something happening near you?")}
+            </h2>
+            <p className="text-sm text-santan-600 dark:text-santan-300">{t("See live alerts for floods, road hazards and more, or tell us what you saw.")}</p>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/alerts" className="inline-flex h-9 items-center rounded-full bg-gula-900 px-4 text-sm font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900">
+                {t("Live alerts")}
+              </Link>
+              <Link href="/report" className="inline-flex h-9 items-center rounded-full border border-santan-300 px-4 text-sm font-bold hover:bg-santan-200 dark:border-santan-700 dark:hover:bg-santan-800">
+                {t("Report something")}
+              </Link>
+            </div>
+          </section>
+        </aside>
+      </div>
     </article>
   );
 }
 
 function ArticleSkeleton() {
   return (
-    <div className="article-skeleton site-container flex max-w-3xl flex-col gap-4 py-8" aria-hidden>
+    <div className="article-skeleton site-container flex flex-col gap-4 py-8" aria-hidden>
       <div className="h-4 w-32 animate-pulse rounded bg-santan-200 dark:bg-santan-800" />
       <div className="h-12 w-full animate-pulse rounded bg-santan-200 dark:bg-santan-800" />
       <div className="h-12 w-2/3 animate-pulse rounded bg-santan-200 dark:bg-santan-800" />

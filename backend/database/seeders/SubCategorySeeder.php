@@ -39,6 +39,11 @@ class SubCategorySeeder extends Seeder
             'hardware' => ['Hardware', 'Kedai perkakasan', '五金店', 'hammer'],
             'phones-electronics' => ['Phones & electronics', 'Telefon & elektronik', '手机与电器', 'smartphone'],
             'clothing' => ['Clothing', 'Pakaian', '服装店', 'shirt'],
+            'vehicle-accessories' => ['Car & bike accessories', 'Aksesori kereta & motosikal', '汽车与摩托配件', 'car-front'],
+            'home-living' => ['Home & living', 'Kelengkapan rumah', '家居生活', 'sofa'],
+            'outdoor-hobby' => ['Outdoor & hobby', 'Aktiviti luar & hobi', '户外与爱好', 'tent'],
+            'fashion-accessories' => ['Fashion accessories', 'Aksesori fesyen', '时尚配饰', 'watch'],
+            'lifestyle-gifts' => ['Lifestyle & gifts', 'Gaya hidup & hadiah', '生活精品与礼品', 'gift'],
         ],
         'services' => [
             'plumber' => ['Plumber', 'Tukang paip', '水喉匠', 'wrench'],
@@ -50,6 +55,11 @@ class SubCategorySeeder extends Seeder
             'hair-beauty' => ['Hair & beauty', 'Rambut & kecantikan', '美发美容', 'scissors'],
             'tuition' => ['Tuition', 'Tuisyen', '补习中心', 'graduation-cap'],
             'printing' => ['Printing', 'Percetakan', '印刷', 'printer'],
+            'gates-windows' => ['Gates, grilles & windows', 'Pintu pagar, gril & tingkap', '铁门、铁花与窗户', 'door-open'],
+            'home-security' => ['Home security & CCTV', 'Keselamatan rumah & CCTV', '家居安防与闭路电视', 'cctv'],
+            'locksmith' => ['Locksmith', 'Tukang kunci', '锁匠', 'key-round'],
+            'pest-control' => ['Pest control', 'Kawalan makhluk perosak', '除虫服务', 'bug'],
+            'renovation' => ['Renovation & contractors', 'Pengubahsuaian & kontraktor', '装修与承包商', 'paint-roller'],
         ],
         'health' => [
             'clinic' => ['Clinic', 'Klinik', '诊所', 'stethoscope'],

@@ -68,7 +68,7 @@ export function CheckField({ id, label, checked, onChange, hint, error }: { id: 
 /** A full-page form shell with a back link to the parent page. */
 export function FormPage({ back, backLabel, title, lead, children }: { back: string; backLabel: string; title: string; lead?: ReactNode; children: ReactNode }) {
   return (
-    <div className="form-page site-container flex max-w-2xl flex-col gap-5 py-6">
+    <div className="form-page site-container flex flex-col gap-5 py-6">
       <Link href={back} className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
         {backLabel}

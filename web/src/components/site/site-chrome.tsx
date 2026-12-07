@@ -15,9 +15,9 @@ export async function SiteHeader() {
   const t = await getServerT();
   return (
     <header className="site-header sticky top-0 z-40 border-b border-santan-200 bg-santan-50/95 backdrop-blur dark:border-santan-800 dark:bg-santan-950/95">
-      <div className="site-container flex h-16 items-center gap-4">
+      <div className="site-container flex h-16 items-center gap-2 sm:gap-4">
         <Link href="/" className="site-logo flex shrink-0 items-center gap-2" aria-label={t("Cendol Satay home")}>
-          <Image src="/brand/cendol-satay-pin-icon-transparent.png" alt="" width={36} height={36} priority />
+          <Image src="/brand/cendol-satay-pin-icon-transparent.png" alt="" width={36} height={36} priority className="site-logo-mark -ml-2" />
           <span className="site-logo-name font-display text-xl font-black tracking-tight text-gula-900 lowercase dark:text-coconut">cendol satay</span>
         </Link>
         <TodayDate />
@@ -57,7 +57,7 @@ async function SectionNav() {
   return (
     <nav className="section-nav border-t border-santan-200/70 dark:border-santan-800" aria-label={t("Sections")}>
       <ul className="site-container flex h-11 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
-        <li>
+        <li className="section-nav-first -ml-3">
           <Link href="/news" className="section-nav-link inline-flex h-8 items-center rounded-full px-3 text-sm font-semibold whitespace-nowrap text-gula-900 hover:bg-santan-100 dark:text-coconut dark:hover:bg-santan-800">
             {t("Latest")}
           </Link>
@@ -102,7 +102,7 @@ export async function SiteFooter() {
       <div className="site-container grid gap-8 py-10 sm:grid-cols-3">
         <div className="flex flex-col gap-3">
           <Link href="/" className="flex items-center gap-2">
-            <Image src="/brand/cendol-satay-pin-icon-transparent.png" alt="" width={32} height={32} />
+            <Image src="/brand/cendol-satay-pin-icon-transparent.png" alt="" width={32} height={32} className="-ml-2" />
             <span className="font-display text-lg font-black text-gula-900 lowercase dark:text-coconut">cendol satay</span>
           </Link>
           <p className="max-w-xs text-sm text-santan-600 dark:text-santan-400">{t("Melaka news you can trust, places worth the trip, and a way to tell us what's happening on your street.")}</p>

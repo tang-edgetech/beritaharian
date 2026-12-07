@@ -63,7 +63,7 @@ async function Reviews({ params, searchParams }: Props) {
     `inline-flex h-9 items-center rounded-full px-3.5 text-sm font-bold whitespace-nowrap ${active ? "bg-gula-900 text-coconut dark:bg-marigold-400 dark:text-gula-900" : "border border-santan-300 hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800"}`;
 
   return (
-    <div className="place-reviews-page site-container flex max-w-3xl flex-col gap-5 pt-4">
+    <div className="place-reviews-page site-container flex flex-col gap-5 pt-4">
       <Link href={base} className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
         <ArrowLeft className="size-4" aria-hidden />
         {t("Back to {name}", { name: place.name })}
