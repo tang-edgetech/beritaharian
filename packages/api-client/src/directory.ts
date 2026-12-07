@@ -365,6 +365,10 @@ export interface DirectorySummary {
   reviews_to_check: number;
   reported_reviews: number;
   photos_to_check?: number;
+  /** business websites waiting for review (sites.manage) */
+  websites_to_review?: number;
+  /** custom layout requests needing a quote or a build (sites.manage) */
+  layout_requests?: number;
 }
 
 export interface GeocodeResult {

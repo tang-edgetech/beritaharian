@@ -11,6 +11,8 @@ use App\Models\Directory\BusinessClaim;
 use App\Models\Directory\PhotoSubmission;
 use App\Models\Directory\Review;
 use App\Models\Directory\Sector;
+use App\Models\Site\BusinessSite;
+use App\Models\Site\SiteLayoutRequest;
 use App\Models\User;
 use App\Services\Directory\BusinessService;
 use App\Services\Directory\Geocoder;
@@ -72,6 +74,9 @@ class BusinessController extends Controller
             'reviews_to_check' => $user->can('reviews.moderate') ? Review::whereIn('status', [Review::PENDING, Review::HELD])->count() : 0,
             'reported_reviews' => $user->can('reviews.moderate') ? Review::where('status', Review::VISIBLE)->where('open_reports', '>', 0)->count() : 0,
             'photos_to_check' => $user->can('directory.photos') ? PhotoSubmission::where('status', PhotoSubmission::PENDING)->count() : 0,
+            'websites_to_review' => $user->can('sites.manage') ? BusinessSite::where('review', BusinessSite::REVIEW_PENDING)->count() : 0,
+            // new requests need a quote; paid ones need building
+            'layout_requests' => $user->can('sites.manage') ? SiteLayoutRequest::whereIn('status', [SiteLayoutRequest::NEW, SiteLayoutRequest::PAID])->count() : 0,
         ]]);
     }
 

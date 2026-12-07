@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\Admin\Directory\PhotoController as PhotoModerationC
 use App\Http\Controllers\Api\Admin\Directory\ReviewController as ReviewModerationController;
 use App\Http\Controllers\Api\Admin\Directory\SectorController;
 use App\Http\Controllers\Api\Admin\Directory\SiteController as AdminSiteController;
+use App\Http\Controllers\Api\Admin\Directory\SiteLayoutRequestController;
 use App\Http\Controllers\Api\Admin\Directory\SiteTemplateController;
 use App\Http\Controllers\Api\Admin\LogController;
 use App\Http\Controllers\Api\Admin\MarqueeController as AdminMarqueeController;
@@ -204,6 +205,7 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
         Route::post('businesses/{business}/site/submit', [BusinessSiteController::class, 'submit'])->middleware('throttle:10,1,owner-site-submit');
         Route::post('businesses/{business}/site/withdraw', [BusinessSiteController::class, 'withdraw']);
         Route::get('businesses/{business}/site/preview', [BusinessSiteController::class, 'preview']);
+        Route::post('businesses/{business}/site/layout-request', [BusinessSiteController::class, 'requestLayout'])->middleware('throttle:5,60,owner-layout-request');
 
         // Civic reports the reader sent
         Route::get('reports', [ReportAccountController::class, 'index']);
@@ -412,6 +414,12 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
                 Route::post('sites/{site}/reject', [AdminSiteController::class, 'reject']);
                 Route::post('sites/{site}/suspend', [AdminSiteController::class, 'suspend']);
                 Route::post('sites/{site}/restore', [AdminSiteController::class, 'restore']);
+                Route::get('site-requests', [SiteLayoutRequestController::class, 'index']);
+                Route::post('site-requests/bulk', [SiteLayoutRequestController::class, 'bulk']);
+                Route::get('site-requests/{layoutRequest}', [SiteLayoutRequestController::class, 'show']);
+                Route::post('site-requests/{layoutRequest}/quote', [SiteLayoutRequestController::class, 'quote'])->middleware('throttle:20,1');
+                Route::post('site-requests/{layoutRequest}/done', [SiteLayoutRequestController::class, 'done']);
+                Route::post('site-requests/{layoutRequest}/decline', [SiteLayoutRequestController::class, 'decline']);
                 Route::get('site-templates', [SiteTemplateController::class, 'index']);
                 Route::post('site-templates', [SiteTemplateController::class, 'store']);
                 Route::put('site-templates/order', [SiteTemplateController::class, 'reorder']);

@@ -13,6 +13,7 @@ import { ArrowLeft, Eye, ExternalLink, LayoutTemplate, PenLine, Send, Sparkles, 
 import { useState } from "react";
 import { buttonClass, PanelSection, PanelSkeleton, StatusPill, useOwnerData } from "../sales-bits";
 import { STATE_INFO } from "./site-bits";
+import { LayoutRequestBox } from "./layout-request";
 import { WebsiteContent } from "./website-content";
 import { WebsitePreview } from "./website-preview";
 import { WebsiteTemplate } from "./website-template";
@@ -205,7 +206,7 @@ function WebsiteOverview({ placeId, page, onChanged }: { placeId: string; page: 
             <Sparkles className="size-4" aria-hidden />
             {tc(t("Compare plans"))}
           </Link>
-          <p className="text-santan-600 dark:text-santan-300">{t("Need a layout beyond our templates? Custom designs start from {price}. Ask us for a quote.", { price: page.custom_layout_from })}</p>
+          <LayoutRequestBox placeId={placeId} priceFrom={page.custom_layout_from} request={page.layout_request} onChanged={onChanged} />
         </div>
       </PanelSection>
 

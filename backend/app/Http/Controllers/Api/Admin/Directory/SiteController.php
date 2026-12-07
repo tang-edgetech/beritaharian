@@ -6,6 +6,7 @@ use App\Exceptions\FriendlyException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Site\SitePresent;
 use App\Models\Directory\Business;
+use App\Models\Media;
 use App\Models\Site\BusinessSite;
 use App\Services\Sites\SiteService;
 use App\Support\SiteSections;
@@ -55,7 +56,14 @@ class SiteController extends Controller
     {
         $site->load(['business', 'template', 'submitter', 'reviewer']);
 
-        return response()->json(['data' => SitePresent::site($site, true) + ['problems' => $this->sites->problems($site)], 'schema' => SitePresent::schema()]);
+        // photos used by any copy (draft, waiting, live), so the review screen can show them
+        $ids = array_unique(array_merge(...array_map(fn ($copy) => SiteSections::imageIds($copy['sections'] ?? []), [$site->draft ?? [], $site->pending ?? [], $site->published ?? []])));
+        $media = Media::whereIn('ulid', $ids)->get()->mapWithKeys(fn (Media $m) => [$m->ulid => $m->toPublic()]);
+
+        return response()->json([
+            'data' => SitePresent::site($site, true) + ['problems' => $this->sites->problems($site), 'media' => (object) $media->all()],
+            'schema' => SitePresent::schema(),
+        ]);
     }
 
     /** POST /admin/directory/sites { business_slug, template, color?, sections?, is_custom?, publish? } — build one for a client. */

@@ -3,7 +3,7 @@
 */
 
 import type { PlaceDetail } from "./directory";
-import type { MediaItem, PublicBanner } from "./types";
+import type { AdminTranslations, MediaItem, PublicBanner } from "./types";
 import type { Plan } from "./sales";
 
 export type SiteSectionKey = "hero" | "about" | "offerings" | "gallery" | "promotions" | "hours" | "reviews" | "faq" | "contact";
@@ -111,6 +111,8 @@ export interface OwnerSitePage {
   schema: SiteSchema;
   /** formatted, e.g. "RM 300.00" */
   custom_layout_from: string;
+  /** the latest custom layout request, if any */
+  layout_request: SiteLayoutRequest | null;
 }
 
 /** PUT /me/businesses/{id}/site */
@@ -151,4 +153,62 @@ export interface PublicSite {
   published_at: string | null;
   place: PlaceDetail;
   promotions: PublicBanner[];
+}
+
+/* ---- Custom layouts and staff screens ---- */
+
+export type SiteLayoutRequestStatus = "new" | "quoted" | "paid" | "done" | "declined";
+
+/** An owner asking for a custom layout; staff reply with a quote invoice. */
+export interface SiteLayoutRequest {
+  id: string;
+  status: SiteLayoutRequestStatus;
+  message: string;
+  /** formatted, e.g. "RM 450.00" */
+  quote: string | null;
+  invoice: { id: string; number: string | null; status: string; is_paid: boolean } | null;
+  staff_note: string | null;
+  created_at: string | null;
+  handled_at: string | null;
+}
+
+/** GET admin/directory/site-requests */
+export interface AdminSiteLayoutRequest extends SiteLayoutRequest {
+  quote_sen: number | null;
+  business: { id: string; name: string; slug: string; plan: string | null } | null;
+  site: { id: string; state: SiteState; is_custom: boolean } | null;
+  requested_by: { name: string; email: string } | null;
+  handled_by: string | null;
+}
+
+/** A copy of the site kept for review or shown live. */
+export interface SiteSnapshot {
+  template: string;
+  color: SiteColor;
+  sections: SiteSection[];
+}
+
+/** GET admin/directory/sites */
+export interface AdminSite extends OwnerSite {
+  business: { id: string; name: string; slug: string; status: string } | null;
+  plan: { slug: string; name: string } | null;
+  pending: SiteSnapshot | null;
+  published: SiteSnapshot | null;
+  submitted_by: string | null;
+  reviewed_by: string | null;
+}
+
+/** GET admin/directory/sites/{id} */
+export interface AdminSiteDetail extends AdminSite {
+  problems: string[];
+  /** photos used in any copy, by id */
+  media: Record<string, MediaItem>;
+}
+
+/** GET admin/directory/site-templates */
+export interface AdminSiteTemplate extends SiteTemplate {
+  is_active: boolean;
+  position: number;
+  sites_count: number | null;
+  translations: AdminTranslations<"name" | "description">;
 }

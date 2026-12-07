@@ -63,7 +63,7 @@ final class SitePresent
         if ($admin) {
             $plan = $business?->currentPlan();
             $data += [
-                'business' => $business ? ['id' => $business->id, 'name' => $business->displayName(), 'slug' => $business->slug, 'status' => $business->status] : null,
+                'business' => $business ? ['id' => $business->ulid, 'name' => $business->displayName(), 'slug' => $business->slug, 'status' => $business->status] : null,
                 'plan' => $plan ? ['slug' => $plan->slug, 'name' => $plan->getTranslation('name', 'en')] : null,
                 'pending' => $s->pending,
                 'published' => $s->published,

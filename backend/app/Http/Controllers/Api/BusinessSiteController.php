@@ -11,8 +11,10 @@ use App\Models\Directory\Business;
 use App\Models\Media;
 use App\Models\Site\Banner;
 use App\Models\Site\BusinessSite;
+use App\Models\Site\SiteLayoutRequest;
 use App\Models\Site\SiteTemplate;
 use App\Services\SettingService;
+use App\Services\Sites\LayoutRequests;
 use App\Services\Sites\SiteService;
 use App\Support\Money;
 use App\Support\SiteSections;
@@ -42,6 +44,8 @@ class BusinessSiteController extends Controller
             'photos' => $business->photos->concat($business->logo ? [$business->logo] : [])->map(fn (Media $m) => $m->toPublic())->values(),
             'schema' => SitePresent::schema(),
             'custom_layout_from' => Money::format(Money::toSen($settings->get('billing', 'site_custom_layout_price', 300))),
+            'layout_request' => ($latest = SiteLayoutRequest::where('business_id', $business->id)->latest('id')->with('invoice')->first())
+                ? LayoutRequests::present($latest) : null,
         ]]);
     }
 
@@ -79,6 +83,22 @@ class BusinessSiteController extends Controller
             'promotions' => Banner::live()->ordered()->with('image')->where('business_id', $business->id)->whereNotNull('image_id')->limit(6)->get()
                 ->map(fn (Banner $b) => $b->toPublic($locale))->values(),
         ]]);
+    }
+
+    /** POST /me/businesses/{business}/site/layout-request { message } — asks for a quote for a custom layout. */
+    public function requestLayout(Request $request, Business $business, LayoutRequests $layouts): JsonResponse
+    {
+        $this->ensureManager($request, $business);
+        $message = $request->validate(
+            ['message' => ['required', 'string', 'min:20', 'max:2000']],
+            ['message.required' => __('Tell us what you have in mind.'), 'message.min' => __('Please add a little more detail, so we can price it.')],
+        )['message'];
+        $layoutRequest = $layouts->ask($business, $request->user(), $message);
+
+        return response()->json([
+            'message' => __('Thanks! We’ll reply with a quote, usually within two working days.'),
+            'data' => LayoutRequests::present($layoutRequest->load('invoice')),
+        ], 201);
     }
 
     /** POST /me/businesses/{business}/site/submit */
