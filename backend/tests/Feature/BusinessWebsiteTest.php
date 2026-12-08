@@ -162,6 +162,48 @@ class BusinessWebsiteTest extends TestCase
         $this->getJson($this->url('/preview'))->assertForbidden();
     }
 
+    public function test_website_stats_count_visits_taps_and_sections_by_day(): void
+    {
+        $this->onPlan('basic');
+        Sanctum::actingAs($this->owner, ['*']);
+        $this->putJson($this->url(), ['template' => 'warung', 'sections' => $this->sections(5)])->assertOk();
+        $this->postJson($this->url('/submit'))->assertOk();
+        Sanctum::actingAs($this->boss, ['*']);
+        $id = $this->getJson('/api/v1/admin/directory/sites?filter[state]=in_review')->json('data.0.id');
+        $this->postJson("/api/v1/admin/directory/sites/{$id}/approve")->assertOk();
+
+        $slug = $this->business->slug;
+        $this->travel(-1)->days();
+        $this->postJson("/api/v1/public/sites/{$slug}/view")->assertNoContent();
+        $this->travelBack();
+        $this->postJson("/api/v1/public/sites/{$slug}/view")->assertNoContent();
+        $this->postJson("/api/v1/public/sites/{$slug}/view")->assertNoContent();
+        $this->postJson("/api/v1/public/sites/{$slug}/tap", ['kind' => 'whatsapp'])->assertNoContent();
+        $this->postJson("/api/v1/public/sites/{$slug}/tap", ['kind' => 'directions'])->assertNoContent();
+        $this->postJson("/api/v1/public/sites/{$slug}/tap", ['kind' => 'fax'])->assertUnprocessable();
+        // unknown names and the banner (seen on every visit) are ignored; repeats in one visit count once
+        $this->postJson("/api/v1/public/sites/{$slug}/sections", ['sections' => ['about', 'about', 'hours', 'hero', 'secret']])->assertNoContent();
+        $this->postJson("/api/v1/public/sites/{$slug}/sections", ['sections' => ['about']])->assertNoContent();
+
+        // the owner sees it in the Stats tab, even on a plan without the page-stats perk
+        Sanctum::actingAs($this->owner, ['*']);
+        $site = $this->getJson("/api/v1/me/businesses/{$this->business->getRouteKey()}/stats")->assertOk()->json('data.website');
+        $this->assertSame(['visits' => 3, 'whatsapp' => 1, 'calls' => 0, 'directions' => 1], $site['totals']);
+        $this->assertCount(30, $site['daily']);
+        $this->assertSame(2, $site['daily'][29]['visits']);
+        $this->assertSame(1, $site['daily'][28]['visits']);
+        $this->assertSame(['about', 'hours'], array_column($site['sections'], 'key'));
+        $this->assertSame(2, $site['sections'][0]['views']);
+        $this->assertSame(67, $site['sections'][0]['percent']);
+
+        // staff can look at a week, a month or three months
+        Sanctum::actingAs($this->boss, ['*']);
+        $this->getJson("/api/v1/admin/directory/sites/{$id}/stats?days=7")->assertOk()
+            ->assertJsonPath('data.totals.visits', 3)->assertJsonCount(7, 'data.daily');
+        Sanctum::actingAs($this->owner, ['*']);
+        $this->getJson("/api/v1/admin/directory/sites/{$id}/stats")->assertForbidden();
+    }
+
     public function test_only_the_places_own_photos_can_be_used(): void
     {
         $this->onPlan('pro');

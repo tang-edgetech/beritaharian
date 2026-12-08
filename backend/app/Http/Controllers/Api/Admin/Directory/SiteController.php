@@ -9,6 +9,7 @@ use App\Models\Directory\Business;
 use App\Models\Media;
 use App\Models\Site\BusinessSite;
 use App\Services\Sites\SiteService;
+use App\Services\Sites\SiteStats;
 use App\Support\SiteSections;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -64,6 +65,14 @@ class SiteController extends Controller
             'data' => SitePresent::site($site, true) + ['problems' => $this->sites->problems($site), 'media' => (object) $media->all()],
             'schema' => SitePresent::schema(),
         ]);
+    }
+
+    /** GET /admin/directory/sites/{site}/stats?days=7|30|90: visits, taps and sections by day. */
+    public function stats(Request $request, BusinessSite $site, SiteStats $stats): JsonResponse
+    {
+        $days = in_array((int) $request->query('days'), [7, 30, 90], true) ? (int) $request->query('days') : 30;
+
+        return response()->json(['data' => $stats->summary($site, $days)]);
     }
 
     /** POST /admin/directory/sites { business_slug, template, color?, sections?, is_custom?, publish? } — build one for a client. */

@@ -103,6 +103,8 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     Route::get('sites', [PublicSiteController::class, 'index']);
     Route::get('sites/{slug}', [PublicSiteController::class, 'show']);
     Route::post('sites/{slug}/view', [PublicSiteController::class, 'view'])->middleware('throttle:30,1');
+    Route::post('sites/{slug}/tap', [PublicSiteController::class, 'tap'])->middleware('throttle:30,1,site-tap');
+    Route::post('sites/{slug}/sections', [PublicSiteController::class, 'sections'])->middleware('throttle:30,1,site-sections');
 
     // Verified civic alerts (staff-written) and the kinds of incident readers can report
     Route::get('alert-types', [AlertController::class, 'types']);
@@ -415,6 +417,7 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
                 Route::post('sites', [AdminSiteController::class, 'store']);
                 Route::post('sites/bulk', [AdminSiteController::class, 'bulk']);
                 Route::get('sites/{site}', [AdminSiteController::class, 'show']);
+                Route::get('sites/{site}/stats', [AdminSiteController::class, 'stats']);
                 Route::put('sites/{site}', [AdminSiteController::class, 'update']);
                 Route::delete('sites/{site}', [AdminSiteController::class, 'destroy']);
                 Route::post('sites/{site}/approve', [AdminSiteController::class, 'approve']);

@@ -5,9 +5,14 @@
 
 const API = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1").replace(/\/$/, "");
 
-export function ping(path: string) {
+export function ping(path: string, body?: Record<string, unknown>) {
   if (typeof window === "undefined") return;
-  void fetch(`${API}/${path.replace(/^\//, "")}`, { method: "POST", headers: { Accept: "application/json" }, keepalive: true }).catch(() => undefined);
+  void fetch(`${API}/${path.replace(/^\//, "")}`, {
+    method: "POST",
+    headers: body ? { Accept: "application/json", "Content-Type": "application/json" } : { Accept: "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+    keepalive: true,
+  }).catch(() => undefined);
 }
 
 export const trackSponsoredClick = (id: string) => ping(`public/sponsored/${encodeURIComponent(id)}/click`);
@@ -30,4 +35,14 @@ export function trackSiteView(slug: string) {
   if (now - (recentViews.get(key) ?? 0) < 5000) return;
   recentViews.set(key, now);
   ping(`public/sites/${encodeURIComponent(slug)}/view`);
+}
+
+export type SiteTap = "whatsapp" | "call" | "directions";
+
+/** A tap on a business website's WhatsApp, call or directions button. */
+export const trackSiteTap = (slug: string, kind: SiteTap) => ping(`public/sites/${encodeURIComponent(slug)}/tap`, { kind });
+
+/** The sections one visit scrolled to, sent once when the visitor leaves or hides the page. */
+export function trackSiteSections(slug: string, sections: string[]) {
+  if (sections.length) ping(`public/sites/${encodeURIComponent(slug)}/sections`, { sections });
 }

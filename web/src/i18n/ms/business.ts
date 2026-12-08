@@ -298,7 +298,6 @@ export const business: Record<string, string> = {
   "Page views per day": "Paparan halaman sehari",
   "Contact taps per day": "Ketikan hubungan sehari",
   "Taps on call, WhatsApp, email, website and directions on your page.": "Ketikan pada telefon, WhatsApp, e-mel, laman web dan arah di halaman anda.",
-  "{label} per day, last 30 days": "{label} sehari, 30 hari lepas",
   "Day": "Hari",
 
   // paying invoices online
@@ -316,4 +315,16 @@ export const business: Record<string, string> = {
   "We're waiting for your bank to confirm the payment. Refresh this page in a minute.": "Kami sedang menunggu bank anda mengesahkan bayaran. Muat semula halaman ini dalam seminit.",
   "The payment didn't go through, and no money was taken. Please try again or choose another way to pay.": "Bayaran tidak berjaya, dan tiada wang diambil. Sila cuba lagi atau pilih cara bayaran lain.",
   "You cancelled the payment. Nothing was charged.": "Anda membatalkan bayaran. Tiada caj dikenakan.",
+  "Call taps": "Ketikan panggilan",
+  "Directions taps": "Ketikan arah",
+  "Edit website": "Sunting laman web",
+  "How many visits scrolled down to each part of your page. Put what matters most near the top.": "Berapa banyak lawatan yang menatal ke setiap bahagian halaman anda. Letakkan perkara paling penting di bahagian atas.",
+  "Most viewed sections": "Bahagian paling banyak dilihat",
+  "No section views yet. They show up once people visit your website.": "Belum ada tontonan bahagian. Ia akan muncul apabila orang melawat laman web anda.",
+  "Website visits per day": "Lawatan laman web sehari",
+  "WhatsApp taps": "Ketikan WhatsApp",
+  "Your website isn't live right now, so new visits aren't counted.": "Laman web anda tidak disiarkan sekarang, jadi lawatan baharu tidak dikira.",
+  "last {count} days": "{count} hari lepas",
+  "{label} per day, last {count} days": "{label} sehari, {count} hari lepas",
+  "{views} views · {percent}% of visits": "{views} tontonan · {percent}% daripada lawatan",
 };

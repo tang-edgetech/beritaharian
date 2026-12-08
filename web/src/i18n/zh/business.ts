@@ -298,7 +298,6 @@ export const business: Record<string, string> = {
   "Page views per day": "每日页面浏览量",
   "Contact taps per day": "每日联系点击",
   "Taps on call, WhatsApp, email, website and directions on your page.": "您页面上电话、WhatsApp、电邮、网站和导航按钮的点击。",
-  "{label} per day, last 30 days": "过去30天每日{label}",
   "Day": "日期",
 
   // paying invoices online
@@ -316,4 +315,16 @@ export const business: Record<string, string> = {
   "We're waiting for your bank to confirm the payment. Refresh this page in a minute.": "正在等待您的银行确认付款。请一分钟后刷新此页面。",
   "The payment didn't go through, and no money was taken. Please try again or choose another way to pay.": "付款未成功，也没有扣款。请重试或选择其他付款方式。",
   "You cancelled the payment. Nothing was charged.": "您已取消付款，没有任何扣款。",
+  "Call taps": "拨电话次数",
+  "Directions taps": "导航点击次数",
+  "Edit website": "编辑网站",
+  "How many visits scrolled down to each part of your page. Put what matters most near the top.": "有多少访问滚动到页面的各个部分。把最重要的内容放在上方。",
+  "Most viewed sections": "最多人看的部分",
+  "No section views yet. They show up once people visit your website.": "还没有部分浏览数据。有人访问你的网站后就会显示。",
+  "Website visits per day": "每日网站访问",
+  "WhatsApp taps": "WhatsApp 点击次数",
+  "Your website isn't live right now, so new visits aren't counted.": "你的网站目前没有上线，所以不会计算新的访问。",
+  "last {count} days": "最近 {count} 天",
+  "{label} per day, last {count} days": "{label}（每日，最近 {count} 天）",
+  "{views} views · {percent}% of visits": "{views} 次浏览 · 占访问的 {percent}%",
 };

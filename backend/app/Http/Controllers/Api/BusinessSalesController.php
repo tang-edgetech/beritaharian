@@ -20,6 +20,7 @@ use App\Services\Billing\DocumentService;
 use App\Services\Billing\PlacementService;
 use App\Services\Billing\SubscriptionService;
 use App\Services\Payments\OnlinePayments;
+use App\Services\Sites\SiteStats;
 use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -251,12 +252,15 @@ class BusinessSalesController extends Controller
     // ---- stats ----------------------------------------------------------------
 
     /** GET /me/businesses/{business}/stats: page views and contact taps, last 30 days (plan perk). */
-    public function stats(Request $request, Business $business): JsonResponse
+    public function stats(Request $request, Business $business, SiteStats $siteStats): JsonResponse
     {
         $this->ensureManager($request, $business);
         $plan = $business->currentPlan();
+        // website stats come with the website, whether or not the plan has the page-stats perk
+        $site = $business->site;
+        $website = $site && ($site->published_at || $site->views) ? $siteStats->summary($site) : null;
         if (! $plan?->feature('stats')) {
-            return response()->json(['data' => ['available' => false, 'days' => [], 'totals' => null]]);
+            return response()->json(['data' => ['available' => false, 'days' => [], 'totals' => null, 'website' => $website]]);
         }
         $from = today()->subDays(29);
         $rows = DB::table('business_daily_views')->where('business_id', $business->id)->where('day', '>=', $from->toDateString())->get()->keyBy(fn ($r) => (string) substr($r->day, 0, 10));
@@ -271,6 +275,7 @@ class BusinessSalesController extends Controller
             'days' => $days,
             'totals' => ['views' => array_sum(array_column($days, 'views')), 'contact_clicks' => array_sum(array_column($days, 'contact_clicks'))],
             'promotion_clicks' => (int) $business->placements()->sum('clicks'),
+            'website' => $website,
         ]]);
     }
 

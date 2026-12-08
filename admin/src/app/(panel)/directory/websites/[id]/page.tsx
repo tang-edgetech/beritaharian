@@ -13,7 +13,7 @@ import { notify } from "@/lib/notify";
 import { publicSiteUrl, useSiteTemplates } from "@/lib/websites";
 import type { AdminSiteDetail, MessageResponse } from "@cendol/api-client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CircleCheck, ExternalLink, Pause, Play, Trash2, TriangleAlert, Undo2 } from "lucide-react";
+import { ChartColumn, CircleCheck, ExternalLink, Pause, Play, Trash2, TriangleAlert, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -124,14 +124,24 @@ export default function WebsiteReviewPage() {
         title={site.business?.name ?? "Website"}
         description={site.path ?? undefined}
         actions={
-          site.is_online && site.path ? (
-            <Button variant="outline" asChild>
-              <a href={publicSiteUrl(site.path)} target="_blank" rel="noreferrer">
-                <ExternalLink />
-                Open Live Website
-              </a>
-            </Button>
-          ) : null
+          <>
+            {site.published_at || site.views ? (
+              <Button variant="outline" asChild>
+                <Link href={`/directory/websites/${id}/stats`}>
+                  <ChartColumn />
+                  Statistics
+                </Link>
+              </Button>
+            ) : null}
+            {site.is_online && site.path ? (
+              <Button variant="outline" asChild>
+                <a href={publicSiteUrl(site.path)} target="_blank" rel="noreferrer">
+                  <ExternalLink />
+                  Open Live Website
+                </a>
+              </Button>
+            ) : null}
+          </>
         }
       />
 
@@ -146,7 +156,15 @@ export default function WebsiteReviewPage() {
           <Fact label="Sent By">{site.submitted_by ? `${site.submitted_by}, ${formatDateTime(site.submitted_at)}` : "—"}</Fact>
           <Fact label="Last Decision">{site.reviewed_by ? `${site.reviewed_by}, ${formatDateTime(site.reviewed_at)}` : "—"}</Fact>
           <Fact label="Published">{site.published_at ? formatDateTime(site.published_at) : "Never"}</Fact>
-          <Fact label="Visits">{site.views.toLocaleString()}</Fact>
+          <Fact label="Visits">
+            {site.views ? (
+              <Link href={`/directory/websites/${id}/stats`} className="font-medium hover:underline" title="See visits, taps and sections by day">
+                {site.views.toLocaleString()}
+              </Link>
+            ) : (
+              "0"
+            )}
+          </Fact>
           <Fact label="Listing">
             {site.business ? (
               <Link href={`/directory/businesses/${site.business.id}/details`} className="font-medium hover:underline">

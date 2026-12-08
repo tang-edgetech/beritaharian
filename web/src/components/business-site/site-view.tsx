@@ -6,7 +6,7 @@ import { siteHref } from "@/lib/site-links";
 import type { PublicSite, PublicSitePage, SitePageKey } from "@cendol/api-client";
 import { SiteSection } from "./site-sections";
 import { pageLabel, SITE_THEMES, templateStyle } from "./site-theme";
-import { SiteViewCounter } from "./site-view-counter";
+import { SiteTracker } from "./site-tracker";
 
 /** A business website: its own bar with the page links, the sections of one page, and a "Hosted on Cendol Satay" footer. */
 export function SiteView({
@@ -35,7 +35,7 @@ export function SiteView({
 
   return (
     <div className={`business-site business-site-${site.template} flex flex-col`}>
-      {preview ? null : <SiteViewCounter slug={place.slug} />}
+      {preview ? null : <SiteTracker slug={place.slug} />}
       <nav aria-label={t("Website pages")} className={`site-nav border-b bg-white/95 backdrop-blur dark:bg-santan-950/95 ${theme.border}`}>
         <div className="site-container flex items-center gap-3 py-2">
           <Link href={hrefFor("home")} className="flex min-w-0 shrink-0 items-center gap-2 font-display font-black">

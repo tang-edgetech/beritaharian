@@ -259,6 +259,19 @@ export interface OwnerStats {
   days: { day: string; views: number; contact_clicks: number }[];
   totals: { views: number; contact_clicks: number } | null;
   promotion_clicks?: number;
+  /** the business website's own counts; null when it has never been live */
+  website: SiteStats | null;
+}
+
+/** A business website's counts over the last `days` days (owner Stats tab and admin). */
+export interface SiteStats {
+  status: "draft" | "live" | "suspended";
+  days: number;
+  totals: { visits: number; whatsapp: number; calls: number; directions: number };
+  daily: { day: string; visits: number; whatsapp: number; calls: number; directions: number }[];
+  /** sections visits scrolled to, most viewed first; percent = share of visits that reached it */
+  sections: { key: string; label: string; views: number; percent: number }[];
+  all_time_visits: number;
 }
 
 export interface SalesSummary {
