@@ -10,8 +10,10 @@ use App\Http\Resources\Billing\PaymentResource;
 use App\Models\Billing\Customer;
 use App\Models\Billing\Invoice;
 use App\Models\Billing\Payment;
+use App\Models\Billing\PaymentCheckout;
 use App\Services\Billing\BillingService;
 use App\Services\Billing\DocumentService;
+use App\Services\Billing\OrderBilling;
 use App\Services\SettingService;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
@@ -89,6 +91,7 @@ class InvoiceController extends Controller
             'received_this_month_sen' => (int) Payment::where('status', Payment::CONFIRMED)->where('kind', Payment::KIND_PAYMENT)
                 ->where('paid_on', '>=', $monthStart)->sum('amount_sen'),
             'pending_payments' => Payment::where('status', Payment::PENDING)->count(),
+            'online_to_review' => PaymentCheckout::where('status', PaymentCheckout::REVIEW)->count(),
         ]]);
     }
 
@@ -165,13 +168,13 @@ class InvoiceController extends Controller
     }
 
     /** POST /admin/billing/invoices/{id}/email: send the PDF to the customer again. */
-    public function email(Invoice $invoice, \App\Services\Billing\OrderBilling $orders): JsonResponse
+    public function email(Invoice $invoice, OrderBilling $orders): JsonResponse
     {
         if ($invoice->isDraft() || $invoice->status === Invoice::VOID) {
-            throw new \App\Exceptions\FriendlyException('Only issued invoices can be emailed.', 'INVOICE_NOT_OPEN');
+            throw new FriendlyException('Only issued invoices can be emailed.', 'INVOICE_NOT_OPEN');
         }
         if (! $invoice->customer?->email) {
-            throw new \App\Exceptions\FriendlyException('This customer has no email address. Add one on the customer page first.', 'NO_EMAIL');
+            throw new FriendlyException('This customer has no email address. Add one on the customer page first.', 'NO_EMAIL');
         }
         $orders->email($invoice, true);
 

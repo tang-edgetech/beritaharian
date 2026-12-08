@@ -8,7 +8,9 @@ use App\Models\Billing\PaymentCheckout;
 use App\Models\Billing\Subscription;
 use App\Models\Directory\Business;
 use App\Models\User;
+use App\Services\Billing\BillingService;
 use App\Services\Payments\BillplzClient;
+use App\Services\Payments\OnlinePayments;
 use App\Services\SettingService;
 use Database\Seeders\DirectorySeeder;
 use Database\Seeders\MonetisationSeeder;
@@ -202,5 +204,118 @@ class OnlinePaymentTest extends TestCase
         app(SettingService::class)->update('payments', ['online_enabled' => true]);
         Sanctum::actingAs(User::factory()->create(), ['*']);
         $this->postJson("{$base}/checkout", ['method' => 'paypal'])->assertForbidden();
+    }
+
+    private function paidCallback(string $txn): array
+    {
+        return $this->sign(['id' => 'zq0tm2wc', 'collection_id' => 'col123', 'paid' => 'true', 'state' => 'paid', 'amount' => '7900', 'paid_amount' => '7900', 'paid_at' => now()->format('Y-m-d H:i:s O'), 'transaction_id' => $txn]);
+    }
+
+    public function test_hourly_check_finds_a_missed_billplz_payment_and_expires_old_checkouts(): void
+    {
+        $this->fakeBillplz();
+        Http::fake([
+            'www.billplz-sandbox.com/api/v3/bills/zq0tm2wc' => Http::response(['id' => 'zq0tm2wc', 'paid' => true, 'state' => 'paid', 'paid_amount' => 7900, 'paid_at' => '2026-12-08T10:00:00.000+08:00']),
+            'www.billplz-sandbox.com/api/v3/bills/old1' => Http::response(['id' => 'old1', 'paid' => false, 'state' => 'due', 'paid_amount' => 0]),
+        ]);
+        $base = "/api/v1/me/businesses/{$this->business->ulid}/invoices/{$this->number}";
+        $this->postJson("{$base}/checkout", ['method' => 'card'])->assertOk();
+        $checkout = PaymentCheckout::firstOrFail();
+        $old = PaymentCheckout::create([
+            'invoice_id' => $checkout->invoice_id, 'driver' => 'billplz', 'method' => 'card', 'amount_sen' => 7900,
+            'status' => PaymentCheckout::OPEN, 'gateway_ref' => 'old1', 'return_path' => '/x',
+        ]);
+        $old->forceFill(['created_at' => now()->subDays(4)])->save();
+
+        $payments = app(OnlinePayments::class);
+        $this->assertSame(0, $payments->reconcile()); // the new one is too new to ask about: the payer may still be paying
+        $this->assertSame(PaymentCheckout::EXPIRED, $old->fresh()->status);
+        $this->assertSame(PaymentCheckout::OPEN, $checkout->fresh()->status);
+
+        $this->travel(20)->minutes();
+        $this->assertSame(1, $payments->reconcile()); // the callback never came, but Billplz has the money
+
+        $this->assertSame([PaymentCheckout::PAID, 7900], [$checkout->fresh()->status, $checkout->fresh()->paid_sen]);
+        $this->assertSame(Invoice::PAID, Invoice::where('number', $this->number)->value('status'));
+        $this->assertSame(1, Payment::where('status', Payment::CONFIRMED)->count());
+        $this->assertSame(0, $payments->reconcile()); // nothing left to ask about
+    }
+
+    public function test_money_on_a_voided_invoice_needs_review_and_only_approvers_resolve_it(): void
+    {
+        $this->fakeBillplz();
+        $base = "/api/v1/me/businesses/{$this->business->ulid}/invoices/{$this->number}";
+        $this->postJson("{$base}/checkout", ['method' => 'card'])->assertOk();
+        $checkout = PaymentCheckout::firstOrFail();
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $admin->forceFill(['two_factor_secret' => 'JBSWY3DPEHPK3PXP', 'two_factor_confirmed_at' => now()])->save();
+        app(BillingService::class)->void(Invoice::where('number', $this->number)->firstOrFail(), 'Ordered by mistake', $admin);
+
+        auth()->forgetGuards();
+        $this->post('/api/v1/payments/billplz/callback', $this->paidCallback('TX-2'))->assertOk();
+        $this->assertSame(PaymentCheckout::REVIEW, $checkout->fresh()->status);
+        $this->assertSame(0, Payment::count());
+
+        $finance = User::factory()->create();
+        $finance->assignRole('finance');
+        Sanctum::actingAs($finance, ['*']);
+        $this->getJson('/api/v1/admin/billing/sales-summary')->assertJsonPath('data.online_to_review', 1);
+        $this->getJson('/api/v1/admin/billing/online-payments?filter[status]=review')
+            ->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.status_label', 'Needs Review')
+            ->assertJsonPath('data.0.paid_sen', 7900)
+            ->assertJsonPath('data.0.can_recheck', false);
+        $this->postJson("/api/v1/admin/billing/online-payments/{$checkout->ulid}/resolve", ['outcome' => 'refunded', 'note' => 'x'])->assertForbidden();
+
+        // a fresh invoice for the same customer, so the money can go there
+        Sanctum::actingAs($admin, ['*']);
+        $voided = Invoice::where('number', $this->number)->value('ulid');
+        $copy = $this->postJson("/api/v1/admin/billing/invoices/{$voided}/duplicate")->assertSuccessful()->json('data.id');
+        $number = $this->postJson("/api/v1/admin/billing/invoices/{$copy}/issue")->assertSuccessful()->json('data.number');
+
+        $url = "/api/v1/admin/billing/online-payments/{$checkout->ulid}/resolve";
+        $this->postJson($url, ['outcome' => 'refunded'])->assertUnprocessable(); // a note is needed
+        $this->postJson($url, ['outcome' => 'applied', 'invoice_number' => 'NOPE-1'])->assertUnprocessable();
+        $this->postJson($url, ['outcome' => 'applied', 'invoice_number' => $this->number])->assertUnprocessable(); // the voided one
+        $this->postJson($url, ['outcome' => 'applied', 'invoice_number' => $number])->assertOk()
+            ->assertJsonPath('data.status', PaymentCheckout::RESOLVED)
+            ->assertJsonPath('data.resolution', 'applied')
+            ->assertJsonPath('data.payment.invoice_number', $number);
+        $this->assertSame(Invoice::PAID, Invoice::where('number', $number)->value('status'));
+        $this->postJson($url, ['outcome' => 'other', 'note' => 'again'])->assertUnprocessable()->assertJsonPath('code', 'CHECKOUT_NOT_IN_REVIEW');
+        $this->getJson('/api/v1/admin/billing/sales-summary')->assertJsonPath('data.online_to_review', 0);
+
+        // a late repeat of the callback for the settled checkout changes nothing
+        auth()->forgetGuards();
+        $this->post('/api/v1/payments/billplz/callback', $this->paidCallback('TX-2'))->assertOk();
+        $this->assertSame(1, Payment::count());
+    }
+
+    public function test_staff_check_again_and_bulk_check(): void
+    {
+        $this->fakeBillplz();
+        Http::fake(['www.billplz-sandbox.com/api/v3/bills/zq0tm2wc' => Http::sequence()
+            ->push(['id' => 'zq0tm2wc', 'paid' => false, 'state' => 'due'])
+            ->push(['id' => 'zq0tm2wc', 'paid' => true, 'state' => 'paid', 'paid_amount' => 7900, 'paid_at' => '2026-12-08T10:00:00.000+08:00'])]);
+        $base = "/api/v1/me/businesses/{$this->business->ulid}/invoices/{$this->number}";
+        $this->postJson("{$base}/checkout", ['method' => 'duitnow_qr'])->assertOk();
+        $checkout = PaymentCheckout::firstOrFail();
+
+        $finance = User::factory()->create();
+        $finance->assignRole('finance');
+        Sanctum::actingAs($finance, ['*']);
+        $this->getJson("/api/v1/admin/billing/online-payments/{$checkout->ulid}")->assertOk()
+            ->assertJsonPath('data.can_recheck', true)
+            ->assertJsonPath('data.method_label', 'DuitNow QR');
+        $this->postJson("/api/v1/admin/billing/online-payments/{$checkout->ulid}/recheck")->assertOk()
+            ->assertJsonPath('message', 'Checked. The gateway has no payment for this yet.');
+        $this->postJson('/api/v1/admin/billing/online-payments/bulk', ['action' => 'recheck', 'ids' => [$checkout->ulid]])->assertOk()->assertJsonPath('affected', 1);
+        $this->assertSame(PaymentCheckout::PAID, $checkout->fresh()->status);
+        $this->postJson("/api/v1/admin/billing/online-payments/{$checkout->ulid}/recheck")->assertUnprocessable(); // already paid
+
+        Sanctum::actingAs($this->owner, ['*']);
+        $this->getJson('/api/v1/admin/billing/online-payments')->assertForbidden();
     }
 }

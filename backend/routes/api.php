@@ -1,12 +1,12 @@
 <?php
 
 use App\Http\Controllers\Api\AccountController;
-use App\Http\Controllers\Api\AlertReactionController;
 use App\Http\Controllers\Api\Admin\BannerController as AdminBannerController;
 use App\Http\Controllers\Api\Admin\Billing\CreditNoteController;
 use App\Http\Controllers\Api\Admin\Billing\CustomerController;
 use App\Http\Controllers\Api\Admin\Billing\ExpenseController;
 use App\Http\Controllers\Api\Admin\Billing\InvoiceController;
+use App\Http\Controllers\Api\Admin\Billing\OnlinePaymentController;
 use App\Http\Controllers\Api\Admin\Billing\PaymentController;
 use App\Http\Controllers\Api\Admin\Billing\PlanController;
 use App\Http\Controllers\Api\Admin\Billing\ReportController;
@@ -31,6 +31,7 @@ use App\Http\Controllers\Api\Admin\PaymentGatewayController as AdminPaymentGatew
 use App\Http\Controllers\Api\Admin\RoleController;
 use App\Http\Controllers\Api\Admin\SettingController;
 use App\Http\Controllers\Api\Admin\UserController;
+use App\Http\Controllers\Api\AlertReactionController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BusinessSalesController;
 use App\Http\Controllers\Api\BusinessSiteController;
@@ -312,6 +313,8 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
                 Route::get('payments/{payment}', [PaymentController::class, 'show']);
                 Route::get('payments/{payment}/receipt', [PaymentController::class, 'receipt']);
                 Route::get('payments/{payment}/slip', [PaymentController::class, 'slip']);
+                Route::get('online-payments', [OnlinePaymentController::class, 'index']);
+                Route::get('online-payments/{checkout}', [OnlinePaymentController::class, 'show']);
                 Route::get('credit-notes', [CreditNoteController::class, 'index']);
                 Route::get('credit-notes/{creditNote}', [CreditNoteController::class, 'show']);
                 Route::get('credit-notes/{creditNote}/pdf', [CreditNoteController::class, 'pdf']);
@@ -336,6 +339,8 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
                 Route::post('expenses/{expense}', [ExpenseController::class, 'update']); // multipart, so POST
                 Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy']);
                 Route::post('expenses/{expense}/restore', [ExpenseController::class, 'restore'])->withTrashed();
+                Route::post('online-payments/bulk', [OnlinePaymentController::class, 'bulk'])->middleware('throttle:6,1');
+                Route::post('online-payments/{checkout}/recheck', [OnlinePaymentController::class, 'recheck'])->middleware('throttle:20,1');
             });
 
             Route::middleware('permission:billing.approve')->group(function () {
@@ -344,6 +349,7 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
                 Route::post('payments/bulk', [PaymentController::class, 'bulk']);
                 Route::post('payments/{payment}/confirm', [PaymentController::class, 'confirm']);
                 Route::post('payments/{payment}/reject', [PaymentController::class, 'reject']);
+                Route::post('online-payments/{checkout}/resolve', [OnlinePaymentController::class, 'resolve']);
             });
 
             Route::post('invoices/{invoice}/email', [InvoiceController::class, 'email'])->middleware(['permission:billing.manage', 'throttle:20,1']);

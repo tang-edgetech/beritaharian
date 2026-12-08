@@ -145,6 +145,8 @@ Going live needs your registered business: apply for live Billplz and PayPal bus
 
 How it works: each "Pay online" press opens a checkout (`payment_checkouts`). The payment and its receipt are only recorded when the gateway confirms the money: Billplz with its signed callback or return, PayPal by being captured from the server. A repeat confirmation does nothing, and an abandoned checkout never blocks the invoice. If money arrives for an invoice that was voided in the meantime, the checkout is marked `review` and logged instead of being applied.
 
+Staff see every attempt in **Finance › Online Payments** (tabs: Needs Review, Paid, Waiting for Payer, Not Paid, All). Every hour the scheduler (`online-payments-reconcile`) asks Billplz and PayPal about unpaid checkouts at least 15 minutes old, so a missed callback or a payer who closed the window after paying is still recorded. Checkouts with nothing after three days are marked expired. Staff can also press **Check Again** on one or many. Money marked "Needs Review" shows as a red count in the menu and a notice on Invoices. Someone with approval rights settles it: apply it to another open invoice of the same customer (recorded with a receipt), or mark it refunded or handled another way, with a note.
+
 ## Plans and promotions
 
 - **Plans** (Admin › Finance › Plans): Free, Basic, Pro, Premium. Perks are more photos, a "Supporting business" badge, page-view and contact-tap stats, and a discount on promotions. Perks never change the order of places or reviews.

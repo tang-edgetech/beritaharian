@@ -51,6 +51,18 @@ function SummaryTiles() {
           {s.pending_payments}
         </StatTile>
       </Link>
+      {s.online_to_review ? (
+        <Link
+          href="/billing/online/review"
+          className="billing-online-review col-span-full flex items-center gap-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 hover:bg-red-100 dark:border-red-900 dark:bg-red-950 dark:text-red-100"
+        >
+          <TriangleAlert className="size-4 shrink-0" />
+          <span className="flex-1">
+            {s.online_to_review === 1 ? "1 online payment" : `${s.online_to_review} online payments`} reached the gateway but couldn&apos;t go on an invoice. Please review.
+          </span>
+          <span className="font-medium underline underline-offset-4">Review</span>
+        </Link>
+      ) : null}
     </div>
   );
 }

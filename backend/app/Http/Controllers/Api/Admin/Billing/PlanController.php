@@ -6,6 +6,7 @@ use App\Exceptions\FriendlyException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Billing\SalesPresent;
 use App\Models\Billing\AdSlot;
+use App\Models\Billing\PaymentCheckout;
 use App\Models\Billing\Placement;
 use App\Models\Billing\Plan;
 use App\Models\Billing\Subscription;
@@ -151,6 +152,7 @@ class PlanController extends Controller
             'bookings_live' => Placement::liveOn(today())->count(),
             'subscriptions_live' => Subscription::live()->count(),
             'subscriptions_past_due' => Subscription::where('status', Subscription::PAST_DUE)->count(),
+            'online_to_review' => PaymentCheckout::where('status', PaymentCheckout::REVIEW)->count(),
             'monthly_value' => Money::format((int) Subscription::live()->get()->sum(fn ($s) => $s->interval === 'year' ? intdiv($s->price_sen, 12) : $s->price_sen)),
         ]]);
     }

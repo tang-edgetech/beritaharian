@@ -281,6 +281,8 @@ export interface SalesSummary {
   subscriptions_past_due: number;
   /** formatted monthly value of live plans */
   monthly_value: string;
+  /** online payments whose money arrived but couldn't be applied to the invoice */
+  online_to_review: number;
 }
 
 export interface PlanInput {

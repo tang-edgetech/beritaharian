@@ -14,6 +14,7 @@ import { initials } from "@/lib/format";
 import type { DirectorySummary, IncidentSummary, SalesSummary } from "@cendol/api-client";
 import {
   Banknote,
+  CreditCard,
   Inbox,
   MessageCircleQuestion,
   Radio,
@@ -126,6 +127,7 @@ const NAV: NavSection[] = [
     items: [
       { href: "/billing/invoices", label: "Invoices", icon: FileText, permission: "billing.view" },
       { href: "/billing/payments", label: "Payments", icon: Banknote, permission: "billing.view" },
+      { href: "/billing/online/all", match: "/billing/online", label: "Online Payments", icon: CreditCard, permission: "billing.view", count: (s) => s.sales?.online_to_review },
       { href: "/billing/credit-notes", label: "Credit Notes", icon: FileMinus, permission: "billing.view" },
       { href: "/billing/customers", label: "Customers", icon: Building2, permission: "billing.view" },
       { href: "/billing/expenses", label: "Expenses", icon: Wallet, permission: "billing.view" },

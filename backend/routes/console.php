@@ -8,6 +8,7 @@ use App\Services\Billing\SubscriptionService;
 use App\Services\Civic\IncidentService;
 use App\Services\Directory\ReviewService;
 use App\Services\HealthCheck;
+use App\Services\Payments\OnlinePayments;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
@@ -37,3 +38,6 @@ Schedule::call(fn () => Cache::forever(HealthCheck::HEARTBEAT, now()->timestamp)
 Schedule::command('backup:clean')->dailyAt('01:30')->withoutOverlapping();
 Schedule::command('backup:run')->dailyAt('02:00')->withoutOverlapping();
 Schedule::command('backup:monitor')->dailyAt('07:00');
+
+// Online payments: ask Billplz and PayPal about checkouts that never came back (a missed callback, a closed window), and expire old ones.
+Schedule::call(fn () => app(OnlinePayments::class)->reconcile())->hourlyAt(20)->name('online-payments-reconcile')->withoutOverlapping();

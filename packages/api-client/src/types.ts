@@ -378,6 +378,41 @@ export interface BillingSummary {
   drafts: number;
   received_this_month_sen: number;
   pending_payments: number;
+  online_to_review: number;
+}
+
+export type CheckoutStatus = "open" | "paid" | "failed" | "cancelled" | "expired" | "review" | "resolved";
+
+export type CheckoutResolution = "applied" | "refunded" | "other";
+
+/** One "Pay online" attempt (Finance › Online Payments). */
+export interface OnlineCheckout {
+  id: string;
+  status: CheckoutStatus;
+  status_label: string;
+  gateway: "billplz" | "paypal";
+  gateway_label: string;
+  method: string;
+  method_label: string;
+  option_code: string | null;
+  amount_sen: number;
+  /** what the gateway actually took, once paid */
+  paid_sen: number | null;
+  gateway_ref: string | null;
+  gateway_txn: string | null;
+  note: string | null;
+  can_recheck: boolean;
+  resolution: CheckoutResolution | null;
+  resolution_label: string | null;
+  resolved_by?: string | null;
+  resolved_at: string | null;
+  paid_at: string | null;
+  checked_at: string | null;
+  created_at: string;
+  updated_at: string;
+  invoice?: { id: string; number: string; status: InvoiceStatus; customer: { id: string; name: string } | null } | null;
+  payer?: { name: string; email: string } | null;
+  payment?: { id: string; receipt_number: string | null; status: PaymentStatus; invoice_number: string | null } | null;
 }
 
 export type ReportValueType = "text" | "date" | "money" | "number";
