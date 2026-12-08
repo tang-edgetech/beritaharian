@@ -3,7 +3,7 @@
 import { FormMessage } from "@/components/account/auth-ui";
 import { formatDate } from "@/lib/format";
 import type { OwnerStats } from "@cendol/api-client";
-import { BarChart3, Eye, MousePointerClick, PhoneCall } from "lucide-react";
+import { BarChart3, Eye, Globe, MousePointerClick, PhoneCall } from "lucide-react";
 import Link from "@/components/site/link";
 import type { ReactNode } from "react";
 import { useLang, useT, useTitleCase } from "@/i18n/client";
@@ -42,10 +42,11 @@ export function StatsPanel({ placeId }: { placeId: string }) {
 
   return (
     <div className="stats-panel flex flex-col gap-8">
-      <ul className="stats-totals grid gap-3 sm:grid-cols-3">
+      <ul className="stats-totals grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Total icon={<Eye className="size-5" aria-hidden />} label={tc(t("Page views"))} value={data.totals.views} note={t("last 30 days")} />
         <Total icon={<PhoneCall className="size-5" aria-hidden />} label={tc(t("Contact taps"))} value={data.totals.contact_clicks} note={t("last 30 days")} />
         <Total icon={<MousePointerClick className="size-5" aria-hidden />} label={tc(t("Promotion clicks"))} value={data.promotion_clicks ?? 0} note={t("all your promotions")} />
+        <Total icon={<Globe className="size-5" aria-hidden />} label={tc(t("Official Website taps"))} value={data.totals.website_clicks ?? 0} note={t("visitors we sent to your own website")} />
       </ul>
       <PanelSection name="stats-views" scope={placeId} title={tc(t("Page views per day"))}>
         <DayBars days={data.days.map((d) => ({ day: d.day, value: d.views }))} label={t("Page views")} tone="fill-pandan-600 dark:fill-pandan-400" />

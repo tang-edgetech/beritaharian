@@ -15,13 +15,70 @@ import { ArchiveRestore, CircleCheck, ExternalLink, EyeOff, Loader2, RotateCcw, 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { BusinessStatusBadge } from "./directory-badges";
+import { BusinessStatusBadge, WebsiteLinkStatus } from "./directory-badges";
 
 function nextStep(b: BusinessFull): string {
   if (b.deleted_at) return "Deleted. Restore it to work on it again.";
   if (b.status === "pending") return b.submitted_note ? "Suggested by a reader. Check the details and the pin, then approve." : "Waiting for approval before it shows on the map.";
   if (b.status === "suspended") return "Not on the site. Readers can't see the page or write reviews.";
   return "On the map. Readers can find it and write reviews.";
+}
+
+/**
+ * The owner's own-website link. A link the owner typed waits here until staff open it and approve it; then it shows as
+ * the "Official Website" button on the place page. Remove takes the link off the listing.
+ */
+function WebsiteLinkCheck({ business, canManage, onDone }: { business: BusinessFull; canManage: boolean; onDone: (data: BusinessFull) => Promise<void> }) {
+  const confirm = useConfirm();
+  const [busy, setBusy] = useState<"approve" | "remove" | null>(null);
+  const url = business.website ?? "";
+
+  async function decide(action: "approve" | "remove") {
+    const ok = await confirm(
+      action === "approve"
+        ? { title: "Approve This Website Link?", description: `Make sure ${url} belongs to “${business.name}” and is safe to open. It shows as the Official Website button on the place page straight away.`, confirmLabel: "Approve Link" }
+        : { title: "Remove This Website Link?", description: "The link is taken off the listing. The owner can add a different one from their business page.", confirmLabel: "Remove Link", danger: true },
+    );
+    if (!ok) return;
+    setBusy(action);
+    try {
+      const result = await api.post<{ message: string; data: BusinessFull }>(`admin/directory/businesses/${business.id}/website`, { action });
+      notify.success(result.message);
+      await onDone(result.data);
+    } catch (error) {
+      notify.error(error);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="business-website-check flex flex-col gap-2 border-t pt-4">
+      <h3 className="text-sm font-semibold">Own Website</h3>
+      <WebsiteLinkStatus status={business.website_status} url={business.website} />
+      <p className="text-sm text-muted-foreground">
+        {business.website_status === "waiting"
+          ? "The owner added this link. It stays hidden until someone checks it."
+          : business.website_checked_at
+            ? `Checked ${formatDateTime(business.website_checked_at)}. It shows as the Official Website button.`
+            : "Shows as the Official Website button."}
+      </p>
+      {canManage ? (
+        <div className="flex flex-wrap gap-2">
+          {business.website_status === "waiting" ? (
+            <Button size="sm" onClick={() => decide("approve")} disabled={busy !== null}>
+              {busy === "approve" ? <Loader2 className="size-4 animate-spin" /> : <CircleCheck className="size-4" />}
+              Approve Link
+            </Button>
+          ) : null}
+          <Button size="sm" variant="outline" onClick={() => decide("remove")} disabled={busy !== null}>
+            {busy === "remove" ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
+            Remove Link
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 /** Status and the big decisions for a place: approve, take off the map, put back, delete. */
@@ -97,6 +154,8 @@ export function BusinessStatusPanel({ business }: { business: BusinessFull }) {
         <BusinessStatusBadge status={business.status} deleted={Boolean(business.deleted_at)} />
         <p className="text-sm text-muted-foreground">{nextStep(business)}</p>
       </div>
+
+      {business.website_status !== "none" && !business.deleted_at ? <WebsiteLinkCheck business={business} canManage={can("directory.manage")} onDone={refresh} /> : null}
 
       {business.submitted_note && business.submitted_note !== "sample" ? (
         <div className="business-submitted-note rounded-lg bg-muted/60 p-3 text-sm">

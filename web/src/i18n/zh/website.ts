@@ -138,6 +138,8 @@ export const website: Record<string, string> = {
   "All reviews on Cendol Satay": "Cendol Satay 上的全部评价",
   "Get a website like this for your business": "为您的生意建一个这样的网站",
   "Hosted on Cendol Satay.": "由 Cendol Satay 托管。",
+  "Back to Profile": "返回商家资料",
+  "Reviews, map and photos on Cendol Satay": "在 Cendol Satay 查看评价、地图和照片",
   "Packages": "配套",
   "Products": "产品",
   "See {name} on Cendol Satay": "在 Cendol Satay 查看 {name}",

@@ -3,7 +3,7 @@
 import { errorMessage, Field, fieldErrors, FormMessage, SubmitButton } from "@/components/account/auth-ui";
 import { CheckField, SelectField, TextAreaField } from "@/components/places/form-bits";
 import { readerApi } from "@/lib/auth";
-import type { BusinessFull, ContactKey, DetailValue, HoursRow, SectorField } from "@cendol/api-client";
+import type { BusinessFull, ContactKey, DetailValue, HoursRow, ProfileButton, SectorField } from "@cendol/api-client";
 import { optionLabel } from "@cendol/api-client";
 import { Lock } from "lucide-react";
 import { useT, useTitleCase } from "@/i18n/client";
@@ -19,6 +19,11 @@ const CONTACTS: { key: ContactKey; label: string; hint?: string; type?: string }
   { key: "facebook", label: msg("Facebook page") },
   { key: "instagram", label: "Instagram" },
   { key: "tiktok", label: "TikTok" },
+];
+
+const PROFILE_BUTTONS: { key: ProfileButton; label: string; hint: string }[] = [
+  { key: "official", label: msg("Official Website"), hint: msg("Opens your own domain in a new tab. Good when your website is where you sell or take bookings.") },
+  { key: "landing", label: msg("Landing page here"), hint: msg("Opens the landing page you built on Cendol Satay.") },
 ];
 
 interface BranchState {
@@ -41,6 +46,14 @@ export function ListingForm({ place, onSaved }: { place: BusinessFull; onSaved: 
   const [branches, setBranches] = useState<BranchState[]>(
     place.locations.map((l) => ({ id: l.id, label: l.label, address: l.address, phone: l.phone ?? "", hours_note: l.hours_note ?? "", hours: l.hours ?? [] })),
   );
+  const [profileButton, setProfileButton] = useState<ProfileButton>(place.profile_button ?? "official");
+  // an unchanged link keeps its status; a new one waits for our team
+  const websiteChanged = (contacts.website ?? "").trim() !== (place.contacts.website ?? "");
+  const websiteHint = !contacts.website?.trim()
+    ? t("Your own domain, e.g. www.yourshop.com. It shows as an Official Website button on your page.")
+    : websiteChanged || place.website_status === "waiting"
+      ? t("Our team checks new links before they show on your page, usually within a working day.")
+      : t("Checked. It shows as the Official Website button on your page.");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -58,6 +71,7 @@ export function ListingForm({ place, onSaved }: { place: BusinessFull; onSaved: 
         details: Object.fromEntries(Object.entries(details).filter(([, v]) => v !== "" && v !== null && !(Array.isArray(v) && !v.length))),
         contacts: Object.fromEntries(Object.entries(contacts).filter(([, v]) => v && v.trim())),
         locations: branches.map((b) => ({ id: b.id, phone: b.phone || null, hours_note: b.hours_note || null, hours: b.hours })),
+        profile_button: profileButton,
       });
       setMessage({ tone: "success", text: r.message });
       onSaved();
@@ -148,9 +162,30 @@ export function ListingForm({ place, onSaved }: { place: BusinessFull; onSaved: 
       <fieldset className="listing-contacts grid gap-4 sm:grid-cols-2">
         <legend className="mb-2 font-display text-lg font-black">{tc(t("How to reach you"))}</legend>
         {CONTACTS.map((c) => (
-          <Field key={c.key} id={`contact-${c.key}`} label={tc(t(c.label))} type={c.type ?? "text"} value={contacts[c.key] ?? ""} onChange={(e) => setContacts((v) => ({ ...v, [c.key]: e.target.value }))} maxLength={190} error={errors[`contacts.${c.key}`]} hint={c.hint ? t(c.hint) : undefined} />
+          <Field key={c.key} id={`contact-${c.key}`} label={tc(t(c.label))} type={c.type ?? "text"} value={contacts[c.key] ?? ""} onChange={(e) => setContacts((v) => ({ ...v, [c.key]: e.target.value }))} maxLength={190} error={errors[`contacts.${c.key}`]} hint={c.key === "website" ? websiteHint : c.hint ? t(c.hint) : undefined} />
         ))}
       </fieldset>
+
+      {place.has_landing_page && contacts.website?.trim() ? (
+        <fieldset className="listing-profile-button flex flex-col gap-3">
+          <legend className="mb-1 font-display text-lg font-black">{tc(t("Main button on your page"))}</legend>
+          <p className="text-sm text-santan-600 dark:text-santan-300">{t("You have your own website and a landing page here. Choose which one the big button on your page opens.")}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {PROFILE_BUTTONS.map((choice) => (
+              <label
+                key={choice.key}
+                className={`profile-button-choice flex cursor-pointer gap-3 rounded-card border p-4 ${profileButton === choice.key ? "border-pandan-600 bg-pandan-50 dark:bg-pandan-950" : "border-santan-300 dark:border-santan-700"}`}
+              >
+                <input type="radio" name="profile_button" className="mt-1 size-4 accent-pandan-600" checked={profileButton === choice.key} onChange={() => setProfileButton(choice.key)} />
+                <span className="flex flex-col gap-1">
+                  <span className="font-bold">{tc(t(choice.label))}</span>
+                  <span className="text-sm text-santan-600 dark:text-santan-300">{t(choice.hint)}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
 
       {branches.map((branch, i) => (
         <fieldset key={branch.id} className="listing-branch flex flex-col gap-4 rounded-card border border-santan-200 p-4 dark:border-santan-800">

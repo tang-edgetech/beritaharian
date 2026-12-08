@@ -52,7 +52,29 @@ class Business extends Model
             'rating_avg' => 'float',
             'rating_count' => 'integer',
             'approved_at' => 'datetime',
+            'website_checked_at' => 'datetime',
         ];
+    }
+
+    /** Which button leads the place page when the business has both its own website and a landing page here. */
+    public const PROFILE_BUTTONS = ['official', 'landing'];
+
+    /** The business's own website, once staff have checked the link; null until then. */
+    public function officialWebsite(): ?string
+    {
+        $url = $this->contacts['website'] ?? null;
+
+        return $url && $this->website_checked_at ? $url : null;
+    }
+
+    /** none | waiting (an owner's new link waits for staff) | checked */
+    public function websiteStatus(): string
+    {
+        if (empty($this->contacts['website'])) {
+            return 'none';
+        }
+
+        return $this->website_checked_at ? 'checked' : 'waiting';
     }
 
     public function uniqueIds(): array

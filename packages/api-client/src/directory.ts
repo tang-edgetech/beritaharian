@@ -192,6 +192,12 @@ export interface PublicReview {
   published_at: string | null;
 }
 
+/** official: the business's own website; landing: its landing page here */
+export type ProfileButton = "official" | "landing";
+
+/** none, waiting (an owner's new link waits for a staff check) or checked */
+export type WebsiteStatus = "none" | "waiting" | "checked";
+
 export interface PlaceDetail {
   id: string;
   slug: string;
@@ -206,8 +212,14 @@ export interface PlaceDetail {
   sub_ratings: Record<SubRatingKey, number | null>;
   is_claimed: boolean;
   is_supporter: boolean;
-  /** a live website at /site/{slug} */
+  /** a live landing page at /site/{slug} */
   has_website?: boolean;
+  /** the business's own website, once staff have checked the link */
+  official_website?: string | null;
+  /** on a paid plan: the link is marked "sponsored" for search engines */
+  official_website_sponsored?: boolean;
+  /** the button that leads the profile */
+  profile_button?: ProfileButton | null;
   logo: MediaItem | null;
   photos: MediaItem[];
   /** approved photos readers sent, credited by first name */
@@ -252,6 +264,9 @@ export interface BusinessListItem {
   is_claimed: boolean;
   rating_avg: number;
   rating_count: number;
+  /** the business's own website link, checked or not */
+  website: string | null;
+  website_status: WebsiteStatus;
   logo: MediaItem | null;
   created_by: { id: number; name: string } | null;
   created_at: string | null;
@@ -268,6 +283,10 @@ export interface BusinessFull extends BusinessListItem {
   ssm_number: string | null;
   details: Record<string, DetailValue>;
   contacts: Partial<Record<ContactKey, string>>;
+  website_checked_at: string | null;
+  /** the owner's choice of lead button when they have both their own website and a landing page */
+  profile_button: ProfileButton | null;
+  has_landing_page: boolean;
   submitted_note: string | null;
   moderation_note: string | null;
   approved_at: string | null;
@@ -367,6 +386,8 @@ export interface DirectorySummary {
   photos_to_check?: number;
   /** business websites waiting for review (sites.manage) */
   websites_to_review?: number;
+  /** owners' own-website links waiting for a staff check */
+  website_links_to_check?: number;
   /** custom layout requests needing a quote or a build (sites.manage) */
   layout_requests?: number;
 }

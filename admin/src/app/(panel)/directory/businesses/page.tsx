@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { useDirectorySummary } from "@/lib/directory";
-import { Plus } from "lucide-react";
+import { Globe, Plus } from "lucide-react";
 import Link from "next/link";
 
 export default function PlacesPage() {
@@ -55,6 +55,18 @@ export default function PlacesPage() {
                 {s.reviews_to_check}
                 {s.reported_reviews ? <span className="ml-2 text-sm font-semibold text-red-700 dark:text-red-300">{s.reported_reviews} reported</span> : null}
               </StatTile>
+            </Link>
+          ) : null}
+          {can("directory.manage") && s.website_links_to_check ? (
+            <Link
+              href="/directory/businesses?website=waiting"
+              className="directory-website-links col-span-full flex items-center gap-3 rounded-xl border border-marigold-300 bg-marigold-50 px-4 py-3 text-sm hover:bg-marigold-100 dark:border-marigold-800 dark:bg-marigold-900/30 dark:hover:bg-marigold-900/50"
+            >
+              <Globe className="size-4 shrink-0" />
+              <span className="flex-1">
+                {s.website_links_to_check === 1 ? "1 owner added a website link" : `${s.website_links_to_check} owners added website links`}. Open each one, then approve it so it shows as the Official Website button.
+              </span>
+              <span className="font-medium underline underline-offset-4">Check Links</span>
             </Link>
           ) : null}
         </div>

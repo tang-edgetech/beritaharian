@@ -108,8 +108,24 @@ Each template offers a few colour presets. Content can be in English, Bahasa Mel
 - **What is counted:** site visits, taps (WhatsApp, call, directions) and the most-viewed sections, by day.
 - **Where it shows:** in the owner's Stats tab and in admin.
 
+## Phase 7: one profile, two kinds of website (done)
+Decided instead of subdomains and custom domains. Every business keeps a single profile page
+(`/places/{sector}/{slug}`), and its big button leads to one of two places:
+- **Official Website** (audience B: established businesses with their own domain). The owner types the link under
+  My Business › Listing. A new or changed link stays hidden until staff check it (admin › Places, "Own Website"
+  filter, a notice and the menu count; Approve Link or Remove Link on the place, or a bulk approve). Links staff type,
+  links that came with an approved suggestion, and links already on the map count as checked. It opens in a new tab and
+  keeps the referrer, so owners see our visitors in their own analytics; on a paid plan the link is marked
+  `rel="sponsored"`. Taps are counted (Official Website taps in the owner's stats, also part of contact taps).
+- **Landing page** (audience A: small businesses who want exposure fast). The hosted website at `/site/{slug}`
+  (phases 1–6), shown as its own full page with a "Back to Profile" bar on top.
+- When a business has both, the owner chooses which one the button opens (own website by default).
+
+No DNS, SSL or hosting work is needed. Subdomains stay possible later if owners ask for them.
+
 ## Not in this plan (later, paid extras)
-- Subdomain (`kedai-ali.cendolsatay.my`) or the client's own domain. Needs wildcard DNS and SSL.
+- Subdomain (`kedai-ali.cendolsatay.my`) or the client's own domain hosted here. Put aside in favour of phase 7;
+  needs wildcard DNS and SSL if it comes back.
 - Online ordering or booking with payment.
 - A drag-and-drop page builder. Templates plus reorderable sections cover the first release.
 

@@ -138,6 +138,8 @@ export const website: Record<string, string> = {
   "All reviews on Cendol Satay": "Semua ulasan di Cendol Satay",
   "Get a website like this for your business": "Dapatkan laman web seperti ini untuk perniagaan anda",
   "Hosted on Cendol Satay.": "Dihoskan oleh Cendol Satay.",
+  "Back to Profile": "Kembali ke Profil",
+  "Reviews, map and photos on Cendol Satay": "Ulasan, peta dan foto di Cendol Satay",
   "Packages": "Pakej",
   "Products": "Produk",
   "See {name} on Cendol Satay": "Lihat {name} di Cendol Satay",

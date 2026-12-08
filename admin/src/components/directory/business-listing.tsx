@@ -8,10 +8,10 @@ import { useAuth } from "@/lib/auth";
 import { groupSectors, publicPlaceUrl, ratingText, useDirectoryAreas, useSectors } from "@/lib/directory";
 import { formatRelative } from "@/lib/format";
 import type { BusinessListItem, MessageResponse } from "@cendol/api-client";
-import { BadgeCheck, CircleCheck, ExternalLink, EyeOff, MapPin, Pencil, Star, Trash2 } from "lucide-react";
+import { BadgeCheck, CircleCheck, ExternalLink, EyeOff, Globe, MapPin, Pencil, Star, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
-import { BusinessStatusBadge } from "./directory-badges";
+import { BusinessStatusBadge, WebsiteLinkStatus } from "./directory-badges";
 
 const bulk = (action: string, note?: string) => (ids: string[]) => api.post<MessageResponse>("admin/directory/businesses/bulk", { action, ids, note });
 
@@ -40,6 +40,7 @@ export function BusinessListing() {
         options: (areas.data ?? []).flatMap((d) => [{ value: d.slug, label: d.name }, ...d.children.map((c) => ({ value: c.slug, label: `— ${c.name}` }))]),
       },
       { key: "claimed", label: "Owner", type: "select", options: [{ value: "yes", label: "Run by Its Owner" }, { value: "no", label: "Not Claimed Yet" }] },
+      { key: "website", label: "Own Website", type: "select", options: [{ value: "waiting", label: "Link Waiting for a Check" }, { value: "checked", label: "Link Checked" }, { value: "none", label: "No Own Website" }] },
       { key: "trashed", label: "Deleted", type: "select", options: [{ value: "only", label: "Only Deleted Places" }, { value: "with", label: "Include Deleted" }] },
     ],
     [sectors.data, areas.data],
@@ -87,6 +88,11 @@ export function BusinessListing() {
           ),
       },
       {
+        id: "website",
+        header: "Own Website",
+        cell: (b) => <WebsiteLinkStatus status={b.website_status} url={b.website} />,
+      },
+      {
         id: "rating",
         header: "Stars",
         sortKey: "rating",
@@ -111,6 +117,17 @@ export function BusinessListing() {
       : []),
     ...(can("directory.manage")
       ? [
+          {
+            key: "website_approve",
+            label: "Approve Website Links",
+            icon: Globe,
+            confirm: (n: number) => ({
+              title: `Approve Website Links for ${n} ${n === 1 ? "Place" : "Places"}?`,
+              description: "Only links waiting for a check are affected. Open each link first: it shows as the Official Website button on the place page straight away.",
+              confirmLabel: "Approve Links",
+            }),
+            run: bulk("website_approve"),
+          },
           {
             key: "suspend",
             label: "Take off the Map",

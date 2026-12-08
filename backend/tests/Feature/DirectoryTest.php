@@ -12,6 +12,7 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -282,5 +283,47 @@ class DirectoryTest extends TestCase
         $this->place();
         $this->deleteJson('/api/v1/admin/directory/sectors/food-drink')->assertStatus(422)->assertJsonPath('code', 'SECTOR_IN_USE');
         $this->deleteJson('/api/v1/admin/directory/sectors/health')->assertOk();
+    }
+
+    public function test_owner_website_link_waits_for_a_staff_check_and_taps_are_counted(): void
+    {
+        $data = $this->place(['contacts' => ['website' => 'kopitiam.example.com']]);
+        $business = Business::where('ulid', $data['id'])->firstOrFail();
+        // staff typed it: checked at once and shown as the profile's lead button
+        $this->assertSame('checked', $business->websiteStatus());
+        $this->getJson('/api/v1/public/places/kopitiam-ujian')
+            ->assertJsonPath('data.official_website', 'kopitiam.example.com')
+            ->assertJsonPath('data.profile_button', 'official')
+            ->assertJsonPath('data.official_website_sponsored', false);
+
+        // the owner changes it: hidden until checked again
+        $owner = User::factory()->create();
+        $business->members()->attach($owner->id, ['role' => 'owner']);
+        Sanctum::actingAs($owner, ['*']);
+        $this->putJson("/api/v1/me/businesses/{$data['id']}", ['contacts' => ['website' => 'https://spam.example.net'], 'profile_button' => 'landing'])
+            ->assertOk()->assertJsonPath('message', 'Saved. Our team will check your website link before it shows on your page.');
+        $this->getJson('/api/v1/public/places/kopitiam-ujian')
+            ->assertJsonPath('data.official_website', null)
+            ->assertJsonPath('data.profile_button', null)
+            ->assertJsonMissingPath('data.contacts.website');
+
+        // staff find it in the "waiting" filter, then approve it
+        Sanctum::actingAs($this->moderator, ['*']);
+        $this->assertSame(1, $this->getJson('/api/v1/admin/directory/summary')->json('data.website_links_to_check'));
+        $this->assertSame([$data['id']], array_column($this->getJson('/api/v1/admin/directory/businesses?filter[website]=waiting')->json('data'), 'id'));
+        $this->postJson("/api/v1/admin/directory/businesses/{$data['id']}/website", ['action' => 'approve'])->assertOk()->assertJsonPath('data.website_status', 'checked');
+        // no landing page, so the owner's "landing" choice falls back to their own website
+        $this->getJson('/api/v1/public/places/kopitiam-ujian')
+            ->assertJsonPath('data.official_website', 'https://spam.example.net')
+            ->assertJsonPath('data.profile_button', 'official');
+
+        // a tap on the button counts as a contact tap and a website tap
+        $this->postJson('/api/v1/public/places/kopitiam-ujian/contact', ['kind' => 'website'])->assertOk();
+        $this->postJson('/api/v1/public/places/kopitiam-ujian/contact')->assertOk();
+        $row = DB::table('business_daily_views')->where('business_id', $business->id)->first();
+        $this->assertSame([2, 1], [(int) $row->contact_clicks, (int) $row->website_clicks]);
+
+        // removing takes the link off the listing
+        $this->postJson("/api/v1/admin/directory/businesses/{$data['id']}/website", ['action' => 'remove'])->assertOk()->assertJsonPath('data.website_status', 'none');
     }
 }

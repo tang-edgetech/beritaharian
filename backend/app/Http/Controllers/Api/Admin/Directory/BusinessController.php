@@ -49,6 +49,12 @@ class BusinessController extends Controller
                     $q->whereHas('locations', fn (Builder $l) => $l->whereIn('area_id', $area ? $area->selfAndChildIds() : [0]));
                 }),
                 AllowedFilter::callback('claimed', fn (Builder $q, $value) => $q->where('is_claimed', $value === 'yes')),
+                // own-website link: waiting (an owner's link to check) | checked | none
+                AllowedFilter::callback('website', fn (Builder $q, $value) => match ($value) {
+                    'waiting' => $q->whereNotNull('contacts->website')->whereNull('website_checked_at'),
+                    'checked' => $q->whereNotNull('contacts->website')->whereNotNull('website_checked_at'),
+                    default => $q->whereNull('contacts->website'),
+                }),
                 AllowedFilter::trashed(),
             )
             ->allowedSorts('created_at', 'updated_at', AllowedSort::field('name', 'slug'), AllowedSort::field('rating', 'rating_avg'), AllowedSort::field('reviews', 'rating_count'))
@@ -74,6 +80,7 @@ class BusinessController extends Controller
             'reviews_to_check' => $user->can('reviews.moderate') ? Review::whereIn('status', [Review::PENDING, Review::HELD])->count() : 0,
             'reported_reviews' => $user->can('reviews.moderate') ? Review::where('status', Review::VISIBLE)->where('open_reports', '>', 0)->count() : 0,
             'photos_to_check' => $user->can('directory.photos') ? PhotoSubmission::where('status', PhotoSubmission::PENDING)->count() : 0,
+            'website_links_to_check' => $user->can('directory.manage') ? Business::whereNotNull('contacts->website')->whereNull('website_checked_at')->count() : 0,
             'websites_to_review' => $user->can('sites.manage') ? BusinessSite::where('review', BusinessSite::REVIEW_PENDING)->count() : 0,
             // new requests need a quote; paid ones need building
             'layout_requests' => $user->can('sites.manage') ? SiteLayoutRequest::whereIn('status', [SiteLayoutRequest::NEW, SiteLayoutRequest::PAID])->count() : 0,
@@ -130,11 +137,23 @@ class BusinessController extends Controller
         return response()->json(['message' => $message, 'data' => $this->present($business->fresh()->load(self::WITH_FULL))]);
     }
 
-    /** POST /admin/directory/businesses/bulk { action: approve|suspend|delete, ids[], note? } */
+    /** POST /admin/directory/businesses/{id}/website { action: approve|remove } — the owner's own-website link. */
+    public function website(Request $request, Business $business): JsonResponse
+    {
+        $data = $request->validate(['action' => ['required', Rule::in(['approve', 'remove'])]]);
+        $this->businesses->checkWebsite($business, $data['action'], $request->user());
+
+        return response()->json([
+            'message' => $data['action'] === 'approve' ? 'Website link approved. It shows on the place page now.' : 'Website link removed.',
+            'data' => $this->present($business->fresh()->load(self::WITH_FULL)),
+        ]);
+    }
+
+    /** POST /admin/directory/businesses/bulk { action: approve|suspend|delete|website_approve, ids[], note? } */
     public function bulk(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'action' => ['required', Rule::in(['approve', 'suspend', 'delete'])],
+            'action' => ['required', Rule::in(['approve', 'suspend', 'delete', 'website_approve'])],
             'ids' => ['required', 'array', 'max:100'],
             'ids.*' => ['string'],
             'note' => [Rule::requiredIf($request->input('action') === 'suspend'), 'nullable', 'string', 'max:1000'],
@@ -145,6 +164,15 @@ class BusinessController extends Controller
         $count = 0;
         DB::transaction(function () use ($data, $request, &$count) {
             foreach (Business::whereIn('ulid', $data['ids'])->get() as $business) {
+                if ($data['action'] === 'website_approve') {
+                    // only links that are waiting; places without one are skipped
+                    if ($business->websiteStatus() === 'waiting') {
+                        $this->businesses->checkWebsite($business, 'approve', $request->user());
+                        $count++;
+                    }
+
+                    continue;
+                }
                 match ($data['action']) {
                     'approve' => $business->status === Business::PENDING && $this->businesses->approve($business, $request->user()),
                     'suspend' => $this->businesses->suspend($business, $data['note']),
@@ -154,6 +182,9 @@ class BusinessController extends Controller
             }
         });
 
+        if ($data['action'] === 'website_approve') {
+            return response()->json(['message' => $count === 1 ? 'Website link approved for 1 place.' : "Website links approved for {$count} places."]);
+        }
         $done = ['approve' => 'approved', 'suspend' => 'taken off the map', 'delete' => 'deleted'][$data['action']];
 
         return response()->json(['message' => $count === 1 ? "1 place {$done}." : "{$count} places {$done}."]);

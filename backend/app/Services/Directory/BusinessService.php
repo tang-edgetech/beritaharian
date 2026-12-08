@@ -40,7 +40,7 @@ class BusinessService
             $business->slug = $this->uniqueSlug($data['slug'] ?? null ?: $data['name'], $business);
             $business->ssm_number = $data['ssm_number'] ?? null;
             $business->details = DetailSchema::cleanValues($sector, $data['details'] ?? []);
-            $business->contacts = $this->cleanContacts($data['contacts'] ?? []);
+            $this->setContacts($business, $data['contacts'] ?? [], $actor);
             if (! $business->exists && ($business->status === Business::ACTIVE)) {
                 $business->approved_by = $actor->id;
                 $business->approved_at = now();
@@ -104,7 +104,11 @@ class BusinessService
         return DB::transaction(function () use ($business, $data) {
             $business->setTranslation('description', 'en', $data['description'] ?? '');
             $business->details = DetailSchema::cleanValues($business->sector, $data['details'] ?? []);
-            $business->contacts = $this->cleanContacts($data['contacts'] ?? []);
+            // a new or changed website link from the owner waits for a staff check before it shows
+            $this->setContacts($business, $data['contacts'] ?? [], null);
+            if (array_key_exists('profile_button', $data)) {
+                $business->profile_button = $data['profile_button'];
+            }
             $business->save();
 
             foreach ($data['locations'] ?? [] as $i => $row) {
@@ -123,7 +127,12 @@ class BusinessService
 
     public function approve(Business $business, User $actor): void
     {
-        $business->forceFill(['status' => Business::ACTIVE, 'approved_by' => $actor->id, 'approved_at' => now(), 'moderation_note' => null])->save();
+        $business->forceFill(['status' => Business::ACTIVE, 'approved_by' => $actor->id, 'approved_at' => now(), 'moderation_note' => null]);
+        // approving a suggested place covers the website link that came with it
+        if (! empty($business->contacts['website']) && ! $business->website_checked_at) {
+            $business->forceFill(['website_checked_at' => now(), 'website_checked_by' => $actor->id]);
+        }
+        $business->save();
         $business->members->each(fn (User $u) => $u->hasRole('business-owner') || $u->assignRole('business-owner'));
     }
 
@@ -221,6 +230,40 @@ class BusinessService
         foreach ($hours as $row) {
             $location->hours()->create($row);
         }
+    }
+
+    /**
+     * Saves the contacts. When the website link changes it is checked at once if staff typed it ($checker),
+     * or waits for a staff check if the owner did.
+     */
+    private function setContacts(Business $business, array $contacts, ?User $checker): void
+    {
+        $before = $business->contacts['website'] ?? null;
+        $business->contacts = $this->cleanContacts($contacts);
+        $after = $business->contacts['website'] ?? null;
+        if ($after === $before && $business->exists) {
+            return;
+        }
+        $business->forceFill([
+            'website_checked_at' => $after && $checker ? now() : null,
+            'website_checked_by' => $after && $checker ? $checker->id : null,
+        ]);
+    }
+
+    /** Staff check an owner's website link: approve shows it on the place page, remove takes the link off. */
+    public function checkWebsite(Business $business, string $action, User $staff): void
+    {
+        if ($action === 'approve') {
+            if (empty($business->contacts['website'])) {
+                throw new FriendlyException('This place has no website link to check.', 'NO_WEBSITE');
+            }
+            $business->forceFill(['website_checked_at' => now(), 'website_checked_by' => $staff->id])->save();
+
+            return;
+        }
+        $contacts = $business->contacts ?? [];
+        unset($contacts['website']);
+        $business->forceFill(['contacts' => $contacts, 'website_checked_at' => null, 'website_checked_by' => null])->save();
     }
 
     private function cleanContacts(array $contacts): array

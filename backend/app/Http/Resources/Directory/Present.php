@@ -156,6 +156,13 @@ class Present
         $visible = $b->reviews()->visible();
         $breakdown = (clone $visible)->selectRaw('rating, COUNT(*) as n')->groupBy('rating')->pluck('n', 'rating');
         $subs = (clone $visible)->whereNotNull('sub_ratings')->pluck('sub_ratings');
+        $landing = (bool) $b->site?->setRelation('business', $b)->isOnline();
+        $official = $b->officialWebsite();
+        // an owner's new website link stays hidden until staff check it
+        $contacts = $b->contacts ?? [];
+        if (! $official) {
+            unset($contacts['website']);
+        }
 
         return [
             'id' => $b->ulid,
@@ -164,15 +171,21 @@ class Present
             'description' => $b->getTranslation('description', app()->getLocale()) ?: null,
             'sector' => self::sectorRef($b->sector),
             'details' => DetailSchema::present($b->sector, $b->details),
-            'contacts' => (object) ($b->contacts ?? []),
+            'contacts' => (object) $contacts,
             'rating_avg' => $b->rating_avg,
             'rating_count' => $b->rating_count,
             'rating_breakdown' => collect([5, 4, 3, 2, 1])->mapWithKeys(fn ($n) => [$n => (int) ($breakdown[$n] ?? 0)]),
             'sub_ratings' => collect(Review::SUB_RATINGS)->mapWithKeys(fn ($k) => [$k => ($v = $subs->pluck($k)->filter())->isNotEmpty() ? round($v->avg(), 1) : null]),
             'is_claimed' => $b->is_claimed,
             'is_supporter' => SupporterBadges::has($b->id),
-            // a live website at /site/{slug}: the place page shows a "Visit Website" button
-            'has_website' => (bool) $b->site?->setRelation('business', $b)->isOnline(),
+            // a live landing page at /site/{slug}
+            'has_website' => $landing,
+            // the business's own website, once checked by staff
+            'official_website' => $official,
+            // a paid plan's link is marked "sponsored" for search engines
+            'official_website_sponsored' => $official ? ! ($b->currentPlan()?->isFree() ?? true) : false,
+            // the button that leads the profile: official | landing | null
+            'profile_button' => self::profileButton($b, $official !== null, $landing),
             'logo' => $b->logo?->toPublic(),
             'photos' => $b->photos->map(fn (Media $m) => $m->toPublic())->all(),
             'community_photos' => $b->communityPhotos->map(fn (Media $m) => $m->toPublic())->all(),
@@ -182,6 +195,16 @@ class Present
             'stories' => self::stories($b),
             'updated_at' => $b->updated_at?->toIso8601String(),
         ];
+    }
+
+    /** Own website and landing page both there: the owner's choice (own website by default); otherwise whichever exists. */
+    public static function profileButton(Business $b, bool $official, bool $landing): ?string
+    {
+        if ($official && $landing) {
+            return $b->profile_button === 'landing' ? 'landing' : 'official';
+        }
+
+        return $official ? 'official' : ($landing ? 'landing' : null);
     }
 
     /** A photo a reader sent, as staff see it while checking. */
@@ -291,6 +314,9 @@ class Present
             'is_claimed' => $b->is_claimed,
             'rating_avg' => $b->rating_avg,
             'rating_count' => $b->rating_count,
+            'website' => $b->contacts['website'] ?? null,
+            // none | waiting | checked
+            'website_status' => $b->websiteStatus(),
             'logo' => $b->logo?->toPublic(),
             'created_by' => $b->creator ? ['id' => $b->creator->id, 'name' => $b->creator->name] : null,
             'created_at' => $b->created_at?->toIso8601String(),
@@ -305,6 +331,10 @@ class Present
                 'ssm_number' => $b->ssm_number,
                 'details' => (object) ($b->details ?? []),
                 'contacts' => (object) ($b->contacts ?? []),
+                'website_checked_at' => $b->website_checked_at?->toIso8601String(),
+                'profile_button' => $b->profile_button,
+                // a landing page live at /site/{slug}: the owner may choose which button leads the profile
+                'has_landing_page' => (bool) $b->site?->setRelation('business', $b)->isOnline(),
                 'submitted_note' => $b->submitted_note,
                 'moderation_note' => $b->moderation_note,
                 'approved_at' => $b->approved_at?->toIso8601String(),

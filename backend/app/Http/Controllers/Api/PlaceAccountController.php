@@ -208,10 +208,13 @@ class PlaceAccountController extends Controller
             'locations.*.phone' => ['nullable', 'string', 'max:30'],
             'locations.*.hours_note' => ['nullable', 'string', 'max:200'],
             'locations.*.hours' => ['nullable', 'array'],
+            'profile_button' => ['nullable', Rule::in(Business::PROFILE_BUTTONS)],
         ]);
-        $this->businesses->ownerUpdate($business, $data, $request->user());
+        $business = $this->businesses->ownerUpdate($business, $data, $request->user());
 
-        return response()->json(['message' => __('Saved. The changes are on your page now.')]);
+        return response()->json(['message' => $business->websiteStatus() === 'waiting'
+            ? __('Saved. Our team will check your website link before it shows on your page.')
+            : __('Saved. The changes are on your page now.')]);
     }
 
     /** POST /me/businesses/{business}/photos (multipart: photo, collection=gallery|logo) */

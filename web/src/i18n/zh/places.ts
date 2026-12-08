@@ -329,6 +329,7 @@ export const places: Record<string, string> = {
   "This photo is {size}. Please choose one under 10 MB.": "这张照片大小为 {size}。请选择小于 10 MB 的照片。",
   "Top rated in Melaka": "马六甲高分推荐",
   "Visit website": "访问网站",
+  "Official Website": "官方网站",
   "Waiting for a check": "等待审核",
   "We couldn't open this photo. Please choose another one.": "无法打开这张照片。请选择另一张。",
   "You can add up to {count} photos at a time.": "每次最多可添加 {count} 张照片。",

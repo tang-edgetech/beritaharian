@@ -12,12 +12,12 @@ export function PlaceViewCounter({ slug }: { slug: string }) {
 }
 
 /** A contact button on a place page (call, WhatsApp, email, website, directions) that counts the tap for the owner's stats. */
-export function ContactLink({ slug, onClick, ...anchor }: AnchorHTMLAttributes<HTMLAnchorElement> & { slug: string }) {
+export function ContactLink({ slug, kind, onClick, ...anchor }: AnchorHTMLAttributes<HTMLAnchorElement> & { slug: string; kind?: "website" }) {
   return (
     <a
       {...anchor}
       onClick={(event) => {
-        trackPlaceContact(slug);
+        trackPlaceContact(slug, kind);
         onClick?.(event);
       }}
     />

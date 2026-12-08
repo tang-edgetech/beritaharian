@@ -16,7 +16,7 @@ import { getPlace } from "@/lib/places";
 import type { RouteParams } from "@/types/routes";
 import type { CategoryColor, PlaceDetail, PlaceLocation } from "@cendol/api-client";
 import { MapView } from "@cendol/map";
-import { ArrowLeft, AtSign, Clock, Globe, ImagePlus, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
+import { ArrowLeft, AtSign, Clock, ExternalLink, Globe, ImagePlus, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "@/components/site/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -64,6 +64,8 @@ async function PlaceContent({ params }: Props) {
 
   const base = placeHref(place.sector?.slug, place.slug);
   const tone = toneFor(place.sector?.color);
+  const lead = leadButton(place);
+  const hasLead = lead === "landing" || (lead === "official" && Boolean(place.official_website));
   const primary = place.locations[0];
   const structured = {
     "@context": "https://schema.org",
@@ -107,6 +109,12 @@ async function PlaceContent({ params }: Props) {
             </a>
             {primary ? <OpenNowLine open={primary.open_now} label={primary.hours_today} /> : null}
             {place.description ? <p className="place-description text-lg whitespace-pre-line text-santan-700 dark:text-santan-200">{place.description}</p> : null}
+            {/* the lead button sits in the side column on wide screens; on phones it would fall below the reviews */}
+            {hasLead ? (
+              <div className="place-lead-button-phone flex flex-col lg:hidden">
+                <ProfileButton place={place} t={t} tc={tc} />
+              </div>
+            ) : null}
           </header>
 
           {place.details.length ? (
@@ -169,14 +177,10 @@ async function PlaceContent({ params }: Props) {
 
         <aside className="place-side flex flex-col gap-6 lg:sticky lg:top-4 lg:self-start">
           <PlaceActions slug={place.slug} placeId={place.id} base={base} isClaimed={place.is_claimed} />
-          {place.has_website ? (
-            <Link
-              href={`/site/${place.slug}`}
-              className="place-website-link inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gula-900 px-5 font-bold text-coconut hover:bg-gula-800 dark:bg-coconut dark:text-gula-900 dark:hover:bg-santan-100"
-            >
-              <Globe className="size-4" aria-hidden />
-              {tc(t("Visit website"))}
-            </Link>
+          {hasLead ? (
+            <div className="place-lead-button hidden flex-col lg:flex">
+              <ProfileButton place={place} t={t} tc={tc} />
+            </div>
           ) : null}
           <Contacts place={place} t={t} tc={tc} />
         </aside>
@@ -358,12 +362,60 @@ function RatingSummary({ place, t, tc }: { place: PlaceDetail; t: Translate; tc:
   );
 }
 
+/** Which button leads the profile: the owner's checked own website, or the business's landing page here. */
+function leadButton(place: PlaceDetail): "official" | "landing" | null {
+  if (place.profile_button !== undefined) return place.profile_button ?? null;
+  return place.has_website ? "landing" : null;
+}
+
+/**
+ * The profile's lead button. "Official Website" leaves for the business's own domain (the referrer is kept, so the
+ * owner sees our visitors in their own analytics; paid-plan links are marked sponsored). "Visit Website" opens the
+ * landing page hosted here.
+ */
+function ProfileButton({ place, t, tc }: { place: PlaceDetail; t: Translate; tc: (text: string) => string }) {
+  const lead = leadButton(place);
+  const buttonClass =
+    "place-website-link inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-gula-900 px-5 py-2 font-bold text-coconut hover:bg-gula-800 dark:bg-coconut dark:text-gula-900 dark:hover:bg-santan-100";
+  if (lead === "official" && place.official_website) {
+    const href = webUrl(place.official_website);
+    return (
+      <ContactLink slug={place.slug} kind="website" href={href} target="_blank" rel={place.official_website_sponsored ? "noopener sponsored" : "noopener"} className={buttonClass}>
+        <Globe className="size-4 shrink-0" aria-hidden />
+        <span className="flex min-w-0 flex-col items-start leading-tight">
+          <span>{tc(t("Official Website"))}</span>
+          <span className="max-w-full truncate text-xs font-semibold opacity-80">{displayHost(href)}</span>
+        </span>
+        <ExternalLink className="size-4 shrink-0" aria-hidden />
+      </ContactLink>
+    );
+  }
+  if (lead === "landing") {
+    return (
+      <Link href={`/site/${place.slug}`} className={buttonClass}>
+        <Globe className="size-4" aria-hidden />
+        {tc(t("Visit website"))}
+      </Link>
+    );
+  }
+  return null;
+}
+
+function displayHost(url: string): string {
+  try {
+    return new URL(url).host.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
 function Contacts({ place, t, tc }: { place: PlaceDetail; t: Translate; tc: (text: string) => string }) {
   const c = place.contacts;
   const items: { key: string; href: string; label: string; icon: ReactNode; primary?: boolean }[] = [];
   if (c.whatsapp) items.push({ key: "whatsapp", href: whatsappUrl(c.whatsapp), label: "WhatsApp", icon: <MessageCircle className="size-4" aria-hidden />, primary: true });
   if (c.phone) items.push({ key: "phone", href: telUrl(c.phone), label: t("Call {phone}", { phone: c.phone }), icon: <Phone className="size-4" aria-hidden /> });
-  if (c.website) items.push({ key: "website", href: webUrl(c.website), label: t("Website"), icon: <Globe className="size-4" aria-hidden /> });
+  // already the lead button above the contacts
+  if (c.website && leadButton(place) !== "official") items.push({ key: "website", href: webUrl(c.website), label: t("Website"), icon: <Globe className="size-4" aria-hidden /> });
   if (c.email) items.push({ key: "email", href: `mailto:${c.email}`, label: c.email, icon: <AtSign className="size-4" aria-hidden /> });
   for (const social of ["facebook", "instagram", "tiktok"] as const) {
     const value = c[social];

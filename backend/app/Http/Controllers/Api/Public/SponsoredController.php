@@ -53,17 +53,18 @@ class SponsoredController extends Controller
         return $this->count($slug, 'views');
     }
 
-    public function contact(string $slug): JsonResponse
+    /** kind=website is a tap on the "Official Website" button: a contact tap that is also counted on its own. */
+    public function contact(Request $request, string $slug): JsonResponse
     {
-        return $this->count($slug, 'contact_clicks');
+        return $this->count($slug, 'contact_clicks', $request->input('kind') === 'website' ? ['website_clicks' => DB::raw('website_clicks + 1')] : []);
     }
 
-    private function count(string $slug, string $column): JsonResponse
+    private function count(string $slug, string $column, array $extra = []): JsonResponse
     {
         $id = Business::active()->where('slug', $slug)->value('id') ?? throw new FriendlyException('We couldn’t find that place.', 'NOT_FOUND', 404);
         $day = today()->toDateString();
         DB::table('business_daily_views')->insertOrIgnore(['business_id' => $id, 'day' => $day, 'views' => 0, 'contact_clicks' => 0]);
-        DB::table('business_daily_views')->where(['business_id' => $id, 'day' => $day])->increment($column);
+        DB::table('business_daily_views')->where(['business_id' => $id, 'day' => $day])->increment($column, 1, $extra);
 
         return response()->json(['ok' => true]);
     }

@@ -16,7 +16,8 @@ export function ping(path: string, body?: Record<string, unknown>) {
 }
 
 export const trackSponsoredClick = (id: string) => ping(`public/sponsored/${encodeURIComponent(id)}/click`);
-export const trackPlaceContact = (slug: string) => ping(`public/places/${encodeURIComponent(slug)}/contact`);
+/** A contact tap on a place page; kind "website" is the "Official Website" button, also counted on its own. */
+export const trackPlaceContact = (slug: string, kind?: "website") => ping(`public/places/${encodeURIComponent(slug)}/contact`, kind ? { kind } : undefined);
 
 // one view per page visit: React's dev double-run and quick re-shows of a kept page count once
 const recentViews = new Map<string, number>();

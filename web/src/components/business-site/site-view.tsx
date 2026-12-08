@@ -1,4 +1,5 @@
 import { MediaImage } from "@/components/news/media-image";
+import { ArrowLeft } from "lucide-react";
 import Link from "@/components/site/link";
 import type { Translate } from "@/i18n/translate";
 import { placeHref } from "@/lib/place-links";
@@ -36,6 +37,23 @@ export function SiteView({
   return (
     <div className={`business-site business-site-${site.template} flex flex-col`}>
       {preview ? null : <SiteTracker slug={place.slug} />}
+      {/* the landing page is one view of the business's profile: a thin bar leads back to it (reviews, map, photos) */}
+      <div className="site-profile-bar bg-gula-900 text-sm text-coconut dark:bg-santan-900">
+        <div className="site-container flex items-center justify-between gap-3 py-1.5">
+          {preview ? (
+            <span className="inline-flex min-w-0 items-center gap-1 font-semibold">
+              <ArrowLeft className="size-4 shrink-0" aria-hidden />
+              <span className="truncate">{tc(t("Back to Profile"))}</span>
+            </span>
+          ) : (
+            <Link href={placeHref(place.sector?.slug, place.slug)} className="inline-flex min-w-0 items-center gap-1 font-semibold hover:underline">
+              <ArrowLeft className="size-4 shrink-0" aria-hidden />
+              <span className="truncate">{tc(t("Back to Profile"))}</span>
+            </Link>
+          )}
+          <span className="hidden shrink-0 text-xs opacity-80 sm:inline">{t("Reviews, map and photos on Cendol Satay")}</span>
+        </div>
+      </div>
       <nav aria-label={t("Website pages")} className={`site-nav border-b bg-white/95 backdrop-blur dark:bg-santan-950/95 ${theme.border}`}>
         <div className="site-container flex items-center gap-3 py-2">
           <Link href={hrefFor("home")} className="flex min-w-0 shrink-0 items-center gap-2 font-display font-black">

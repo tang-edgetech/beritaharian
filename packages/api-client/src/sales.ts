@@ -256,8 +256,9 @@ export interface OwnerPromotionsPage {
 
 export interface OwnerStats {
   available: boolean;
-  days: { day: string; views: number; contact_clicks: number }[];
-  totals: { views: number; contact_clicks: number } | null;
+  days: { day: string; views: number; contact_clicks: number; website_clicks?: number }[];
+  /** website_clicks: taps on the "Official Website" button (also counted in contact_clicks) */
+  totals: { views: number; contact_clicks: number; website_clicks?: number } | null;
   promotion_clicks?: number;
   /** the business website's own counts; null when it has never been live */
   website: SiteStats | null;

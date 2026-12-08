@@ -459,6 +459,7 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
                 Route::delete('businesses/{business}', [BusinessController::class, 'destroy']);
                 Route::post('businesses/{business}/restore', [BusinessController::class, 'restore'])->withTrashed();
                 Route::post('businesses/{business}/status', [BusinessController::class, 'status']);
+                Route::post('businesses/{business}/website', [BusinessController::class, 'website']);
                 Route::post('businesses/{business}/photos', [BusinessController::class, 'addPhoto'])->middleware('throttle:60,1');
                 Route::put('businesses/{business}/photos/order', [BusinessController::class, 'reorderPhotos']);
                 Route::delete('businesses/{business}/photos/{media}', [BusinessController::class, 'removePhoto']);

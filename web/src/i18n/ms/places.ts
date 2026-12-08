@@ -330,6 +330,7 @@ export const places: Record<string, string> = {
   "This photo is {size}. Please choose one under 10 MB.": "Foto ini bersaiz {size}. Sila pilih yang kurang daripada 10 MB.",
   "Top rated in Melaka": "Penilaian tertinggi di Melaka",
   "Visit website": "Lawati laman web",
+  "Official Website": "Laman Web Rasmi",
   "Waiting for a check": "Menunggu semakan",
   "We couldn't open this photo. Please choose another one.": "Kami tidak dapat membuka foto ini. Sila pilih foto lain.",
   "You can add up to {count} photos at a time.": "Anda boleh menambah hingga {count} foto sekali gus.",

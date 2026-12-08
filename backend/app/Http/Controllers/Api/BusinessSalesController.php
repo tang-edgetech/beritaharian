@@ -267,13 +267,13 @@ class BusinessSalesController extends Controller
         $days = [];
         for ($d = $from->copy(); $d->lte(today()); $d->addDay()) {
             $row = $rows[$d->toDateString()] ?? null;
-            $days[] = ['day' => $d->toDateString(), 'views' => (int) ($row->views ?? 0), 'contact_clicks' => (int) ($row->contact_clicks ?? 0)];
+            $days[] = ['day' => $d->toDateString(), 'views' => (int) ($row->views ?? 0), 'contact_clicks' => (int) ($row->contact_clicks ?? 0), 'website_clicks' => (int) ($row->website_clicks ?? 0)];
         }
 
         return response()->json(['data' => [
             'available' => true,
             'days' => $days,
-            'totals' => ['views' => array_sum(array_column($days, 'views')), 'contact_clicks' => array_sum(array_column($days, 'contact_clicks'))],
+            'totals' => ['views' => array_sum(array_column($days, 'views')), 'contact_clicks' => array_sum(array_column($days, 'contact_clicks')), 'website_clicks' => array_sum(array_column($days, 'website_clicks'))],
             'promotion_clicks' => (int) $business->placements()->sum('clicks'),
             'website' => $website,
         ]]);
