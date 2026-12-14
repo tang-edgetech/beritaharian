@@ -1,7 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
 import type { ComponentProps } from "react";
 import type { ColorValue } from "react-native";
+import { IconButton } from "@/components/ui";
 import { useT } from "@/i18n";
 import { fonts, useColors } from "@/lib/theme";
 
@@ -30,7 +32,15 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontFamily: fonts.bodyBold, fontSize: 12 },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t("News"), headerTitle: "Cendol Satay", tabBarIcon: tabIcon("newspaper", "newspaper-outline") }} />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: t("News"),
+          headerTitle: "Cendol Satay",
+          tabBarIcon: tabIcon("newspaper", "newspaper-outline"),
+          headerRight: () => <IconButton icon="search" label={t("Search")} onPress={() => router.push("/search")} style={{ marginRight: 8 }} />,
+        }}
+      />
       <Tabs.Screen name="map" options={{ title: t("Map"), headerTitle: "Peta Melaka", tabBarIcon: tabIcon("map", "map-outline") }} />
       <Tabs.Screen name="report" options={{ title: t("Report"), headerTitle: t("Report something"), tabBarIcon: tabIcon("megaphone", "megaphone-outline") }} />
       <Tabs.Screen name="account" options={{ title: t("Account"), headerTitle: t("Your account"), tabBarIcon: tabIcon("person-circle", "person-circle-outline") }} />

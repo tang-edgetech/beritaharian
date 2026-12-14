@@ -1,10 +1,10 @@
 import type { PublicArticle } from "@cendol/api-client";
 import { Ionicons } from "@expo/vector-icons";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect } from "react";
 import { Pressable, RefreshControl, Share, StyleSheet, View } from "react-native";
 import { MediaImage } from "@/components/media";
-import { CategoryLabel, StoryRow, TruthBadge } from "@/components/news";
+import { CategoryLabel, StoryRow, topicRoute, TruthBadge } from "@/components/news";
 import { RichText } from "@/components/rich-text";
 import { AppText, Button, Card, EmptyState, IconButton, Loading, Screen, SectionTitle } from "@/components/ui";
 import { msg, t as translateNow, useLang, useT } from "@/i18n";
@@ -105,7 +105,7 @@ export default function ArticleScreen() {
             </AppText>
           ) : null}
           <View style={[styles.byline, { borderColor: colors.border }]}>
-            <AppText variant="bodyStrong">{t("By {name}", { name: article.author.name })}</AppText>
+            <AppText variant="bodyStrong">{article.origin ? t("From {name}", { name: article.origin.name }) : t("By {name}", { name: article.author.name })}</AppText>
             <AppText variant="small" faint>
               {formatLongDate(article.published_at, lang)} · {t("{count} min read", { count: article.reading_minutes })}
             </AppText>
@@ -134,6 +134,20 @@ export default function ArticleScreen() {
         ) : null}
 
         <RichText doc={article.body} />
+
+        {article.origin ? (
+          <View style={[styles.origin, { backgroundColor: colors.surfaceMuted, borderLeftColor: colors.border }]}>
+            <AppText variant="small">{t("Originally published by {name}.", { name: article.origin.name })}</AppText>
+            {article.origin.url ? (
+              <Pressable onPress={() => void openLink(article.origin?.url as string)} accessibilityRole="link" accessibilityHint={t("Opens in your browser")} style={styles.sourceLink}>
+                <AppText variant="smallStrong" color={colors.link} style={{ textDecorationLine: "underline" }}>
+                  {t("Read the original")}
+                </AppText>
+                <Ionicons name="open-outline" size={14} color={colors.link} />
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
 
         {article.corrections?.length ? (
           <Card style={{ backgroundColor: colors.surfaceMuted }}>
@@ -179,11 +193,17 @@ export default function ArticleScreen() {
         {article.tags?.length ? (
           <View style={styles.tags} accessibilityLabel={t("Topics")}>
             {article.tags.map((tag) => (
-              <View key={tag.slug} style={[styles.tag, { backgroundColor: colors.surfaceMuted }]}>
-                <AppText variant="small" muted>
+              <Pressable
+                key={tag.slug}
+                onPress={() => router.push(topicRoute(tag.slug))}
+                accessibilityRole="link"
+                accessibilityLabel={t("More stories about {topic}", { topic: tag.name })}
+                style={({ pressed }) => [styles.tag, { backgroundColor: colors.surfaceMuted }, pressed && { opacity: 0.75 }]}
+              >
+                <AppText variant="small" color={colors.link}>
                   #{tag.name}
                 </AppText>
-              </View>
+              </Pressable>
             ))}
           </View>
         ) : null}
@@ -207,6 +227,7 @@ export default function ArticleScreen() {
 }
 
 const styles = StyleSheet.create({
+  origin: { borderLeftWidth: 4, borderRadius: 12, padding: space.lg, gap: space.xs },
   header: { gap: space.sm },
   onlyEnglish: { flexDirection: "row", alignItems: "center", gap: space.sm, borderRadius: radius.control, paddingHorizontal: space.md, paddingVertical: space.sm },
   excerpt: { fontSize: 18, lineHeight: 26 },

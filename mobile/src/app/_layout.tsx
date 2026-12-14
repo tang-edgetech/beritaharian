@@ -76,6 +76,9 @@ export default function RootLayout() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="news/[slug]" options={{ title: t("Story") }} />
+        <Stack.Screen name="news/section/[slug]" options={{ title: t("News") }} />
+        <Stack.Screen name="news/topic/[slug]" options={{ title: t("Topic") }} />
+        <Stack.Screen name="search" options={{ title: t("Search") }} />
         <Stack.Screen name="places/[slug]" options={{ title: t("Place") }} />
         <Stack.Screen name="alerts/index" options={{ title: t("Alerts in Melaka") }} />
         <Stack.Screen name="alerts/[ref]" options={{ title: t("Alert") }} />

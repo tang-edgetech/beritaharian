@@ -1,4 +1,4 @@
-import type { ContactKey, PlaceDetail, PlaceLocation, PublicReview } from "@cendol/api-client";
+import type { ContactKey, PlaceDetail, PlaceLocation, ProfileButton as ProfileButtonKind, PublicReview } from "@cendol/api-client";
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect } from "react";
@@ -9,6 +9,7 @@ import { OpenNowLine, SectorChip, Stars, SupporterBadge } from "@/components/pla
 import { AppText, Button, Card, EmptyState, Loading, Screen, SectionTitle, type IconName } from "@/components/ui";
 import { msg, plural, useLang, useT } from "@/i18n";
 import { ping } from "@/lib/api";
+import { siteLink } from "@/lib/config";
 import { formatDate, ratingText } from "@/lib/format";
 import { directionsUrl, openLink, telUrl, webUrl, whatsappUrl } from "@/lib/links";
 import { palette, radius, space, useColors, useIsDark } from "@/lib/theme";
@@ -63,7 +64,9 @@ export default function PlaceScreen() {
     );
   }
 
-  const contacts = CONTACTS.filter((c) => place.contacts[c.key]);
+  const lead = leadButton(place);
+  // the own website is already the lead button, so it is not repeated among the contacts
+  const contacts = CONTACTS.filter((c) => place.contacts[c.key] && !(c.key === "website" && lead === "official"));
 
   return (
     <>
@@ -95,6 +98,8 @@ export default function PlaceScreen() {
           {place.locations[0] ? <OpenNowLine open={place.locations[0].open_now} label={place.locations[0].hours_today} /> : null}
           {place.description ? <AppText muted>{place.description}</AppText> : null}
         </View>
+
+        <ProfileButton place={place} lead={lead} />
 
         {contacts.length ? (
           <View style={styles.contacts}>
@@ -260,3 +265,39 @@ const styles = StyleSheet.create({
   reviewPhoto: { width: 88, height: 88, borderRadius: radius.control },
   reply: { borderRadius: radius.control, padding: space.md, gap: 2, marginTop: space.xs },
 });
+
+/** Which button leads the profile: the owner's checked own website, or the business's landing page on our site. */
+function leadButton(place: PlaceDetail): ProfileButtonKind | null {
+  if (place.profile_button !== undefined) return place.profile_button === "official" && !place.official_website ? null : (place.profile_button ?? null);
+  return place.has_website ? "landing" : null;
+}
+
+function hostOf(url: string): string {
+  const match = /^https?:\/\/([^/?#]+)/i.exec(url);
+  return (match ? match[1] : url).replace(/^www\./, "");
+}
+
+/**
+ * "Official Website" opens the business's own site in the phone's browser (taps are counted like the other contacts);
+ * "Visit Website" opens its landing page on Cendol Satay.
+ */
+function ProfileButton({ place, lead }: { place: PlaceDetail; lead: ProfileButtonKind | null }) {
+  const t = useT();
+  if (lead === "official" && place.official_website) {
+    const href = webUrl(place.official_website);
+    return (
+      <Button
+        icon="globe-outline"
+        label={`${t("Official Website")} · ${hostOf(href)}`}
+        accessibilityHint={t("Opens in your browser")}
+        onPress={() => contact(place.slug, href)}
+      />
+    );
+  }
+  if (lead === "landing") {
+    const site = siteLink(`/site/${encodeURIComponent(place.slug)}`);
+    if (!site) return null;
+    return <Button icon="globe-outline" label={t("Visit website")} accessibilityHint={t("Opens in your browser")} onPress={() => void openLink(site)} />;
+  }
+  return null;
+}

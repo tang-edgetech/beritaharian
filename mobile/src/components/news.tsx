@@ -11,6 +11,8 @@ import { AppText, type IconName } from "./ui";
 /* Story cards and labels for the news feed, matching the website's Kopitiam Board. */
 
 export const articleRoute = (slug: string) => `/news/${encodeURIComponent(slug)}`;
+export const sectionRoute = (slug: string) => `/news/section/${encodeURIComponent(slug)}`;
+export const topicRoute = (slug: string) => `/news/topic/${encodeURIComponent(slug)}`;
 
 const TRUTH: Record<TruthLabel, { text: string; hint: string; icon: IconName; light: string; dark: string }> = {
   verified: { text: msg("Verified"), hint: msg("Our verifiers checked the facts and sources before publishing."), icon: "checkmark-circle", light: palette.pandan[700], dark: palette.pandan[300] },

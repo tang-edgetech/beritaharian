@@ -2,6 +2,7 @@ import type { AlertDetail } from "@cendol/api-client";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { RefreshControl, ScrollView, Share, StyleSheet, View } from "react-native";
+import { AlertReactions } from "@/components/alert-reactions";
 import { AlertStateBadge, IncidentTypeChip, SeverityBadge } from "@/components/civic";
 import { MapView } from "@/components/map/map-view";
 import { MediaImage } from "@/components/media";
@@ -58,6 +59,8 @@ export default function AlertScreen() {
           ))}
         </ScrollView>
       ) : null}
+
+      <AlertReactions alertRef={alert.ref} />
 
       <MapView
         label={t("Map showing where the alert is")}

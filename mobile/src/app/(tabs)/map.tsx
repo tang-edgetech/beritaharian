@@ -1,7 +1,8 @@
-import type { PlaceCard, PlacePin, Sector } from "@cendol/api-client";
+import type { AreaGroup, PlaceCard, PlacePin, Sector } from "@cendol/api-client";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { FeaturedStrip } from "@/components/featured-strip";
 import { MapView } from "@/components/map/map-view";
 import type { MapPinData } from "@/components/map/map-types";
 import { PlaceRow, placeRoute, Stars } from "@/components/places";
@@ -23,6 +24,7 @@ export default function MapScreen() {
   const colors = useColors();
   const t = useT();
   const [sector, setSector] = useState<string | null>(null);
+  const [area, setArea] = useState<string | null>(null);
   const [me, setMe] = useState<Point | null>(null);
   const [focus, setFocus] = useState<(Point & { zoom?: number; at: number }) | null>(null);
   const [locating, setLocating] = useState(false);
@@ -31,13 +33,14 @@ export default function MapScreen() {
   const [expanded, setExpanded] = useState(false);
 
   const sectors = useApi<{ data: Sector[] }>("public/sectors");
-  const pinsQuery = useMemo(() => ({ sector: sector ?? undefined }), [sector]);
+  const areas = useApi<{ data: AreaGroup[] }>("public/areas");
+  const pinsQuery = useMemo(() => ({ sector: sector ?? undefined, area: area ?? undefined }), [sector, area]);
   const pins = useApi<{ data: PlacePin[] }>("public/places/pins", pinsQuery);
 
   // "near me" sorts by distance; the position goes only into this API query, like the website (never into a link)
   const places = usePagedList<PlaceCard>(
     "public/places",
-    { sector: sector ?? undefined, per_page: 20, ...(me ? { sort: "distance", lat: me.latitude.toFixed(5), lng: me.longitude.toFixed(5) } : {}) },
+    { sector: sector ?? undefined, area: area ?? undefined, per_page: 20, ...(me ? { sort: "distance", lat: me.latitude.toFixed(5), lng: me.longitude.toFixed(5) } : {}) },
     placeId,
   );
 
@@ -82,12 +85,21 @@ export default function MapScreen() {
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterBar} contentContainerStyle={styles.filters}>
           <FilterChip label={locating ? t("Finding you…") : t("Near me")} icon="locate" active={Boolean(me)} onPress={() => void toggleNearMe()} />
+          <FilterChip label={t("Search")} icon="search" active={false} onPress={() => router.push("/search")} />
           <FilterChip label={t("Alerts")} icon="warning-outline" active={false} onPress={() => router.push("/alerts")} />
           <FilterChip label={t("All places")} active={sector === null} onPress={() => setSector(null)} />
           {(sectors.data?.data ?? []).map((s) => (
             <FilterChip key={s.slug} label={s.name} active={sector === s.slug} onPress={() => setSector(sector === s.slug ? null : s.slug)} />
           ))}
         </ScrollView>
+        {areas.data?.data.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterBar} contentContainerStyle={styles.filters} accessibilityLabel={t("Areas")}>
+            <FilterChip label={t("All of Melaka")} icon="location-outline" active={area === null} onPress={() => setArea(null)} />
+            {areas.data.data.map((a) => (
+              <FilterChip key={a.slug} label={a.name} active={area === a.slug} onPress={() => setArea(area === a.slug ? null : a.slug)} />
+            ))}
+          </ScrollView>
+        ) : null}
         {locateError ? (
           <View style={styles.padded}>
             <FormMessage>{locateError}</FormMessage>
@@ -105,17 +117,20 @@ export default function MapScreen() {
             places.loadMore();
           }}
           ListHeaderComponent={
-            places.meta ? (
-              <AppText variant="small" muted>
-                {me ? t("{list}, nearest first", { list: plural(t, places.meta.total, "{count} place", "{count} places") }) : plural(t, places.meta.total, "{count} place", "{count} places")}
-              </AppText>
-            ) : undefined
+            <View style={styles.listHeader}>
+              {expanded ? <FeaturedStrip sector={sector} /> : null}
+              {places.meta ? (
+                <AppText variant="small" muted>
+                  {me ? t("{list}, nearest first", { list: plural(t, places.meta.total, "{count} place", "{count} places") }) : plural(t, places.meta.total, "{count} place", "{count} places")}
+                </AppText>
+              ) : null}
+            </View>
           }
           ListEmptyComponent={
             places.loading ? undefined : places.error ? (
               <EmptyState icon="cloud-offline-outline" title={t("Places are taking a moment")} message={places.error} action={<Button small label={t("Try again")} onPress={() => void places.refresh()} />} />
             ) : (
-              <EmptyState icon="storefront-outline" title={t("No places here yet")} message={t("Try another sector, or all places.")} />
+              <EmptyState icon="storefront-outline" title={t("No places here yet")} message={t("Try another sector or area, or all places.")} />
             )
           }
           ListFooterComponent={places.loading || places.loadingMore ? <ActivityIndicator style={{ padding: space.lg }} color={colors.accent} /> : undefined}
@@ -158,6 +173,7 @@ const styles = StyleSheet.create({
   filterBar: { flexGrow: 0, flexShrink: 0 },
   filters: { paddingHorizontal: space.lg, gap: space.sm, paddingBottom: space.sm },
   padded: { paddingHorizontal: space.lg, paddingBottom: space.sm },
+  listHeader: { gap: space.md },
   list: { padding: space.lg, paddingTop: space.xs, gap: space.md, paddingBottom: space.xxl * 2 },
   pinCard: { position: "absolute", left: space.md, right: space.md, bottom: 24, flexDirection: "row", alignItems: "center", gap: space.sm, padding: space.md, borderRadius: radius.card, borderWidth: 1, elevation: 4, shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
   inline: { flexDirection: "row", alignItems: "center", gap: 6 },

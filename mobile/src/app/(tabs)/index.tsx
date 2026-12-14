@@ -1,11 +1,13 @@
-import type { HomeData, HomeSection, PublicArticle, SponsoredItem } from "@cendol/api-client";
+import type { HomeData, HomeSection, PublicArticle, PublicBanner, SponsoredItem } from "@cendol/api-client";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useCallback } from "react";
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
-import { LeadStory, StoryRow, articleRoute } from "@/components/news";
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { BannerCards, BannerSlider } from "@/components/banners";
+import { FeaturedStrip } from "@/components/featured-strip";
+import { LeadStory, StoryRow, articleRoute, sectionRoute } from "@/components/news";
 import { SponsoredCard } from "@/components/places";
-import { AppText, Button, EmptyState, Loading, SectionTitle } from "@/components/ui";
+import { AppText, Button, EmptyState, FilterChip, Loading, SectionTitle, TextLink } from "@/components/ui";
 import { useT } from "@/i18n";
 import { fonts, palette, space, toneFor, useColors, useIsDark } from "@/lib/theme";
 import { useApi } from "@/lib/use-api";
@@ -19,12 +21,13 @@ export default function NewsScreen() {
   const t = useT();
   const home = useApi<{ data: HomeData }>("public/home");
   const sponsored = useApi<{ data: SponsoredItem[] }>("public/sponsored", { slot: "home_top" });
+  const banners = useApi<{ data: PublicBanner[] }>("public/banners");
 
   const latest = usePagedList<PublicArticle>("public/articles", {}, articleId);
 
   const refresh = useCallback(async () => {
-    await Promise.all([home.refresh(), sponsored.refresh(), latest.refresh()]);
-  }, [home, sponsored, latest]);
+    await Promise.all([home.refresh(), sponsored.refresh(), banners.refresh(), latest.refresh()]);
+  }, [home, sponsored, banners, latest]);
 
   const data = home.data?.data;
 
@@ -50,7 +53,7 @@ export default function NewsScreen() {
       onEndReached={() => {
         if (!latest.error) latest.loadMore();
       }}
-      ListHeaderComponent={<FeedHeader home={data} sponsored={sponsored.data?.data ?? []} />}
+      ListHeaderComponent={<FeedHeader home={data} sponsored={sponsored.data?.data ?? []} banners={banners.data?.data ?? []} />}
       ListFooterComponent={
         latest.loading || latest.loadingMore ? (
           <ActivityIndicator style={{ padding: space.xl }} color={colors.accent} />
@@ -71,11 +74,16 @@ export default function NewsScreen() {
   );
 }
 
-function FeedHeader({ home, sponsored }: { home: HomeData; sponsored: SponsoredItem[] }) {
+function FeedHeader({ home, sponsored, banners }: { home: HomeData; sponsored: SponsoredItem[]; banners: PublicBanner[] }) {
   const t = useT();
+  const premium = banners.filter((b) => b.level === "premium");
+  const standard = banners.filter((b) => b.level === "standard");
+  const basic = banners.filter((b) => b.level === "basic");
   return (
     <View style={styles.header}>
       {home.breaking.length ? <BreakingStrip articles={home.breaking} /> : null}
+      <SectionChips sections={home.sections.map((s) => s.category)} />
+      <BannerSlider banners={premium} />
       {home.lead ? (
         <LeadStory article={home.lead} />
       ) : (
@@ -89,6 +97,7 @@ function FeedHeader({ home, sponsored }: { home: HomeData; sponsored: SponsoredI
           ))}
         </View>
       ) : null}
+      <BannerCards banners={standard} title={t("Featured offers")} />
       {sponsored.length ? (
         <View style={styles.sponsoredBox} accessibilityLabel={t("Sponsored places")}>
           {sponsored.slice(0, 2).map((item) => (
@@ -96,11 +105,13 @@ function FeedHeader({ home, sponsored }: { home: HomeData; sponsored: SponsoredI
           ))}
         </View>
       ) : null}
+      <FeaturedStrip />
       {home.sections
         .filter((s) => s.articles.length)
         .map((section) => (
           <Section key={section.category.slug} section={section} />
         ))}
+      <BannerCards banners={basic} title={t("Promotions")} />
       <SectionTitle>{t("Latest")}</SectionTitle>
     </View>
   );
@@ -127,10 +138,11 @@ function BreakingStrip({ articles }: { articles: PublicArticle[] }) {
 
 function Section({ section }: { section: HomeSection }) {
   const isDark = useIsDark();
+  const t = useT();
   const tone = toneFor(section.category.color, isDark);
   return (
     <View>
-      <SectionTitle>
+      <SectionTitle action={<TextLink label={t("See all")} onPress={() => router.push(sectionRoute(section.category.slug))} />}>
         <Text style={{ color: tone.dot }}>● </Text>
         {section.category.name}
       </SectionTitle>
@@ -150,6 +162,21 @@ const styles = StyleSheet.create({
   breakingLabelText: { color: palette.white, fontFamily: fonts.displayBlack, fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase" },
   breakingTitle: { color: palette.white, fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20 },
   sponsoredBox: { gap: space.sm },
+  chips: { gap: space.sm },
   footer: { padding: space.xl, gap: space.md, alignItems: "center" },
   end: { textAlign: "center", padding: space.xl },
 });
+
+/** Every news section one tap away, as a row of chips you can swipe. */
+function SectionChips({ sections }: { sections: HomeSection["category"][] }) {
+  const t = useT();
+  if (!sections.length) return null;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} accessibilityLabel={t("News sections")}>
+      <FilterChip label={t("Alerts")} icon="warning-outline" active={false} onPress={() => router.push("/alerts")} />
+      {sections.map((c) => (
+        <FilterChip key={c.slug} label={c.name} active={false} onPress={() => router.push(sectionRoute(c.slug))} />
+      ))}
+    </ScrollView>
+  );
+}
