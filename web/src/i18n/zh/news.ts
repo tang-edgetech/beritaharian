@@ -69,6 +69,9 @@ export const news: Record<string, string> = {
   "News": "新闻",
   "This story is only available in English for now.": "这则新闻目前只有英文版。",
   "By {name}": "文：{name}",
+  "From {name}": "来源：{name}",
+  "Originally published by {name}.": "原文由{name}发布。",
+  "Read the original": "阅读原文",
   "Photo: {credit}": "图：{credit}",
   "This story is developing.": "这则新闻持续更新中。",
   "It was published quickly because it matters now. Our verifiers are still checking the facts, and we will update it.":

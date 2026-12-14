@@ -1,0 +1,1355 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Cendol Satay Partner API",
+    "version": "1.0.0",
+    "summary": "Read Cendol Satay news, alerts and places, and send us stories.",
+    "description": "The Cendol Satay Partner API lets approved platforms read our published news, public alerts and places in Melaka, and send us their own stories for our editors to review. Every call (except this document) needs an API key in `Authorization: Bearer <key>` and must come from an IP address on the partner's allowlist. Within v1, fields may be added but are never renamed or removed. The full guide is docs/api/partner-api.md.",
+    "contact": {
+      "name": "Cendol Satay partner team",
+      "url": "https://cendolsatay.my"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.cendolsatay.my/api/v1/partner"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    { "name": "Account", "description": "Who you are and what your key can do." },
+    { "name": "News", "description": "Published stories, categories and areas. Scope `news:read`." },
+    { "name": "Alerts", "description": "Public alerts (verified or resolved incidents). Scope `alerts:read`." },
+    { "name": "Places", "description": "Places and business listings. Scope `places:read`." },
+    { "name": "Submissions", "description": "Stories you send us. Scope `news:write`." },
+    { "name": "Meta", "description": "This description of the API." }
+  ],
+  "paths": {
+    "/openapi.json": {
+      "get": {
+        "tags": ["Meta"],
+        "operationId": "getOpenApi",
+        "summary": "This OpenAPI document",
+        "description": "No key needed. `servers` is filled in with the real base URL at runtime. Counts towards the 120 requests a minute limit (per IP when no key is sent).",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The OpenAPI 3.1 document.",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/me": {
+      "get": {
+        "tags": ["Account"],
+        "operationId": "getMe",
+        "summary": "Your partner account, scopes and key",
+        "description": "Needs a valid key from an allowed IP, but no particular scope. Handy for checking your setup.",
+        "responses": {
+          "200": {
+            "description": "Your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": { "data": { "$ref": "#/components/schemas/Me" } }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/ForbiddenNoScope" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/news": {
+      "get": {
+        "tags": ["News"],
+        "operationId": "listNews",
+        "summary": "List published stories",
+        "description": "Published, live stories written by Cendol Satay. Stories that came from partners are never included. Default order is newest published first; `sort=updated` walks changes oldest first, for keeping a copy in sync.",
+        "parameters": [
+          { "$ref": "#/components/parameters/lang" },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Category slug (see /categories).",
+            "schema": { "type": "string" },
+            "example": "local"
+          },
+          { "$ref": "#/components/parameters/area" },
+          {
+            "name": "label",
+            "in": "query",
+            "description": "Only stories with this truth label. Other values are ignored.",
+            "schema": { "type": "string", "enum": ["verified", "developing", "corrected"] }
+          },
+          { "$ref": "#/components/parameters/updated_since" },
+          { "$ref": "#/components/parameters/sort" },
+          { "$ref": "#/components/parameters/page" },
+          { "$ref": "#/components/parameters/per_page" }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of stories.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Article" } },
+                    "meta": { "$ref": "#/components/schemas/PageMeta" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/BadUpdatedSince" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/news/{article}": {
+      "get": {
+        "tags": ["News"],
+        "operationId": "getNews",
+        "summary": "One published story, with its body",
+        "parameters": [
+          {
+            "name": "article",
+            "in": "path",
+            "required": true,
+            "description": "The story's `id` (ULID) or `slug`.",
+            "schema": { "type": "string" },
+            "example": "01JF3Z8Q4X7K2M9N5P6R8S0T1V"
+          },
+          { "$ref": "#/components/parameters/lang" }
+        ],
+        "responses": {
+          "200": {
+            "description": "The story.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": { "data": { "$ref": "#/components/schemas/ArticleFull" } }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/categories": {
+      "get": {
+        "tags": ["News"],
+        "operationId": "listCategories",
+        "summary": "News categories",
+        "description": "Active categories in our display order. Not paginated.",
+        "parameters": [{ "$ref": "#/components/parameters/lang" }],
+        "responses": {
+          "200": {
+            "description": "All active categories.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Ref" } } }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/areas": {
+      "get": {
+        "tags": ["News"],
+        "operationId": "listAreas",
+        "summary": "Districts and their localities",
+        "description": "Top-level areas (districts) with their child areas. Not paginated. An `area` filter on a district also matches its localities.",
+        "parameters": [{ "$ref": "#/components/parameters/lang" }],
+        "responses": {
+          "200": {
+            "description": "All areas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/District" } } }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/alerts": {
+      "get": {
+        "tags": ["Alerts"],
+        "operationId": "listAlerts",
+        "summary": "List public alerts",
+        "description": "Alerts our staff verified and published. Reporter identity is never included. Default order is newest published first; `sort=updated` walks changes oldest first.",
+        "parameters": [
+          { "$ref": "#/components/parameters/lang" },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "`active` (default) for current alerts, `resolved` for closed ones, `all` for both. Unknown values mean `active`.",
+            "schema": { "type": "string", "enum": ["active", "resolved", "all"], "default": "active" }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Alert type slug. Repeat as `type[]=` to match any of several.",
+            "schema": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+            "example": "flood"
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "description": "Severity. Repeat as `severity[]=` to match any of several.",
+            "schema": {
+              "oneOf": [
+                { "$ref": "#/components/schemas/Severity" },
+                { "type": "array", "items": { "$ref": "#/components/schemas/Severity" } }
+              ]
+            }
+          },
+          { "$ref": "#/components/parameters/area" },
+          { "$ref": "#/components/parameters/updated_since" },
+          { "$ref": "#/components/parameters/sort" },
+          { "$ref": "#/components/parameters/page" },
+          { "$ref": "#/components/parameters/per_page" }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of alerts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Alert" } },
+                    "meta": { "$ref": "#/components/schemas/PageMeta" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/BadUpdatedSince" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/alerts/{ref}": {
+      "get": {
+        "tags": ["Alerts"],
+        "operationId": "getAlert",
+        "summary": "One public alert, with the full summary and all photos",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "description": "The alert's reference number (`ref`).",
+            "schema": { "type": "string" },
+            "example": "INC-2026-000123"
+          },
+          { "$ref": "#/components/parameters/lang" }
+        ],
+        "responses": {
+          "200": {
+            "description": "The alert.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": { "data": { "$ref": "#/components/schemas/AlertFull" } }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/places": {
+      "get": {
+        "tags": ["Places"],
+        "operationId": "listPlaces",
+        "summary": "List places",
+        "description": "Active places and business listings. Default order is by slug (A to Z); `sort=updated` walks changes oldest first.",
+        "parameters": [
+          { "$ref": "#/components/parameters/lang" },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Place category (sector) slug. A main category also matches its sub-categories.",
+            "schema": { "type": "string" },
+            "example": "food-drink"
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "description": "Area slug. Matches places with any branch in that area (or its localities).",
+            "schema": { "type": "string" },
+            "example": "melaka-tengah"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Search words (matched against name, description and similar text).",
+            "schema": { "type": "string" },
+            "example": "cendol"
+          },
+          { "$ref": "#/components/parameters/updated_since" },
+          { "$ref": "#/components/parameters/sort" },
+          { "$ref": "#/components/parameters/page" },
+          { "$ref": "#/components/parameters/per_page" }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of places.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Place" } },
+                    "meta": { "$ref": "#/components/schemas/PageMeta" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/BadUpdatedSince" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/places/{place}": {
+      "get": {
+        "tags": ["Places"],
+        "operationId": "getPlace",
+        "summary": "One place, with details, contacts, photos and branches",
+        "parameters": [
+          {
+            "name": "place",
+            "in": "path",
+            "required": true,
+            "description": "The place's `id` (ULID) or `slug`.",
+            "schema": { "type": "string" },
+            "example": "kedai-cendol-contoh"
+          },
+          { "$ref": "#/components/parameters/lang" }
+        ],
+        "responses": {
+          "200": {
+            "description": "The place.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": { "data": { "$ref": "#/components/schemas/PlaceFull" } }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/submissions": {
+      "post": {
+        "tags": ["Submissions"],
+        "operationId": "createSubmission",
+        "summary": "Send us a story",
+        "description": "The story goes to our editors' review queue (`in_review`). Nothing is published until an editor checks and publishes it, credited to you with a link to `canonical_url`. Sending the same `external_id` again updates the story while it is still in review; after the newsroom has decided, new versions are kept for reference only. Limited to 20 stories a minute per key, on top of the general limit.\n\nIf the story cannot be used (for example the body has fewer than 20 words) the call still succeeds, with `state: failed` and an `error`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SubmissionInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "A new story was received (the first time we saw this `external_id`).",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SubmissionResult" },
+                "example": {
+                  "message": "Received. The story is waiting for an editor.",
+                  "data": {
+                    "id": "01JF40AB12CD34EF56GH78JK90",
+                    "external_id": "story-48213",
+                    "via": "api",
+                    "state": "in_review",
+                    "title": "Night market returns to Jonker Walk",
+                    "versions": 1,
+                    "error": null,
+                    "article": null,
+                    "received_at": "2026-12-14T09:30:00+08:00",
+                    "updated_at": "2026-12-14T09:30:00+08:00"
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "A story with this `external_id` already existed: it was updated (still in review) or kept for reference (already decided).",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SubmissionResult" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      },
+      "get": {
+        "tags": ["Submissions"],
+        "operationId": "listSubmissions",
+        "summary": "Stories you sent us",
+        "description": "Your submissions (from the API and from your feed), most recently updated first.",
+        "parameters": [
+          { "$ref": "#/components/parameters/page" },
+          { "$ref": "#/components/parameters/per_page" }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of submissions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Submission" } },
+                    "meta": { "$ref": "#/components/schemas/PageMeta" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/submissions/{submission}": {
+      "get": {
+        "tags": ["Submissions"],
+        "operationId": "getSubmission",
+        "summary": "One story you sent us",
+        "parameters": [
+          {
+            "name": "submission",
+            "in": "path",
+            "required": true,
+            "description": "Our `id` (ULID) for the submission, or your own `external_id`.",
+            "schema": { "type": "string" },
+            "example": "story-48213"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The submission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": { "data": { "$ref": "#/components/schemas/Submission" } }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "news.published": {
+      "post": {
+        "summary": "A story went live",
+        "description": "Sent once when one of our stories first goes live (including scheduled stories, caught within a minute). Needs scope `news:read`. Stories that came from partners are never sent.",
+        "parameters": [{ "$ref": "#/components/parameters/whEvent" }, { "$ref": "#/components/parameters/whDelivery" }, { "$ref": "#/components/parameters/whTimestamp" }, { "$ref": "#/components/parameters/whSignature" }, { "$ref": "#/components/parameters/whUserAgent" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WebhookNewsEvent" } } } },
+        "responses": { "2XX": { "description": "Received. Answer within 10 seconds." } }
+      }
+    },
+    "news.updated": {
+      "post": {
+        "summary": "A live story changed",
+        "description": "Sent when the title, summary, body, truth label, category, area, breaking flag or correction time of a live story changes. Needs scope `news:read`.",
+        "parameters": [{ "$ref": "#/components/parameters/whEvent" }, { "$ref": "#/components/parameters/whDelivery" }, { "$ref": "#/components/parameters/whTimestamp" }, { "$ref": "#/components/parameters/whSignature" }, { "$ref": "#/components/parameters/whUserAgent" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WebhookNewsEvent" } } } },
+        "responses": { "2XX": { "description": "Received. Answer within 10 seconds." } }
+      }
+    },
+    "news.removed": {
+      "post": {
+        "summary": "A story was taken down",
+        "description": "Sent when a story we announced is no longer live (archived, unpublished or deleted). Please remove your copy. Needs scope `news:read`.",
+        "parameters": [{ "$ref": "#/components/parameters/whEvent" }, { "$ref": "#/components/parameters/whDelivery" }, { "$ref": "#/components/parameters/whTimestamp" }, { "$ref": "#/components/parameters/whSignature" }, { "$ref": "#/components/parameters/whUserAgent" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WebhookNewsRemovedEvent" } } } },
+        "responses": { "2XX": { "description": "Received. Answer within 10 seconds." } }
+      }
+    },
+    "alert.published": {
+      "post": {
+        "summary": "An alert went up",
+        "description": "Sent once when an alert is first published. Needs scope `alerts:read`.",
+        "parameters": [{ "$ref": "#/components/parameters/whEvent" }, { "$ref": "#/components/parameters/whDelivery" }, { "$ref": "#/components/parameters/whTimestamp" }, { "$ref": "#/components/parameters/whSignature" }, { "$ref": "#/components/parameters/whUserAgent" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WebhookAlertEvent" } } } },
+        "responses": { "2XX": { "description": "Received. Answer within 10 seconds." } }
+      }
+    },
+    "alert.updated": {
+      "post": {
+        "summary": "A public alert changed",
+        "description": "Sent when an alert's public title, summary, place, severity, location or type changes. Needs scope `alerts:read`.",
+        "parameters": [{ "$ref": "#/components/parameters/whEvent" }, { "$ref": "#/components/parameters/whDelivery" }, { "$ref": "#/components/parameters/whTimestamp" }, { "$ref": "#/components/parameters/whSignature" }, { "$ref": "#/components/parameters/whUserAgent" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WebhookAlertEvent" } } } },
+        "responses": { "2XX": { "description": "Received. Answer within 10 seconds." } }
+      }
+    },
+    "alert.resolved": {
+      "post": {
+        "summary": "An alert was resolved",
+        "description": "Sent when a public alert is closed (`state` becomes `resolved`). Needs scope `alerts:read`.",
+        "parameters": [{ "$ref": "#/components/parameters/whEvent" }, { "$ref": "#/components/parameters/whDelivery" }, { "$ref": "#/components/parameters/whTimestamp" }, { "$ref": "#/components/parameters/whSignature" }, { "$ref": "#/components/parameters/whUserAgent" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WebhookAlertEvent" } } } },
+        "responses": { "2XX": { "description": "Received. Answer within 10 seconds." } }
+      }
+    },
+    "alert.removed": {
+      "post": {
+        "summary": "An alert was taken down",
+        "description": "Sent when an alert we announced is no longer public. Please remove your copy. Needs scope `alerts:read`.",
+        "parameters": [{ "$ref": "#/components/parameters/whEvent" }, { "$ref": "#/components/parameters/whDelivery" }, { "$ref": "#/components/parameters/whTimestamp" }, { "$ref": "#/components/parameters/whSignature" }, { "$ref": "#/components/parameters/whUserAgent" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WebhookAlertRemovedEvent" } } } },
+        "responses": { "2XX": { "description": "Received. Answer within 10 seconds." } }
+      }
+    },
+    "submission.published": {
+      "post": {
+        "summary": "Your story was published",
+        "description": "Sent only to the partner who sent the story, when our editors publish it. Needs scope `news:write`.",
+        "parameters": [{ "$ref": "#/components/parameters/whEvent" }, { "$ref": "#/components/parameters/whDelivery" }, { "$ref": "#/components/parameters/whTimestamp" }, { "$ref": "#/components/parameters/whSignature" }, { "$ref": "#/components/parameters/whUserAgent" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WebhookSubmissionEvent" } } } },
+        "responses": { "2XX": { "description": "Received. Answer within 10 seconds." } }
+      }
+    },
+    "submission.rejected": {
+      "post": {
+        "summary": "Your story was not used",
+        "description": "Sent only to the partner who sent the story, when our newsroom archives or deletes it. Needs scope `news:write`.",
+        "parameters": [{ "$ref": "#/components/parameters/whEvent" }, { "$ref": "#/components/parameters/whDelivery" }, { "$ref": "#/components/parameters/whTimestamp" }, { "$ref": "#/components/parameters/whSignature" }, { "$ref": "#/components/parameters/whUserAgent" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WebhookSubmissionEvent" } } } },
+        "responses": { "2XX": { "description": "Received. Answer within 10 seconds." } }
+      }
+    },
+    "ping": {
+      "post": {
+        "summary": "Test event",
+        "description": "Sent when our staff press Test on your webhook in the admin. Sent once, never retried, whatever events you chose.",
+        "parameters": [{ "$ref": "#/components/parameters/whEvent" }, { "$ref": "#/components/parameters/whDelivery" }, { "$ref": "#/components/parameters/whTimestamp" }, { "$ref": "#/components/parameters/whSignature" }, { "$ref": "#/components/parameters/whUserAgent" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WebhookPingEvent" } } } },
+        "responses": { "2XX": { "description": "Received." } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "API key",
+        "description": "Send `Authorization: Bearer <key>`. Keys look like `cs_<12 lowercase letters or digits>_<40 letters or digits>`, for example `cs_abcd1234efgh_` followed by 40 characters. The call must also come from an IP address on your allowlist."
+      }
+    },
+    "parameters": {
+      "lang": {
+        "name": "lang",
+        "in": "query",
+        "description": "Language for names and, where a translation exists, for content. Unknown values mean `en`. Error messages also follow it.",
+        "schema": { "type": "string", "enum": ["en", "ms", "zh"], "default": "en" }
+      },
+      "area": {
+        "name": "area",
+        "in": "query",
+        "description": "Area slug (see /areas). A district also matches its localities. An unknown slug returns nothing.",
+        "schema": { "type": "string" },
+        "example": "melaka-tengah"
+      },
+      "updated_since": {
+        "name": "updated_since",
+        "in": "query",
+        "description": "Only items changed at or after this date and time (ISO 8601, with a time zone).",
+        "schema": { "type": "string", "format": "date-time" },
+        "example": "2026-12-14T08:00:00+08:00"
+      },
+      "sort": {
+        "name": "sort",
+        "in": "query",
+        "description": "`updated` lists oldest change first (by `updated_at`, then id), for keeping a copy in sync. Any other value uses the default order.",
+        "schema": { "type": "string", "enum": ["updated"] }
+      },
+      "page": {
+        "name": "page",
+        "in": "query",
+        "description": "Page number, from 1.",
+        "schema": { "type": "integer", "minimum": 1, "default": 1 }
+      },
+      "per_page": {
+        "name": "per_page",
+        "in": "query",
+        "description": "Items per page, 1 to 50. Values outside are clamped.",
+        "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 }
+      },
+      "whEvent": {
+        "name": "X-CendolSatay-Event",
+        "in": "header",
+        "required": true,
+        "description": "The event name, the same as `event` in the body.",
+        "schema": { "type": "string" },
+        "example": "news.published"
+      },
+      "whDelivery": {
+        "name": "X-CendolSatay-Delivery",
+        "in": "header",
+        "required": true,
+        "description": "The delivery id, the same as `id` in the body. Retries keep the same id: use it to ignore repeats.",
+        "schema": { "type": "string" },
+        "example": "01JF41CDXYZ0123456789ABCDE"
+      },
+      "whTimestamp": {
+        "name": "X-CendolSatay-Timestamp",
+        "in": "header",
+        "required": true,
+        "description": "Unix time (seconds) of this attempt. Reject it when more than 5 minutes from your clock.",
+        "schema": { "type": "string", "pattern": "^[0-9]+$" },
+        "example": "1797300000"
+      },
+      "whSignature": {
+        "name": "X-CendolSatay-Signature",
+        "in": "header",
+        "required": true,
+        "description": "`sha256=` followed by the lowercase hex HMAC-SHA256 of `{timestamp}.{raw body}`, keyed with your webhook signing secret (`whsec_…`). Compare in constant time.",
+        "schema": { "type": "string", "pattern": "^sha256=[0-9a-f]{64}$" }
+      },
+      "whUserAgent": {
+        "name": "User-Agent",
+        "in": "header",
+        "required": false,
+        "description": "Always `CendolSatay-Webhooks/1.0`.",
+        "schema": { "type": "string", "const": "CendolSatay-Webhooks/1.0" }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "No key, an unknown key, or a key that was revoked or expired. Codes: `INVALID_KEY`, `KEY_REVOKED`, `KEY_EXPIRED`.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "examples": {
+              "INVALID_KEY": { "value": { "message": "A valid API key is needed. Send it as \"Authorization: Bearer <key>\".", "code": "INVALID_KEY" } },
+              "KEY_REVOKED": { "value": { "message": "This API key has been revoked or has expired. Ask Cendol Satay for a new one.", "code": "KEY_REVOKED" } },
+              "KEY_EXPIRED": { "value": { "message": "This API key has been revoked or has expired. Ask Cendol Satay for a new one.", "code": "KEY_EXPIRED" } }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The partner is paused, the caller IP is not on the allowlist, or the key lacks the scope this endpoint needs. Codes: `PARTNER_SUSPENDED`, `IP_NOT_ALLOWED`, `SCOPE_MISSING`.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "examples": {
+              "PARTNER_SUSPENDED": { "value": { "message": "API access for this partner is paused. Please contact Cendol Satay.", "code": "PARTNER_SUSPENDED" } },
+              "IP_NOT_ALLOWED": { "value": { "message": "Calls from this IP address are not allowed for your key. Ask Cendol Satay to add it to your allowed list.", "code": "IP_NOT_ALLOWED" } },
+              "SCOPE_MISSING": { "value": { "message": "Your access does not include \"news:read\". Ask Cendol Satay if you need it.", "code": "SCOPE_MISSING" } }
+            }
+          }
+        }
+      },
+      "ForbiddenNoScope": {
+        "description": "The partner is paused or the caller IP is not on the allowlist. Codes: `PARTNER_SUSPENDED`, `IP_NOT_ALLOWED`.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "examples": {
+              "PARTNER_SUSPENDED": { "value": { "message": "API access for this partner is paused. Please contact Cendol Satay.", "code": "PARTNER_SUSPENDED" } },
+              "IP_NOT_ALLOWED": { "value": { "message": "Calls from this IP address are not allowed for your key. Ask Cendol Satay to add it to your allowed list.", "code": "IP_NOT_ALLOWED" } }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Nothing with that id, slug or reference that you can see. Code: `NOT_FOUND`.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "message": "No published story with that id or slug.", "code": "NOT_FOUND" }
+          }
+        }
+      },
+      "BadUpdatedSince": {
+        "description": "`updated_since` is not a date and time. Code: `VALIDATION_FAILED` (this one has no `errors` object).",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "message": "updated_since must be a date and time, e.g. 2026-12-14T08:00:00+08:00.", "code": "VALIDATION_FAILED" }
+          }
+        }
+      },
+      "ValidationFailed": {
+        "description": "One or more fields are missing or wrong. Code: `VALIDATION_FAILED`, with `errors` per field.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ValidationError" },
+            "example": {
+              "message": "Please check the highlighted fields.",
+              "code": "VALIDATION_FAILED",
+              "errors": {
+                "canonical_url": ["canonical_url is required: the address of the story on your own site, so we can credit and link to it."]
+              }
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Over the rate limit (120 requests a minute per key; 20 story submissions a minute per key). Wait a minute and try again. Code: `TOO_MANY_REQUESTS`.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "message": "You're going a bit fast. Please wait a moment and try again.", "code": "TOO_MANY_REQUESTS" }
+          }
+        }
+      },
+      "ServerError": {
+        "description": "Something went wrong on our side. Code: `SERVER_ERROR`.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "message": "Something went wrong on our side. Please try again in a moment.", "code": "SERVER_ERROR" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["message", "code"],
+        "properties": {
+          "message": { "type": "string", "description": "A sentence for people. It may be translated (follows `lang`); match on `code`, not on this." },
+          "code": {
+            "type": "string",
+            "description": "Stable error code.",
+            "examples": ["INVALID_KEY", "KEY_REVOKED", "KEY_EXPIRED", "PARTNER_SUSPENDED", "IP_NOT_ALLOWED", "SCOPE_MISSING", "NOT_FOUND", "VALIDATION_FAILED", "TOO_MANY_REQUESTS", "SERVER_ERROR"]
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "required": ["message", "code", "errors"],
+        "properties": {
+          "message": { "type": "string" },
+          "code": { "type": "string", "const": "VALIDATION_FAILED" },
+          "errors": {
+            "type": "object",
+            "description": "Field name to a list of messages.",
+            "additionalProperties": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      },
+      "PageMeta": {
+        "type": "object",
+        "required": ["current_page", "last_page", "per_page", "total"],
+        "properties": {
+          "current_page": { "type": "integer", "example": 1 },
+          "last_page": { "type": "integer", "example": 7 },
+          "per_page": { "type": "integer", "example": 20 },
+          "total": { "type": "integer", "example": 132 }
+        }
+      },
+      "Language": {
+        "type": "string",
+        "enum": ["en", "ms", "zh"]
+      },
+      "Severity": {
+        "type": "string",
+        "enum": ["low", "medium", "high", "critical"]
+      },
+      "Ref": {
+        "type": "object",
+        "description": "A slug and a display name in the requested language.",
+        "required": ["slug", "name"],
+        "properties": {
+          "slug": { "type": "string", "example": "local" },
+          "name": { "type": "string", "example": "Local" }
+        }
+      },
+      "District": {
+        "type": "object",
+        "required": ["slug", "name", "latitude", "longitude", "children"],
+        "properties": {
+          "slug": { "type": "string", "example": "melaka-tengah" },
+          "name": { "type": "string", "example": "Melaka Tengah" },
+          "latitude": { "type": ["number", "null"] },
+          "longitude": { "type": ["number", "null"] },
+          "children": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["slug", "name", "latitude", "longitude"],
+              "properties": {
+                "slug": { "type": "string" },
+                "name": { "type": "string" },
+                "latitude": { "type": ["number", "null"] },
+                "longitude": { "type": ["number", "null"] }
+              }
+            }
+          }
+        }
+      },
+      "Picture": {
+        "type": "object",
+        "description": "A picture in three sizes, with its words.",
+        "required": ["thumb", "card", "large", "alt", "caption", "credit"],
+        "properties": {
+          "thumb": { "type": ["string", "null"], "format": "uri" },
+          "card": { "type": ["string", "null"], "format": "uri" },
+          "large": { "type": ["string", "null"], "format": "uri" },
+          "alt": { "type": ["string", "null"] },
+          "caption": { "type": ["string", "null"] },
+          "credit": { "type": ["string", "null"] }
+        }
+      },
+      "Article": {
+        "type": "object",
+        "required": ["id", "slug", "url", "language", "languages", "title", "summary", "label", "is_breaking", "is_promotion", "category", "area", "author", "cover", "reading_minutes", "published_at", "updated_at", "corrected_at", "credit"],
+        "properties": {
+          "id": { "type": "string", "description": "ULID.", "example": "01JF3Z8Q4X7K2M9N5P6R8S0T1V" },
+          "slug": { "type": "string", "example": "jonker-walk-night-market-returns" },
+          "url": { "type": "string", "format": "uri", "description": "The story on our site, in the requested language. Link to this when you show it." },
+          "language": { "$ref": "#/components/schemas/Language", "description": "The language of `title`, `summary` and the body. The requested language when the story has it, otherwise `en`." },
+          "languages": { "type": "array", "items": { "$ref": "#/components/schemas/Language" }, "description": "Languages this story can be read in. Always includes `en`." },
+          "title": { "type": "string" },
+          "summary": { "type": ["string", "null"] },
+          "label": { "type": ["string", "null"], "enum": ["verified", "developing", "corrected", null], "description": "Our truth label." },
+          "is_breaking": { "type": "boolean" },
+          "is_promotion": { "type": "boolean", "description": "True for paid or promotional content. Show it as such." },
+          "category": { "oneOf": [{ "$ref": "#/components/schemas/Ref" }, { "type": "null" }] },
+          "area": { "oneOf": [{ "$ref": "#/components/schemas/Ref" }, { "type": "null" }] },
+          "author": { "type": "string", "description": "Author name, or `Cendol Satay`." },
+          "cover": { "oneOf": [{ "$ref": "#/components/schemas/Picture" }, { "type": "null" }] },
+          "reading_minutes": { "type": ["integer", "null"] },
+          "published_at": { "type": ["string", "null"], "format": "date-time" },
+          "updated_at": { "type": ["string", "null"], "format": "date-time" },
+          "corrected_at": { "type": ["string", "null"], "format": "date-time" },
+          "credit": { "type": "string", "const": "Cendol Satay" }
+        }
+      },
+      "ArticleFull": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Article" },
+          {
+            "type": "object",
+            "required": ["body_html", "body_text", "tags", "sources", "corrections"],
+            "properties": {
+              "body_html": { "type": "string", "description": "Simple, safe HTML: p, h2, h3, ul, ol, li, blockquote, br, hr, strong, em, s, a (rel=\"noopener\") and img (our own pictures)." },
+              "body_text": { "type": "string", "description": "The body as plain text." },
+              "tags": { "type": "array", "items": { "type": "string" } },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["kind", "label", "url"],
+                  "properties": {
+                    "kind": { "type": "string" },
+                    "label": { "type": ["string", "null"] },
+                    "url": { "type": ["string", "null"] }
+                  }
+                }
+              },
+              "corrections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["note", "at"],
+                  "properties": {
+                    "note": { "type": ["string", "null"] },
+                    "at": { "type": ["string", "null"], "format": "date-time" }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "AlertType": {
+        "type": "object",
+        "required": ["slug", "name", "icon", "color"],
+        "properties": {
+          "slug": { "type": "string", "example": "flood" },
+          "name": { "type": "string", "example": "Flood" },
+          "icon": { "type": ["string", "null"] },
+          "color": { "type": ["string", "null"] }
+        }
+      },
+      "Alert": {
+        "type": "object",
+        "description": "A public alert. Never includes who reported it.",
+        "required": ["ref", "title", "summary", "type", "severity", "state", "area", "place", "latitude", "longitude", "cover", "occurred_at", "published_at", "resolved_at", "updated_at", "url"],
+        "properties": {
+          "ref": { "type": "string", "description": "Reference number.", "example": "INC-2026-000123" },
+          "title": { "type": ["string", "null"] },
+          "summary": { "type": ["string", "null"], "description": "Up to about 180 characters in lists and webhooks; the whole text on /alerts/{ref}. Title and summary are in the requested language only when staff wrote both in it, otherwise English." },
+          "type": { "oneOf": [{ "$ref": "#/components/schemas/AlertType" }, { "type": "null" }] },
+          "severity": { "oneOf": [{ "$ref": "#/components/schemas/Severity" }, { "type": "null" }] },
+          "state": { "type": "string", "enum": ["active", "resolved"] },
+          "area": { "oneOf": [{ "$ref": "#/components/schemas/Ref" }, { "type": "null" }] },
+          "place": { "type": ["string", "null"], "description": "Public description of where." },
+          "latitude": { "type": ["number", "null"] },
+          "longitude": { "type": ["number", "null"] },
+          "cover": { "oneOf": [{ "$ref": "#/components/schemas/Picture" }, { "type": "null" }] },
+          "occurred_at": { "type": ["string", "null"], "format": "date-time" },
+          "published_at": { "type": ["string", "null"], "format": "date-time" },
+          "resolved_at": { "type": ["string", "null"], "format": "date-time" },
+          "updated_at": { "type": ["string", "null"], "format": "date-time" },
+          "url": { "type": "string", "format": "uri", "description": "The alert on our site." }
+        }
+      },
+      "AlertFull": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Alert" },
+          {
+            "type": "object",
+            "required": ["photos"],
+            "properties": {
+              "photos": { "type": "array", "items": { "$ref": "#/components/schemas/Picture" }, "description": "Every public (blurred) photo staff added." }
+            }
+          }
+        ]
+      },
+      "SectorRef": {
+        "type": "object",
+        "required": ["slug", "name", "color", "icon", "parent"],
+        "properties": {
+          "slug": { "type": "string", "example": "bakery" },
+          "name": { "type": "string", "example": "Bakery" },
+          "color": { "type": ["string", "null"] },
+          "icon": { "type": ["string", "null"] },
+          "parent": {
+            "description": "The main category, for a sub-category.",
+            "oneOf": [{ "$ref": "#/components/schemas/Ref" }, { "type": "null" }]
+          }
+        }
+      },
+      "Place": {
+        "type": "object",
+        "required": ["id", "slug", "url", "name", "category", "area", "address", "latitude", "longitude", "rating", "review_count", "logo", "updated_at"],
+        "properties": {
+          "id": { "type": "string", "description": "ULID." },
+          "slug": { "type": "string", "example": "kedai-cendol-contoh" },
+          "url": { "type": "string", "format": "uri", "description": "The place on our site, in the requested language." },
+          "name": { "type": "string" },
+          "category": { "oneOf": [{ "$ref": "#/components/schemas/SectorRef" }, { "type": "null" }] },
+          "area": { "description": "Area of the main branch.", "oneOf": [{ "$ref": "#/components/schemas/Ref" }, { "type": "null" }] },
+          "address": { "type": ["string", "null"], "description": "Address of the main branch." },
+          "latitude": { "type": ["number", "null"] },
+          "longitude": { "type": ["number", "null"] },
+          "rating": { "type": ["number", "null"], "description": "Average rating, one decimal. Null when there are no reviews." },
+          "review_count": { "type": ["integer", "null"] },
+          "logo": { "oneOf": [{ "$ref": "#/components/schemas/Picture" }, { "type": "null" }] },
+          "updated_at": { "type": ["string", "null"], "format": "date-time" }
+        }
+      },
+      "PlaceFull": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Place" },
+          {
+            "type": "object",
+            "required": ["description", "details", "contacts", "official_website", "photos", "branches"],
+            "properties": {
+              "description": { "type": ["string", "null"] },
+              "details": {
+                "type": "array",
+                "description": "Category-specific facts (for example halal, cuisine).",
+                "items": {
+                  "type": "object",
+                  "required": ["key", "label", "type", "value", "display"],
+                  "properties": {
+                    "key": { "type": "string", "example": "halal" },
+                    "label": { "type": "string", "example": "Halal" },
+                    "type": { "type": "string", "examples": ["boolean", "select", "multiselect", "number", "text"] },
+                    "value": { "description": "The raw value (boolean, string, number or list)." },
+                    "display": { "type": "string", "description": "Ready to show, e.g. `Yes`." }
+                  }
+                }
+              },
+              "contacts": {
+                "type": "object",
+                "description": "Contact links and numbers by kind (for example phone, email, facebook). `website` is only present once our staff have checked it.",
+                "additionalProperties": true
+              },
+              "official_website": { "type": ["string", "null"], "format": "uri" },
+              "photos": { "type": "array", "items": { "$ref": "#/components/schemas/Picture" } },
+              "branches": { "type": "array", "items": { "$ref": "#/components/schemas/Branch" } }
+            }
+          }
+        ]
+      },
+      "Branch": {
+        "type": "object",
+        "required": ["id", "label", "address", "postcode", "area", "latitude", "longitude", "phone", "hours_note", "is_primary", "open_now", "hours_today", "week"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": ["string", "null"] },
+          "address": { "type": ["string", "null"] },
+          "postcode": { "type": ["string", "null"] },
+          "area": { "oneOf": [{ "$ref": "#/components/schemas/Ref" }, { "type": "null" }] },
+          "latitude": { "type": ["number", "null"] },
+          "longitude": { "type": ["number", "null"] },
+          "phone": { "type": ["string", "null"] },
+          "hours_note": { "type": ["string", "null"] },
+          "is_primary": { "type": "boolean" },
+          "open_now": { "type": ["boolean", "null"], "description": "Null when no hours are known." },
+          "hours_today": { "type": ["string", "null"], "example": "Open until 10:00 pm" },
+          "week": {
+            "type": "array",
+            "description": "Monday to Sunday (day 1 to 6, then 0).",
+            "items": {
+              "type": "object",
+              "required": ["day", "name", "periods"],
+              "properties": {
+                "day": { "type": "integer", "minimum": 0, "maximum": 6, "description": "0 is Sunday." },
+                "name": { "type": "string", "example": "Monday" },
+                "periods": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["opens", "closes", "label"],
+                    "properties": {
+                      "opens": { "type": "string", "example": "10:00" },
+                      "closes": { "type": "string", "example": "22:00" },
+                      "label": { "type": "string", "example": "10:00 am – 10:00 pm" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "SubmissionInput": {
+        "type": "object",
+        "required": ["external_id", "title", "body", "canonical_url"],
+        "properties": {
+          "external_id": { "type": "string", "maxLength": 190, "description": "Your own id for the story. Send it again to update the story while it is in review.", "example": "story-48213" },
+          "title": { "type": "string", "maxLength": 200 },
+          "summary": { "type": ["string", "null"], "maxLength": 500, "description": "If missing, we use the first 280 characters of the body." },
+          "body": { "type": "string", "maxLength": 200000, "description": "HTML or plain text. Kept: p, h1–h6 (as two heading levels), ul, ol, li, blockquote, hr, br, strong/b, em/i, s/strike/del, and a with an http(s) href. Pictures, scripts, embeds and forms are dropped; other tags keep their text only. Plain text: a blank line starts a new paragraph. Needs at least 20 words after cleaning (Chinese: at least 60 characters, not counting spaces)." },
+          "language": { "oneOf": [{ "$ref": "#/components/schemas/Language" }, { "type": "null" }], "description": "Default `en`." },
+          "category": { "type": ["string", "null"], "maxLength": 80, "description": "One of our category slugs. Unknown or missing uses the default category set for you." },
+          "area": { "type": ["string", "null"], "maxLength": 80, "description": "One of our area slugs. Unknown slugs are ignored." },
+          "tags": { "type": ["array", "null"], "maxItems": 10, "items": { "type": "string", "maxLength": 50 } },
+          "canonical_url": { "type": "string", "format": "uri", "maxLength": 500, "description": "The story on your own site (http or https). We credit you and link here." },
+          "author_name": { "type": ["string", "null"], "maxLength": 120 },
+          "published_at": { "type": ["string", "null"], "format": "date-time", "description": "When you first published it. Shown to our editors." },
+          "image_url": { "type": ["string", "null"], "format": "uri", "maxLength": 500, "description": "A picture we download (public http(s) address, an image type, up to 8 MB). If it cannot be fetched, the story still goes through without it." },
+          "image_alt": { "type": ["string", "null"], "maxLength": 200 },
+          "image_credit": { "type": ["string", "null"], "maxLength": 120 }
+        },
+        "example": {
+          "external_id": "story-48213",
+          "title": "Night market returns to Jonker Walk",
+          "summary": "Stalls reopen this weekend after the year-end repairs.",
+          "body": "<p>The Jonker Walk night market reopens this Friday after two weeks of repairs to the street. Traders say more than eighty stalls will be back, selling food, crafts and souvenirs.</p><p>The council asks visitors to use the park-and-ride.</p>",
+          "language": "en",
+          "category": "local",
+          "area": "melaka-tengah",
+          "tags": ["jonker walk", "night market"],
+          "canonical_url": "https://news.example.com/2026/12/jonker-night-market",
+          "author_name": "A. Writer",
+          "published_at": "2026-12-14T08:00:00+08:00",
+          "image_url": "https://news.example.com/images/jonker.jpg",
+          "image_alt": "Stalls on Jonker Walk at night",
+          "image_credit": "Example News"
+        }
+      },
+      "Submission": {
+        "type": "object",
+        "required": ["id", "external_id", "via", "state", "title", "versions", "error", "article", "received_at", "updated_at"],
+        "properties": {
+          "id": { "type": "string", "description": "Our id (ULID)." },
+          "external_id": { "type": "string" },
+          "via": { "type": "string", "enum": ["api", "feed"] },
+          "state": {
+            "type": "string",
+            "enum": ["in_review", "published", "rejected", "failed"],
+            "description": "`in_review`: with our editors. `published`: live on our site. `rejected`: archived or deleted by our newsroom. `failed`: we could not use it (see `error`)."
+          },
+          "title": { "type": "string" },
+          "versions": { "type": "integer", "description": "How many versions we received." },
+          "error": { "type": ["string", "null"] },
+          "article": {
+            "description": "Our story, once it is published.",
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["id", "url"],
+                "properties": {
+                  "id": { "type": "string" },
+                  "url": { "type": "string", "format": "uri" }
+                }
+              },
+              { "type": "null" }
+            ]
+          },
+          "received_at": { "type": ["string", "null"], "format": "date-time" },
+          "updated_at": { "type": ["string", "null"], "format": "date-time" }
+        }
+      },
+      "SubmissionResult": {
+        "type": "object",
+        "required": ["message", "data"],
+        "properties": {
+          "message": { "type": "string", "examples": ["Received. The story is waiting for an editor.", "Updated. The newsroom sees your latest version.", "Received. The newsroom has already decided on this story, so this version was kept for reference only.", "Received, but the story could not be used: The story body is too short (fewer than 20 words) to be a news story."] },
+          "data": { "$ref": "#/components/schemas/Submission" }
+        }
+      },
+      "Me": {
+        "type": "object",
+        "required": ["partner", "scopes", "key", "your_ip", "webhook_events", "limits"],
+        "properties": {
+          "partner": {
+            "type": "object",
+            "required": ["id", "name", "slug"],
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "slug": { "type": "string" }
+            }
+          },
+          "scopes": { "type": "array", "items": { "type": "string", "enum": ["news:read", "alerts:read", "places:read", "news:write"] } },
+          "key": {
+            "type": "object",
+            "required": ["name", "expires_at"],
+            "properties": {
+              "name": { "type": "string" },
+              "expires_at": { "type": ["string", "null"], "format": "date-time" }
+            }
+          },
+          "your_ip": { "type": "string", "description": "The IP address we saw for this call." },
+          "webhook_events": { "type": "array", "items": { "type": "string" }, "description": "Webhook events your scopes allow." },
+          "limits": {
+            "type": "object",
+            "required": ["requests_per_minute", "stories_per_minute"],
+            "properties": {
+              "requests_per_minute": { "type": "integer", "const": 120 },
+              "stories_per_minute": { "type": "integer", "const": 20 }
+            }
+          }
+        },
+        "example": {
+          "partner": { "id": "01JF3Y0000EXAMPLE000000000", "name": "Example News", "slug": "example-news" },
+          "scopes": ["news:read", "alerts:read"],
+          "key": { "name": "Production server", "expires_at": null },
+          "your_ip": "203.0.113.10",
+          "webhook_events": ["news.published", "news.updated", "news.removed", "alert.published", "alert.updated", "alert.resolved", "alert.removed"],
+          "limits": { "requests_per_minute": 120, "stories_per_minute": 20 }
+        }
+      },
+      "WebhookEnvelope": {
+        "type": "object",
+        "required": ["id", "event", "created_at", "data"],
+        "properties": {
+          "id": { "type": "string", "description": "Delivery id (same as X-CendolSatay-Delivery). The same on every retry." },
+          "event": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time", "description": "When the event happened (not when this attempt was made)." },
+          "data": { "type": "object" }
+        }
+      },
+      "WebhookNewsEvent": {
+        "allOf": [
+          { "$ref": "#/components/schemas/WebhookEnvelope" },
+          {
+            "type": "object",
+            "properties": {
+              "event": { "type": "string", "enum": ["news.published", "news.updated"] },
+              "data": {
+                "type": "object",
+                "required": ["article"],
+                "properties": { "article": { "$ref": "#/components/schemas/Article" } }
+              }
+            }
+          }
+        ]
+      },
+      "WebhookNewsRemovedEvent": {
+        "allOf": [
+          { "$ref": "#/components/schemas/WebhookEnvelope" },
+          {
+            "type": "object",
+            "properties": {
+              "event": { "type": "string", "const": "news.removed" },
+              "data": {
+                "type": "object",
+                "required": ["article"],
+                "properties": {
+                  "article": {
+                    "type": "object",
+                    "required": ["id", "slug", "removed_at"],
+                    "properties": {
+                      "id": { "type": "string" },
+                      "slug": { "type": "string" },
+                      "removed_at": { "type": "string", "format": "date-time" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "WebhookAlertEvent": {
+        "allOf": [
+          { "$ref": "#/components/schemas/WebhookEnvelope" },
+          {
+            "type": "object",
+            "properties": {
+              "event": { "type": "string", "enum": ["alert.published", "alert.updated", "alert.resolved"] },
+              "data": {
+                "type": "object",
+                "required": ["alert"],
+                "properties": { "alert": { "$ref": "#/components/schemas/Alert" } }
+              }
+            }
+          }
+        ]
+      },
+      "WebhookAlertRemovedEvent": {
+        "allOf": [
+          { "$ref": "#/components/schemas/WebhookEnvelope" },
+          {
+            "type": "object",
+            "properties": {
+              "event": { "type": "string", "const": "alert.removed" },
+              "data": {
+                "type": "object",
+                "required": ["alert"],
+                "properties": {
+                  "alert": {
+                    "type": "object",
+                    "required": ["ref", "removed_at"],
+                    "properties": {
+                      "ref": { "type": "string" },
+                      "removed_at": { "type": "string", "format": "date-time" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "WebhookSubmissionEvent": {
+        "allOf": [
+          { "$ref": "#/components/schemas/WebhookEnvelope" },
+          {
+            "type": "object",
+            "properties": {
+              "event": { "type": "string", "enum": ["submission.published", "submission.rejected"] },
+              "data": {
+                "type": "object",
+                "required": ["submission"],
+                "properties": { "submission": { "$ref": "#/components/schemas/Submission" } }
+              }
+            }
+          }
+        ]
+      },
+      "WebhookPingEvent": {
+        "allOf": [
+          { "$ref": "#/components/schemas/WebhookEnvelope" },
+          {
+            "type": "object",
+            "properties": {
+              "event": { "type": "string", "const": "ping" },
+              "data": {
+                "type": "object",
+                "required": ["message"],
+                "properties": { "message": { "type": "string", "example": "Test from Cendol Satay" } }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

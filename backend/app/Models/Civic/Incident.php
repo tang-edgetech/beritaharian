@@ -5,6 +5,7 @@ namespace App\Models\Civic;
 use App\Models\Area;
 use App\Models\Media;
 use App\Models\User;
+use App\Services\Partners\Webhooks;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -77,6 +78,7 @@ class Incident extends Model
             'checklist' => 'array',
             'decided_at' => 'datetime',
             'alert_published_at' => 'datetime',
+            'alert_announced_at' => 'datetime',
             'resolved_at' => 'datetime',
             'consented_at' => 'datetime',
             'reporter_replied_at' => 'datetime',
@@ -163,6 +165,14 @@ class Incident extends Model
     public function reporterPublicName(): string
     {
         return $this->is_anonymous_public ? __('A Cendol Satay reader') : (string) ($this->reporter?->name ?? __('A Cendol Satay reader'));
+    }
+
+    protected static function booted(): void
+    {
+        // partners with webhooks hear when an alert goes up, changes, is resolved or is taken down
+        $partners = fn (Incident $incident) => app(Webhooks::class)->incidentChanged($incident);
+        static::saved($partners);
+        static::deleted($partners);
     }
 
     public function getActivitylogOptions(): LogOptions

@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\Admin\LogController;
 use App\Http\Controllers\Api\Admin\MarqueeController as AdminMarqueeController;
 use App\Http\Controllers\Api\Admin\News\ArticleController;
 use App\Http\Controllers\Api\Admin\News\CategoryController;
+use App\Http\Controllers\Api\Admin\Partners\PartnerController as AdminPartnerController;
 use App\Http\Controllers\Api\Admin\PaymentGatewayController as AdminPaymentGatewayController;
 use App\Http\Controllers\Api\Admin\RoleController;
 use App\Http\Controllers\Api\Admin\SettingController;
@@ -37,6 +38,7 @@ use App\Http\Controllers\Api\BusinessSalesController;
 use App\Http\Controllers\Api\BusinessSiteController;
 use App\Http\Controllers\Api\ClientErrorController;
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\Partner\PartnerApiController;
 use App\Http\Controllers\Api\PaymentGatewayController;
 use App\Http\Controllers\Api\PlaceAccountController;
 use App\Http\Controllers\Api\PlacePhotoController;
@@ -122,6 +124,31 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     Route::post('sponsored/{placement}/click', [SponsoredController::class, 'click'])->middleware('throttle:views');
     Route::post('places/{slug}/view', [SponsoredController::class, 'view'])->middleware('throttle:views');
     Route::post('places/{slug}/contact', [SponsoredController::class, 'contact'])->middleware('throttle:views');
+});
+
+// ---- Partner API (docs/api/partner-api.md): other platforms, with a key, from allowed IPs only ----
+Route::prefix('partner')->middleware('throttle:partner')->group(function () {
+    Route::get('openapi.json', [PartnerApiController::class, 'openapi']);
+    Route::get('me', [PartnerApiController::class, 'me'])->middleware('partner.api');
+    Route::middleware('partner.api:news:read')->group(function () {
+        Route::get('news', [PartnerApiController::class, 'news']);
+        Route::get('news/{article}', [PartnerApiController::class, 'newsShow']);
+        Route::get('categories', [PartnerApiController::class, 'categories']);
+        Route::get('areas', [PartnerApiController::class, 'areas']);
+    });
+    Route::middleware('partner.api:alerts:read')->group(function () {
+        Route::get('alerts', [PartnerApiController::class, 'alerts']);
+        Route::get('alerts/{ref}', [PartnerApiController::class, 'alertShow']);
+    });
+    Route::middleware('partner.api:places:read')->group(function () {
+        Route::get('places', [PartnerApiController::class, 'places']);
+        Route::get('places/{place}', [PartnerApiController::class, 'placeShow']);
+    });
+    Route::middleware('partner.api:news:write')->group(function () {
+        Route::post('submissions', [PartnerApiController::class, 'submit'])->middleware('throttle:partner-write');
+        Route::get('submissions', [PartnerApiController::class, 'submissions']);
+        Route::get('submissions/{submission}', [PartnerApiController::class, 'submissionShow']);
+    });
 });
 
 // The mobile app's push token, signed in or not (a sign-in token, when sent, links it to the reader)
@@ -393,6 +420,31 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
         });
 
         // Home page banner slider
+        // Partners: other platforms on the partner API (keys, allowed IPs, webhooks, stories they sent)
+        Route::middleware('permission:partners.manage')->group(function () {
+            Route::get('partners/summary', [AdminPartnerController::class, 'summary']);
+            Route::get('partner-submissions', [AdminPartnerController::class, 'submissions']);
+            Route::get('partners', [AdminPartnerController::class, 'index']);
+            Route::post('partners', [AdminPartnerController::class, 'store']);
+            Route::get('partners/{partner}', [AdminPartnerController::class, 'show']);
+            Route::put('partners/{partner}', [AdminPartnerController::class, 'update']);
+            Route::delete('partners/{partner}', [AdminPartnerController::class, 'destroy']);
+            Route::post('partners/{partner}/status', [AdminPartnerController::class, 'status']);
+            Route::get('partners/{partner}/keys', [AdminPartnerController::class, 'keys']);
+            Route::post('partners/{partner}/keys', [AdminPartnerController::class, 'storeKey'])->middleware('throttle:20,1');
+            Route::post('partners/{partner}/keys/{key}/revoke', [AdminPartnerController::class, 'revokeKey']);
+            Route::get('partners/{partner}/webhooks', [AdminPartnerController::class, 'webhooks']);
+            Route::post('partners/{partner}/webhooks', [AdminPartnerController::class, 'storeWebhook']);
+            Route::put('partners/{partner}/webhooks/{webhook}', [AdminPartnerController::class, 'updateWebhook']);
+            Route::delete('partners/{partner}/webhooks/{webhook}', [AdminPartnerController::class, 'destroyWebhook']);
+            Route::post('partners/{partner}/webhooks/{webhook}/secret', [AdminPartnerController::class, 'rotateSecret']);
+            Route::post('partners/{partner}/webhooks/{webhook}/test', [AdminPartnerController::class, 'testWebhook'])->middleware('throttle:10,1');
+            Route::get('partners/{partner}/deliveries', [AdminPartnerController::class, 'deliveries']);
+            Route::post('partners/{partner}/deliveries/{delivery}/retry', [AdminPartnerController::class, 'retryDelivery'])->middleware('throttle:20,1');
+            Route::post('partners/{partner}/feed', [AdminPartnerController::class, 'fetchFeed'])->middleware('throttle:10,1');
+            Route::get('partners/{partner}/requests', [AdminPartnerController::class, 'requests']);
+        });
+
         Route::middleware('permission:banners.manage')->group(function () {
             Route::get('banners', [AdminBannerController::class, 'index']);
             Route::post('banners', [AdminBannerController::class, 'store'])->middleware('throttle:30,1');

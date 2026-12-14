@@ -8,8 +8,11 @@ use App\Services\Billing\SubscriptionService;
 use App\Services\Civic\IncidentService;
 use App\Services\Directory\ReviewService;
 use App\Services\HealthCheck;
+use App\Services\Partners\FeedReader;
+use App\Services\Partners\Webhooks;
 use App\Services\Payments\OnlinePayments;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 
 // cPanel cron, every minute:  php /home/USER/backend/artisan schedule:run >> /dev/null 2>&1
@@ -41,3 +44,8 @@ Schedule::command('backup:monitor')->dailyAt('07:00');
 
 // Online payments: ask Billplz and PayPal about checkouts that never came back (a missed callback, a closed window), and expire old ones.
 Schedule::call(fn () => app(OnlinePayments::class)->reconcile())->hourlyAt(20)->name('online-payments-reconcile')->withoutOverlapping();
+
+// Partner API: tell partners about stories that went live on schedule; read partners' feeds; trim the call log.
+Schedule::call(fn () => app(Webhooks::class)->announceDue())->everyMinute()->name('partner-announce-due')->withoutOverlapping();
+Schedule::call(fn () => app(FeedReader::class)->fetchAll())->hourlyAt(35)->name('partner-feeds')->withoutOverlapping();
+Schedule::call(fn () => DB::table('api_request_logs')->where('created_at', '<', now()->subDays((int) config('partners.log_days')))->delete())->dailyAt('03:50')->name('prune-partner-logs');

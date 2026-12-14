@@ -42,5 +42,8 @@ class AppServiceProvider extends ServiceProvider
         // Public reading: generous for people, still stops scrapers hammering the API.
         RateLimiter::for('public', fn (Request $request) => Limit::perMinute(240)->by($request->ip()));
         RateLimiter::for('views', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+        // partner API: per key (falls back to IP before the key is checked); 120 calls a minute, 20 stories a minute
+        RateLimiter::for('partner', fn (Request $request) => Limit::perMinute(120)->by('partner:'.($request->bearerToken() ? substr(hash('sha256', (string) $request->bearerToken()), 0, 16) : $request->ip())));
+        RateLimiter::for('partner-write', fn (Request $request) => Limit::perMinute(20)->by('partner-write:'.substr(hash('sha256', (string) $request->bearerToken()), 0, 16)));
     }
 }

@@ -59,13 +59,14 @@ class RolesAndPermissionsSeeder extends Seeder
         ],
         'admin' => [
             'admin.access' => 'Sign in to the admin panel',
+            'partners.manage' => 'Manage API partners, their keys, allowed IPs and webhooks',
         ],
     ];
 
     /** Super admin gets everything through a Gate::before check, so it is not listed here. */
     public const ROLES = [
         'super-admin' => ['label' => 'Super admin', 'description' => 'Full access to everything, including settings and roles.', 'system' => true, 'permissions' => []],
-        'admin' => ['label' => 'Admin', 'description' => 'Runs the site day to day: users, settings, news, billing and logs.', 'system' => false, 'permissions' => ['admin.access', 'users.view', 'users.create', 'users.update', 'users.delete', 'settings.manage', 'audit.view', 'logs.view', 'news.write', 'news.edit_any', 'news.publish', 'news.delete', 'news.categories', 'billing.view', 'billing.manage', 'billing.approve', 'billing.reports', 'directory.manage', 'directory.claims', 'directory.photos', 'reviews.moderate', 'incidents.view', 'incidents.verify', 'incidents.export', 'incidents.types', 'billing.plans', 'placements.manage', 'banners.manage', 'sites.manage']],
+        'admin' => ['label' => 'Admin', 'description' => 'Runs the site day to day: users, settings, news, billing and logs.', 'system' => false, 'permissions' => ['admin.access', 'users.view', 'users.create', 'users.update', 'users.delete', 'settings.manage', 'audit.view', 'logs.view', 'news.write', 'news.edit_any', 'news.publish', 'news.delete', 'news.categories', 'billing.view', 'billing.manage', 'billing.approve', 'billing.reports', 'directory.manage', 'directory.claims', 'directory.photos', 'reviews.moderate', 'incidents.view', 'incidents.verify', 'incidents.export', 'incidents.types', 'billing.plans', 'placements.manage', 'banners.manage', 'sites.manage', 'partners.manage']],
         'finance' => ['label' => 'Finance', 'description' => 'Prepares invoices, records payments and expenses, prints reports. Confirming payments needs approval rights.', 'system' => false, 'permissions' => ['admin.access', 'billing.view', 'billing.manage', 'billing.reports', 'placements.manage']],
         'editor' => ['label' => 'Editor', 'description' => 'Approves and publishes news.', 'system' => false, 'permissions' => ['admin.access', 'news.write', 'news.edit_any', 'news.publish', 'news.delete', 'news.categories']],
         'journalist' => ['label' => 'Journalist', 'description' => 'Writes news drafts.', 'system' => false, 'permissions' => ['admin.access', 'news.write']],

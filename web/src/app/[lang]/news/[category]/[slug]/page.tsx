@@ -40,13 +40,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: article.title,
     description: article.excerpt ?? undefined,
     // a story not yet translated points search engines to the English page
-    alternates: alternatesFor(lang, articleHref(article), { onlyEnglish: lang !== "en" && article.lang === "en" }),
+    alternates: article.origin?.url
+      ? // a partner's story: their page is the original
+        { ...alternatesFor(lang, articleHref(article)), canonical: article.origin.url }
+      : alternatesFor(lang, articleHref(article), { onlyEnglish: lang !== "en" && article.lang === "en" }),
     openGraph: {
       type: "article",
       title: article.title,
       description: article.excerpt ?? undefined,
       publishedTime: article.published_at ?? undefined,
-      authors: [article.author.name],
+      authors: [article.origin?.name ?? article.author.name],
       images: article.cover?.large ? [{ url: article.cover.large, alt: article.cover.alt }] : undefined,
     },
     twitter: { card: "summary_large_image" },
@@ -137,7 +140,7 @@ async function ArticleContent({ params }: Props) {
         {article.excerpt ? <p lang={storyLang} className="article-excerpt text-lg text-santan-600 sm:text-xl dark:text-santan-300">{article.excerpt}</p> : null}
         <div className="article-meta flex flex-wrap items-center justify-between gap-4 border-y border-santan-200 py-3 dark:border-santan-800">
           <div className="flex flex-col text-sm">
-            <span className="font-bold text-gula-900 dark:text-coconut">{t("By {name}", { name: article.author.name })}</span>
+            <span className="font-bold text-gula-900 dark:text-coconut">{article.origin ? t("From {name}", { name: article.origin.name }) : t("By {name}", { name: article.author.name })}</span>
             <span className="text-santan-500">
               {article.published_at ? <time dateTime={article.published_at}>{formatLongDate(article.published_at, lang)}</time> : null} · {t("{minutes} min read", { minutes: article.reading_minutes })}
             </span>
@@ -174,6 +177,17 @@ async function ArticleContent({ params }: Props) {
         ) : null}
 
         <RichText doc={article.body} lang={storyLang} />
+
+        {article.origin ? (
+          <p className="article-origin rounded-card border-l-4 border-santan-300 bg-santan-50 px-5 py-4 text-sm text-gula-800 dark:bg-gula-900 dark:text-gula-100">
+            {t("Originally published by {name}.", { name: article.origin.name })}{" "}
+            {article.origin.url ? (
+              <a href={article.origin.url} target="_blank" rel="noopener" className="font-semibold text-satay-700 underline dark:text-marigold-300">
+                {tc(t("Read the original"))}
+              </a>
+            ) : null}
+          </p>
+        ) : null}
 
         <FeaturedPlaces places={article.businesses ?? []} />
 

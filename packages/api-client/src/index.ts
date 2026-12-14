@@ -8,6 +8,7 @@ export * from "./directory";
 export * from "./civic";
 export * from "./sales";
 export * from "./sites";
+export * from "./partners";
 export * from "./errors";
 import type { ApiErrorBody } from "./types";
 

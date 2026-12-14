@@ -4,6 +4,7 @@ use App\Exceptions\FriendlyException;
 use App\Http\Middleware\AdminIpAllowlist;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureTwoFactorWhenRequired;
+use App\Http\Middleware\PartnerApiAuth;
 use App\Http\Middleware\RequireCaptcha;
 use App\Http\Middleware\ScanUploads;
 use App\Http\Middleware\SecurityHeaders;
@@ -52,6 +53,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin.ip' => AdminIpAllowlist::class,
             'captcha' => RequireCaptcha::class,
             'scan.uploads' => ScanUploads::class,
+            'partner.api' => PartnerApiAuth::class,
         ]);
         $middleware->api(prepend: [SetLocale::class], append: [SecurityHeaders::class]);
     })

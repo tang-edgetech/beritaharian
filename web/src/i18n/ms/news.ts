@@ -69,6 +69,9 @@ export const news: Record<string, string> = {
   "News": "Berita",
   "This story is only available in English for now.": "Berita ini hanya tersedia dalam bahasa Inggeris buat masa ini.",
   "By {name}": "Oleh {name}",
+  "From {name}": "Daripada {name}",
+  "Originally published by {name}.": "Asalnya diterbitkan oleh {name}.",
+  "Read the original": "Baca yang asal",
   "Photo: {credit}": "Foto: {credit}",
   "This story is developing.": "Berita ini sedang berkembang.",
   "It was published quickly because it matters now. Our verifiers are still checking the facts, and we will update it.":

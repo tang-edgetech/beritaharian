@@ -635,6 +635,8 @@ export interface PublicArticle {
   sources?: { kind: string; label: string; url: string | null }[];
   corrections?: { note: string | null; at: string | null }[];
   updated_at?: string | null;
+  /** full view only: a story from a partner news platform, credited to them with a link to the original */
+  origin?: { name: string; url: string | null } | null;
 }
 
 /** A business featured in a story: a small card linking to its page. */

@@ -5,8 +5,10 @@ namespace App\Models\News;
 use App\Models\Area;
 use App\Models\Directory\Business;
 use App\Models\Media;
+use App\Models\Partners\ApiPartner;
 use App\Models\Tag;
 use App\Models\User;
+use App\Services\Partners\Webhooks;
 use App\Services\SiteCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -61,6 +63,7 @@ class Article extends Model
             'is_promotion' => 'boolean',
             'verified_at' => 'datetime',
             'published_at' => 'datetime',
+            'announced_at' => 'datetime',
             'corrected_at' => 'datetime',
             'view_count' => 'integer',
             'reading_minutes' => 'integer',
@@ -96,6 +99,12 @@ class Article extends Model
     public function businesses(): BelongsToMany
     {
         return $this->belongsToMany(Business::class)->withPivot('position')->withTimestamps()->orderByPivot('position');
+    }
+
+    /** The partner platform the story came from, if any. Such stories are credited and never sent on to partners. */
+    public function partner(): BelongsTo
+    {
+        return $this->belongsTo(ApiPartner::class, 'api_partner_id');
     }
 
     public function tags(): MorphToMany
@@ -181,6 +190,11 @@ class Article extends Model
         };
         static::saved($refresh);
         static::deleted($refresh);
+
+        // partners with webhooks hear when a story goes live, changes or is taken down
+        $partners = fn (Article $article) => app(Webhooks::class)->articleChanged($article);
+        static::saved($partners);
+        static::deleted(fn (Article $article) => app(Webhooks::class)->articleChanged($article, true));
     }
 
     public function getActivitylogOptions(): LogOptions

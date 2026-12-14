@@ -9,9 +9,10 @@ import { IconAction } from "@/components/icon-action";
 import { setupStepPath, useAuth } from "@/lib/auth";
 import { useIncidentSummary } from "@/lib/civic";
 import { useDirectorySummary } from "@/lib/directory";
+import { usePartnerSummary } from "@/lib/partners";
 import { PROMOTIONS_VIEW, SALES_VIEW, useSalesSummary } from "@/lib/sales";
 import { initials } from "@/lib/format";
-import type { DirectorySummary, IncidentSummary, SalesSummary } from "@cendol/api-client";
+import type { DirectorySummary, IncidentSummary, PartnerSummary, SalesSummary } from "@cendol/api-client";
 import {
   Banknote,
   CreditCard,
@@ -39,6 +40,7 @@ import {
   Tags,
   Users,
   Wallet,
+  Waypoints,
   Gem,
   LayoutTemplate,
   Megaphone,
@@ -71,6 +73,7 @@ interface Counts {
   directory?: DirectorySummary;
   incidents?: IncidentSummary;
   sales?: SalesSummary;
+  partners?: PartnerSummary;
 }
 
 interface NavSection {
@@ -147,7 +150,10 @@ const NAV: NavSection[] = [
   },
   {
     title: "System",
-    items: [{ href: "/settings", label: "Settings", icon: Settings }],
+    items: [
+      { href: "/partners", label: "Partners", icon: Waypoints, permission: "partners.manage", count: (s) => (s.partners ? s.partners.feed_errors + s.partners.failed_webhooks : undefined) },
+      { href: "/settings", label: "Settings", icon: Settings },
+    ],
   },
 ];
 
@@ -157,7 +163,8 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const directory = useDirectorySummary();
   const incidents = useIncidentSummary();
   const sales = useSalesSummary();
-  const counts: Counts = { directory: directory.data, incidents: incidents.data, sales: sales.data };
+  const partners = usePartnerSummary();
+  const counts: Counts = { directory: directory.data, incidents: incidents.data, sales: sales.data, partners: partners.data };
   // the most specific link wins: /news/review lights "Review queue", not "Stories"
   const activeHref = NAV.flatMap((s) => s.items)
     .map((item) => ({ href: item.href, match: item.match ?? item.href }))

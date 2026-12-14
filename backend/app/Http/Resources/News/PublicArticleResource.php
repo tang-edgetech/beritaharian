@@ -43,7 +43,8 @@ class PublicArticleResource extends JsonResource
             'reading_minutes' => $this->reading_minutes,
             'published_at' => $this->published_at?->toIso8601String(),
             'corrected_at' => $this->corrected_at?->toIso8601String(),
-            'author' => ['name' => $this->author?->name ?? 'Cendol Satay'],
+            // partner stories are filed under the Partner Desk; readers see the partner's name
+            'author' => ['name' => $this->api_partner_id ? ($this->partner?->creditName() ?? 'Cendol Satay') : ($this->author?->name ?? 'Cendol Satay')],
             'category' => $this->category ? [
                 'slug' => $this->category->slug, 'name' => $this->category->getTranslation('name', app()->getLocale()), 'color' => $this->category->color,
             ] : null,
@@ -64,6 +65,8 @@ class PublicArticleResource extends JsonResource
                 'corrections' => $this->corrections->map(fn ($c) => [
                     'note' => $c->change_note, 'at' => $c->created_at?->toIso8601String(),
                 ])->all(),
+                // a story from a partner: credited to them, and search engines are pointed to their original
+                'origin' => $this->api_partner_id && $this->partner ? ['name' => $this->partner->creditName(), 'url' => $this->canonical_url] : null,
                 'updated_at' => $this->updated_at?->toIso8601String(),
             ];
         }
