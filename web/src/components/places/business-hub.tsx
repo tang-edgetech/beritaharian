@@ -8,11 +8,12 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "@/components/site/link";
 import { getServerT, getServerTitleCase } from "@/i18n/server";
 import { plural, type Translate } from "@/i18n/translate";
-import { getSectors } from "@/lib/places";
+import { getBusinesses, getSectors } from "@/lib/places";
+import { BusinessCardItem } from "./business-card";
 import { toneFor } from "../news/category-tone";
 import { SectionPlaces } from "../news/section-places";
 import { SectorIcon } from "./place-bits";
@@ -213,6 +214,10 @@ export async function BusinessHub({ stories }: { stories: ReactNode }) {
 
       <SectionPlaces category="business" />
 
+      <Suspense fallback={null}>
+        <LocalBusinesses />
+      </Suspense>
+
       <section className="business-owner-cta flex flex-col items-start gap-3 rounded-3xl bg-marigold-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 dark:bg-gula-900">
         <div className="flex flex-col gap-1">
           <h2 className="font-display text-xl font-black text-gula-900 dark:text-coconut">
@@ -293,5 +298,34 @@ function NeedTile({ sector, t }: { sector: Sector; t: Translate }) {
         aria-hidden
       />
     </Link>
+  );
+}
+
+/** Businesses as businesses: a few to know, each opening its own page, then the whole directory. */
+async function LocalBusinesses() {
+  const [result, t, tc] = await Promise.all([getBusinesses({ sort: "recommended", perPage: 8 }), getServerT(), getServerTitleCase()]);
+  if (!result?.data.length) return null;
+  return (
+    <section className="business-local flex flex-col gap-4" aria-labelledby="business-local-title">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-gula-900 pb-1 dark:border-santan-200">
+        <div>
+          <h2 id="business-local-title" className="text-2xl font-black">
+            {tc(t("Local businesses"))}
+          </h2>
+          <p className="text-sm text-santan-600 dark:text-santan-300">{t("Their story, every branch, reviews and news on one page.")}</p>
+        </div>
+        <Link href="/business/directory" className="inline-flex items-center gap-1 text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300">
+          {tc(t("Business directory"))}
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </div>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {result.data.map((card) => (
+          <li key={card.id}>
+            <BusinessCardItem card={card} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

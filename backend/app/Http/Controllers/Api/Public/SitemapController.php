@@ -7,6 +7,7 @@ use App\Models\Area;
 use App\Models\Civic\Incident;
 use App\Models\Directory\Business;
 use App\Models\Directory\Sector;
+use App\Models\Events\Event;
 use App\Models\News\Article;
 use App\Models\News\Category;
 use App\Models\Tag;
@@ -42,8 +43,13 @@ class SitemapController extends Controller
             ->get(['id', 'reference_no', 'updated_at'])
             ->map(fn (Incident $i) => ['ref' => $i->reference_no, 'updated_at' => $i->updated_at?->toIso8601String()]);
 
+        $events = Event::visible()->latest('updated_at')->limit(self::LIMIT)
+            ->get(['id', 'slug', 'updated_at'])
+            ->map(fn (Event $e) => ['slug' => $e->slug, 'updated_at' => $e->updated_at?->toIso8601String()]);
+
         return response()->json(['data' => [
             'articles' => $articles,
+            'events' => $events,
             'places' => $places,
             'alerts' => $alerts,
             'categories' => Category::where('is_active', true)->pluck('slug'),

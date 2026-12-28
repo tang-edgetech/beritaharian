@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { alertHref } from "@/lib/alert-links";
+import { eventHref } from "@/lib/event-links";
 import { sectionHref } from "@/lib/news";
-import { placeHref } from "@/lib/place-links";
+import { businessHref, placeHref } from "@/lib/place-links";
 import { getEnabledLanguages, getSitemapData, SITE_URL } from "@/lib/site-info";
 import { getSiteList, siteHref } from "@/lib/sites";
 
@@ -31,6 +32,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/"), changeFrequency: "hourly", priority: 1 },
     { url: url("/news"), changeFrequency: "hourly", priority: 0.9 },
     { url: url("/places"), changeFrequency: "daily", priority: 0.8 },
+    { url: url("/business"), changeFrequency: "daily", priority: 0.7 },
+    { url: url("/business/directory"), changeFrequency: "daily", priority: 0.6 },
+    { url: url("/events"), changeFrequency: "daily", priority: 0.7 },
+    { url: url("/events/all"), changeFrequency: "daily", priority: 0.5 },
     { url: url("/map"), changeFrequency: "daily", priority: 0.5 },
     { url: url("/alerts"), changeFrequency: "hourly", priority: 0.7 },
     { url: url("/about"), changeFrequency: "monthly", priority: 0.3 },
@@ -48,7 +53,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...data.tags.map((slug) => ({ url: url(`/topics/${slug}`), changeFrequency: "weekly" as const, priority: 0.3 })),
     ...data.articles.map((a) => ({ url: url(`/news/${a.category ?? "local"}/${a.slug}`), lastModified: date(a.updated_at), priority: 0.8 })),
     ...data.places.map((p) => ({ url: url(placeHref(p.sector, p.slug)), lastModified: date(p.updated_at), priority: 0.6 })),
+    ...data.places.map((p) => ({ url: url(businessHref(p.slug)), lastModified: date(p.updated_at), priority: 0.6 })),
     ...data.alerts.map((a) => ({ url: url(alertHref(a.ref)), lastModified: date(a.updated_at), priority: 0.5 })),
+    ...(data.events ?? []).map((e) => ({ url: url(eventHref(e.slug)), lastModified: date(e.updated_at), priority: 0.6 })),
     ...sites.map((s) => ({ url: url(siteHref(s.slug)), lastModified: date(s.updated_at), priority: 0.6 })),
   ]);
 }

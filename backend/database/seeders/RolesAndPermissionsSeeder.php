@@ -31,6 +31,9 @@ class RolesAndPermissionsSeeder extends Seeder
             'news.delete' => 'Delete drafts and archived stories',
             'news.categories' => 'Manage news categories',
         ],
+        'events' => [
+            'events.manage' => 'Write, check and publish events, including those businesses send in',
+        ],
         'directory' => [
             'directory.manage' => 'Add and edit places, sectors and photos',
             'directory.claims' => 'Approve new places and ownership claims',
@@ -66,9 +69,9 @@ class RolesAndPermissionsSeeder extends Seeder
     /** Super admin gets everything through a Gate::before check, so it is not listed here. */
     public const ROLES = [
         'super-admin' => ['label' => 'Super admin', 'description' => 'Full access to everything, including settings and roles.', 'system' => true, 'permissions' => []],
-        'admin' => ['label' => 'Admin', 'description' => 'Runs the site day to day: users, settings, news, billing and logs.', 'system' => false, 'permissions' => ['admin.access', 'users.view', 'users.create', 'users.update', 'users.delete', 'settings.manage', 'audit.view', 'logs.view', 'news.write', 'news.edit_any', 'news.publish', 'news.delete', 'news.categories', 'billing.view', 'billing.manage', 'billing.approve', 'billing.reports', 'directory.manage', 'directory.claims', 'directory.photos', 'reviews.moderate', 'incidents.view', 'incidents.verify', 'incidents.export', 'incidents.types', 'billing.plans', 'placements.manage', 'banners.manage', 'sites.manage', 'partners.manage']],
+        'admin' => ['label' => 'Admin', 'description' => 'Runs the site day to day: users, settings, news, billing and logs.', 'system' => false, 'permissions' => ['admin.access', 'users.view', 'users.create', 'users.update', 'users.delete', 'settings.manage', 'audit.view', 'logs.view', 'news.write', 'news.edit_any', 'news.publish', 'news.delete', 'news.categories', 'events.manage', 'billing.view', 'billing.manage', 'billing.approve', 'billing.reports', 'directory.manage', 'directory.claims', 'directory.photos', 'reviews.moderate', 'incidents.view', 'incidents.verify', 'incidents.export', 'incidents.types', 'billing.plans', 'placements.manage', 'banners.manage', 'sites.manage', 'partners.manage']],
         'finance' => ['label' => 'Finance', 'description' => 'Prepares invoices, records payments and expenses, prints reports. Confirming payments needs approval rights.', 'system' => false, 'permissions' => ['admin.access', 'billing.view', 'billing.manage', 'billing.reports', 'placements.manage']],
-        'editor' => ['label' => 'Editor', 'description' => 'Approves and publishes news.', 'system' => false, 'permissions' => ['admin.access', 'news.write', 'news.edit_any', 'news.publish', 'news.delete', 'news.categories']],
+        'editor' => ['label' => 'Editor', 'description' => 'Approves and publishes news.', 'system' => false, 'permissions' => ['admin.access', 'news.write', 'news.edit_any', 'news.publish', 'news.delete', 'news.categories', 'events.manage']],
         'journalist' => ['label' => 'Journalist', 'description' => 'Writes news drafts.', 'system' => false, 'permissions' => ['admin.access', 'news.write']],
         'verifier' => ['label' => 'Verifier', 'description' => 'Fact-checks news and incident reports.', 'system' => false, 'permissions' => ['admin.access', 'news.verify', 'incidents.view', 'incidents.verify', 'incidents.export']],
         'moderator' => ['label' => 'Moderator', 'description' => 'Reviews listings, claims and reviews.', 'system' => false, 'permissions' => ['admin.access', 'users.view', 'directory.manage', 'directory.claims', 'directory.photos', 'reviews.moderate', 'placements.manage', 'sites.manage']],

@@ -1,6 +1,7 @@
 /* Places directory (Peta Melaka): sectors, places, branches, reviews, claims. */
 
-import type { AdminTranslations, CategoryColor, MediaItem, PlaceStory, TranslatedLocale, TranslationsInput } from "./types";
+import type { AdminTranslations, CategoryColor, MediaItem, PlaceStory, PublicBanner, TranslatedLocale, TranslationsInput } from "./types";
+import type { EventCard } from "./events";
 
 export type SectorFieldType = "boolean" | "text" | "number" | "select" | "multiselect";
 export type BusinessStatus = "pending" | "active" | "suspended";
@@ -464,4 +465,31 @@ export interface GoogleLink {
   enabled: boolean;
   place_id: string | null;
   summary: GooglePlaceSummary | null;
+}
+
+/** One business in the business directory (GET /public/businesses): one entry per business, however many branches. */
+export interface BusinessCard {
+  id: string;
+  slug: string;
+  name: string;
+  summary: string | null;
+  sector: SectorRef | null;
+  /** up to three area names its branches are in */
+  areas: string[];
+  branch_count: number;
+  rating_avg: number;
+  rating_count: number;
+  is_claimed: boolean;
+  is_supporter: boolean;
+  logo: MediaItem | null;
+  photo: MediaItem | null;
+}
+
+/** A business's own page (GET /public/businesses/{slug}): the place details plus its promotions and similar businesses. */
+export interface BusinessProfile extends PlaceDetail {
+  created_at: string | null;
+  promotions: PublicBanner[];
+  related: BusinessCard[];
+  /** its upcoming events */
+  events: EventCard[];
 }

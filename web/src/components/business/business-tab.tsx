@@ -3,6 +3,7 @@
 import { errorMessage, FormMessage } from "@/components/account/auth-ui";
 import { ListingForm } from "./listing-form";
 import { PhotosPanel } from "./photos-panel";
+import { EventsPanel } from "./events-panel";
 import { ReviewsPanel } from "./reviews-panel";
 import { InvoicesPanel } from "./invoices-panel";
 import { PlanPanel } from "./plan-panel";
@@ -10,7 +11,7 @@ import { PromotePanel } from "./promote-panel";
 import { StatsPanel } from "./stats-panel";
 import { WEBSITE_VIEWS, WebsitePanel } from "./website/website-panel";
 import { readerApi, requireReader } from "@/lib/auth";
-import { placeHref } from "@/lib/place-links";
+import { businessHref } from "@/lib/place-links";
 import type { BusinessFull } from "@cendol/api-client";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "@/components/site/link";
@@ -23,6 +24,7 @@ const TABS = [
   { key: "listing", label: msg("Details & hours") },
   { key: "photos", label: msg("Photos") },
   { key: "reviews", label: msg("Reviews") },
+  { key: "events", label: msg("Events") },
   { key: "plan", label: msg("Plan") },
   { key: "website", label: msg("Website") },
   { key: "promote", label: msg("Promote") },
@@ -31,13 +33,14 @@ const TABS = [
 ] as const;
 
 /** The owner's tools for one place. Each tab is its own address (see app/my-business/[id]/[tab]). */
-export function BusinessTab() {
+export function BusinessTab({ section = "website" }: { section?: "website" | "events" } = {}) {
   const params = useParams<{ id: string; tab?: string; view?: string }>();
   const { id } = params;
   // /my-business/{id}/website/{view} is part of the Website tab
   const view = params.view ?? "";
-  const tab = params.tab ?? (params.view !== undefined ? "website" : "");
-  const knownView = WEBSITE_VIEWS.some((v) => v.key === view);
+  const tab = params.tab ?? (params.view !== undefined ? section : "");
+  // events take any view: "new" or an event id
+  const knownView = tab === "events" || WEBSITE_VIEWS.some((v) => v.key === view);
   const router = useRouter();
   const t = useT();
   const tc = useTitleCase();
@@ -78,7 +81,7 @@ export function BusinessTab() {
           <header className="flex flex-col gap-2">
             <h1 className="page-heading">{place.name}</h1>
             {place.status === "active" ? (
-              <Link href={placeHref(place.sector?.slug, place.slug)} className="inline-flex items-center gap-1 self-start text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300">
+              <Link href={businessHref(place.slug)} className="inline-flex items-center gap-1 self-start text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300">
                 {tc(t("See your public page"))}
                 <ExternalLink className="size-3.5" aria-hidden />
               </Link>
@@ -116,6 +119,8 @@ export function BusinessTab() {
             <InvoicesPanel placeId={place.id} />
           ) : tab === "website" ? (
             <WebsitePanel placeId={place.id} view={view} />
+          ) : tab === "events" ? (
+            <EventsPanel place={place} view={view} />
           ) : tab === "stats" ? (
             <StatsPanel placeId={place.id} />
           ) : (

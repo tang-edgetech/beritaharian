@@ -1,7 +1,7 @@
 import { ImagePlaceholder, MediaImage } from "@/components/news/media-image";
 import Link from "@/components/site/link";
 import { getServerT, getServerTitleCase } from "@/i18n/server";
-import { placeHref } from "@/lib/place-links";
+import { businessHref } from "@/lib/place-links";
 import { getFeaturedPlaces } from "@/lib/places";
 import { siteHref } from "@/lib/site-links";
 import { Globe, MapPin, Sparkles } from "lucide-react";
@@ -42,7 +42,7 @@ export async function FeaturedStrip({ sector, limit = 8, compact = false, classN
             <div className="featured-place-body flex flex-1 flex-col gap-1.5 p-3">
               <SectorChip sector={place.sector} />
               <h3 className="font-display text-base leading-snug font-black text-gula-900 dark:text-coconut">
-                <Link href={placeHref(place.sector?.slug, place.slug)} className="featured-place-link after:absolute after:inset-0 hover:underline">
+                <Link href={businessHref(place.slug)} className="featured-place-link after:absolute after:inset-0 hover:underline">
                   {place.name}
                 </Link>
               </h3>

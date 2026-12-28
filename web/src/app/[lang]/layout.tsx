@@ -1,5 +1,5 @@
 import { BottomTabBar } from "@/components/site/site-client";
-import { SiteFooter, SiteHeader, SiteMarquee } from "@/components/site/site-chrome";
+import { SiteFooter, SiteHeader, SiteMarquee, SitePopup } from "@/components/site/site-chrome";
 import { TrackingScripts } from "@/components/site/tracking-scripts";
 import { ALLOW_INDEXING, getEnabledLanguages, getSiteInfo, jsonLd, SITE_URL } from "@/lib/site-info";
 import { HTML_LANG, LOCALES, type Lang } from "@/i18n/config";
@@ -110,6 +110,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </Suspense>
           <Suspense fallback={null}>
             <TrackingScripts />
+          </Suspense>
+          <Suspense fallback={null}>
+            <SitePopup />
           </Suspense>
         </LangProvider>
       </body>

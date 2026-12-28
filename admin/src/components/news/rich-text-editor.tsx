@@ -39,10 +39,12 @@ interface RichTextEditorProps {
   disabled?: boolean;
   /** HTML lang of the text, e.g. "ms" or "zh-Hans" for a translation */
   lang?: string;
+  /** where inline pictures upload to (stories by default) */
+  uploadPath?: string;
 }
 
 /** Story editor. Saves a structured document (not HTML), limited to what the public site can show. */
-export function RichTextEditor({ id, value, onChange, placeholder = "Write the story…", invalid, disabled, lang }: RichTextEditorProps) {
+export function RichTextEditor({ id, value, onChange, placeholder = "Write the story…", invalid, disabled, lang, uploadPath = "admin/news/media" }: RichTextEditorProps) {
   const editor = useEditor({
     immediatelyRender: false,
     editable: !disabled,
@@ -78,7 +80,7 @@ export function RichTextEditor({ id, value, onChange, placeholder = "Write the s
         invalid ? "is-invalid border-destructive" : "",
       ].join(" ")}
     >
-      {editor ? <Toolbar editor={editor} /> : <div className="h-10 border-b bg-muted/40" />}
+      {editor ? <Toolbar editor={editor} uploadPath={uploadPath} /> : <div className="h-10 border-b bg-muted/40" />}
       <EditorContent editor={editor} />
     </div>
   );
@@ -106,7 +108,7 @@ function ToolButton({ icon: Icon, label, active, disabled, onClick }: { icon: Lu
   );
 }
 
-function Toolbar({ editor }: { editor: Editor }) {
+function Toolbar({ editor, uploadPath }: { editor: Editor; uploadPath: string }) {
   const state = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -139,7 +141,7 @@ function Toolbar({ editor }: { editor: Editor }) {
       <ToolButton icon={ListOrdered} label="Numbered List" active={state.ordered} onClick={() => chain().toggleOrderedList().run()} />
       <ToolButton icon={Quote} label="Quote" active={state.quote} onClick={() => chain().toggleBlockquote().run()} />
       <ToolButton icon={Minus} label="Divider Line" onClick={() => chain().setHorizontalRule().run()} />
-      <ImageButton editor={editor} />
+      <ImageButton editor={editor} uploadPath={uploadPath} />
       <span className="ml-auto flex gap-0.5">
         <ToolButton icon={Undo2} label="Undo" disabled={!state.canUndo} onClick={() => chain().undo().run()} />
         <ToolButton icon={Redo2} label="Redo" disabled={!state.canRedo} onClick={() => chain().redo().run()} />
@@ -219,14 +221,14 @@ function LinkButton({ editor, active }: { editor: Editor; active: boolean }) {
   );
 }
 
-function ImageButton({ editor }: { editor: Editor }) {
+function ImageButton({ editor, uploadPath }: { editor: Editor; uploadPath: string }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
   async function upload(file: File) {
     setBusy(true);
     try {
-      const result = await api.upload<{ data: MediaItem }>("admin/news/media", { image: file, collection: "inline" });
+      const result = await api.upload<{ data: MediaItem }>(uploadPath, { image: file, collection: "inline" });
       editor.chain().focus().setImage({ src: result.data.large ?? result.data.card ?? "", alt: file.name.replace(/\.[^.]+$/, "") }).run();
     } catch (error) {
       notify.error(error, "We couldn't upload that picture.");

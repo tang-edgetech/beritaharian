@@ -47,6 +47,8 @@ import {
   Repeat,
   Globe,
   Images,
+  AppWindow,
+  CalendarDays,
   GalleryHorizontal,
   TextCursorInput,
   type LucideIcon,
@@ -90,6 +92,7 @@ const NAV: NavSection[] = [
       { href: "/news", label: "Stories", icon: Newspaper, permission: ["news.write", "news.edit_any", "news.verify", "news.publish"] },
       { href: "/news/review", label: "Review Queue", icon: ClipboardCheck, permission: ["news.verify", "news.publish"] },
       { href: "/news/categories", label: "Categories", icon: Tags, permission: "news.categories" },
+      { href: "/events", label: "Events", icon: CalendarDays, permission: "events.manage" },
     ],
   },
   {
@@ -146,6 +149,7 @@ const NAV: NavSection[] = [
     items: [
       { href: "/banners", label: "Home Banners", icon: GalleryHorizontal, permission: "banners.manage" },
       { href: "/marquee", label: "Marquee", icon: TextCursorInput, permission: "banners.manage" },
+      { href: "/popups", label: "Landing Popups", icon: AppWindow, permission: "banners.manage" },
     ],
   },
   {

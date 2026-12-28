@@ -6,6 +6,11 @@ import { msg, type Translate } from "@/i18n/translate";
   Filters that belong in a shareable link live in the address; the reader's location never does.
 */
 
+/** A business's own page: who they are, every branch, offers and news. */
+export function businessHref(slug: string): string {
+  return `/business/${slug}`;
+}
+
 export function placeHref(sector: string | null | undefined, slug: string): string {
   return `/places/${sector ?? "all"}/${slug}`;
 }

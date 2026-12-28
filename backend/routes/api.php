@@ -23,12 +23,14 @@ use App\Http\Controllers\Api\Admin\Directory\SectorController;
 use App\Http\Controllers\Api\Admin\Directory\SiteController as AdminSiteController;
 use App\Http\Controllers\Api\Admin\Directory\SiteLayoutRequestController;
 use App\Http\Controllers\Api\Admin\Directory\SiteTemplateController;
+use App\Http\Controllers\Api\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Api\Admin\LogController;
 use App\Http\Controllers\Api\Admin\MarqueeController as AdminMarqueeController;
 use App\Http\Controllers\Api\Admin\News\ArticleController;
 use App\Http\Controllers\Api\Admin\News\CategoryController;
 use App\Http\Controllers\Api\Admin\Partners\PartnerController as AdminPartnerController;
 use App\Http\Controllers\Api\Admin\PaymentGatewayController as AdminPaymentGatewayController;
+use App\Http\Controllers\Api\Admin\PopupController as AdminPopupController;
 use App\Http\Controllers\Api\Admin\RoleController;
 use App\Http\Controllers\Api\Admin\SettingController;
 use App\Http\Controllers\Api\Admin\UserController;
@@ -38,15 +40,19 @@ use App\Http\Controllers\Api\BusinessSalesController;
 use App\Http\Controllers\Api\BusinessSiteController;
 use App\Http\Controllers\Api\ClientErrorController;
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\OwnerEventController;
 use App\Http\Controllers\Api\Partner\PartnerApiController;
 use App\Http\Controllers\Api\PaymentGatewayController;
 use App\Http\Controllers\Api\PlaceAccountController;
 use App\Http\Controllers\Api\PlacePhotoController;
 use App\Http\Controllers\Api\Public\AlertController;
 use App\Http\Controllers\Api\Public\BannerController as PublicBannerController;
+use App\Http\Controllers\Api\Public\BusinessController as PublicBusinessController;
+use App\Http\Controllers\Api\Public\EventController as PublicEventController;
 use App\Http\Controllers\Api\Public\MarqueeController as PublicMarqueeController;
 use App\Http\Controllers\Api\Public\NewsController;
 use App\Http\Controllers\Api\Public\PlaceController;
+use App\Http\Controllers\Api\Public\PopupController as PublicPopupController;
 use App\Http\Controllers\Api\Public\SiteController as PublicSiteController;
 use App\Http\Controllers\Api\Public\SitemapController;
 use App\Http\Controllers\Api\Public\SponsoredController;
@@ -92,6 +98,9 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     Route::get('places/featured', [PlaceController::class, 'featured']);
     Route::get('places/suggest', [PlaceController::class, 'suggest'])->middleware('throttle:120,1');
     Route::get('places/{slug}', [PlaceController::class, 'show']);
+    // Businesses as businesses (one per business, every branch inside)
+    Route::get('businesses', [PublicBusinessController::class, 'index']);
+    Route::get('businesses/{slug}', [PublicBusinessController::class, 'show']);
     Route::get('places/{slug}/reviews', [PlaceController::class, 'reviews']);
     Route::get('places/{slug}/google', [PlaceController::class, 'google'])->middleware('throttle:120,1');
 
@@ -102,6 +111,15 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     // Running marquee under the header
     Route::get('marquee', [PublicMarqueeController::class, 'index']);
     Route::post('marquee/{item}/click', [PublicMarqueeController::class, 'click'])->middleware('throttle:30,1');
+    // Events: what's on
+    Route::get('events', [PublicEventController::class, 'index']);
+    Route::get('events/front', [PublicEventController::class, 'front']);
+    Route::get('events/{slug}', [PublicEventController::class, 'show']);
+    Route::post('events/{event}/{what}', [PublicEventController::class, 'track'])->whereIn('what', ['view', 'click'])->middleware('throttle:60,1');
+
+    // Landing popups
+    Route::get('popups', [PublicPopupController::class, 'index']);
+    Route::post('popups/{popup}/{event}', [PublicPopupController::class, 'track'])->whereIn('event', ['view', 'click', 'close'])->middleware('throttle:60,1');
     // Business websites hosted here (/site/{slug})
     Route::get('sites', [PublicSiteController::class, 'index']);
     Route::get('sites/{slug}', [PublicSiteController::class, 'show']);
@@ -216,6 +234,13 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
         Route::post('businesses/{business}/photos', [PlaceAccountController::class, 'addPhoto'])->middleware('throttle:30,1,owner-photos');
         Route::put('businesses/{business}/photos/order', [PlaceAccountController::class, 'reorderPhotos']);
         Route::delete('businesses/{business}/photos/{media}', [PlaceAccountController::class, 'removePhoto']);
+
+        // Owners: events they send in for a check
+        Route::get('businesses/{business}/events', [OwnerEventController::class, 'index']);
+        Route::post('businesses/{business}/events', [OwnerEventController::class, 'store'])->middleware('throttle:20,1,owner-events');
+        Route::get('businesses/{business}/events/{event}', [OwnerEventController::class, 'show']);
+        Route::post('businesses/{business}/events/{event}', [OwnerEventController::class, 'update'])->middleware('throttle:20,1,owner-events');
+        Route::delete('businesses/{business}/events/{event}', [OwnerEventController::class, 'destroy']);
 
         // Owners: plan, promotion bookings, invoices with slip upload, page stats
         Route::get('businesses/{business}/plan', [BusinessSalesController::class, 'plan']);
@@ -462,6 +487,25 @@ Route::middleware(['auth:sanctum', 'abilities:*'])->group(function () {
             Route::get('marquee/{item}', [AdminMarqueeController::class, 'show']);
             Route::put('marquee/{item}', [AdminMarqueeController::class, 'update']);
             Route::delete('marquee/{item}', [AdminMarqueeController::class, 'destroy']);
+            Route::get('popups', [AdminPopupController::class, 'index']);
+            Route::post('popups', [AdminPopupController::class, 'store'])->middleware('throttle:30,1');
+            Route::post('popups/bulk', [AdminPopupController::class, 'bulk']);
+            Route::get('popups/{popup}', [AdminPopupController::class, 'show']);
+            Route::post('popups/{popup}', [AdminPopupController::class, 'update'])->middleware('throttle:30,1');
+            Route::post('popups/{popup}/copy', [AdminPopupController::class, 'copy']);
+            Route::delete('popups/{popup}', [AdminPopupController::class, 'destroy']);
+        });
+
+        // Events: events.manage writes, checks and publishes them
+        Route::middleware('permission:events.manage')->group(function () {
+            Route::get('events', [AdminEventController::class, 'index']);
+            Route::post('events', [AdminEventController::class, 'store'])->middleware('throttle:30,1');
+            Route::post('events/bulk', [AdminEventController::class, 'bulk']);
+            Route::post('events/media', [AdminEventController::class, 'upload'])->middleware('throttle:60,1');
+            Route::get('events/{event}', [AdminEventController::class, 'show']);
+            Route::post('events/{event}', [AdminEventController::class, 'update'])->middleware('throttle:30,1');
+            Route::post('events/{event}/review', [AdminEventController::class, 'review']);
+            Route::delete('events/{event}', [AdminEventController::class, 'destroy']);
         });
 
         /*

@@ -5,7 +5,7 @@ import { Stars } from "@/components/places/place-bits";
 import { FlashMessage } from "@/components/site/flash-message";
 import { readerApi, requireReader } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
-import { CLAIM_STATUS_LABEL, placeHref } from "@/lib/place-links";
+import { CLAIM_STATUS_LABEL, businessHref } from "@/lib/place-links";
 import type { MyBusinesses } from "@cendol/api-client";
 import { ArrowLeft, ChevronRight, Plus } from "lucide-react";
 import Link from "@/components/site/link";
@@ -104,7 +104,7 @@ export default function BusinessHomePage() {
                     <li key={claim.id} className="flex flex-col gap-1 rounded-xl border border-santan-200 p-3 text-sm dark:border-santan-800">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         {claim.place ? (
-                          <Link href={placeHref(claim.place.sector, claim.place.slug)} className="font-bold hover:underline">
+                          <Link href={businessHref(claim.place.slug)} className="font-bold hover:underline">
                             {claim.place.name}
                           </Link>
                         ) : null}

@@ -2,13 +2,18 @@
   "name": "@cendol/ui",
   "version": "0.1.0",
   "private": true,
-  "description": "Cendol Satay design tokens shared by the public site and the admin panel",
+  "description": "Cendol Satay design tokens and shared pieces (the landing popup) for the public site and the admin panel",
   "exports": {
     "./tokens.css": "./src/tokens.css",
-    "./scrollbar.css": "./src/scrollbar.css"
+    "./scrollbar.css": "./src/scrollbar.css",
+    "./popup": "./src/popup.tsx",
+    "./popup.css": "./src/popup.css"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.2.0",
     "@fontsource-variable/nunito": "^5.2.0"
+  },
+  "peerDependencies": {
+    "react": ">=19"
   }
 }

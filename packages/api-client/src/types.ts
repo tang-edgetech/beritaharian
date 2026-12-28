@@ -168,6 +168,8 @@ export interface SitemapData {
   articles: { slug: string; category: string | null; updated_at: string | null }[];
   places: { slug: string; sector: string | null; updated_at: string | null }[];
   alerts: { ref: string; updated_at: string | null }[];
+  /** published events; older APIs leave it out */
+  events?: { slug: string; updated_at: string | null }[];
   categories: string[];
   sectors: string[];
   areas: string[];

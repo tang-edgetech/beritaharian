@@ -119,7 +119,29 @@ class Present
         ], $withHoursRows ? ['hours' => $l->hours->map(fn ($h) => ['day' => $h->day, 'opens' => $h->opens, 'closes' => $h->closes])->values()->all()] : []);
     }
 
-    /** The full place page. */
+    /** One business in the business directory (not one per branch). Needs sector, logo, photos, locations.area loaded. */
+    public static function businessCard(Business $b): array
+    {
+        $locale = app()->getLocale();
+        $areas = $b->locations->map(fn (BusinessLocation $l) => $l->area?->getTranslation('name', $locale))->filter()->unique()->values();
+
+        return [
+            'id' => $b->ulid,
+            'slug' => $b->slug,
+            'name' => $b->displayName(),
+            'summary' => Str::limit(strip_tags((string) $b->getTranslation('description', $locale)), 160) ?: null,
+            'sector' => self::sectorRef($b->sector),
+            'areas' => $areas->take(3)->all(),
+            'branch_count' => $b->locations_count ?? $b->locations->count(),
+            'rating_avg' => $b->rating_avg,
+            'rating_count' => $b->rating_count,
+            'is_claimed' => $b->is_claimed,
+            'is_supporter' => SupporterBadges::has($b->id),
+            'logo' => $b->logo?->toPublic(),
+            'photo' => $b->photos->first()?->toPublic(),
+        ];
+    }
+
     /** A business featured in a story: enough for a small card that links to its page. */
     public static function featured(Business $b): array
     {

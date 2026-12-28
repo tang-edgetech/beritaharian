@@ -1,4 +1,4 @@
-import type { FeaturedStripPlace, GooglePlaceSummary, PlaceCard, PlaceDetail, PlacePin, PublicReview, Sector, SectorsMeta, SimplePage } from "@cendol/api-client";
+import type { BusinessCard, BusinessProfile, FeaturedStripPlace, GooglePlaceSummary, PlaceCard, PlaceDetail, PlacePin, PublicReview, Sector, SectorsMeta, SimplePage } from "@cendol/api-client";
 import { cacheLife, cacheTag } from "next/cache";
 import { placeQuery, type PlaceFilters } from "./place-links";
 import { getLang } from "@/i18n/server";
@@ -80,6 +80,35 @@ export async function getPlace(slug: string): Promise<PlaceDetail | "not-found" 
   lifetime(result.ok || (!result.ok && result.status === 404));
   if (result.ok) return result.data.data;
   return result.status === 404 ? "not-found" : null;
+}
+
+/** A business's own page. Dropped from the cache with its place page. */
+export async function getBusiness(slug: string): Promise<BusinessProfile | "not-found" | null> {
+  "use cache";
+  cacheTag("places", `place-${slug}`);
+  const result = await getJson<{ data: BusinessProfile }>(`public/businesses/${encodeURIComponent(slug)}`);
+  lifetime(result.ok || (!result.ok && result.status === 404));
+  if (result.ok) return result.data.data;
+  return result.status === 404 ? "not-found" : null;
+}
+
+export type BusinessSort = "recommended" | "rating" | "reviews" | "newest" | "name";
+export type BusinessFilters = { sector?: string; area?: string; q?: string; sort?: BusinessSort; page?: number; perPage?: number };
+
+/** The business directory: one entry per business. */
+export async function getBusinesses(f: BusinessFilters): Promise<SimplePage<BusinessCard> | null> {
+  "use cache";
+  cacheTag("places");
+  const query = new URLSearchParams();
+  if (f.sector) query.set("sector", f.sector);
+  if (f.area) query.set("area", f.area);
+  if (f.q) query.set("q", f.q);
+  if (f.sort && f.sort !== "recommended") query.set("sort", f.sort);
+  if (f.page && f.page > 1) query.set("page", String(f.page));
+  query.set("per_page", String(f.perPage ?? 24));
+  const result = await getJson<{ data: BusinessCard[]; meta: SimplePage<BusinessCard>["meta"] }>(`public/businesses?${query}`);
+  lifetime(result.ok);
+  return result.ok ? result.data : null;
 }
 
 export type ReviewSort = "newest" | "helpful" | "highest" | "lowest";

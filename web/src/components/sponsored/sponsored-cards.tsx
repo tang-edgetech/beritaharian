@@ -3,7 +3,7 @@
 import { useT } from "@/i18n/client";
 import { ImagePlaceholder, MediaImage } from "@/components/news/media-image";
 import { SectorChip, SponsoredLabel, Stars } from "@/components/places/place-bits";
-import { placeHref } from "@/lib/place-links";
+import { businessHref } from "@/lib/place-links";
 import type { SponsoredItem } from "@cendol/api-client";
 import { MapPin, Megaphone } from "lucide-react";
 import type { ReactNode } from "react";
@@ -18,7 +18,7 @@ import { SponsoredLink } from "./sponsored-link";
 function PlaceLink({ item, preview, className, children }: { item: SponsoredItem; preview: boolean; className: string; children: ReactNode }) {
   if (preview) return <span className={className}>{children}</span>;
   return (
-    <SponsoredLink placementId={item.id} href={placeHref(item.place.sector?.slug, item.place.slug)} className={className}>
+    <SponsoredLink placementId={item.id} href={businessHref(item.place.slug)} className={className}>
       {children}
     </SponsoredLink>
   );

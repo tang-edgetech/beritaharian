@@ -2,7 +2,7 @@ import { MediaImage } from "@/components/news/media-image";
 import { ArrowLeft } from "lucide-react";
 import Link from "@/components/site/link";
 import type { Translate } from "@/i18n/translate";
-import { placeHref } from "@/lib/place-links";
+import { businessHref } from "@/lib/place-links";
 import { siteHref } from "@/lib/site-links";
 import type { PublicSite, PublicSitePage, SitePageKey } from "@cendol/api-client";
 import { SiteSection } from "./site-sections";
@@ -46,7 +46,7 @@ export function SiteView({
               <span className="truncate">{tc(t("Back to Profile"))}</span>
             </span>
           ) : (
-            <Link href={placeHref(place.sector?.slug, place.slug)} className="inline-flex min-w-0 items-center gap-1 font-semibold hover:underline">
+            <Link href={businessHref(place.slug)} className="inline-flex min-w-0 items-center gap-1 font-semibold hover:underline">
               <ArrowLeft className="size-4 shrink-0" aria-hidden />
               <span className="truncate">{tc(t("Back to Profile"))}</span>
             </Link>
@@ -94,7 +94,7 @@ export function SiteView({
         <div className="site-container flex flex-wrap items-center justify-between gap-3">
           <p>
             {t("Hosted on Cendol Satay.")}{" "}
-            <Link href={placeHref(place.sector?.slug, place.slug)} className="font-semibold hover:underline">
+            <Link href={businessHref(place.slug)} className="font-semibold hover:underline">
               {t("See {name} on Cendol Satay", { name: place.name })}
             </Link>
           </p>

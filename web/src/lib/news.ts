@@ -1,4 +1,4 @@
-import type { AreaGroup, HomeData, NewsCategory, Paginated, PublicArticle, PublicBanner, PublicMarqueeItem } from "@cendol/api-client";
+import type { AreaGroup, HomeData, NewsCategory, Paginated, PublicArticle, PublicBanner, PublicMarqueeItem, PublicPopup } from "@cendol/api-client";
 import { cacheLife, cacheTag } from "next/cache";
 import { getLang } from "@/i18n/server";
 
@@ -50,6 +50,15 @@ export async function getMarquee(): Promise<PublicMarqueeItem[]> {
   "use cache";
   cacheTag("marquee");
   const result = await getJson<{ data: PublicMarqueeItem[] }>("public/marquee");
+  lifetime(result.ok);
+  return result.ok ? result.data.data : [];
+}
+
+/** Landing popups, highest priority first. The page picks the one that fits; dropped from the cache when staff change one. */
+export async function getPopups(): Promise<PublicPopup[]> {
+  "use cache";
+  cacheTag("popups");
+  const result = await getJson<{ data: PublicPopup[] }>("public/popups");
   lifetime(result.ok);
   return result.ok ? result.data.data : [];
 }

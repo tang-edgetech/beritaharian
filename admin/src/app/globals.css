@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "@cendol/ui/tokens.css";
 @import "@cendol/ui/scrollbar.css";
+@import "@cendol/ui/popup.css";
 @import "@cendol/map/map-view.css";
 
 @custom-variant dark (&:is(.dark *));

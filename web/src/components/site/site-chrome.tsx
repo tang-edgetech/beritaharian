@@ -1,7 +1,7 @@
 import { localePath } from "@/i18n/config";
 import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import { LEGAL_LINKS } from "@/lib/legal-links";
-import { getCategories, getMarquee, sectionHref } from "@/lib/news";
+import { getCategories, getMarquee, getPopups, sectionHref } from "@/lib/news";
 import { Search } from "lucide-react";
 import Image from "next/image";
 import Link from "@/components/site/link";
@@ -9,6 +9,7 @@ import { Suspense, type ReactNode } from "react";
 import { LanguageSwitcher } from "./language-switcher";
 import { AccountLink, TodayDate } from "./site-client";
 import { MarqueeStrip } from "./marquee-strip";
+import { LandingPopup } from "./landing-popup";
 import { DesktopNav, MobileMenu } from "./site-menu";
 
 /**
@@ -62,7 +63,8 @@ export async function SiteHeader() {
 
 async function menuSections() {
   const [categories, tc] = await Promise.all([getCategories(), getServerTitleCase()]);
-  return categories.map((c) => ({ name: tc(c.name), href: sectionHref(c.slug) }));
+  // the Events section opens the events calendar; its news stories are linked from there
+  return categories.map((c) => ({ name: tc(c.name), href: c.slug === "events" ? "/events" : sectionHref(c.slug) }));
 }
 
 /** The phone menu button and its sidebar; the language choice moves into the sidebar on small phones. */
@@ -87,6 +89,12 @@ async function SectionNav() {
 export async function SiteMarquee() {
   const items = await getMarquee();
   return <MarqueeStrip items={items} />;
+}
+
+/** The landing popup (an advert over the page), when one is live and fits. */
+export async function SitePopup() {
+  const popups = await getPopups();
+  return popups.length ? <LandingPopup popups={popups} /> : null;
 }
 
 /** Puts a bold label into a translated sentence at its {label}, so each language keeps its own word order. */
@@ -127,6 +135,7 @@ export async function SiteFooter() {
           <Link href="/areas/melaka-tengah" className="text-santan-600 hover:underline dark:text-santan-400">Melaka Tengah</Link>
           <Link href="/areas/alor-gajah" className="text-santan-600 hover:underline dark:text-santan-400">Alor Gajah</Link>
           <Link href="/areas/jasin" className="text-santan-600 hover:underline dark:text-santan-400">Jasin</Link>
+          <Link href="/events" className="text-santan-600 hover:underline dark:text-santan-400">{tc(t("What's on"))}</Link>
           <Link href="/alerts" className="text-santan-600 hover:underline dark:text-santan-400">{tc(t("Alerts"))}</Link>
           <Link href="/report" className="text-santan-600 hover:underline dark:text-santan-400">{tc(t("Report something"))}</Link>
         </nav>

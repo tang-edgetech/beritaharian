@@ -14,6 +14,7 @@ import type { HomeSection } from "@cendol/api-client";
 import { ArrowRight, Map as MapIcon, Store, Zap } from "lucide-react";
 import Link from "@/components/site/link";
 import { Suspense } from "react";
+import { WhatsOnStrip } from "@/components/events/whats-on-strip";
 import { articleHref, sectionHref } from "@/lib/news";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -117,6 +118,12 @@ export default async function HomePage() {
 
       <Suspense fallback={null}>
         <TopPlaces />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <div className="site-container">
+          <WhatsOnStrip />
+        </div>
       </Suspense>
 
       <BasicBanners banners={basic} />
