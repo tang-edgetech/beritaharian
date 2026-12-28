@@ -1,4 +1,4 @@
-import type { AlertState, IncidentSeverity, IncidentStatus } from "@cendol/api-client";
+import type { AlertCard, AlertState, IncidentSeverity, IncidentStatus } from "@cendol/api-client";
 import { currentLang, intlLocale, msg, t, type Lang } from "@/i18n";
 import { palette } from "./theme";
 
@@ -83,6 +83,11 @@ export const ALERT_STATE: Record<AlertState, { label: string; bg: string; fg: st
   active: { label: msg("Active"), bg: palette.red[50], fg: palette.red[800] },
   resolved: { label: msg("Resolved"), bg: palette.pandan[100], fg: palette.pandan[800] },
 };
+
+/** Ended by itself: nobody nearby confirmed it any more. Not the same as someone checking that it's over. */
+export const ALERT_ENDED = { label: msg("Ended"), bg: palette.santan[200], fg: palette.santan[800] };
+
+export const alertStateLook = (alert: Pick<AlertCard, "state" | "expired">) => (alert.state === "resolved" && alert.expired ? ALERT_ENDED : ALERT_STATE[alert.state]);
 
 /** Colour for the reader's own report status (the words come from the API). */
 export function reportStatusTone(status: IncidentStatus): { bg: string; fg: string } {

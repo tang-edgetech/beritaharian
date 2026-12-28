@@ -1,12 +1,13 @@
-import type { AlertDetail } from "@cendol/api-client";
+import type { AlertDetail, AlertReactions as Reactions } from "@cendol/api-client";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
 import { RefreshControl, ScrollView, Share, StyleSheet, View } from "react-native";
 import { AlertReactions } from "@/components/alert-reactions";
 import { AlertStateBadge, IncidentTypeChip, SeverityBadge } from "@/components/civic";
 import { MapView } from "@/components/map/map-view";
 import { MediaImage } from "@/components/media";
-import { AppText, Button, Card, EmptyState, Loading, Screen } from "@/components/ui";
+import { AppText, Button, Card, EmptyState, FormMessage, Loading, Screen } from "@/components/ui";
 import { useLang, useT } from "@/i18n";
 import { siteLink } from "@/lib/config";
 import { formatDateTime } from "@/lib/format";
@@ -22,6 +23,8 @@ export default function AlertScreen() {
   const lang = useLang();
   const page = useApi<{ data: AlertDetail }>(ref ? `public/alerts/${encodeURIComponent(ref)}` : null);
   const alert = page.data?.data;
+  // an answer from close by moves the end time
+  const [answered, setAnswered] = useState<Reactions | null>(null);
 
   if (page.loading && !alert) return <Loading label={t("Loading the alert")} />;
   if (!alert) {
@@ -38,18 +41,24 @@ export default function AlertScreen() {
   }
 
   const photos = alert.photos.length ? alert.photos : alert.cover ? [alert.cover] : [];
+  const endsAt = answered ? answered.expires_at : alert.expires_at;
   const link = siteLink(`/alerts/${encodeURIComponent(alert.ref)}`);
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={page.refreshing} onRefresh={() => void page.refresh()} tintColor={colors.accent} />}>
+    <Screen refreshControl={<RefreshControl refreshing={page.refreshing} onRefresh={() => void page.refresh().then(() => setAnswered(null))} tintColor={colors.accent} />}>
       <View style={styles.badges}>
-        <AlertStateBadge state={alert.state} />
+        <AlertStateBadge alert={alert} />
         <SeverityBadge severity={alert.severity} />
         <IncidentTypeChip type={alert.type} />
       </View>
       <AppText variant="title" accessibilityRole="header">
         {alert.title}
       </AppText>
+      {alert.expired && alert.resolved_at ? (
+        <FormMessage tone="warning">
+          {t("Ended by itself on {date}, because nobody nearby confirmed it any more. Take care: we haven't checked that it's over.", { date: formatDateTime(alert.resolved_at, lang) })}
+        </FormMessage>
+      ) : null}
       <AppText>{alert.summary}</AppText>
 
       {photos.length ? (
@@ -60,7 +69,7 @@ export default function AlertScreen() {
         </ScrollView>
       ) : null}
 
-      <AlertReactions alertRef={alert.ref} />
+      <AlertReactions alertRef={alert.ref} onChange={setAnswered} />
 
       <MapView
         label={t("Map showing where the alert is")}
@@ -81,7 +90,13 @@ export default function AlertScreen() {
           <Ionicons name="time-outline" size={18} color={colors.textMuted} />
           <AppText style={{ flex: 1 }}>{t("Happened {date}", { date: formatDateTime(alert.occurred_at, lang) })}</AppText>
         </View>
-        {alert.resolved_at ? (
+        {endsAt ? (
+          <View style={styles.row}>
+            <Ionicons name="hourglass-outline" size={18} color={colors.textMuted} />
+            <AppText style={{ flex: 1 }}>{t("Ends {date} unless someone nearby says it's still there.", { date: formatDateTime(endsAt, lang) })}</AppText>
+          </View>
+        ) : null}
+        {alert.resolved_at && !alert.expired ? (
           <View style={styles.row}>
             <Ionicons name="checkmark-circle-outline" size={18} color={colors.textMuted} />
             <AppText style={{ flex: 1 }}>{t("Resolved {date}", { date: formatDateTime(alert.resolved_at, lang) })}</AppText>

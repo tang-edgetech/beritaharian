@@ -1,8 +1,8 @@
-import type { AlertCard, AlertState, IncidentSeverity, IncidentStatus, IncidentTypeRef } from "@cendol/api-client";
+import type { AlertCard, IncidentSeverity, IncidentStatus, IncidentTypeRef } from "@cendol/api-client";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { ALERT_STATE, distanceLabel, reportStatusTone, SEVERITY, timeAgo } from "@/lib/format";
+import { alertStateLook, distanceLabel, formatDate, reportStatusTone, SEVERITY, timeAgo } from "@/lib/format";
 import { useLang, useT } from "@/i18n";
 import { openLink } from "@/lib/links";
 import { fonts, palette, radius, space, toneFor, useColors, useIsDark } from "@/lib/theme";
@@ -33,10 +33,10 @@ export function SeverityBadge({ severity }: { severity: IncidentSeverity }) {
   return <Chip label={t("{level} severity", { level: t(s.label) })} bg={s.bg} fg={s.fg} />;
 }
 
-export function AlertStateBadge({ state }: { state: AlertState }) {
+export function AlertStateBadge({ alert }: { alert: Pick<AlertCard, "state" | "expired"> }) {
   const t = useT();
-  const s = ALERT_STATE[state];
-  return <Chip label={t(s.label)} bg={s.bg} fg={s.fg} icon={state === "active" ? "ellipse" : "checkmark"} />;
+  const s = alertStateLook(alert);
+  return <Chip label={t(s.label)} bg={s.bg} fg={s.fg} icon={alert.state === "active" ? "ellipse" : alert.expired ? "hourglass-outline" : "checkmark"} />;
 }
 
 export function ReportStatusPill({ status, label }: { status: IncidentStatus; label: string }) {
@@ -68,17 +68,18 @@ export function AlertRow({ alert, selected }: { alert: AlertCard; selected?: boo
   useLang();
   const distance = distanceLabel(alert.distance_m);
   const resolved = alert.state === "resolved";
+  const when = !resolved || !alert.resolved_at ? timeAgo(alert.published_at) : alert.expired ? t("Ended {date}", { date: formatDate(alert.resolved_at) }) : t("Resolved {date}", { date: formatDate(alert.resolved_at) });
   return (
     <Pressable
       onPress={() => router.push(alertRoute(alert.ref))}
       accessibilityRole="link"
-      accessibilityLabel={`${alert.title}. ${t(ALERT_STATE[alert.state].label)}${distance ? `. ${distance}` : ""}`}
+      accessibilityLabel={`${alert.title}. ${t(alertStateLook(alert).label)}${distance ? `. ${distance}` : ""}`}
       style={({ pressed }) => [styles.row, { backgroundColor: colors.surface, borderColor: selected ? palette.pandan[500] : colors.border }, selected && { borderWidth: 2 }, pressed && { opacity: 0.8 }]}
     >
       <MediaImage media={alert.cover} size="thumb" style={[styles.rowImage, resolved && { opacity: 0.6 }]} />
       <View style={styles.rowText}>
         <View style={styles.inline}>
-          <AlertStateBadge state={alert.state} />
+          <AlertStateBadge alert={alert} />
           <IncidentTypeChip type={alert.type} />
         </View>
         <AppText variant="subheading" numberOfLines={2}>
@@ -88,7 +89,7 @@ export function AlertRow({ alert, selected }: { alert: AlertCard; selected?: boo
           {alert.summary}
         </AppText>
         <AppText variant="small" faint numberOfLines={1}>
-          {[distance, alert.place ?? alert.area?.name, timeAgo(alert.published_at)].filter(Boolean).join(" · ")}
+          {[distance, alert.place ?? alert.area?.name, when].filter(Boolean).join(" · ")}
         </AppText>
       </View>
     </Pressable>

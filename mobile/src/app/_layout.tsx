@@ -8,6 +8,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { AlertCheckIn } from "@/components/alert-check-in";
 import { BackButton } from "@/components/back-button";
 import { language, useLanguage, useT } from "@/i18n";
 import { saveAccountLanguage } from "@/lib/api";
@@ -95,6 +96,7 @@ export default function RootLayout() {
         <Stack.Screen name="language" options={{ title: "Language / Bahasa / 语言" }} />
         <Stack.Screen name="+not-found" options={{ title: t("Not found") }} />
       </Stack>
+      <AlertCheckIn />
       <PushIntro />
     </ThemeProvider>
   );

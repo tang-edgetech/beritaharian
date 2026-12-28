@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { msg, useLang, useT } from "@/i18n";
+import { answerAlert, doneAsking } from "@/lib/alert-check-in";
 import { api, errorMessage } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { session, useSession } from "@/lib/session";
@@ -11,17 +12,18 @@ import { fonts, palette, radius, space, useColors, useIsDark } from "@/lib/theme
 import { alertRoute } from "./civic";
 import { AppText, Card, FormMessage, type IconName } from "./ui";
 
-const STATUS: Record<AlertReactionStatus, { label: string; icon: IconName; light: string; dark: string }> = {
-  still_there: { label: msg("Still there"), icon: "warning-outline", light: palette.marigold[500], dark: palette.marigold[400] },
-  getting_worse: { label: msg("Getting worse"), icon: "trending-up-outline", light: palette.satay[700], dark: palette.satay[400] },
-  cleared: { label: msg("No longer there"), icon: "checkmark-circle-outline", light: palette.pandan[700], dark: palette.pandan[300] },
+/** What a reader can say they see at an alert, here and on the "Is this still happening?" card. */
+export const ANSWERS: Record<AlertReactionStatus, { label: string; icon: IconName; light: string; dark: string }> = {
+  still_there: { label: msg("Still There"), icon: "warning-outline", light: palette.marigold[500], dark: palette.marigold[400] },
+  getting_worse: { label: msg("Getting Worse"), icon: "trending-up-outline", light: palette.satay[700], dark: palette.satay[400] },
+  cleared: { label: msg("No Longer There"), icon: "checkmark-circle-outline", light: palette.pandan[700], dark: palette.pandan[300] },
 };
 
 /**
  * "Are you there now?" answers and an Agree button under an alert, like the website.
  * Everyone sees the counts; tapping without an account goes to sign in and comes back here.
  */
-export function AlertReactions({ alertRef }: { alertRef: string }) {
+export function AlertReactions({ alertRef, onChange }: { alertRef: string; /** after the reader answers or agrees */ onChange?: (data: Reactions) => void }) {
   const t = useT();
   const lang = useLang();
   const colors = useColors();
@@ -56,6 +58,7 @@ export function AlertReactions({ alertRef }: { alertRef: string }) {
     try {
       const r = await call();
       setData(r.data);
+      onChange?.(r.data);
       setMessage({ tone: "success", text: r.message });
     } catch (error) {
       setMessage({ tone: "error", text: errorMessage(error) });
@@ -65,7 +68,13 @@ export function AlertReactions({ alertRef }: { alertRef: string }) {
   }
 
   const mine = data.mine;
-  const setStatus = (key: AlertReactionStatus) => act(key, () => api.put(`me/alerts/${ref}/reactions/status`, { status: mine?.status === key ? null : key }));
+  const setStatus = (key: AlertReactionStatus) =>
+    act(key, async () => {
+      const answer = await answerAlert(alertRef, mine?.status === key ? null : key);
+      // no need for the check-in card to ask the same thing
+      doneAsking(alertRef);
+      return answer;
+    });
   const agree = () => act("agree", () => api.post(`me/alerts/${ref}/reactions/agree`));
   const latest = data.statuses.filter((s) => s.last_at).sort((a, b) => (b.last_at ?? "").localeCompare(a.last_at ?? ""))[0];
 
@@ -83,7 +92,7 @@ export function AlertReactions({ alertRef }: { alertRef: string }) {
           </View>
           <View style={styles.choices} accessibilityLabel={t("What you see there now")}>
             {data.statuses.map((s) => {
-              const meta = STATUS[s.key];
+              const meta = ANSWERS[s.key];
               const on = mine?.status === s.key;
               const tone = isDark ? meta.dark : meta.light;
               return (
@@ -106,9 +115,14 @@ export function AlertReactions({ alertRef }: { alertRef: string }) {
               );
             })}
           </View>
+          {data.expires_at ? (
+            <AppText variant="small" muted>
+              {t("“Still There” from someone nearby keeps this alert up longer. We check your location to see that you're nearby. It isn't saved.")}
+            </AppText>
+          ) : null}
           <AppText variant="small" faint>
             {latest?.last_at
-              ? t("Latest answer: {answer}, {time}", { answer: t(STATUS[latest.key].label), time: formatDateTime(latest.last_at, lang) })
+              ? t("Latest answer: {answer}, {time}", { answer: t(ANSWERS[latest.key].label), time: formatDateTime(latest.last_at, lang) })
               : t("No one has answered yet. Be the first.")}
           </AppText>
         </>
