@@ -26,8 +26,8 @@ export default function PromotionsKeyPage() {
 
   return (
     <>
-      <PageHeader title="Promotions" description={queue.description} />
-      <RouteTabs label="Promotion bookings" tabs={tabs} />
+      <PageHeader title="Advert Bookings" description={queue.description} />
+      <RouteTabs label="Advert bookings" tabs={tabs} />
       {queue.key === "live" ? <ShowingNowOrder /> : null}
       <PlacementListing key={queue.key} queue={queue.key} />
     </>

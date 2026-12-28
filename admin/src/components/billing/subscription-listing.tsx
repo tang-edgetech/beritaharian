@@ -48,11 +48,11 @@ export function SubscriptionListing({ tab, statuses }: { tab: string; statuses: 
     () => [
       {
         id: "place",
-        header: "Place",
+        header: "Business",
         hideable: false,
         cell: (s) => (
           <Link href={subscriptionUrl(s.id)} className="subscription-cell flex min-w-0 flex-col">
-            <span className="line-clamp-2 font-medium hover:underline">{s.business?.name ?? "Place removed"}</span>
+            <span className="line-clamp-2 font-medium hover:underline">{s.business?.name ?? "Business removed"}</span>
             {s.ordered_by ? <span className="truncate text-xs text-muted-foreground">Ordered by {s.ordered_by.name}</span> : null}
           </Link>
         ),

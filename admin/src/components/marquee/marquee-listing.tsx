@@ -19,7 +19,7 @@ import { useMemo } from "react";
 export function MarqueeTabs() {
   return (
     <RouteTabs
-      label="Marquee"
+      label="Moving Text"
       tabs={[
         { href: "/marquee", label: "All Lines" },
         { href: "/marquee/order", label: "Running Order" },
@@ -134,7 +134,7 @@ export function MarqueeListing() {
       searchPlaceholder="Search lines and links"
       defaultSort="position"
       bulkActions={bulkActions}
-      empty={{ title: "No Marquee Lines Yet", description: "Add a hot deal, a limited offer or an urgent notice to run under the site header." }}
+      empty={{ title: "No Moving Text Yet", description: "Add a hot deal, a limited offer or an urgent notice to run under the site header." }}
       rowActions={(m) => (
         <>
           {m.href ? <IconAction icon={Eye} label="Try the Link" onClick={() => window.open(m.href ?? "", "_blank", "noopener")} /> : null}

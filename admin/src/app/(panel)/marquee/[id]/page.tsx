@@ -18,8 +18,8 @@ export default function EditMarqueeLinePage() {
     <>
       <PageHeader
         back="/marquee"
-        backLabel="Marquee"
-        title={m ? "Edit marquee line" : <Skeleton className="h-8 w-72" />}
+        backLabel="Moving Text"
+        title={m ? "Edit Moving Text" : <Skeleton className="h-8 w-72" />}
         description={m ? `${m.clicks.toLocaleString()} ${m.clicks === 1 ? "tap" : "taps"} so far.` : null}
       />
       {query.isPending ? (

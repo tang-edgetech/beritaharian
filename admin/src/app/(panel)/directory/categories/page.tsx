@@ -91,7 +91,7 @@ export default function CategoriesPage() {
   return (
     <>
       <PageHeader
-        title="Categories"
+        title="Business Categories"
         description="What readers browse and search for: main categories (Food & drink, Services) and sub-categories under them (Bakery, Plumber). Drag to change the order of menus and filters."
         actions={
           <Button asChild>

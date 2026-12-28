@@ -43,11 +43,11 @@ export function PlacementListing({ queue }: { queue: PlacementQueue }) {
     () => [
       {
         id: "place",
-        header: "Place",
+        header: "Business",
         hideable: false,
         cell: (p) => (
           <Link href={placementUrl(p.id)} className="placement-cell flex min-w-0 flex-col">
-            <span className="line-clamp-2 font-medium hover:underline">{p.business?.name ?? "Place removed"}</span>
+            <span className="line-clamp-2 font-medium hover:underline">{p.business?.name ?? "Business removed"}</span>
             {p.ordered_by ? <span className="truncate text-xs text-muted-foreground">Booked by {p.ordered_by.name}</span> : null}
           </Link>
         ),

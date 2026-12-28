@@ -72,11 +72,11 @@ function OwnersTab({ business }: { business: BusinessFull }) {
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">Nobody has claimed this place yet.</p>
+        <p className="text-sm text-muted-foreground">Nobody has claimed this business yet.</p>
       )}
       {can("directory.claims") ? (
         <Button variant="outline" asChild className="self-start">
-          <Link href={`/directory/claims/decided?q=${encodeURIComponent(business.name)}`}>See Claims for This Place</Link>
+          <Link href={`/directory/claims/decided?q=${encodeURIComponent(business.name)}`}>See Claims for This Business</Link>
         </Button>
       ) : null}
       {business.pending_claims ? (
@@ -116,7 +116,7 @@ export default function PlaceDetailPage() {
     <>
       <PageHeader
         back="/directory/businesses"
-        backLabel="Places"
+        backLabel="All Businesses"
         title={b ? b.name : <Skeleton className="h-8 w-72" />}
         description={
           b ? (
@@ -127,7 +127,7 @@ export default function PlaceDetailPage() {
           ) : null
         }
       />
-      <RouteTabs tabs={tabs} label="Place sections" />
+      <RouteTabs tabs={tabs} label="Business sections" />
       {query.isPending ? (
         <Skeleton className="h-96 w-full rounded-xl" />
       ) : query.isError ? (
@@ -144,7 +144,7 @@ export default function PlaceDetailPage() {
               {can("directory.manage") ? (
                 <BusinessForm key={`${b.id}-${b.updated_at}`} business={b} onSaved={() => undefined} />
               ) : (
-                <p className="panel-card text-sm text-muted-foreground">You can approve places, but editing them needs the “Add and edit places” permission.</p>
+                <p className="panel-card text-sm text-muted-foreground">You can approve businesses, but editing them needs the “Add and edit places” permission.</p>
               )}
               <BusinessStatusPanel business={b} />
             </div>

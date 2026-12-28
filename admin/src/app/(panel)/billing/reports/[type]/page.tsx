@@ -36,7 +36,7 @@ export default function ReportPage() {
 
   return (
     <>
-      <PageHeader title="Finance Reports" description={current.about} />
+      <PageHeader title="Money Reports" description={current.about} />
       <RouteTabs label="Reports" tabs={REPORTS.map((r) => ({ href: `/billing/reports/${r.key}`, label: r.label }))} />
       <ReportToolbar endpoint={endpoint} from={from} to={to} onChange={setPeriod} showDates={type !== "outstanding"} />
       {query.isPending ? (

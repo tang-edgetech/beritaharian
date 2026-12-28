@@ -17,14 +17,14 @@ export default function PlacesPage() {
   return (
     <>
       <PageHeader
-        title="Places"
-        description="Every business and place on Peta Melaka. Readers' suggestions wait here for approval."
+        title="All Businesses"
+        description="Every business and place on the website. Readers' suggestions wait here for approval."
         actions={
           can("directory.manage") ? (
             <Button asChild>
               <Link href="/directory/businesses/create">
                 <Plus />
-                Add a Place
+                Add a Business
               </Link>
             </Button>
           ) : null

@@ -44,7 +44,7 @@ export default function CategoriesPage() {
   return (
     <>
       <PageHeader
-        title="Categories"
+        title="News Categories"
         description="The sections readers browse. Drag to change the order of the home page and menus."
         actions={
           <Button asChild>

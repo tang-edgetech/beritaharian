@@ -17,6 +17,8 @@ export const notify = {
       toast.error(error.message);
     } else if (error instanceof Error && error.name === "AbortError") {
       return;
+    } else if (typeof error === "string") {
+      toast.error(error); // already a sentence for people
     } else {
       toast.error(fallback);
     }

@@ -54,7 +54,7 @@ export default function SlotsPage() {
   return (
     <>
       <PageHeader
-        title="Promotion Slots"
+        title="Advert Spaces"
         description="Places on the site where owners can book a sponsored card or a shout-out by the day. Drag to set the order owners see them in."
         actions={
           canEdit ? (

@@ -127,7 +127,7 @@ export function triggerSummary(s: PopupSettings): string {
     case "load":
       return "Straight away";
     case "delay":
-      return `After ${s.delay_seconds} s`;
+      return `After ${s.delay_seconds} ${s.delay_seconds === 1 ? "second" : "seconds"}`;
     case "scroll":
       return `At ${s.scroll_percent}% of the page`;
     case "exit":
@@ -135,7 +135,7 @@ export function triggerSummary(s: PopupSettings): string {
     case "pageviews":
       return `From page ${s.pageviews} of a visit`;
     case "idle":
-      return `After ${s.idle_seconds} s idle`;
+      return `After ${s.idle_seconds} seconds idle`;
   }
 }
 
@@ -149,7 +149,7 @@ export function frequencySummary(s: PopupSettings): string {
     case "once":
       return "Only once";
     case "period":
-      return `Every ${s.period_value} ${s.period_value === 1 ? s.period_unit.replace(/s$/, "") : s.period_unit}${cap}`;
+      return `Once every ${s.period_value === 1 ? s.period_unit.replace(/s$/, "") : `${s.period_value} ${s.period_unit}`}${cap}`;
   }
 }
 

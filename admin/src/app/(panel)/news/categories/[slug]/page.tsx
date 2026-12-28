@@ -18,7 +18,7 @@ export default function EditCategoryPage() {
 
   return (
     <>
-      <PageHeader back="/news/categories" backLabel="Categories" title={query.data ? query.data.name : <Skeleton className="h-8 w-48" />} />
+      <PageHeader back="/news/categories" backLabel="News Categories" title={query.data ? query.data.name : <Skeleton className="h-8 w-48" />} />
       {query.isPending ? (
         <Skeleton className="h-80 w-full max-w-2xl rounded-xl" />
       ) : query.isError ? (

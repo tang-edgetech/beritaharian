@@ -11,7 +11,7 @@ export default function MarqueePage() {
   return (
     <>
       <PageHeader
-        title="Marquee"
+        title="Moving Text"
         description="Short lines that run under the site header on every page: urgent notices, hot deals and limited offers. Urgent lines run first."
         actions={
           <Button asChild>

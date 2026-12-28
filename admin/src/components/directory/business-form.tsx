@@ -1,5 +1,6 @@
 "use client";
 
+import { LeaveGuard } from "@/components/leave-guard";
 import { FormField } from "@/components/form-field";
 import { SortableList } from "@/components/sortable-list";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,7 @@ import { TranslationFields, translationsFrom, translationsPayload, type Translat
 import { ApiError, type AdminBusinessFull, type BusinessInput, type ContactKey, type DetailValue, type SectorField } from "@cendol/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { emptyLocation, LocationCard, type LocationDraft } from "./location-card";
 
 const toSlug = (text: string) =>
@@ -169,14 +170,6 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
 
-  // warn before leaving with unsaved changes
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
-
   const sector = sectors.data?.find((s) => s.slug === values.sector);
   const detailFields = sectorFields(sector);
   const set = (changes: Partial<Values>) => {
@@ -197,7 +190,7 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
     event.preventDefault();
     const local: Record<string, string> = {};
     if (!values.sector) local.sector = "Please choose a sector.";
-    if (!values.name.trim()) local.name = "Please give the place a name.";
+    if (!values.name.trim()) local.name = "Please give the business a name.";
     values.locations.forEach((l, i) => {
       if (!l.address.trim()) local[`locations.${i}.address`] = "Please fill in the address.";
       if (l.latitude === null) local[`locations.${i}.latitude`] = "Please put the pin on the map.";
@@ -263,9 +256,10 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
 
   return (
     <form className="business-form flex min-w-0 flex-col gap-6" onSubmit={submit} noValidate>
+      <LeaveGuard dirty={dirty} />
       <section className="panel-card grid gap-5 sm:grid-cols-2" aria-labelledby="business-basics-title">
         <h2 id="business-basics-title" className="panel-card-title sm:col-span-2">
-          About the Place
+          About the Business
         </h2>
         <FormField id="business-name" label="Name" error={errors.name}>
           <Input
@@ -421,7 +415,7 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
         {dirty ? <span className="text-sm text-muted-foreground">Unsaved changes</span> : null}
         <Button type="submit" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" /> : null}
-          {business ? "Save Place" : "Add Place"}
+          {business ? "Save Business" : "Add Business"}
         </Button>
       </div>
     </form>

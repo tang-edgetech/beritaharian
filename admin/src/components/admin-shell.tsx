@@ -9,49 +9,27 @@ import { IconAction } from "@/components/icon-action";
 import { setupStepPath, useAuth } from "@/lib/auth";
 import { useIncidentSummary } from "@/lib/civic";
 import { useDirectorySummary } from "@/lib/directory";
+import { usePendingEvents } from "@/lib/events";
+import { useNewsSummary } from "@/lib/news";
 import { usePartnerSummary } from "@/lib/partners";
 import { PROMOTIONS_VIEW, SALES_VIEW, useSalesSummary } from "@/lib/sales";
 import { initials } from "@/lib/format";
 import type { DirectorySummary, IncidentSummary, PartnerSummary, SalesSummary } from "@cendol/api-client";
 import {
-  Banknote,
-  CreditCard,
-  Inbox,
-  MessageCircleQuestion,
-  Radio,
-  ListChecks,
-  Building2,
-  BadgeCheck,
-  ClipboardCheck,
-  MapPinned,
-  MessageSquareText,
-  Shapes,
-  ChartColumn,
-  FileMinus,
-  FileText,
-  KeyRound,
+  ChevronDown,
+  GalleryHorizontal,
   LayoutDashboard,
   LogOut,
+  type LucideIcon,
+  Megaphone,
   Menu,
   Moon,
   Newspaper,
   Settings,
+  Siren,
+  Store,
   Sun,
-  Tags,
-  Users,
   Wallet,
-  Waypoints,
-  Gem,
-  LayoutTemplate,
-  Megaphone,
-  Repeat,
-  Globe,
-  Images,
-  AppWindow,
-  CalendarDays,
-  GalleryHorizontal,
-  TextCursorInput,
-  type LucideIcon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import Image from "next/image";
@@ -62,7 +40,6 @@ import { Suspense, useEffect, useState, type ReactNode } from "react";
 interface NavItem {
   href: string;
   label: string;
-  icon: LucideIcon;
   /** Shown when the person has any of these. */
   permission?: string | string[];
   /** Lights this item for every page under this path (the most specific match wins). */
@@ -76,90 +53,116 @@ interface Counts {
   incidents?: IncidentSummary;
   sales?: SalesSummary;
   partners?: PartnerSummary;
+  events?: number;
+  stories?: number;
 }
 
 interface NavSection {
   title: string;
+  icon: LucideIcon;
   items: NavItem[];
 }
 
-/** Later phases add News, Directory, Reports and Billing sections here. */
+const REPORT_STAFF = ["incidents.view", "incidents.verify", "incidents.export"];
+
+/**
+ * The menu: a few groups in everyday words, each opening to its pages. The page titles use the same words.
+ * Things done every day come first.
+ */
 const NAV: NavSection[] = [
-  { title: "Overview", items: [{ href: "/dashboard", label: "Dashboard", icon: LayoutDashboard }] },
   {
-    title: "Newsroom",
+    title: "News & Events",
+    icon: Newspaper,
     items: [
-      { href: "/news", label: "Stories", icon: Newspaper, permission: ["news.write", "news.edit_any", "news.verify", "news.publish"] },
-      { href: "/news/review", label: "Review Queue", icon: ClipboardCheck, permission: ["news.verify", "news.publish"] },
-      { href: "/news/categories", label: "Categories", icon: Tags, permission: "news.categories" },
-      { href: "/events", label: "Events", icon: CalendarDays, permission: "events.manage" },
+      { href: "/news", label: "Stories", permission: ["news.write", "news.edit_any", "news.verify", "news.publish"] },
+      { href: "/news/review", label: "Stories to Check", permission: ["news.verify", "news.publish"], count: (s) => s.stories },
+      { href: "/events", label: "Events", permission: "events.manage", count: (s) => s.events },
+      { href: "/news/categories", label: "News Categories", permission: "news.categories" },
     ],
   },
   {
-    title: "Places",
+    title: "Reports & Alerts",
+    icon: Siren,
     items: [
-      { href: "/directory/businesses", label: "Places", icon: MapPinned, permission: ["directory.manage", "directory.claims", "reviews.moderate"], count: (s) => (s.directory ? (s.directory.new_places ?? 0) + (s.directory.website_links_to_check ?? 0) : undefined) },
-      { href: "/directory/categories", label: "Categories", icon: Shapes, permission: "directory.manage" },
-      { href: "/directory/claims", label: "Ownership Claims", icon: BadgeCheck, permission: "directory.claims", count: (s) => s.directory?.claims },
-      { href: "/directory/photos", label: "Visitor Photos", icon: Images, permission: "directory.photos", count: (s) => s.directory?.photos_to_check },
+      { href: "/incidents/queue/check", match: "/incidents", label: "Reports From Readers", permission: REPORT_STAFF, count: (s) => s.incidents?.to_check },
+      { href: "/incidents/queue/alerts", label: "Alerts on the Website", permission: REPORT_STAFF },
+      { href: "/incidents/types", label: "Report Types", permission: "incidents.types" },
+    ],
+  },
+  {
+    title: "Businesses",
+    icon: Store,
+    items: [
+      { href: "/directory/businesses", label: "All Businesses", permission: ["directory.manage", "directory.claims", "reviews.moderate"], count: (s) => (s.directory ? (s.directory.new_places ?? 0) + (s.directory.website_links_to_check ?? 0) : undefined) },
+      { href: "/directory/claims", label: "Ownership Claims", permission: "directory.claims", count: (s) => s.directory?.claims },
+      { href: "/reviews", label: "Reviews", permission: "reviews.moderate", count: (s) => (s.directory ? s.directory.reviews_to_check + s.directory.reported_reviews : undefined) },
+      { href: "/directory/photos", label: "Visitor Photos", permission: "directory.photos", count: (s) => s.directory?.photos_to_check },
       {
         href: "/directory/websites",
         label: "Business Websites",
-        icon: Globe,
         permission: "sites.manage",
         count: (s) => (s.directory ? (s.directory.websites_to_review ?? 0) + (s.directory.layout_requests ?? 0) : undefined),
       },
-      { href: "/reviews", label: "Reviews", icon: MessageSquareText, permission: "reviews.moderate", count: (s) => (s.directory ? s.directory.reviews_to_check + s.directory.reported_reviews : undefined) },
+      { href: "/directory/categories", label: "Business Categories", permission: "directory.manage" },
     ],
   },
   {
-    title: "Reports",
+    title: "Website Home Page",
+    icon: GalleryHorizontal,
     items: [
-      { href: "/incidents/queue/check", match: "/incidents", label: "Queue", icon: Inbox, permission: ["incidents.view", "incidents.verify", "incidents.export"], count: (s) => s.incidents?.to_check },
-      { href: "/incidents/queue/waiting", label: "Waiting for Reporter", icon: MessageCircleQuestion, permission: ["incidents.view", "incidents.verify", "incidents.export"], count: (s) => s.incidents?.waiting },
-      { href: "/incidents/queue/alerts", label: "Alerts", icon: Radio, permission: ["incidents.view", "incidents.verify", "incidents.export"], count: (s) => s.incidents?.live_alerts },
-      { href: "/incidents/types", label: "Incident Types", icon: ListChecks, permission: "incidents.types" },
+      { href: "/banners", label: "Home Banners", permission: "banners.manage" },
+      { href: "/marquee", label: "Moving Text", permission: "banners.manage" },
+      { href: "/popups", label: "Popups", permission: "banners.manage" },
     ],
   },
   {
-    title: "People",
+    title: "Plans & Adverts",
+    icon: Megaphone,
     items: [
-      { href: "/users", label: "Users", icon: Users, permission: "users.view" },
-      { href: "/roles", label: "Roles & Permissions", icon: KeyRound, permission: "roles.manage" },
+      { href: "/billing/promotions/review", match: "/billing/promotions", label: "Advert Bookings", permission: PROMOTIONS_VIEW, count: (s) => s.sales?.bookings_to_check },
+      { href: "/billing/slots", label: "Advert Spaces", permission: SALES_VIEW },
+      { href: "/billing/subscriptions/active", match: "/billing/subscriptions", label: "Subscriptions", permission: SALES_VIEW, count: (s) => s.sales?.subscriptions_past_due },
+      { href: "/billing/plans", label: "Plans", permission: SALES_VIEW },
     ],
   },
   {
-    title: "Finance",
+    title: "Money",
+    icon: Wallet,
     items: [
-      { href: "/billing/invoices", label: "Invoices", icon: FileText, permission: "billing.view" },
-      { href: "/billing/payments", label: "Payments", icon: Banknote, permission: "billing.view" },
-      { href: "/billing/online/all", match: "/billing/online", label: "Online Payments", icon: CreditCard, permission: "billing.view", count: (s) => s.sales?.online_to_review },
-      { href: "/billing/credit-notes", label: "Credit Notes", icon: FileMinus, permission: "billing.view" },
-      { href: "/billing/customers", label: "Customers", icon: Building2, permission: "billing.view" },
-      { href: "/billing/expenses", label: "Expenses", icon: Wallet, permission: "billing.view" },
-      { href: "/billing/reports", label: "Reports", icon: ChartColumn, permission: "billing.reports" },
-      { href: "/billing/plans", label: "Plans", icon: Gem, permission: SALES_VIEW },
-      { href: "/billing/slots", label: "Promotion Slots", icon: LayoutTemplate, permission: SALES_VIEW },
-      { href: "/billing/subscriptions/active", match: "/billing/subscriptions", label: "Subscriptions", icon: Repeat, permission: SALES_VIEW, count: (s) => s.sales?.subscriptions_past_due },
-      { href: "/billing/promotions/review", match: "/billing/promotions", label: "Promotions", icon: Megaphone, permission: PROMOTIONS_VIEW, count: (s) => s.sales?.bookings_to_check },
+      { href: "/billing/invoices", label: "Invoices", permission: "billing.view" },
+      { href: "/billing/payments", label: "Payments", permission: "billing.view" },
+      { href: "/billing/online/all", match: "/billing/online", label: "Online Payments", permission: "billing.view", count: (s) => s.sales?.online_to_review },
+      { href: "/billing/customers", label: "Customers", permission: "billing.view" },
+      { href: "/billing/expenses", label: "Expenses", permission: "billing.view" },
+      { href: "/billing/credit-notes", label: "Credit Notes", permission: "billing.view" },
+      { href: "/billing/reports", label: "Money Reports", permission: "billing.reports" },
     ],
   },
   {
-    title: "Home Page",
+    title: "Staff & Settings",
+    icon: Settings,
     items: [
-      { href: "/banners", label: "Home Banners", icon: GalleryHorizontal, permission: "banners.manage" },
-      { href: "/marquee", label: "Marquee", icon: TextCursorInput, permission: "banners.manage" },
-      { href: "/popups", label: "Landing Popups", icon: AppWindow, permission: "banners.manage" },
-    ],
-  },
-  {
-    title: "System",
-    items: [
-      { href: "/partners", label: "Partners", icon: Waypoints, permission: "partners.manage", count: (s) => (s.partners ? s.partners.feed_errors + s.partners.failed_webhooks : undefined) },
-      { href: "/settings", label: "Settings", icon: Settings },
+      { href: "/users", label: "Users", permission: "users.view" },
+      { href: "/roles", label: "Roles & Permissions", permission: "roles.manage" },
+      { href: "/partners", label: "Partners", permission: "partners.manage", count: (s) => (s.partners ? s.partners.feed_errors + s.partners.failed_webhooks : undefined) },
+      { href: "/settings", label: "Settings" },
     ],
   },
 ];
+
+const LINK = "sidebar-nav-link flex w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium transition-colors";
+const LINK_IDLE = "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
+const LINK_ACTIVE = "is-active bg-sidebar-primary text-sidebar-primary-foreground";
+
+function CountBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span className="sidebar-nav-count rounded-full bg-marigold-400 px-1.5 text-xs font-bold text-gula-900 tabular-nums">
+      {count}
+      <span className="sr-only"> waiting</span>
+    </span>
+  );
+}
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -168,48 +171,61 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const incidents = useIncidentSummary();
   const sales = useSalesSummary();
   const partners = usePartnerSummary();
-  const counts: Counts = { directory: directory.data, incidents: incidents.data, sales: sales.data, partners: partners.data };
-  // the most specific link wins: /news/review lights "Review queue", not "Stories"
+  const events = usePendingEvents();
+  const news = useNewsSummary(can("news.verify") || can("news.publish"));
+  const counts: Counts = {
+    directory: directory.data,
+    incidents: incidents.data,
+    sales: sales.data,
+    partners: partners.data,
+    events: events.data,
+    stories: (can("news.verify") ? (news.data?.to_verify ?? 0) : 0) + (can("news.publish") ? (news.data?.to_publish ?? 0) : 0),
+  };
+  // the most specific link wins: /news/review lights "Stories to Check", not "Stories"
   const activeHref = NAV.flatMap((s) => s.items)
     .map((item) => ({ href: item.href, match: item.match ?? item.href }))
     .filter(({ href, match }) => pathname === href || pathname === match || pathname.startsWith(`${match}/`))
     .sort((a, b) => (pathname === b.href ? 1 : 0) - (pathname === a.href ? 1 : 0) || b.match.length - a.match.length)[0]?.href;
+  const activeGroup = NAV.find((s) => s.items.some((item) => item.href === activeHref))?.title;
+  // one group is open at a time: the one for this page, until another is chosen
+  const [chosen, setChosen] = useState<{ on?: string; group: string | null } | null>(null);
+  const openGroup = chosen && chosen.on === activeGroup ? chosen.group : (activeGroup ?? null);
+  const home = pathname === "/dashboard";
 
   return (
-    <nav className="sidebar-nav flex flex-col gap-6" aria-label="Main">
+    <nav className="sidebar-nav flex flex-col gap-1" aria-label="Main">
+      <Link href="/dashboard" onClick={onNavigate} aria-current={home ? "page" : undefined} className={[LINK, "py-2.5", home ? LINK_ACTIVE : LINK_IDLE].join(" ")}>
+        <LayoutDashboard className="size-4.5" aria-hidden />
+        Dashboard
+      </Link>
       {NAV.map((section) => {
         const items = section.items.filter((item) => !item.permission || [item.permission].flat().some((p) => can(p)));
         if (!items.length) return null;
+        const open = openGroup === section.title;
+        const waiting = items.reduce((sum, item) => sum + (item.count?.(counts) ?? 0), 0);
         return (
           <div key={section.title} className="sidebar-nav-section flex flex-col gap-1">
-            <p className="sidebar-nav-heading px-3 text-[0.68rem] font-semibold tracking-[0.14em] text-sidebar-foreground/50 uppercase">
-              {section.title}
-            </p>
-            {items.map((item) => {
-              const active = item.href === activeHref;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={onNavigate}
-                  aria-current={active ? "page" : undefined}
-                  className={[
-                    "sidebar-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                    active
-                      ? "is-active bg-sidebar-primary text-sidebar-primary-foreground"
-                      : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                  ].join(" ")}
-                >
-                  <item.icon className="size-4" />
-                  <span className="flex-1">{item.label}</span>
-                  {(item.count?.(counts) ?? 0) > 0 ? (
-                    <span className="sidebar-nav-count rounded-full bg-marigold-400 px-1.5 text-xs font-bold text-gula-900 tabular-nums" aria-label={`${item.count?.(counts)} waiting`}>
-                      {item.count?.(counts)}
-                    </span>
-                  ) : null}
-                </Link>
-              );
-            })}
+            <button type="button" aria-expanded={open} onClick={() => setChosen({ on: activeGroup, group: open ? null : section.title })} className={[LINK, "py-2.5", LINK_IDLE].join(" ")}>
+              <section.icon className="size-4.5" aria-hidden />
+              <span className="flex-1">{section.title}</span>
+              {open ? null : <CountBadge count={waiting} />}
+              <ChevronDown className={["size-4 opacity-60 transition-transform", open ? "rotate-180" : ""].join(" ")} aria-hidden />
+            </button>
+            {open ? (
+              <ul className="sidebar-nav-pages mb-2 ml-5 flex flex-col gap-0.5 border-l border-sidebar-border pl-2">
+                {items.map((item) => {
+                  const active = item.href === activeHref;
+                  return (
+                    <li key={item.href}>
+                      <Link href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined} className={[LINK, "py-2", active ? LINK_ACTIVE : LINK_IDLE].join(" ")}>
+                        <span className="flex-1">{item.label}</span>
+                        <CountBadge count={item.count?.(counts) ?? 0} />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
           </div>
         );
       })}

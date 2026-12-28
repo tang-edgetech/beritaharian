@@ -1,70 +1,104 @@
 "use client";
 
+import { useToDo } from "@/components/dashboard/use-to-do";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth";
-import { KeyRound, Newspaper, Settings, ShieldCheck, Store, Siren, Users } from "lucide-react";
+import { AppWindow, CalendarPlus, ChevronRight, CircleCheck, ExternalLink, FilePlus, GalleryHorizontal, PenLine, Store, TextCursorInput, UserPlus, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
 const greeting = () => {
-  const hour = Number(new Intl.DateTimeFormat("en-MY", { hour: "numeric", hour12: false, timeZone: "Asia/Kuala_Lumpur" }).format(new Date()));
-  return hour < 12 ? "Selamat pagi" : hour < 19 ? "Selamat petang" : "Selamat malam";
+  const hour = Number(new Intl.DateTimeFormat("en-MY", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Kuala_Lumpur" }).format(new Date()));
+  return hour < 12 ? "Selamat Pagi" : hour < 19 ? "Selamat Petang" : "Selamat Malam";
 };
 
-/** Areas arriving in later phases, so staff can see what's coming. */
-const COMING = [
-  { icon: Newspaper, title: "News", phase: "Phase 1", text: "Write, fact-check and publish articles." },
-  { icon: Store, title: "Directory", phase: "Phase 2", text: "Business listings, claims and reviews." },
-  { icon: Siren, title: "Civic Reports", phase: "Phase 3", text: "Incident reports, verification and evidence packs." },
+/** The things people come here to add. */
+const ADD: { href: string; icon: LucideIcon; label: string; permission: string }[] = [
+  { href: "/news/create", icon: PenLine, label: "Write a Story", permission: "news.write" },
+  { href: "/events/create", icon: CalendarPlus, label: "Add an Event", permission: "events.manage" },
+  { href: "/directory/businesses/create", icon: Store, label: "Add a Business", permission: "directory.manage" },
+  { href: "/banners/create", icon: GalleryHorizontal, label: "Add a Home Banner", permission: "banners.manage" },
+  { href: "/marquee/create", icon: TextCursorInput, label: "Add Moving Text", permission: "banners.manage" },
+  { href: "/popups/create", icon: AppWindow, label: "Add a Popup", permission: "banners.manage" },
+  { href: "/billing/invoices/create", icon: FilePlus, label: "Make an Invoice", permission: "billing.manage" },
+  { href: "/users/create", icon: UserPlus, label: "Add a Staff Member", permission: "users.create" },
 ];
 
 export default function DashboardPage() {
   const { user, can } = useAuth();
-
-  const shortcuts = [
-    can("users.view") && { href: "/users", icon: Users, label: "Users", text: "Find people, change roles, suspend accounts." },
-    can("roles.manage") && { href: "/roles", icon: KeyRound, label: "Roles & Permissions", text: "Decide who can do what." },
-    can("settings.manage") && { href: "/settings/general", icon: Settings, label: "Settings", text: "Site name, languages, security rules." },
-    { href: "/account/security", icon: ShieldCheck, label: "Your Security", text: user?.two_factor_enabled ? "Two-step sign-in is on." : "Turn on two-step sign-in." },
-  ].filter(Boolean) as { href: string; icon: typeof Users; label: string; text: string }[];
+  const { items, loading, failed } = useToDo();
+  const add = ADD.filter((item) => can(item.permission));
 
   return (
     <>
-      <PageHeader title={`${greeting()}, ${user?.name.split(" ")[0] ?? ""}`} description="Here's what you can do in the admin panel today." />
+      <PageHeader
+        title={`${greeting()}, ${user?.name.split(" ")[0] ?? ""}`}
+        description="Start with what is waiting, or add something new."
+        actions={
+          <Button asChild variant="outline">
+            <a href={process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"} target="_blank" rel="noreferrer">
+              <ExternalLink />
+              See the Website
+            </a>
+          </Button>
+        }
+      />
 
-      <section className="dashboard-shortcuts grid gap-3 sm:grid-cols-2">
-        {shortcuts.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="dashboard-shortcut panel-card group flex items-start gap-4 transition-colors hover:border-pandan-300 hover:bg-pandan-50/50 dark:hover:bg-pandan-950/40"
-          >
-            <span className="dashboard-shortcut-icon flex size-10 shrink-0 items-center justify-center rounded-lg bg-pandan-100 text-pandan-800 dark:bg-pandan-900 dark:text-pandan-200">
-              <item.icon className="size-5" />
-            </span>
-            <span className="flex flex-col">
-              <span className="dashboard-shortcut-label font-heading font-bold group-hover:underline">{item.label}</span>
-              <span className="dashboard-shortcut-text text-sm text-muted-foreground">{item.text}</span>
-            </span>
-          </Link>
-        ))}
+      <section className="dashboard-to-do flex flex-col gap-3" aria-labelledby="to-do-title">
+        <h2 id="to-do-title" className="font-heading text-lg font-bold">
+          Waiting for You
+        </h2>
+        {items.length ? (
+          <ul className="flex flex-col gap-2">
+            {items.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="to-do-item panel-card group flex items-center gap-4 !p-4 transition-colors hover:border-primary">
+                  <span className="to-do-icon hidden size-11 shrink-0 items-center justify-center rounded-lg bg-marigold-400 text-gula-900 sm:flex">
+                    <item.icon className="size-5" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="to-do-title block font-heading font-bold">
+                      {item.count} {item.count === 1 ? item.one : item.many}
+                    </span>
+                    <span className="to-do-help block text-sm text-muted-foreground">{item.help}</span>
+                  </span>
+                  <span className="to-do-open inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary group-hover:underline">
+                    Open
+                    <ChevronRight className="size-4" aria-hidden />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : loading ? (
+          <Skeleton className="h-20 w-full rounded-xl" />
+        ) : failed ? null : (
+          <p className="to-do-empty panel-card flex items-center gap-3">
+            <CircleCheck className="size-6 shrink-0 text-pandan-600" aria-hidden />
+            All done. Nothing is waiting for you.
+          </p>
+        )}
+        {failed ? <p className="to-do-failed panel-card text-sm">Some of this list couldn&apos;t load, so there may be more waiting. Please refresh the page.</p> : null}
       </section>
 
-      <section className="dashboard-coming flex flex-col gap-3">
-        <h2 className="font-heading text-lg font-bold">Coming Next</h2>
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {COMING.map((item) => (
-            <li key={item.title} className="dashboard-coming-item flex flex-col gap-2 rounded-xl border border-dashed p-4">
-              <span className="flex items-center gap-2 text-sm font-semibold">
-                <item.icon className="size-4 text-marigold-600" />
-                {item.title}
-                <span className="ml-auto text-xs font-normal text-muted-foreground">{item.phase}</span>
-              </span>
-              <span className="text-sm text-muted-foreground">{item.text}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {add.length ? (
+        <section className="dashboard-add flex flex-col gap-3" aria-labelledby="add-title">
+          <h2 id="add-title" className="font-heading text-lg font-bold">
+            Add Something New
+          </h2>
+          <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+            {add.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="add-item panel-card flex h-full flex-col gap-3 !p-4 font-heading font-bold transition-colors hover:border-primary">
+                  <item.icon className="size-6 text-primary" aria-hidden />
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {!user?.two_factor_enabled ? (
         <div className="dashboard-security-nudge flex flex-wrap items-center justify-between gap-3 rounded-xl border border-marigold-300 bg-marigold-50 p-4 dark:border-marigold-800 dark:bg-marigold-900/30">

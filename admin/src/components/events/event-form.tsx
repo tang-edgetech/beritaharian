@@ -1,5 +1,7 @@
 "use client";
 
+import { Fold, hasError } from "@/components/fold";
+import { LeaveGuard } from "@/components/leave-guard";
 import { FormField } from "@/components/form-field";
 import { BusinessPicker, type PickedBusiness } from "@/components/news/business-picker";
 import { RichTextEditor } from "@/components/news/rich-text-editor";
@@ -171,6 +173,7 @@ export function EventForm({ event }: { event?: AdminEvent }) {
 
   return (
     <form onSubmit={submit} noValidate className="event-form grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <LeaveGuard />
       <fieldset className="flex min-w-0 flex-col gap-4" disabled={busy}>
         <legend className="sr-only">Event</legend>
         <Section title="The Story" description="Written like a short blog post: a picture that makes people stop, a line that makes them curious, then the details.">
@@ -348,7 +351,7 @@ export function EventForm({ event }: { event?: AdminEvent }) {
           const t = translated[code] ?? { title: "", excerpt: "", body: null };
           const put = (next: Partial<Translated>) => setTranslated((all) => ({ ...all, [code]: { ...t, ...next } }));
           return (
-            <Section key={code} title={`In ${label}`} description="Optional. Readers in this language see English where it's left blank.">
+            <Fold key={code} title={`${label} (Optional)`} summary={t.title.trim() ? "Added" : "Not added. Readers see the English."} error={hasError(errors, `translations.${code}`)}>
               <FormField id={`event-${code}-title`} label="Event Name" error={errors[`translations.${code}.title`]}>
                 <Input id={`event-${code}-title`} lang={code} value={t.title} maxLength={140} onChange={(e) => put({ title: e.target.value })} />
               </FormField>
@@ -359,7 +362,7 @@ export function EventForm({ event }: { event?: AdminEvent }) {
                 <Label htmlFor={`event-${code}-body`}>Write-Up</Label>
                 <RichTextEditor id={`event-${code}-body`} lang={code === "zh" ? "zh-Hans" : code} value={t.body} onChange={(doc) => put({ body: doc })} placeholder="Translation of the write-up…" uploadPath="admin/events/media" />
               </div>
-            </Section>
+            </Fold>
           );
         })}
       </fieldset>

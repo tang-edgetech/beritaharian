@@ -11,7 +11,7 @@ export default function CreateSlotPage() {
 
   return (
     <>
-      <PageHeader back="/billing/slots" backLabel="Promotion Slots" title="Add a Promotion Slot" />
+      <PageHeader back="/billing/slots" backLabel="Advert Spaces" title="Add an Advert Space" />
       {can("billing.plans") ? (
         <SlotForm onSaved={(saved) => router.replace(`/billing/slots/${saved.slug}`)} />
       ) : (

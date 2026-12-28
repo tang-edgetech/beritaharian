@@ -20,7 +20,7 @@ export default function EditCategoryPage() {
     <>
       <PageHeader
         back="/directory/categories"
-        backLabel="Categories"
+        backLabel="Business Categories"
         title={query.data ? query.data.name : <Skeleton className="h-8 w-48" />}
         description={query.data ? `${query.data.places_count ?? 0} places in this category` : null}
       />

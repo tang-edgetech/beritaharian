@@ -19,7 +19,7 @@ export default function EditPopupPage() {
     <>
       <PageHeader
         back="/popups"
-        backLabel="Landing Popups"
+        backLabel="Popups"
         title={p ? p.name : <Skeleton className="h-8 w-72" />}
         description={p ? `${p.views.toLocaleString()} views · ${p.clicks.toLocaleString()} taps (${tapRate(p)}) · closed ${p.closes.toLocaleString()} times.` : null}
       />

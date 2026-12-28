@@ -104,7 +104,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
       <PageHeader
         back={s ? `/billing/subscriptions/${tabFor(s)}` : "/billing/subscriptions/active"}
         backLabel="Subscriptions"
-        title={s ? `${s.business?.name ?? "Place removed"} · ${s.plan?.name ?? "Plan"}` : <Skeleton className="h-8 w-64" />}
+        title={s ? `${s.business?.name ?? "Business removed"} · ${s.plan?.name ?? "Plan"}` : <Skeleton className="h-8 w-64" />}
         description={
           s ? (
             <span className="flex flex-wrap items-center gap-2">
@@ -212,7 +212,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
           </div>
 
           <aside className="subscription-links panel-card flex flex-col gap-2 self-start text-sm">
-            <h2 className="panel-card-title">Place</h2>
+            <h2 className="panel-card-title">Business</h2>
             {s.business ? (
               <>
                 <p className="font-medium">{s.business.name}</p>
@@ -232,7 +232,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
                 </Button>
               </>
             ) : (
-              <p className="text-muted-foreground">This place has been removed.</p>
+              <p className="text-muted-foreground">This business has been removed.</p>
             )}
             {s.customer && can("billing.view") ? (
               <Button asChild variant="outline" size="sm" className="justify-start">

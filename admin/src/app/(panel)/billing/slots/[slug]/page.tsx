@@ -50,7 +50,7 @@ export default function EditSlotPage() {
     <>
       <PageHeader
         back="/billing/slots"
-        backLabel="Promotion Slots"
+        backLabel="Advert Spaces"
         title={slot ? slot.name : <Skeleton className="h-8 w-48" />}
         description={
           slot ? (

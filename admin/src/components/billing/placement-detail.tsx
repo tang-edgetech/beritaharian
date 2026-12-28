@@ -177,7 +177,7 @@ export function PlacementDetail({ id }: { id: string }) {
       <PageHeader
         back={p ? `/billing/promotions/${STAGE_QUEUE[p.stage]}` : "/billing/promotions/review"}
         backLabel="Promotions"
-        title={p ? `${p.business?.name ?? "Place removed"} · ${p.slot?.name ?? "Promotion"}` : <Skeleton className="h-8 w-64" />}
+        title={p ? `${p.business?.name ?? "Business removed"} · ${p.slot?.name ?? "Promotion"}` : <Skeleton className="h-8 w-64" />}
         description={
           p ? (
             <span className="flex flex-wrap items-center gap-2">
@@ -300,7 +300,7 @@ export function PlacementDetail({ id }: { id: string }) {
               )}
             </section>
             <section className="placement-place panel-card flex flex-col gap-2 text-sm">
-              <h2 className="panel-card-title">Place</h2>
+              <h2 className="panel-card-title">Business</h2>
               {p.business ? (
                 <>
                   <p className="font-medium">{p.business.name}</p>
@@ -320,7 +320,7 @@ export function PlacementDetail({ id }: { id: string }) {
                   </Button>
                 </>
               ) : (
-                <p className="text-muted-foreground">This place has been removed.</p>
+                <p className="text-muted-foreground">This business has been removed.</p>
               )}
               {p.customer && can("billing.view") ? (
                 <Button asChild variant="outline" size="sm" className="justify-start">

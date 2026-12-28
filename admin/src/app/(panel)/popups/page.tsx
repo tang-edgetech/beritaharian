@@ -10,7 +10,7 @@ export default function PopupsPage() {
   return (
     <>
       <PageHeader
-        title="Landing Popups"
+        title="Popups"
         description="Picture adverts or short notices that open over the website. Each has its own look, transition, timing, pages and how-often rules. Only one opens on a page: the highest priority one that fits."
         actions={
           <Button asChild>

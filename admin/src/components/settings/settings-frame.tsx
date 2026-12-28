@@ -18,7 +18,7 @@ export const SETTINGS_TABS: SettingsTab[] = [
   { key: "security", label: "Security", permission: "settings.manage" },
   { key: "company", label: "Company", permission: "settings.manage" },
   { key: "billing", label: "Billing", permission: "settings.manage" },
-  { key: "directory", label: "Places", permission: "settings.manage" },
+  { key: "directory", label: "Businesses", permission: "settings.manage" },
   { key: "reports", label: "Reports & Alerts", permission: "settings.manage" },
   { key: "payments", label: "Payments", permission: "settings.manage" },
   { key: "deploy", label: "Deploy", permission: "settings.manage" },

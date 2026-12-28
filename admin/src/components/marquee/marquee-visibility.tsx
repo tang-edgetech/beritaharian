@@ -24,7 +24,7 @@ export function MarqueeVisibility() {
   async function change(next: boolean) {
     if (!next) {
       const ok = await confirm({
-        title: "Hide the Marquee?",
+        title: "Hide the Moving Text?",
         description: "The strip under the header disappears from every page of the public site. Your lines are kept, and you can switch it back on any time.",
         confirmLabel: "Hide It",
       });
@@ -46,7 +46,7 @@ export function MarqueeVisibility() {
     <div className="marquee-visibility mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4">
       <div className="flex flex-col gap-0.5">
         <label htmlFor="marquee-visible" className="font-semibold">
-          Show the Marquee on the Public Site
+          Show the Moving Text on the Website
         </label>
         <p className="text-sm text-muted-foreground">
           {enabled ? "On: live lines run under the header on every page." : "Off: the strip is hidden everywhere. Lines below are kept but not shown."}

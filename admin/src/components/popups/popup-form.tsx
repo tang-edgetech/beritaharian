@@ -1,5 +1,7 @@
 "use client";
 
+import { Fold, hasError } from "@/components/fold";
+import { LeaveGuard } from "@/components/leave-guard";
 import { FormField } from "@/components/form-field";
 import { BusinessPicker, type PickedBusiness } from "@/components/news/business-picker";
 import { Button } from "@/components/ui/button";
@@ -21,6 +23,9 @@ import {
   POPUP_SIZES,
   POPUP_TRANSITIONS,
   POPUP_TRIGGERS,
+  frequencySummary,
+  labelOf,
+  triggerSummary,
 } from "@/lib/popups";
 import { ApiError, type AdminPopup, type BannerAction, type PopupSettings, type TranslatedLocale } from "@cendol/api-client";
 import { useQueryClient } from "@tanstack/react-query";
@@ -222,6 +227,7 @@ export function PopupForm({ popup }: { popup?: AdminPopup }) {
 
   return (
     <form onSubmit={submit} noValidate className="popup-form grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_26rem]">
+      <LeaveGuard />
       <div className="flex flex-col gap-4">
         <fieldset className="panel-card flex flex-col gap-5" disabled={busy}>
           <legend className="sr-only">Content</legend>
@@ -300,10 +306,9 @@ export function PopupForm({ popup }: { popup?: AdminPopup }) {
           ) : null}
         </fieldset>
 
-        <fieldset className="panel-card flex flex-col gap-5" disabled={busy}>
-          <legend className="sr-only">Look</legend>
-          <h2 className="panel-card-title">Look</h2>
-          <div className="flex flex-col gap-2">
+        <p className="popup-ready px-1 text-sm text-muted-foreground">The rest is already set for you. Change it only if you need to.</p>
+        <Fold title="Look" disabled={busy} summary={`${labelOf(POPUP_SIZES, s.size)}, ${labelOf(POPUP_POSITIONS, s.position).toLowerCase()} of the screen`}>
+            <div className="flex flex-col gap-2">
             <span className="text-sm font-medium">Size</span>
             <Choices name="popup-size" label="Size" value={s.size} options={POPUP_SIZES} onChange={(v) => set("size", v)} columns="grid-cols-2 sm:grid-cols-4" />
           </div>
@@ -326,14 +331,10 @@ export function PopupForm({ popup }: { popup?: AdminPopup }) {
             <span className="text-sm font-medium">Close Button</span>
             <Choices name="popup-close-style" label="Close Button" value={s.close_style} options={POPUP_CLOSE_STYLES} onChange={(v) => set("close_style", v)} columns="sm:grid-cols-3" />
           </div>
-        </fieldset>
+        </Fold>
 
-        <fieldset className="panel-card flex flex-col gap-5" disabled={busy}>
-          <legend className="sr-only">Transition</legend>
-          <div>
-            <h2 className="panel-card-title">Transition</h2>
+        <Fold title="Movement" disabled={busy} summary={labelOf(POPUP_TRANSITIONS, s.transition)}>
             <p className="panel-card-description">How it comes in; it leaves the same way. Choose one to watch it in the preview.</p>
-          </div>
           <Choices
             name="popup-transition"
             label="Transition"
@@ -344,22 +345,18 @@ export function PopupForm({ popup }: { popup?: AdminPopup }) {
             extra={(v) => (v === s.transition ? <Play className="size-3.5 text-primary" aria-hidden /> : null)}
           />
           <Range id="popup-duration" label="Speed" hint="About 300–500 ms feels natural." value={s.duration} min={100} max={2000} step={50} unit=" ms" onChange={(v) => set("duration", v)} />
-        </fieldset>
+        </Fold>
 
-        <fieldset className="panel-card flex flex-col gap-5" disabled={busy}>
-          <legend className="sr-only">When it opens</legend>
-          <h2 className="panel-card-title">When It Opens</h2>
-          <Choices name="popup-trigger" label="When It Opens" value={s.trigger} options={POPUP_TRIGGERS} onChange={(v) => set("trigger", v)} columns="sm:grid-cols-3" />
+        <Fold title="When It Opens" disabled={busy} summary={triggerSummary(s)} error={hasError(errors, "delay_seconds")}>
+            <Choices name="popup-trigger" label="When It Opens" value={s.trigger} options={POPUP_TRIGGERS} onChange={(v) => set("trigger", v)} columns="sm:grid-cols-3" />
           {s.trigger === "delay" ? <NumberBox id="popup-delay" label="Seconds After the Page Opens" value={s.delay_seconds} min={0} max={300} onChange={(v) => set("delay_seconds", v)} error={errors.delay_seconds} /> : null}
           {s.trigger === "scroll" ? <Range id="popup-scroll" label="How Far Down the Page" value={s.scroll_percent} min={5} max={100} step={5} unit="%" onChange={(v) => set("scroll_percent", v)} /> : null}
           {s.trigger === "pageviews" ? <NumberBox id="popup-pageviews" label="From Page Number (in one visit)" value={s.pageviews} min={1} max={50} onChange={(v) => set("pageviews", v)} /> : null}
           {s.trigger === "idle" ? <NumberBox id="popup-idle" label="Seconds Without Scrolling or Typing" value={s.idle_seconds} min={5} max={600} onChange={(v) => set("idle_seconds", v)} /> : null}
-        </fieldset>
+        </Fold>
 
-        <fieldset className="panel-card flex flex-col gap-5" disabled={busy}>
-          <legend className="sr-only">Where and who</legend>
-          <h2 className="panel-card-title">Where and to Whom</h2>
-          <Choices
+        <Fold title="Where and to Whom" disabled={busy} summary={`${s.pages === "all" ? "Every page" : "Only some pages"}, ${s.audience === "all" ? "everyone" : s.audience === "signed_in" ? "signed-in readers" : "signed-out readers"}`} error={hasError(errors, "pages", "paths", "exclude_paths", "include_paths")}>
+            <Choices
             name="popup-pages"
             label="Pages"
             value={s.pages}
@@ -437,24 +434,20 @@ export function PopupForm({ popup }: { popup?: AdminPopup }) {
             </div>
             <p className="text-xs text-muted-foreground">None ticked: every language.</p>
           </div>
-        </fieldset>
+        </Fold>
 
-        <fieldset className="panel-card flex flex-col gap-4" disabled={busy}>
-          <legend className="sr-only">Closing</legend>
-          <h2 className="panel-card-title">Closing</h2>
-          <Toggle id="popup-backdrop" label="Close When Tapping Outside" checked={s.close_on_backdrop} onChange={(v) => set("close_on_backdrop", v)} />
+        <Fold title="Closing" disabled={busy} summary={s.auto_close ? `Closes by itself after ${s.auto_close} seconds` : "Readers close it themselves"}>
+            <Toggle id="popup-backdrop" label="Close When Tapping Outside" checked={s.close_on_backdrop} onChange={(v) => set("close_on_backdrop", v)} />
           <Toggle id="popup-esc" label="Close With the Esc Key" checked={s.close_on_esc} onChange={(v) => set("close_on_esc", v)} />
           <Toggle id="popup-after-click" label="Close After a Tap on the Advert" checked={s.close_after_click} onChange={(v) => set("close_after_click", v)} />
           <div className="grid gap-4 sm:grid-cols-2">
             <NumberBox id="popup-close-delay" label="Show the Close Button After (s)" hint="0 shows it straight away. Keep it short; readers dislike being trapped." value={s.close_delay} min={0} max={30} onChange={(v) => set("close_delay", v)} />
             <NumberBox id="popup-auto-close" label="Close by Itself After (s)" hint="0 keeps it open until the reader closes it." value={s.auto_close} min={0} max={600} onChange={(v) => set("auto_close", v)} />
           </div>
-        </fieldset>
+        </Fold>
 
-        <fieldset className="panel-card flex flex-col gap-5" disabled={busy}>
-          <legend className="sr-only">How often</legend>
-          <h2 className="panel-card-title">How Often</h2>
-          <Choices name="popup-frequency" label="How Often" value={s.frequency} options={POPUP_FREQUENCIES} onChange={(v) => set("frequency", v)} />
+        <Fold title="How Often" disabled={busy} summary={frequencySummary(s)}>
+            <Choices name="popup-frequency" label="How Often" value={s.frequency} options={POPUP_FREQUENCIES} onChange={(v) => set("frequency", v)} />
           {s.frequency === "period" ? (
             <div className="flex flex-wrap items-end gap-3">
               <NumberBox id="popup-period" label="Show Again After" value={s.period_value} min={1} max={365} onChange={(v) => set("period_value", v)} />
@@ -486,15 +479,11 @@ export function PopupForm({ popup }: { popup?: AdminPopup }) {
           ) : (
             <p className="text-sm text-muted-foreground">{s.frequency === "session" ? "Remembered until the reader closes the site (this visit only)." : "Nothing is kept in the reader's browser."}</p>
           )}
-        </fieldset>
+        </Fold>
 
         {languages.map(({ code, name: languageName, title, htmlLang }) => (
-          <fieldset key={code} className="panel-card flex flex-col gap-4" disabled={busy || s.layout === "image"}>
-            <legend className="sr-only">{languageName}</legend>
-            <div>
-              <h2 className="panel-card-title">{title} (optional)</h2>
-              <p className="panel-card-description">{s.layout === "image" ? "Picture-only popups have no words to translate." : `For readers who use the site in ${languageName}. Leave blank and they see the English.`}</p>
-            </div>
+          <Fold key={code} title={`${title} (Optional)`} disabled={busy || s.layout === "image"} summary={Object.values(translated[code] ?? {}).some((text) => text.trim()) ? "Added" : "Not added. Readers see the English."} error={hasError(errors, `translations.${code}`)}>
+            <p className="panel-card-description">{s.layout === "image" ? "Picture-only popups have no words to translate." : `For readers who use the site in ${languageName}. Leave blank and they see the English.`}</p>
             {s.layout !== "image"
               ? (["title", "body", "button_label"] as const).map((key) => (
                   <FormField key={key} id={`popup-${key}-${code}`} label={{ title: "Title", body: "Message", button_label: "Button words" }[key]} error={errors[`translations.${code}.${key}`]}>
@@ -508,7 +497,7 @@ export function PopupForm({ popup }: { popup?: AdminPopup }) {
                   </FormField>
                 ))
               : null}
-          </fieldset>
+          </Fold>
         ))}
       </div>
 
@@ -521,11 +510,6 @@ export function PopupForm({ popup }: { popup?: AdminPopup }) {
         <fieldset className="panel-card flex flex-col gap-4" disabled={busy}>
           <legend className="sr-only">Showing</legend>
           <Toggle id="popup-active" label="Switched On" hint="Off keeps it here without showing it." checked={active} onChange={setActive} />
-          <Toggle id="popup-sponsored" label="Sponsored" hint="For advertisers. Readers see a “Sponsored” label." checked={sponsored} onChange={setSponsored} />
-          <FormField id="popup-advertiser" label="Advertiser (optional)" hint="The listed business this popup is for." error={errors.business_slug}>
-            <BusinessPicker id="popup-advertiser" value={advertiser} onChange={setAdvertiser} max={1} disabled={busy} />
-          </FormField>
-          <NumberBox id="popup-priority" label="Priority" hint="Only one popup opens on a page: the highest number that fits." value={priority} min={0} max={1000} onChange={setPriority} />
           <FormField id="popup-starts" label="Starts (optional)" hint="Blank: shows straight away." error={errors.starts_at}>
             <Input id="popup-starts" type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
           </FormField>
@@ -533,6 +517,13 @@ export function PopupForm({ popup }: { popup?: AdminPopup }) {
             <Input id="popup-ends" type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
           </FormField>
         </fieldset>
+        <Fold title="For a Paying Advertiser" disabled={busy} summary={sponsored || advertiser.length ? (advertiser[0]?.name ?? "Sponsored") : "Not an advert"} error={hasError(errors, "business_slug")}>
+          <Toggle id="popup-sponsored" label="Sponsored" hint="For advertisers. Readers see a “Sponsored” label." checked={sponsored} onChange={setSponsored} />
+          <FormField id="popup-advertiser" label="Advertiser (optional)" hint="The listed business this popup is for." error={errors.business_slug}>
+            <BusinessPicker id="popup-advertiser" value={advertiser} onChange={setAdvertiser} max={1} disabled={busy} />
+          </FormField>
+          <NumberBox id="popup-priority" label="Priority" hint="Only one popup opens on a page: the highest number that fits." value={priority} min={0} max={1000} onChange={setPriority} />
+        </Fold>
         <Button type="submit" disabled={busy} className="self-start">
           {busy ? <Loader2 className="animate-spin" /> : <Save />}
           {popup ? "Save Popup" : "Add Popup"}

@@ -11,7 +11,7 @@ export default function CreateIncidentTypePage() {
 
   return (
     <>
-      <PageHeader back="/incidents/types" backLabel="Incident Types" title="Add an Incident Type" />
+      <PageHeader back="/incidents/types" backLabel="Report Types" title="Add a Report Type" />
       {can("incidents.types") ? (
         <IncidentTypeForm onSaved={(saved) => router.replace(`/incidents/types/${saved.slug}`)} />
       ) : (

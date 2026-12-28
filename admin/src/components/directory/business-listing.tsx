@@ -50,7 +50,7 @@ export function BusinessListing() {
     () => [
       {
         id: "name",
-        header: "Place",
+        header: "Business",
         sortKey: "name",
         hideable: false,
         cell: (b) => (
@@ -113,7 +113,7 @@ export function BusinessListing() {
 
   const bulkActions: BulkAction[] = [
     ...(can("directory.claims")
-      ? [{ key: "approve", label: "Approve", icon: CircleCheck, confirm: (n: number) => ({ title: `Approve ${n} ${n === 1 ? "Place" : "Places"}?`, description: "Only places waiting for approval are affected. They appear on the map straight away.", confirmLabel: "Approve" }), run: bulk("approve") }]
+      ? [{ key: "approve", label: "Approve", icon: CircleCheck, confirm: (n: number) => ({ title: `Approve ${n} ${n === 1 ? "Business" : "Businesses"}?`, description: "Only places waiting for approval are affected. They appear on the map straight away.", confirmLabel: "Approve" }), run: bulk("approve") }]
       : []),
     ...(can("directory.manage")
       ? [
@@ -122,7 +122,7 @@ export function BusinessListing() {
             label: "Approve Website Links",
             icon: Globe,
             confirm: (n: number) => ({
-              title: `Approve Website Links for ${n} ${n === 1 ? "Place" : "Places"}?`,
+              title: `Approve Website Links for ${n} ${n === 1 ? "Business" : "Businesses"}?`,
               description: "Only links waiting for a check are affected. Open each link first: it shows as the Official Website button on the place page straight away.",
               confirmLabel: "Approve Links",
             }),
@@ -134,7 +134,7 @@ export function BusinessListing() {
             icon: EyeOff,
             danger: true,
             confirm: (n: number) => ({
-              title: `Take ${n} ${n === 1 ? "Place" : "Places"} off the Map?`,
+              title: `Take ${n} ${n === 1 ? "Business" : "Businesses"} off the Map?`,
               description: "Their pages disappear from the site until you put them back. The reason saved is “Taken off the map by a moderator”; open a place to write a specific reason.",
               confirmLabel: "Take Off",
               danger: true,
@@ -146,7 +146,7 @@ export function BusinessListing() {
             label: "Delete",
             icon: Trash2,
             danger: true,
-            confirm: (n: number) => ({ title: `Delete ${n} ${n === 1 ? "Place" : "Places"}?`, description: "They go to the deleted list, where you can restore them.", confirmLabel: "Delete", danger: true }),
+            confirm: (n: number) => ({ title: `Delete ${n} ${n === 1 ? "Business" : "Businesses"}?`, description: "They go to the deleted list, where you can restore them.", confirmLabel: "Delete", danger: true }),
             run: bulk("delete"),
           },
         ]

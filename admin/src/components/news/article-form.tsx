@@ -1,5 +1,6 @@
 "use client";
 
+import { LeaveGuard } from "@/components/leave-guard";
 import { FormField } from "@/components/form-field";
 import { IconAction } from "@/components/icon-action";
 import { SortableList } from "@/components/sortable-list";
@@ -97,14 +98,6 @@ export function ArticleForm({ article, onSaved, onDirtyChange }: ArticleFormProp
 
   const dirty = useMemo(() => fingerprint(values) !== saved, [values, saved]);
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
-
-  // warn before leaving with unsaved work
-  useEffect(() => {
-    if (!dirty) return;
-    const handler = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", handler);
-    return () => window.removeEventListener("beforeunload", handler);
-  }, [dirty]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -357,6 +350,7 @@ export function ArticleForm({ article, onSaved, onDirtyChange }: ArticleFormProp
         </fieldset>
       ) : null}
 
+      <LeaveGuard dirty={dirty} />
       {!readOnly ? (
         <div className="article-form-actions sticky bottom-0 z-10 -mx-1 flex items-center justify-end gap-3 border-t bg-background/95 px-1 py-3 backdrop-blur">
           <span className="text-sm text-muted-foreground" aria-live="polite">

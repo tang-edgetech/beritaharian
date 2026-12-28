@@ -1,5 +1,7 @@
 "use client";
 
+import { Fold, hasError } from "@/components/fold";
+import { LeaveGuard } from "@/components/leave-guard";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -159,6 +161,7 @@ export function BannerForm({ banner, startPinned = false }: { banner?: AdminBann
 
   return (
     <form onSubmit={submit} noValidate className="banner-form grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <LeaveGuard />
       <div className="flex flex-col gap-4">
         <fieldset className="panel-card flex flex-col gap-5" disabled={busy}>
           <legend className="sr-only">Picture and words</legend>
@@ -261,12 +264,8 @@ export function BannerForm({ banner, startPinned = false }: { banner?: AdminBann
         </fieldset>
 
         {languages.map(({ code, name, title, htmlLang }) => (
-          <fieldset key={code} className="panel-card flex flex-col gap-4" disabled={busy}>
-            <legend className="sr-only">{name}</legend>
-            <div>
-              <h2 className="panel-card-title">{title} (optional)</h2>
-              <p className="panel-card-description">For readers who use the site in {name}. Leave blank and they see the English.</p>
-            </div>
+          <Fold key={code} title={`${title} (Optional)`} disabled={busy} summary={Object.values(translated[code] ?? {}).some((text) => text.trim()) ? "Added" : "Not added. Readers see the English."} error={hasError(errors, `translations.${code}`)}>
+            <p className="panel-card-description">For readers who use the site in {name}. Leave blank and they see the English.</p>
             {(["title", "subtitle", "button_label"] as const).map((key) => (
               <FormField key={key} id={`banner-${key}-${code}`} label={{ title: "Title", subtitle: "Line under the title", button_label: "Button words" }[key]} error={errors[`translations.${code}.${key}`]}>
                 <Input
@@ -278,7 +277,7 @@ export function BannerForm({ banner, startPinned = false }: { banner?: AdminBann
                 />
               </FormField>
             ))}
-          </fieldset>
+          </Fold>
         ))}
       </div>
 
@@ -292,6 +291,14 @@ export function BannerForm({ banner, startPinned = false }: { banner?: AdminBann
             </Label>
             <Switch id="banner-active" checked={active} onCheckedChange={setActive} />
           </div>
+          <FormField id="banner-starts" label="Starts (optional)" hint="Blank: shows straight away." error={errors.starts_at}>
+            <Input id="banner-starts" type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
+          </FormField>
+          <FormField id="banner-ends" label="Ends (optional)" hint="Blank: shows until you switch it off." error={errors.ends_at}>
+            <Input id="banner-ends" type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
+          </FormField>
+        </fieldset>
+        <Fold title="For a Paying Advertiser" disabled={busy} summary={sponsored || advertiser.length ? (advertiser[0]?.name ?? "Sponsored") : "Not an advert"} error={hasError(errors, "business_slug")}>
           <div className="flex items-start justify-between gap-4">
             <Label htmlFor="banner-sponsored" className="flex flex-col items-start gap-0.5 font-normal">
               <span className="font-medium">Sponsored</span>
@@ -302,13 +309,7 @@ export function BannerForm({ banner, startPinned = false }: { banner?: AdminBann
           <FormField id="banner-advertiser" label="Advertiser (optional)" hint="The listed business this banner is for. Ready for paid levels." error={errors.business_slug}>
             <BusinessPicker id="banner-advertiser" value={advertiser} onChange={setAdvertiser} max={1} disabled={busy} />
           </FormField>
-          <FormField id="banner-starts" label="Starts (optional)" hint="Blank: shows straight away." error={errors.starts_at}>
-            <Input id="banner-starts" type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
-          </FormField>
-          <FormField id="banner-ends" label="Ends (optional)" hint="Blank: shows until you switch it off." error={errors.ends_at}>
-            <Input id="banner-ends" type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
-          </FormField>
-        </fieldset>
+        </Fold>
         <Button type="submit" disabled={busy} className="self-start">
           {busy ? <Loader2 className="animate-spin" /> : <Save />}
           {banner ? "Save Banner" : "Add Banner"}

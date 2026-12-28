@@ -1,4 +1,7 @@
 import type { StatusTone } from "@/components/status-badge";
+import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { useQuery } from "@tanstack/react-query";
 import type { EventCtaKind, EventCtaLabel, EventKind, EventPriceType, EventStatus } from "@cendol/api-client";
 
 export const EVENT_STATUS: Record<EventStatus, { label: string; tone: StatusTone }> = {
@@ -72,4 +75,16 @@ export const fromMelakaInput = (value: string) => (value ? `${value}:00+08:00` :
 export function eventUrl(slug: string): string {
   const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
   return `${site}/events/${slug}`;
+}
+
+/** How many events from businesses wait for a check. */
+export function usePendingEvents() {
+  const { can } = useAuth();
+  return useQuery({
+    queryKey: ["listing", "events-pending-count"],
+    queryFn: () => api.get<{ meta: { pending: number } }>("admin/events", { per_page: 1 }).then((r) => r.meta.pending),
+    enabled: can("events.manage"),
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+  });
 }
