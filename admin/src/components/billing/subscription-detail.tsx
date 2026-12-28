@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { DIRECTORY_PERMISSIONS, publicPlaceUrl } from "@/lib/directory";
+import { DIRECTORY_PERMISSIONS, publicBusinessUrl } from "@/lib/directory";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { notify } from "@/lib/notify";
 import { customerHref, INTERVAL_LABEL, invoiceHref, SUBSCRIPTION_TABS } from "@/lib/sales";
@@ -225,7 +225,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
                   </Button>
                 ) : null}
                 <Button asChild variant="outline" size="sm" className="justify-start">
-                  <a href={publicPlaceUrl(s.business.sector, s.business.slug)} target="_blank" rel="noreferrer">
+                  <a href={publicBusinessUrl(s.business.slug)} target="_blank" rel="noreferrer">
                     <ExternalLink />
                     See It on the Site
                   </a>

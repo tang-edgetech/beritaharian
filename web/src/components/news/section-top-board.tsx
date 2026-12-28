@@ -1,10 +1,8 @@
 import { IncidentIcon } from "@/components/civic/alert-bits";
-import { CompactLeadStory, RankedList } from "@/components/news/article-cards";
 import Link from "@/components/site/link";
 import { getServerT, getServerTitleCase } from "@/i18n/server";
 import { alertHref } from "@/lib/alert-links";
 import { getAlerts } from "@/lib/alerts";
-import { getArticles } from "@/lib/news";
 import { ArrowRight, Map as MapIcon, Plus, Siren } from "lucide-react";
 
 /** Sections with a top board, and the kinds of live alert that belong on it. */
@@ -14,24 +12,18 @@ const BOARDS: Record<string, { alertTypes: string[] }> = {
 
 export const hasTopBoard = (section: string) => section in BOARDS;
 
-/**
- * The top of a section page, kept short so readers see several things at once:
- * a slim "On the Roads Now" strip (live alerts, map, report), then the lead story beside the next four.
- */
+/** A slim "On the Roads Now" strip above a section's stories: live alerts, the map and a way to report. */
 export async function SectionTopBoard({ section }: { section: string }) {
   const board = BOARDS[section];
   if (!board) return null;
-  const [page, alerts, t, tc] = await Promise.all([getArticles({ category: section, sort: "newest" }), getAlerts({ state: "active" }, 30), getServerT(), getServerTitleCase()]);
-  const stories = page?.data ?? [];
+  const [alerts, t, tc] = await Promise.all([getAlerts({ state: "active" }, 30), getServerT(), getServerTitleCase()]);
   const live = (alerts?.data ?? []).filter((a) => a.type && board.alertTypes.includes(a.type.slug)).slice(0, 6);
-  if (!stories.length && !live.length) return null;
-  const [lead, ...rest] = stories;
 
   return (
-    <section className="section-top-board flex flex-col gap-4" aria-label={tc(t("Top stories"))}>
+    <section className="section-top-board" aria-label={tc(t("On the roads now"))}>
       <div className="road-now flex flex-col gap-2.5 rounded-card border border-satay-500/40 bg-gula-50 px-4 py-3 dark:bg-gula-900">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h2 className="inline-flex items-center gap-2 text-xs font-black tracking-widest text-satay-700 uppercase dark:text-satay-400">
+          <h2 className="headline inline-flex items-center gap-2 text-lg text-satay-700 dark:text-satay-400">
             <Siren className="size-4" aria-hidden />
             {tc(t("On the roads now"))}
           </h2>
@@ -45,7 +37,7 @@ export async function SectionTopBoard({ section }: { section: string }) {
               <MapIcon className="size-4" aria-hidden />
               {tc(t("Map"))}
             </Link>
-            <Link href="/report" className="inline-flex h-8 items-center gap-1.5 rounded-full bg-satay-500 px-3 text-sm font-bold text-white hover:bg-satay-600">
+            <Link href="/report" className="inline-flex h-8 items-center gap-1.5 rounded-full bg-satay-600 px-3 text-sm font-bold text-white hover:bg-satay-700">
               <Plus className="size-4" aria-hidden />
               {tc(t("Report a road problem"))}
             </Link>
@@ -65,13 +57,6 @@ export async function SectionTopBoard({ section }: { section: string }) {
           </ul>
         ) : null}
       </div>
-
-      {lead ? (
-        <div className={`grid gap-6 ${rest.length ? "lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" : ""}`}>
-          <CompactLeadStory article={lead} />
-          {rest.length ? <RankedList articles={rest.slice(0, 4)} title={tc(t("Latest"))} subtitle={tc(t("on the roads"))} /> : null}
-        </div>
-      ) : null}
     </section>
   );
 }

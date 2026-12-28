@@ -54,6 +54,7 @@ const REPORTS: SettingSection[] = [
         type: "switch",
         hint: "Signed-in readers can tap Still There, Getting Worse or No Longer There, and Agree. Counts show on the alert and on its Alert tab here.",
       },
+      { key: "checkin_radius_km", label: "Ask Readers Within (Kilometres)", type: "number", hint: "Readers this close to an active alert are asked “Is this still happening?”. How long alerts last is set for each type, in Reports › Types." },
     ],
   },
   {

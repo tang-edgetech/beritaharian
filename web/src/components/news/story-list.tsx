@@ -8,7 +8,8 @@ import {
 } from "@/lib/news-filters";
 import Link from "@/components/site/link";
 import { Pager } from "@/components/site/pager";
-import { StoryCard, StoryRow } from "./article-cards";
+import { StoryRow } from "./article-cards";
+import { StoryFolders } from "./story-folders";
 
 interface StoryListProps {
   /** What this page is about and can't be changed by the reader, e.g. { category: "food" }. */
@@ -73,7 +74,7 @@ export async function StoryList({
   const link = (n: number) => newsAddress(basePath, { ...filters, page: n });
 
   return (
-    <div className="story-list flex flex-col gap-6">
+    <div className="story-list flex flex-col gap-4">
       <p className="story-list-count text-sm font-semibold text-santan-500 tabular-nums">
         {plural(t, total, "{count} story", "{count} stories")}
       </p>
@@ -84,15 +85,11 @@ export async function StoryList({
           ))}
         </div>
       ) : (
-        <div className="story-list-grid grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {result.data.map((article) => (
-            <StoryCard
-              key={article.slug}
-              article={article}
-              sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            />
-          ))}
-        </div>
+        <StoryFolders
+          articles={result.data}
+          withLead={page === 1 && !narrowed && (filters.sort ?? "newest") === "newest"}
+          mixColours={Boolean(fixed.category ?? filters.category)}
+        />
       )}
       <Pager page={page} last={last} link={link} label={t("More stories")} />
     </div>
@@ -102,15 +99,11 @@ export async function StoryList({
 export function StoryListSkeleton() {
   return (
     <div
-      className="story-list-skeleton grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      className="story-list-skeleton grid gap-x-4 gap-y-7 pt-5 sm:grid-cols-2 lg:grid-cols-3"
       aria-hidden
     >
       {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="flex flex-col gap-3">
-          <div className="aspect-[4/3] animate-pulse rounded-card bg-santan-200 dark:bg-santan-800" />
-          <div className="h-4 w-1/3 animate-pulse rounded bg-santan-200 dark:bg-santan-800" />
-          <div className="h-5 w-5/6 animate-pulse rounded bg-santan-200 dark:bg-santan-800" />
-        </div>
+        <div key={i} className={`h-44 animate-pulse rounded-card rounded-tl-none bg-santan-200 dark:bg-santan-800 ${i === 0 ? "sm:col-span-2" : ""}`} />
       ))}
     </div>
   );

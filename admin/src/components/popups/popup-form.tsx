@@ -171,7 +171,7 @@ export function PopupForm({ popup }: { popup?: AdminPopup }) {
     if (action !== "none" && !value.trim()) local.action_value = "Add where the popup should go.";
     if (s.pages === "choose" && !s.sections.length && !linesOf(includes).length) local.pages = "Choose at least one part of the site, or add a page address.";
     const badPath = [...linesOf(includes), ...linesOf(excludes)].find((p) => !p.startsWith("/"));
-    if (badPath) local.paths = `“${badPath}” should start with a slash, e.g. /news/events or /places/*.`;
+    if (badPath) local.paths = `“${badPath}” should start with a slash, e.g. /news/events or /business/*.`;
     setErrors(local);
     if (Object.keys(local).length) {
       notify.error("Please check the highlighted fields.");
@@ -382,7 +382,7 @@ export function PopupForm({ popup }: { popup?: AdminPopup }) {
                   );
                 })}
               </div>
-              <FormField id="popup-include" label="Also on These Pages (optional)" hint="One address per line. End with * for everything under it, e.g. /places/food/*." error={errors.pages}>
+              <FormField id="popup-include" label="Also on These Pages (optional)" hint="One address per line. End with * for everything under it, e.g. /business/category/*." error={errors.pages}>
                 <Textarea id="popup-include" rows={2} value={includes} onChange={(e) => setIncludes(e.target.value)} placeholder="/news/events/*" className="font-mono" />
               </FormField>
             </div>

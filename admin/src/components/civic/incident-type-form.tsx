@@ -26,6 +26,11 @@ const toSlug = (text: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
 
+const EXPIRY_HOURS = [6, 12, 24, 48, 72, 168];
+/** The usual times, plus the type's own when it is something else. */
+const expiryChoices = (current: number | null) => (current && !EXPIRY_HOURS.includes(current) ? [...EXPIRY_HOURS, current].sort((a, b) => a - b) : EXPIRY_HOURS);
+const expiryLabel = (hours: number) => (hours % 24 ? `After ${hours} Hours` : hours === 24 ? "After 1 Day" : `After ${hours / 24} Days`);
+
 /** Add or edit a kind of incident readers can report. */
 export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; onSaved: (type: AdminIncidentType) => void }) {
   const queryClient = useQueryClient();
@@ -36,6 +41,7 @@ export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; 
     icon: type?.icon ?? "circle-help",
     color: (type?.color ?? "satay") as CategoryColor,
     default_severity: (type?.default_severity ?? "medium") as IncidentSeverity,
+    expires_after_hours: type ? type.expires_after_hours : 24,
     is_active: type?.is_active ?? true,
   });
   const [translated, setTranslated] = useState(() => translationsFrom(type?.translations));
@@ -159,6 +165,27 @@ export function IncidentTypeForm({ type, onSaved }: { type?: AdminIncidentType; 
                   {SEVERITY[s].label}
                 </SelectItem>
               ))}
+            </SelectContent>
+          </Select>
+        </FormField>
+
+        <FormField
+          id="incident-type-expiry"
+          label="Alerts End by Themselves"
+          error={errors.expires_after_hours}
+          hint="For things that pass, like a flood. Readers nearby are asked if it's still happening, and each “Still There” starts the time again. Only new alerts use a changed time."
+        >
+          <Select value={values.expires_after_hours ? String(values.expires_after_hours) : "never"} onValueChange={(v) => setValues((s) => ({ ...s, expires_after_hours: v === "never" ? null : Number(v) }))}>
+            <SelectTrigger id="incident-type-expiry" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {expiryChoices(values.expires_after_hours).map((hours) => (
+                <SelectItem key={hours} value={String(hours)}>
+                  {expiryLabel(hours)}
+                </SelectItem>
+              ))}
+              <SelectItem value="never">Never, Until Staff Resolve Them</SelectItem>
             </SelectContent>
           </Select>
         </FormField>

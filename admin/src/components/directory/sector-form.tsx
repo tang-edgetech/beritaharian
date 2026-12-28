@@ -176,7 +176,7 @@ export function SectorForm({ sector, defaultParent, onSaved }: { sector?: AdminS
         <FormField id="sector-name" label="Name" error={errors.name}>
           <Input id="sector-name" value={values.name} onChange={(e) => setValues((v) => ({ ...v, name: e.target.value, slug: slugTouched ? v.slug : toSlug(e.target.value) }))} />
         </FormField>
-        <FormField id="sector-slug" label="Web Address" error={errors.slug} hint={`/places/${values.slug || "…"}`}>
+        <FormField id="sector-slug" label="Web Address" error={errors.slug} hint={`/business/category/${values.slug || "…"}`}>
           <Input
             id="sector-slug"
             value={values.slug}

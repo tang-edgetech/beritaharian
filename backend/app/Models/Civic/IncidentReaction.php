@@ -18,11 +18,11 @@ class IncidentReaction extends Model
     /** In the order the buttons show. */
     public const STATUSES = [self::STILL_THERE, self::GETTING_WORSE, self::CLEARED];
 
-    protected $fillable = ['incident_id', 'user_id', 'status', 'status_at', 'agreed'];
+    protected $fillable = ['incident_id', 'user_id', 'status', 'status_at', 'nearby', 'agreed'];
 
     protected function casts(): array
     {
-        return ['status_at' => 'datetime', 'agreed' => 'boolean'];
+        return ['status_at' => 'datetime', 'nearby' => 'boolean', 'agreed' => 'boolean'];
     }
 
     public function incident(): BelongsTo

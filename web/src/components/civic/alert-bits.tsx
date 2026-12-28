@@ -1,6 +1,6 @@
 "use client";
 
-import type { AlertCard, AlertState, IncidentSeverity, IncidentTypeRef } from "@cendol/api-client";
+import type { AlertCard, IncidentSeverity, IncidentTypeRef } from "@cendol/api-client";
 import {
   CarFront,
   CircleHelp,
@@ -18,7 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "@/components/site/link";
-import { ALERT_STATE, alertHref, SEVERITY } from "@/lib/alert-links";
+import { alertHref, alertStateLook, SEVERITY } from "@/lib/alert-links";
 import { formatDateTime } from "@/lib/format";
 import { distanceText } from "@/lib/place-links";
 import { useLang, useT, useTitleCase } from "@/i18n/client";
@@ -66,10 +66,11 @@ export function SeverityBadge({ severity }: { severity: IncidentSeverity }) {
   return <span className={`severity-badge is-${severity} inline-flex h-6 items-center rounded-full px-2 text-xs font-bold ${s.tone}`}>{tc(t(s.label))}</span>;
 }
 
-export function AlertStateBadge({ state }: { state: AlertState }) {
+export function AlertStateBadge({ alert }: { alert: Pick<AlertCard, "state" | "expired"> }) {
+  const { state } = alert;
   const t = useT();
   const tc = useTitleCase();
-  const s = ALERT_STATE[state];
+  const s = alertStateLook(alert);
   return (
     <span className={`alert-state-badge is-${state} inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-bold ${s.tone}`}>
       {state === "active" ? <span className="size-1.5 rounded-full bg-red-600" aria-hidden /> : null}
@@ -104,10 +105,10 @@ export function AlertCardItem({ alert, selected = false, compact = false }: { al
       </div>
       <div className="alert-card-body flex min-w-0 flex-1 flex-col gap-1">
         <div className="alert-card-badges flex flex-wrap items-center gap-1.5">
-          <AlertStateBadge state={alert.state} />
+          <AlertStateBadge alert={alert} />
           <SeverityBadge severity={alert.severity} />
         </div>
-        <h3 className="alert-card-title font-display text-lg leading-snug font-black text-gula-900 dark:text-coconut">
+        <h3 className="alert-card-title headline text-xl text-gula-900 dark:text-coconut">
           <Link href={alertHref(alert.ref)} className="alert-card-link after:absolute after:inset-0 hover:underline">
             {alert.title}
           </Link>
@@ -121,7 +122,7 @@ export function AlertCardItem({ alert, selected = false, compact = false }: { al
         <p className="alert-card-time text-xs text-santan-500">
           {alert.type?.name ? `${alert.type.name} · ` : ""}
           {alert.state === "resolved" && alert.resolved_at
-            ? t("Resolved {date}", { date: formatDateTime(alert.resolved_at, lang) })
+            ? (alert.expired ? t("Ended {date}", { date: formatDateTime(alert.resolved_at, lang) }) : t("Resolved {date}", { date: formatDateTime(alert.resolved_at, lang) }))
             : t("Published {date}", { date: formatDateTime(alert.published_at, lang) })}
         </p>
       </div>

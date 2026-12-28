@@ -12,7 +12,7 @@ import { api } from "@/lib/api";
 import { incidentUrl, publicAlertUrl, SEVERITIES, SEVERITY } from "@/lib/civic";
 import { formatDateTime } from "@/lib/format";
 import { ApiError, type AdminIncidentDetail, type AlertInput, type IncidentSeverity, type MediaItem } from "@cendol/api-client";
-import { ExternalLink, EyeOff, ImagePlus, Loader2, MapPin, Radio, Save, ShieldAlert, Trash2 } from "lucide-react";
+import { ExternalLink, EyeOff, Hourglass, ImagePlus, Loader2, MapPin, Radio, Save, ShieldAlert, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { AlertReactionSummary } from "./alert-reaction-summary";
@@ -25,7 +25,7 @@ type Result = { message: string; data: AdminIncidentDetail };
 /** The public alert: staff-written text, publish or take down, blurred photos and a preview card. */
 export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }) {
   const confirm = useConfirm();
-  const { run, busy } = useIncidentMutation(i.ref);
+  const { run, act, busy } = useIncidentMutation(i.ref);
   const [title, setTitle] = useState(i.alert.title ?? "");
   const [summary, setSummary] = useState(i.alert.summary ?? "");
   const [translated, setTranslated] = useState(() => alertTextsFrom(i.alert.translations));
@@ -132,12 +132,26 @@ export function IncidentAlert({ incident: i }: { incident: AdminIncidentDetail }
               <h2 className="panel-card-title">Alert Text</h2>
               <p className="panel-card-description">
                 {published
-                  ? `On the site since ${formatDateTime(i.alert.published_at)}${resolved ? `, marked resolved ${formatDateTime(i.alert.resolved_at)}` : ""}.`
+                  ? `On the site since ${formatDateTime(i.alert.published_at)}${resolved ? `, ${i.alert.expired ? "ended by itself" : "marked resolved"} ${formatDateTime(i.alert.resolved_at)}` : ""}.`
                   : "Not on the site. Write the text, then publish."}
               </p>
             </div>
             {published ? <LiveAlertBadge resolved={resolved} /> : null}
           </div>
+          {published && !resolved && i.alert.expires_at ? (
+            <div className="incident-alert-expiry flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm">
+              <p className="flex min-w-0 flex-1 basis-56 gap-2">
+                <Hourglass className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>
+                  Ends by itself <strong>{formatDateTime(i.alert.expires_at)}</strong> unless a reader nearby says it&apos;s still there.
+                </span>
+              </p>
+              <Button type="button" variant="outline" size="sm" disabled={busy !== null} onClick={() => act({ action: "extend" })} title="Start its time again from now">
+                {busy === "extend" ? <Loader2 className="animate-spin" /> : <Hourglass />}
+                Keep It Up Longer
+              </Button>
+            </div>
+          ) : null}
           <div className="incident-alert-rules flex gap-2 rounded-lg bg-marigold-50 p-3 text-sm dark:bg-marigold-900/40">
             <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
             <p>The reporter&apos;s own words are never shown publicly. Describe the event, not who is to blame: no names, number plates or accusations.</p>

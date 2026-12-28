@@ -2,7 +2,8 @@ import { toneFor } from "@/components/news/category-tone";
 import { MediaImage } from "@/components/news/media-image";
 import { OpenNowLine, SectorChip, Stars, SupporterBadge } from "@/components/places/place-bits";
 import { Contacts, PhotoStrip, ProfileButton, RatingSummary, leadButton } from "@/components/places/place-sections";
-import { ContactLink, PlaceViewCounter } from "@/components/places/place-tracker";
+import { PlaceViewCounter } from "@/components/places/place-tracker";
+import { BranchDetail, VisitorPhotos } from "@/components/places/place-branch";
 import { PlaceActions } from "@/components/places/place-actions";
 import { GoogleSummary } from "@/components/places/google-summary";
 import { PlaceStories } from "@/components/places/place-stories";
@@ -11,12 +12,11 @@ import { FlashMessage } from "@/components/site/flash-message";
 import { alternatesFor, localePath } from "@/i18n/config";
 import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import type { Translate } from "@/i18n/translate";
-import { DAY_NAMES, businessHref, directionsUrl, osmUrl, placeHref, ratingText, telUrl, webUrl } from "@/lib/place-links";
+import { businessHref, placeHref, ratingText, webUrl } from "@/lib/place-links";
 import { getPlace } from "@/lib/places";
 import type { RouteParams } from "@/types/routes";
-import type { CategoryColor, PlaceDetail, PlaceLocation } from "@cendol/api-client";
-import { MapView } from "@cendol/map";
-import { ArrowLeft, ArrowRight, Building2, Clock, ImagePlus, MapPin, Navigation, Phone } from "lucide-react";
+import type { PlaceDetail } from "@cendol/api-client";
+import { ArrowLeft, ArrowRight, Building2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "@/components/site/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -137,11 +137,11 @@ async function PlaceContent({ params }: Props) {
               {place.locations.length > 1 ? tc(t("{count} branches", { count: place.locations.length })) : tc(t("Where & when"))}
             </h2>
             {place.locations.map((location) => (
-              <Branch key={location.id} location={location} name={place.name} slug={place.slug} tone={place.sector?.color} t={t} tc={tc} />
+              <BranchDetail key={location.id} location={location} name={place.name} slug={place.slug} tone={place.sector?.color} t={t} tc={tc} />
             ))}
           </section>
 
-          <VisitorPhotos place={place} base={base} t={t} tc={tc} />
+          <VisitorPhotos place={place} t={t} tc={tc} />
 
           <Suspense fallback={null}>
             <GoogleSummary slug={place.slug} />
@@ -212,116 +212,6 @@ function AboutBusiness({ place, t, tc }: { place: PlaceDetail; t: Translate; tc:
     </Link>
   );
 }
-
-/** Photos readers sent and our team approved, credited by first name. */
-function VisitorPhotos({ place, base, t, tc }: { place: PlaceDetail; base: string; t: Translate; tc: (text: string) => string }) {
-  const photos = place.community_photos ?? [];
-  return (
-    <section className="place-visitor-photos flex flex-col gap-3" aria-labelledby="visitor-photos-title">
-      <div className="flex items-end justify-between gap-3 border-b-2 border-gula-900 pb-1 dark:border-santan-200">
-        <h2 id="visitor-photos-title" className="font-display text-xl font-black">
-          {tc(t("Photos from visitors"))}
-        </h2>
-        <Link href={`${base}/add-photos`} className="inline-flex items-center gap-1 text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300">
-          <ImagePlus className="size-4" aria-hidden />
-          {tc(t("Add photos"))}
-        </Link>
-      </div>
-      {photos.length ? (
-        <ul className="visitor-photo-grid grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-          {photos.slice(0, 12).map((p) => (
-            <li key={p.id}>
-              <a href={p.large ?? p.card ?? "#"} target="_blank" rel="noreferrer" title={t("Open the full photo")} className="group relative block overflow-hidden rounded-xl">
-                <MediaImage media={p} sizes="(min-width: 1024px) 15vw, (min-width: 640px) 30vw, 50vw" className="aspect-square w-full object-cover transition-transform group-hover:scale-105" />
-                {p.credit || p.caption ? (
-                  <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/70 to-transparent px-2 pt-6 pb-1.5 text-xs text-white">
-                    {[p.caption, p.credit ? t("Photo: {name}", { name: p.credit }) : null].filter(Boolean).join(" · ")}
-                  </span>
-                ) : null}
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="rounded-card bg-santan-100 p-5 text-santan-600 dark:bg-santan-900 dark:text-santan-300">{t("No photos from visitors yet. Been here? Share what it looks like.")}</p>
-      )}
-    </section>
-  );
-}
-
-
-function Branch({ location, name, slug, tone, t, tc }: { location: PlaceLocation; name: string; slug: string; tone?: CategoryColor; t: Translate; tc: (text: string) => string }) {
-  const openDays = location.week.filter((d) => d.periods.length);
-  return (
-    <div className="place-branch grid gap-4 rounded-card border border-santan-200 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] dark:border-santan-800">
-      <div className="flex min-w-0 flex-col gap-3">
-        {location.label ? <h3 className="font-display text-lg font-extrabold">{location.label}</h3> : null}
-        <p className="flex gap-2">
-          <MapPin className="mt-0.5 size-4 shrink-0 text-santan-500" aria-hidden />
-          <span>
-            {location.address}
-            {location.postcode ? `, ${location.postcode}` : ""}
-            {location.area ? (
-              <>
-                {" · "}
-                <Link href={`/places?area=${location.area.slug}`} className="font-semibold text-pandan-700 hover:underline dark:text-pandan-300">
-                  {location.area.name}
-                </Link>
-              </>
-            ) : null}
-          </span>
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <ContactLink slug={slug} href={directionsUrl(location.latitude, location.longitude)} target="_blank" rel="noreferrer" className="branch-directions inline-flex h-9 items-center gap-1.5 rounded-full bg-pandan-700 px-4 text-sm font-bold text-white hover:bg-pandan-800">
-            <Navigation className="size-4" aria-hidden />
-            {tc(t("Directions"))}
-          </ContactLink>
-          <a href={osmUrl(location.latitude, location.longitude)} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-full border border-santan-300 px-3 text-sm font-semibold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
-            {tc(t("Bigger map"))}
-          </a>
-          {location.phone ? (
-            <ContactLink slug={slug} href={telUrl(location.phone)} className="branch-phone inline-flex h-9 items-center gap-1.5 rounded-full border border-santan-300 px-3 text-sm font-semibold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
-              <Phone className="size-4" aria-hidden />
-              {location.phone}
-            </ContactLink>
-          ) : null}
-        </div>
-        <div className="branch-hours flex flex-col gap-2">
-          <p className="flex items-center gap-2">
-            <Clock className="size-4 text-santan-500" aria-hidden />
-            <OpenNowLine open={location.open_now} label={location.hours_today} />
-          </p>
-          {openDays.length ? (
-            <table className="branch-week w-full max-w-sm text-sm">
-              <caption className="sr-only">{t("Opening hours")}</caption>
-              <tbody>
-                {location.week.map((day) => (
-                  <tr key={day.day} className="border-b border-dotted border-santan-200 last:border-b-0 dark:border-santan-800">
-                    <th scope="row" className="py-1 pr-4 text-left font-semibold">
-                      {DAY_NAMES[day.day] ? t(DAY_NAMES[day.day]) : day.name}
-                    </th>
-                    <td className="py-1 text-right tabular-nums">{day.periods.length ? day.periods.map((p) => p.label).join(", ") : <span className="text-santan-500">{t("Closed")}</span>}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : null}
-          {location.hours_note ? <p className="text-sm text-santan-600 dark:text-santan-300">{location.hours_note}</p> : null}
-        </div>
-      </div>
-      <MapView
-        loadingLabel={t("Loading map…")}
-        label={t("Map showing {name}", { name: location.label ? `${name}, ${location.label}` : name })}
-        pins={[{ id: location.id, latitude: location.latitude, longitude: location.longitude, label: name, tone: tone ?? "marigold" }]}
-        center={{ latitude: location.latitude, longitude: location.longitude }}
-        zoom={16}
-        selectedId={location.id}
-        className="branch-map h-56 rounded-xl sm:h-full sm:min-h-56"
-      />
-    </div>
-  );
-}
-
 
 function PlaceSkeleton() {
   return (

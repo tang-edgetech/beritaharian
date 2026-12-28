@@ -35,7 +35,7 @@ const VALUE_LABEL: Record<BannerAction, string> = {
 };
 
 const VALUE_PLACEHOLDER: Record<BannerAction, string> = {
-  link: "/places or https://…",
+  link: "/business or https://…",
   new_tab: "https://example.com/promo",
   whatsapp: "012-345 6789",
   email: "sales@example.com",

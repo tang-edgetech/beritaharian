@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { DIRECTORY_PERMISSIONS, publicPlaceUrl } from "@/lib/directory";
+import { DIRECTORY_PERMISSIONS, publicBusinessUrl } from "@/lib/directory";
 import { formatDateTime } from "@/lib/format";
 import { notify } from "@/lib/notify";
 import { customerHref, invoiceHref, placementWhere } from "@/lib/sales";
@@ -313,7 +313,7 @@ export function PlacementDetail({ id }: { id: string }) {
                     </Button>
                   ) : null}
                   <Button asChild variant="outline" size="sm" className="justify-start">
-                    <a href={publicPlaceUrl(p.business.sector, p.business.slug)} target="_blank" rel="noreferrer">
+                    <a href={publicBusinessUrl(p.business.slug)} target="_blank" rel="noreferrer">
                       <ExternalLink />
                       See It on the Site
                     </a>

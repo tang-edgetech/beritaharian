@@ -51,8 +51,8 @@ interface Tab {
 }
 
 const TABS: Tab[] = [
-  { href: "/", label: msg("Today"), icon: Newspaper, match: (p) => p === "/" || p.startsWith("/news") || p.startsWith("/areas") || p.startsWith("/topics") || p.startsWith("/search") },
-  { href: "/places", label: msg("Places"), icon: Store, match: (p) => p.startsWith("/places") },
+  { href: "/", label: msg("Today"), icon: Newspaper, match: (p) => p === "/" || p.startsWith("/news") || p.startsWith("/areas") || p.startsWith("/topics") || p.startsWith("/events") || p.startsWith("/search") },
+  { href: "/business", label: msg("Businesses"), icon: Store, match: (p) => p.startsWith("/business") },
   { href: "/report", label: msg("Report"), icon: Plus, match: (p) => p.startsWith("/report") },
   { href: "/map", label: msg("Map"), icon: MapIcon, match: (p) => p.startsWith("/map") || p.startsWith("/alerts") },
   { href: "/account", label: msg("Me"), icon: UserRound, match: (p) => ["/account", "/my-business", "/login", "/register", "/verify"].some((x) => p.startsWith(x)) },

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Area;
+use App\Models\Directory\Business;
 use App\Models\Directory\Sector;
 use App\Models\User;
 use App\Services\SettingService;
@@ -88,6 +90,61 @@ class CategoriesTest extends TestCase
         $this->assertContains('plumber', array_column($this->getJson('/api/v1/public/places/suggest?q=plum')->json('data.categories'), 'slug'));
         // too short: nothing
         $this->getJson('/api/v1/public/places/suggest?q=r')->assertJsonPath('data.categories', []);
+    }
+
+    public function test_museums_and_parks_are_sights_and_gyms_are_not(): void
+    {
+        $sectors = collect($this->getJson('/api/v1/public/sectors')->assertOk()->json('data'))->keyBy('slug');
+        foreach (['things-to-do', 'museum', 'park'] as $slug) {
+            $this->assertTrue($sectors[$slug]['is_sight'], $slug);
+        }
+        foreach (['gym-sports', 'food-drink', 'bakery', 'hotel'] as $slug) {
+            $this->assertFalse($sectors[$slug]['is_sight'], $slug);
+        }
+
+        // a bakery is a business, so the sights list leaves it out; a museum is in it
+        $this->bakery();
+        $this->getJson('/api/v1/public/places?sights=1')->assertOk()->assertJsonCount(0, 'data');
+        $museum = Business::where('slug', $this->bakery('Muzium Contoh')['slug'])->firstOrFail();
+        $museum->update(['sector_id' => Sector::where('slug', 'museum')->value('id')]);
+        $this->getJson('/api/v1/public/places?sights=1')->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.slug', 'muzium-contoh')->assertJsonPath('data.0.sector.is_sight', true);
+        $this->getJson('/api/v1/public/places/pins?sights=1')->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    public function test_the_directory_filters_businesses_open_now(): void
+    {
+        $this->travelTo('2026-12-28 10:00');
+        $open = Business::where('slug', $this->bakery('Open Bakery')['slug'])->firstOrFail();
+        $shut = Business::where('slug', $this->bakery('Shut Bakery')['slug'])->firstOrFail();
+        foreach ([[$open, '09:00', '17:00'], [$shut, '18:00', '22:00']] as [$business, $from, $to]) {
+            $business->locations()->firstOrFail()->hours()->create(['day' => 1, 'opens' => $from, 'closes' => $to]);
+        }
+
+        $this->getJson('/api/v1/public/businesses?open_now=1')->assertOk()
+            ->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.slug', $open->slug);
+        $this->getJson('/api/v1/public/businesses')->assertOk()->assertJsonPath('meta.total', 2);
+    }
+
+    public function test_a_chain_takes_one_row_when_a_list_asks_for_businesses(): void
+    {
+        $chain = Business::where('slug', $this->bakery('Chain Bakery')['slug'])->firstOrFail();
+        $chain->locations()->create(['address' => '2 Jalan Klebang', 'latitude' => 2.21, 'longitude' => 102.2, 'area_id' => Area::where('slug', 'klebang')->value('id')]);
+        $this->bakery('Single Bakery');
+
+        $this->getJson('/api/v1/public/places?sector=bakery')->assertOk()->assertJsonPath('meta.total', 3);
+        $rows = $this->getJson('/api/v1/public/places?sector=bakery&one_each=1')->assertOk()->assertJsonPath('meta.total', 2)->json('data');
+        $this->assertSame(2, collect($rows)->firstWhere('slug', $chain->slug)['branch_count']);
+        // the branch shown is the one that fits the filter
+        $this->getJson('/api/v1/public/places?one_each=1&area=klebang')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.address', '2 Jalan Klebang');
+        // near me: every branch
+        $this->getJson('/api/v1/public/places?one_each=1&lat=2.2&lng=102.25')->assertOk()->assertJsonPath('meta.total', 3);
+    }
+
+    public function test_a_business_cannot_take_an_address_the_site_uses(): void
+    {
+        $this->assertSame('directory-2', $this->bakery('Directory')['slug']);
+        $this->assertSame('category-2', $this->bakery('Category')['slug']);
     }
 
     public function test_quick_picks_come_from_settings_and_skip_hidden_categories(): void

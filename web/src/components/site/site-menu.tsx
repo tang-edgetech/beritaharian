@@ -9,6 +9,7 @@ import { LEGAL_LINKS } from "@/lib/legal-links";
 import { msg } from "@/i18n/translate";
 import {
   Briefcase,
+  CalendarDays,
   ChevronDown,
   Info,
   Map as MapIcon,
@@ -35,22 +36,22 @@ interface Item {
   icon?: LucideIcon;
 }
 
-/** Sections shown in the desktop row before the rest go under "More". */
-const DESKTOP_SECTIONS = 5;
+/** News sections shown in the desktop row before the rest go under "More". */
+const DESKTOP_SECTIONS = 4;
 
-const PLACE_LINKS: Item[] = [
-  { href: "/places", label: msg("Places"), icon: Store },
-  { href: "/business", label: msg("Business"), icon: Briefcase },
+/** The five doors of the site, each answering one question: what happened, is it safe, who can help, what's on, what's near. */
+const DOORS: Item[] = [
+  { href: "/news", label: msg("News"), icon: Newspaper },
+  { href: "/alerts", label: msg("Alerts"), icon: Siren },
+  { href: "/business", label: msg("Businesses"), icon: Store },
+  { href: "/events", label: msg("Events"), icon: CalendarDays },
   { href: "/map", label: msg("Map"), icon: MapIcon },
 ];
 
-const CIVIC_LINKS: Item[] = [
-  { href: "/alerts", label: msg("Alerts"), icon: Siren },
-  { href: "/report", label: msg("Report something"), icon: Plus },
-];
+/** The news sections without the ones that already have a door of their own (Business, Events). */
+const newsSections = (sections: MenuSection[]) => sections.filter((s) => !DOORS.some((d) => d.href === s.href));
 
-// "/" and "/news" (Latest) only light up on themselves, not on every page under them
-const isHere = (path: string, href: string) => (href === "/" || href === "/news" ? path === href : path === href || path.startsWith(`${href}/`));
+const isHere = (path: string, href: string) => (href === "/" ? path === href : path === href || path.startsWith(`${href}/`));
 
 /**
  * Phones and tablets: a menu button that slides a sidebar in from the left, with groups that fold open.
@@ -157,9 +158,13 @@ export function MobileMenu({ sections, languages }: { sections: MenuSection[]; l
               />
             </form>
 
-            {group(t("News"), [{ href: "/news", label: tc(t("Latest")), icon: Newspaper }, ...sections.filter((s) => s.href !== "/business").map((s) => ({ href: s.href, label: s.name }))], true)}
-            {group(t("Places and business"), PLACE_LINKS.map((i) => ({ ...i, label: tc(t(i.label)) })))}
-            {group(t("Community"), CIVIC_LINKS.map((i) => ({ ...i, label: tc(t(i.label)) })))}
+            <ul className="menu-doors flex flex-col gap-0.5 border-b border-santan-200 pb-2 dark:border-santan-800">
+              {[...DOORS, { href: "/report", label: msg("Report something"), icon: Plus }].map((i) => row({ ...i, label: tc(t(i.label)) }))}
+            </ul>
+            {group(
+              t("News sections"),
+              newsSections(sections).map((s) => ({ href: s.href, label: s.name })),
+            )}
             {group(
               t("Your account"),
               reader
@@ -184,7 +189,7 @@ export function MobileMenu({ sections, languages }: { sections: MenuSection[]; l
 }
 
 /**
- * Wide screens: one short row (Latest, Alerts, the first few sections, Places, Business, Map) and a "More" menu for the rest,
+ * Wide screens: one short row (News, Alerts, Businesses, Events, Map, then the first few news sections) and a "More" menu for the rest,
  * so nothing scrolls sideways.
  */
 export function DesktopNav({ sections }: { sections: MenuSection[] }) {
@@ -196,8 +201,7 @@ export function DesktopNav({ sections }: { sections: MenuSection[] }) {
   const open = openOn === path;
   const setOpen = (value: boolean) => setOpenOn(value ? path : null);
   const box = useRef<HTMLLIElement>(null);
-  // the Business section already has its own link next to Places
-  const own = sections.filter((s) => !PLACE_LINKS.some((i) => i.href === s.href));
+  const own = newsSections(sections);
   const shown = own.slice(0, DESKTOP_SECTIONS);
   const more = own.slice(DESKTOP_SECTIONS);
 
@@ -236,23 +240,23 @@ export function DesktopNav({ sections }: { sections: MenuSection[] }) {
   return (
     <nav className="section-nav hidden border-t border-santan-200/70 lg:block dark:border-santan-800" aria-label={t("Sections")}>
       <ul className="site-container flex h-11 items-center gap-1">
-        <li className="-ml-3">{link("/news", tc(t("Latest")), "text-gula-900 dark:text-coconut")}</li>
-        <li>
-          {link(
-            "/alerts",
-            <>
-              <Siren className="size-4" aria-hidden />
-              {tc(t("Alerts"))}
-            </>,
-            "text-satay-700 dark:text-satay-400",
-          )}
-        </li>
-        {shown.map((s) => (
-          <li key={s.href}>{link(s.href, s.name)}</li>
+        {DOORS.map((door, i) => (
+          <li key={door.href} className={i === 0 ? "-ml-3" : ""}>
+            {door.href === "/alerts"
+              ? link(
+                  door.href,
+                  <>
+                    <Siren className="size-4" aria-hidden />
+                    {tc(t(door.label))}
+                  </>,
+                  "text-satay-700 dark:text-satay-400",
+                )
+              : link(door.href, tc(t(door.label)), "font-bold text-gula-900 dark:text-coconut")}
+          </li>
         ))}
         <li className="mx-1 h-5 w-px bg-santan-300 dark:bg-santan-700" aria-hidden />
-        {PLACE_LINKS.map((i) => (
-          <li key={i.href}>{link(i.href, tc(t(i.label)))}</li>
+        {shown.map((s) => (
+          <li key={s.href}>{link(s.href, s.name)}</li>
         ))}
         {more.length ? (
           <li ref={box} className="relative ml-auto">

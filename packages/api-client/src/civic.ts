@@ -7,7 +7,7 @@ export type IncidentSeverity = "low" | "medium" | "high" | "critical";
 export type EvidenceKind = "image" | "video" | "audio" | "document";
 export type AlertState = "active" | "resolved";
 export type IncidentQueue = "check" | "waiting" | "checking" | "mine" | "alerts" | "decided" | "all";
-export type IncidentAction = "assign" | "unassign" | "request_info" | "investigate" | "verify" | "unconfirm" | "reject" | "close" | "reopen";
+export type IncidentAction = "assign" | "unassign" | "request_info" | "investigate" | "verify" | "unconfirm" | "reject" | "close" | "reopen" | "extend";
 export type IncidentUpdateKind = "submitted" | "status" | "note" | "message" | "reply" | "evidence" | "assigned" | "alert" | "handover";
 
 export interface IncidentTypeRef {
@@ -24,6 +24,8 @@ export interface IncidentType extends IncidentTypeRef {
 
 export interface AdminIncidentType extends IncidentType {
   default_severity: IncidentSeverity;
+  /** alerts of this type end by themselves after this long unless someone nearby confirms them; null: they stay up until resolved */
+  expires_after_hours: number | null;
   is_active: boolean;
   position: number;
   incidents_count: number | null;
@@ -55,7 +57,23 @@ export interface AlertCard {
   occurred_at: string;
   published_at: string;
   resolved_at: string | null;
+  /** ended by itself because nobody nearby confirmed it any more, rather than resolved by staff */
+  expired: boolean;
+  /** active: ends by itself then unless someone nearby says it's still there; null: stays up until staff resolve it */
+  expires_at: string | null;
   updated_at: string;
+}
+
+/** GET /public/alerts/summary: the figures on the live board, for one area or all of Melaka. */
+export interface AlertSummary {
+  active: number;
+  /** the last 7 days, today included */
+  new_7_days: number;
+  resolved_7_days: number;
+  /** oldest first; the last one is today in Melaka */
+  days: { date: string; count: number }[];
+  /** active alerts by kind (slug); kinds with none are left out */
+  types: Record<string, number>;
 }
 
 export interface AlertPin {
@@ -84,9 +102,11 @@ export interface AlertReactions {
   enabled: boolean;
   /** "what I see" answers are only taken while the alert is active */
   open: boolean;
+  /** ends by itself then, unless someone nearby says it's still there */
+  expires_at: string | null;
   agree: number;
   /** answers from the last fresh_hours only, in button order */
-  statuses: { key: AlertReactionStatus; count: number; last_at: string | null }[];
+  statuses: { key: AlertReactionStatus; count: number; /** of those, answered from close by */ nearby: number; last_at: string | null }[];
   fresh_hours: number;
   /** only from the signed-in endpoint */
   mine?: { status: AlertReactionStatus | null; agreed: boolean };
@@ -271,6 +291,9 @@ export interface AdminIncidentDetail extends Omit<AdminIncident, "reporter"> {
     resolved_at: string | null;
     photos: MediaItem[];
     /** null until the alert has been published */
+    /** a verified alert that ends by itself then */
+    expires_at: string | null;
+    expired: boolean;
     reactions: AlertReactions | null;
     /** Bahasa Melayu title and summary; readers with "ms" get them once both are written */
     translations: AdminTranslations<"public_title" | "public_summary">;
@@ -341,6 +364,7 @@ export interface IncidentTypeInput {
   icon: string;
   color: CategoryColor;
   default_severity: IncidentSeverity;
+  expires_after_hours?: number | null;
   is_active?: boolean;
   translations?: TranslationsInput<"name" | "description">;
 }

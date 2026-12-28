@@ -15,7 +15,7 @@ export async function GoogleSummary({ slug }: { slug: string }) {
   return (
     <section className="place-google flex flex-col gap-3" aria-labelledby="google-title">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-gula-900 pb-1 dark:border-santan-200">
-        <h2 id="google-title" className="font-display text-xl font-black">
+        <h2 id="google-title" className="headline text-2xl">
           {tc(t("On Google Maps"))}
         </h2>
         {google.maps_url ? (

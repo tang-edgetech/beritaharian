@@ -23,6 +23,8 @@ export interface MapPin extends MapPoint {
   /** shown as a hover tooltip and read by screen readers */
   label: string;
   tone?: MapTone;
+  /** events and alerts get their own colour and picture, so they're told apart from places; alerts are never hidden inside a numbered bubble */
+  kind?: "event" | "alert";
 }
 
 export interface MapViewProps {
@@ -45,11 +47,19 @@ export interface MapViewProps {
   focus?: (MapPoint & { zoom?: number }) | null;
   /** shown while the map loads; pass the translated text, e.g. t("Loading map…") */
   loadingLabel?: string;
+  /** tooltip of a numbered bubble, in the reader's language */
+  clusterLabel?: (count: number) => string;
   className?: string;
 }
 
 const TILE_URL = process.env.NEXT_PUBLIC_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
+const GLYPHS = {
+  // a calendar page and an exclamation mark, turned back upright inside the turned drop
+  event: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M12 4v9M12 19.5v.01"/></svg>',
+};
 
 type PinFeature = Supercluster.PointFeature<{ pin: MapPin }>;
 
@@ -57,7 +67,7 @@ function escapeHtml(text: string) {
   return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 }
 
-export function MapView({ label, pins = [], center, zoom, selectedId, onSelect, cluster = false, fitToPins = false, userLocation, picker, focus, loadingLabel = "Loading map…", className }: MapViewProps) {
+export function MapView({ label, pins = [], center, zoom, selectedId, onSelect, cluster = false, fitToPins = false, userLocation, picker, focus, loadingLabel = "Loading map…", clusterLabel, className }: MapViewProps) {
   const holder = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Leaflet.Map | null>(null);
   const leafletRef = useRef<typeof Leaflet | null>(null);
@@ -69,9 +79,11 @@ export function MapView({ label, pins = [], center, zoom, selectedId, onSelect, 
   // latest callbacks without re-binding Leaflet events
   const onSelectRef = useRef(onSelect);
   const pickerRef = useRef(picker);
+  const clusterLabelRef = useRef(clusterLabel);
   useEffect(() => {
     onSelectRef.current = onSelect;
     pickerRef.current = picker;
+    clusterLabelRef.current = clusterLabel;
   });
 
   // create the map once
@@ -114,14 +126,14 @@ export function MapView({ label, pins = [], center, zoom, selectedId, onSelect, 
     const pinIcon = (pin: MapPin) =>
       L.divIcon({
         className: "map-pin-holder",
-        html: `<span class="map-pin is-${pin.tone ?? "marigold"}${pin.id === selectedId ? " is-selected" : ""}"><span class="map-pin-dot"></span></span>`,
+        html: `<span class="map-pin is-${pin.kind ?? pin.tone ?? "marigold"}${pin.id === selectedId ? " is-selected" : ""}">${pin.kind ? `<span class="map-pin-glyph">${GLYPHS[pin.kind]}</span>` : '<span class="map-pin-dot"></span>'}</span>`,
         iconSize: [30, 38],
         iconAnchor: [15, 36],
         tooltipAnchor: [0, -32],
       });
 
     const addPin = (pin: MapPin) => {
-      const marker = L.marker([pin.latitude, pin.longitude], { icon: pinIcon(pin), title: pin.label, keyboard: true, riseOnHover: true, zIndexOffset: pin.id === selectedId ? 1000 : 0 });
+      const marker = L.marker([pin.latitude, pin.longitude], { icon: pinIcon(pin), title: pin.label, keyboard: true, riseOnHover: true, zIndexOffset: pin.id === selectedId ? 2000 : pin.kind === "alert" ? 1000 : 0 });
       marker.bindTooltip(escapeHtml(pin.label), { direction: "top", className: "map-tooltip" });
       marker.on("click", () => onSelectRef.current?.(pin.id));
       marker.on("keypress", (e: Leaflet.LeafletKeyboardEvent) => {
@@ -147,7 +159,7 @@ export function MapView({ label, pins = [], center, zoom, selectedId, onSelect, 
           const size = count < 10 ? 36 : count < 100 ? 44 : 52;
           const bubble = L.marker([lat, lng], {
             icon: L.divIcon({ className: "map-cluster-holder", html: `<span class="map-cluster">${count}</span>`, iconSize: [size, size] }),
-            title: `${count} places here. Zoom in to see them.`,
+            title: clusterLabelRef.current?.(count) ?? `${count} here. Zoom in to see them.`,
             keyboard: true,
           });
           const clusterId = props.cluster_id;
@@ -157,13 +169,14 @@ export function MapView({ label, pins = [], center, zoom, selectedId, onSelect, 
           addPin(props.pin);
         }
       }
+      pins.filter((pin) => pin.kind === "alert").forEach(addPin);
     };
 
     if (cluster) {
       void import("supercluster").then((mod) => {
         const SC = (mod as unknown as { default: typeof Supercluster }).default;
         index = new SC<{ pin: MapPin }>({ radius: 56, maxZoom: 17 });
-        index.load(pins.map<PinFeature>((pin) => ({ type: "Feature", properties: { pin }, geometry: { type: "Point", coordinates: [pin.longitude, pin.latitude] } })));
+        index.load(pins.filter((pin) => pin.kind !== "alert").map<PinFeature>((pin) => ({ type: "Feature", properties: { pin }, geometry: { type: "Point", coordinates: [pin.longitude, pin.latitude] } })));
         draw();
       });
     } else {

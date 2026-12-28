@@ -2,7 +2,7 @@ import { ImagePlaceholder, MediaImage } from "@/components/news/media-image";
 import Link from "@/components/site/link";
 import { SwipeRow } from "@/components/site/swipe-row";
 import { plural, type Translate } from "@/i18n/translate";
-import { placeHref, telUrl, webUrl, whatsappUrl } from "@/lib/place-links";
+import { businessHref, telUrl, webUrl, whatsappUrl } from "@/lib/place-links";
 import type { PlaceDetail } from "@cendol/api-client";
 import { AtSign, ExternalLink, Globe, MessageCircle, Phone } from "lucide-react";
 import type { ReactNode } from "react";
@@ -50,14 +50,14 @@ export function RatingSummary({ place, t, tc }: { place: PlaceDetail; t: Transla
   return (
     <div className="rating-summary grid gap-6 py-3 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] sm:items-center">
       <div className="flex flex-col items-start gap-1">
-        <span className="font-display text-5xl font-black tabular-nums">{place.rating_avg.toFixed(1)}</span>
+        <span className="headline text-5xl tabular-nums">{place.rating_avg.toFixed(1)}</span>
         <Stars value={place.rating_avg} size="md" />
         <span className="text-sm text-santan-500">{plural(t, place.rating_count, "{count} review", "{count} reviews")}</span>
       </div>
       <ul className="rating-bars flex flex-col gap-1">
         {(["5", "4", "3", "2", "1"] as const).map((n) => (
           <li key={n} className="grid grid-cols-[1.5rem_minmax(0,1fr)_2rem] items-center gap-2 text-sm">
-            <Link href={`${placeHref(place.sector?.slug, place.slug)}/reviews?rating=${n}`} className="font-semibold hover:underline" title={t("Show {stars}-star reviews", { stars: n })}>
+            <Link href={`${businessHref(place.slug, "reviews")}?rating=${n}`} className="font-semibold hover:underline" title={t("Show {stars}-star reviews", { stars: n })}>
               {n}★
             </Link>
             <meter className="rating-bar h-2.5 w-full" min={0} max={total} value={place.rating_breakdown[n]} aria-label={t("{count} {stars}-star reviews", { count: place.rating_breakdown[n], stars: n })} />
@@ -141,7 +141,7 @@ export function Contacts({ place, t, tc }: { place: PlaceDetail; t: Translate; t
   if (!items.length) return null;
   return (
     <section className="place-contacts flex flex-col gap-3 rounded-card border border-santan-200 p-4 dark:border-santan-800" aria-labelledby="contacts-title">
-      <h2 id="contacts-title" className="font-display text-lg font-black">
+      <h2 id="contacts-title" className="headline text-xl">
         {tc(t("Get in touch"))}
       </h2>
       <ul className="flex flex-col gap-2">

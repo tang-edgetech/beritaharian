@@ -92,6 +92,8 @@ return [
         'purge_rejected_days' => ['default' => 180, 'rules' => 'required|integer|min:30|max:3650', 'public' => true],
         'reference_prefix' => ['default' => 'MLK', 'rules' => 'required|string|max:8|regex:/^[A-Z0-9]+$/', 'public' => false],
         'default_agency' => ['default' => 'PDRM IPD Melaka Tengah', 'rules' => 'nullable|string|max:150', 'public' => false],
+        // readers this close to an active alert are asked if it's still happening; their "still there" keeps it up longer
+        'checkin_radius_km' => ['default' => 3, 'rules' => 'required|numeric|min:0.2|max:30', 'public' => false],
         // signed-in readers can say what they see at an alert (Still There, Getting Worse, No Longer There) and agree with it
         'reactions_enabled' => ['default' => true, 'rules' => 'boolean', 'public' => true],
     ],

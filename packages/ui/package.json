@@ -5,13 +5,17 @@
   "description": "Cendol Satay design tokens and shared pieces (the landing popup) for the public site and the admin panel",
   "exports": {
     "./tokens.css": "./src/tokens.css",
+    "./headline.css": "./src/headline.css",
+    "./headline-zh.css": "./src/headline-zh.css",
     "./scrollbar.css": "./src/scrollbar.css",
     "./popup": "./src/popup.tsx",
     "./popup.css": "./src/popup.css"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.2.0",
-    "@fontsource-variable/nunito": "^5.2.0"
+    "@fontsource-variable/noto-sans-sc": "^6.0.0",
+    "@fontsource-variable/nunito": "^5.2.0",
+    "@fontsource-variable/oswald": "^6.0.1"
   },
   "peerDependencies": {
     "react": ">=19"

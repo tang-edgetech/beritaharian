@@ -96,7 +96,10 @@ php artisan db:seed --class=DemoNewsSeeder
 
 ## Places (Peta Melaka)
 
-- **Public site:** `/places` (list beside a map, filters, open now, near me), `/places/{sector}/{name}`, `/map`. Signed-in readers write reviews, claim a place or suggest one; owners manage their listing under `/business`.
+- **Public site:** every business has one page, `/business/{name}`, with tabs at `/reviews`, `/branches` and `/news`; lists are `/business/category/{category}` and `/business/directory`. `/map` has a list view (`/map/list`) and sights such as museums and parks (`/map/sights`). Signed-in readers write reviews, claim a business or add one (`/business/add`); owners manage their listing under `/my-business`.
+- **Places is archived, not deleted:** `/places…` links forward (temporarily, 307) to the pages above. The rules and how to bring Places back are in `web/next.config.ts`.
+- **New look:** shared pieces are in `web/src/components/design/` (folder card, icon row, ribbon, buttons) and the `headline` style in `packages/ui/src/headline.css` (Oswald and Noto Sans SC, weight 600). See them all at `/design`, which does not exist on the live site. Used on News, Alerts, Home, Businesses, Map and Events. The website is dark for everyone, whatever the device is set to (class `dark` on `<html>`); printed pages stay light.
+- **Alerts that end by themselves:** each report type has "Alerts End by Themselves" in the admin (24 hours for floods, accidents, fire, safety, animals and other; never for road hazards, streetlights, drains and rubbish). A signed-in reader within the distance in Settings (3 km) who answers "Still There" or "Getting Worse" starts the time again. Locations are checked, never stored. The scheduler closes them every five minutes (`end-expired-alerts`).
 - **Admin › Places:** places, sectors (each with its own detail fields), ownership claims, and review queues (to check, reported). Settings › Places sets the check-in distance, reviews per day and blocked words.
 - **Roles:** Moderator (`directory.manage`, `directory.claims`, `reviews.moderate`). Owners get the Business owner role when their claim is approved.
 - **Reviews need proof of a visit:** a check-in within 150 m shows at once; a receipt photo waits for a moderator. Receipts and claim documents are private (`backend/storage/app/private/directory/`); receipts are deleted 90 days after the check by the daily schedule.
@@ -109,7 +112,7 @@ php artisan db:seed --class=DemoPlacesSeeder
 
 ## Civic reports and alerts
 
-- **Public site:** signed-in readers report from `/report` (pin on the map or "use my location", type, time, photos, videos, voice notes or PDFs) and follow their reports under `/account/reports`. Verified alerts are at `/alerts`.
+- **Public site:** signed-in readers report from `/report` (pin on the map or "use my location", type, time, photos, videos, voice notes or PDFs) and follow their reports under `/account/reports`. Verified alerts are at `/alerts`: a live board with the last seven days, the most serious alert first, figures (`GET /public/alerts/summary`) and a map.
 - **Admin › Reports:** the verifier queue (to check, waiting for reporter, checking, mine, alerts, decided), each report with overview, decide, evidence, alert, timeline, police handover and activity tabs. Incident types and Settings › Reports (limits, retention, reference prefix, default police station).
 - **Roles:** Verifier (`incidents.view`, `incidents.verify`, `incidents.export`); Admin also has `incidents.types`. Nobody can decide a report they sent themselves.
 - **Evidence:** original files are kept unchanged in `backend/storage/app/private/incidents/` (back it up with the database) with a SHA-256 taken on arrival, camera details and the uploader's IP. Every time staff open a file or download a pack it goes in the audit log. Files from rejected and withdrawn reports are deleted after the retention period (default 180 days) unless they were handed to the police.

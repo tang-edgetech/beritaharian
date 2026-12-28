@@ -215,7 +215,7 @@ class Popup extends Model
 
     public const SETTINGS_MESSAGES = [
         'settings.*.regex' => 'Use a colour like #1f7a4d.',
-        'settings.include_paths.*.regex' => 'Page addresses start with a slash, e.g. /news/events or /places/*.',
+        'settings.include_paths.*.regex' => 'Page addresses start with a slash, e.g. /news/events or /business/*.',
         'settings.exclude_paths.*.regex' => 'Page addresses start with a slash, e.g. /account or /news/*.',
         'settings.*.between' => 'That number is out of range.',
     ];

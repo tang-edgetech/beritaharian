@@ -189,6 +189,8 @@ class IncidentService
                 'decided_at' => now(),
                 'decision_note' => null,
                 'alert_published_at' => $publish ? now() : null,
+                'expires_at' => $publish ? $this->nextExpiry($incident) : null,
+                'expired_at' => null,
             ]);
             // left out (null) keeps what was written before
             $this->fillAlertText($incident, array_filter(array_intersect_key($data, array_flip(['public_title', 'public_summary'])), fn ($v) => $v !== null) + ['translations' => $data['translations'] ?? null]);
@@ -254,6 +256,61 @@ class IncidentService
         }
     }
 
+    /** Staff know it is still going on: the alert stays up for its type's full time again. */
+    public function extend(Incident $incident, User $actor): void
+    {
+        if (! $incident->isAlert() || $incident->status !== Incident::VERIFIED || ! $incident->expires_at) {
+            throw new FriendlyException('Only a live alert that ends by itself can be kept up longer.', 'WRONG_STATUS');
+        }
+        $this->keepUp($incident);
+        $this->log($incident, $actor, 'alert', ['body' => 'Kept up until '.$incident->expires_at->format('j M Y, g:i a').'.']);
+    }
+
+    /** Starts the alert's time again, after someone nearby or staff said it's still there. The alert's text didn't change, so "last updated" stays. */
+    public function keepUp(Incident $incident): void
+    {
+        $until = $this->nextExpiry($incident) ?? now()->addDay();
+        if ($incident->expires_at && $until->gt($incident->expires_at)) {
+            Incident::withoutTimestamps(fn () => $incident->update(['expires_at' => $until]));
+            $this->refreshAlerts($incident);
+        }
+    }
+
+    /** Closes alerts whose time is up without anyone nearby confirming them. Runs every few minutes. */
+    public function endExpiredAlerts(): int
+    {
+        $count = 0;
+        Incident::alerts()->where('status', Incident::VERIFIED)->where('expires_at', '<=', now())->with('reporter')
+            ->eachById(function (Incident $incident) use (&$count) {
+                $ended = DB::transaction(function () use ($incident) {
+                    // someone may have confirmed it a moment ago
+                    $fresh = Incident::lockForUpdate()->find($incident->id);
+                    if (! $fresh || $fresh->status !== Incident::VERIFIED || ! $fresh->expires_at?->isPast()) {
+                        return null;
+                    }
+                    $fresh->fill(['resolved_at' => $fresh->expires_at, 'expired_at' => now()]);
+                    $this->changeStatus($fresh, null, Incident::CLOSED, 'The alert ended by itself: nobody nearby confirmed it any more.', notify: false);
+
+                    return $fresh;
+                });
+                if ($ended) {
+                    $this->notify($ended, 'The alert from your report has ended');
+                    $this->refreshAlerts($ended);
+                    $count++;
+                }
+            });
+
+        return $count;
+    }
+
+    /** When an alert of this type ends if nobody confirms it; null stays up until staff resolve it. */
+    private function nextExpiry(Incident $incident): ?Carbon
+    {
+        $hours = $incident->type?->expires_after_hours;
+
+        return $hours ? now()->addHours($hours) : null;
+    }
+
     /** Look at a decided report again. A published alert comes down until it is verified again. */
     public function reopen(Incident $incident, User $actor, string $note): void
     {
@@ -262,7 +319,7 @@ class IncidentService
         }
         $wasAlert = $incident->isAlert();
         DB::transaction(function () use ($incident, $actor, $note) {
-            $incident->fill(['alert_published_at' => null, 'resolved_at' => null, 'decided_by' => null, 'decided_at' => null, 'decision_note' => null, 'duplicate_of_id' => null]);
+            $incident->fill(['alert_published_at' => null, 'expires_at' => null, 'expired_at' => null, 'resolved_at' => null, 'decided_by' => null, 'decided_at' => null, 'decision_note' => null, 'duplicate_of_id' => null]);
             $this->log($incident, $actor, 'note', ['body' => trim($note)]);
             $this->changeStatus($incident, $actor, Incident::INVESTIGATING, notify: false);
         });
@@ -285,9 +342,11 @@ class IncidentService
                 throw new FriendlyException('Please write the alert title and summary before publishing.', 'ALERT_TEXT_NEEDED');
             }
             $incident->alert_published_at = now();
+            $incident->expires_at = $incident->status === Incident::VERIFIED ? $this->nextExpiry($incident) : null;
             $this->log($incident, $actor, 'alert', ['body' => 'Published as a public alert.', 'visible_to_reporter' => true]);
         } elseif ($publish === false && $incident->alert_published_at) {
             $incident->alert_published_at = null;
+            $incident->expires_at = null;
             $this->log($incident, $actor, 'alert', ['body' => 'Public alert taken down.']);
         } elseif ($incident->isDirty(['public_title', 'public_summary', 'public_address', 'severity'])) {
             $this->log($incident, $actor, 'alert', ['body' => 'Public alert edited.']);

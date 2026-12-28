@@ -11,7 +11,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   }, [error]);
 
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <body className="site-body global-error flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center">
         <h1 className="page-heading">Cendol Satay is having a moment</h1>
         <p className="page-lead">Something went wrong loading the site. We&apos;ve been told. Please try again in a minute.</p>

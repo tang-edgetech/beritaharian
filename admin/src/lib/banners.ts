@@ -2,7 +2,7 @@ import type { AdminBanner, BannerAction, BannerLevel } from "@cendol/api-client"
 import { AtSign, ExternalLink, Image, Link2, MessageCircle, type LucideIcon } from "lucide-react";
 
 export const BANNER_ACTIONS: { value: BannerAction; label: string; hint: string; icon: LucideIcon }[] = [
-  { value: "link", label: "Open a Page", hint: "A page on this site (/places) or a full web address. Opens in the same tab.", icon: Link2 },
+  { value: "link", label: "Open a Page", hint: "A page on this site (/business) or a full web address. Opens in the same tab.", icon: Link2 },
   { value: "new_tab", label: "Open a Website in a New Tab", hint: "A full web address, e.g. an advertiser's site. Readers keep our page open.", icon: ExternalLink },
   { value: "whatsapp", label: "Start a WhatsApp Chat", hint: "For enquiries. Readers' WhatsApp opens with your greeting typed in.", icon: MessageCircle },
   { value: "email", label: "Write an E-Mail", hint: "Readers' e-mail app opens with the subject filled in.", icon: AtSign },

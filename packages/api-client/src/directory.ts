@@ -54,6 +54,8 @@ export interface SectorRef {
   icon: string;
   /** for a sub-category (Bakery), its main category (Food & drink); null for a main category */
   parent?: { slug: string; name: string } | null;
+  /** a museum, park or landmark: the website lists it under Map › Sights instead of Businesses */
+  is_sight?: boolean;
 }
 
 /** A category of places. "Sector" in code; shown as "Category" everywhere people read it. */

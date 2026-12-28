@@ -24,6 +24,12 @@ class Sector extends Model
 
     public const COLORS = ['pandan', 'marigold', 'gula', 'satay', 'santan'];
 
+    /** The main category for sights (museums, parks, landmarks). The website lists these under Map, not under Businesses. */
+    public const SIGHTS = 'things-to-do';
+
+    /** Sub-categories of Things to do that are businesses rather than sights. */
+    public const NOT_SIGHTS = ['gym-sports'];
+
     public const FIELD_TYPES = ['boolean', 'text', 'number', 'select', 'multiselect'];
 
     public array $translatable = ['name', 'description'];
@@ -54,6 +60,19 @@ class Sector extends Model
     public function isMain(): bool
     {
         return $this->parent_id === null;
+    }
+
+    /** A museum, park or landmark: somewhere to see, rather than a business to call. */
+    public function isSight(): bool
+    {
+        return $this->slug === self::SIGHTS
+            || ($this->parent_id !== null && $this->parent?->slug === self::SIGHTS && ! in_array($this->slug, self::NOT_SIGHTS, true));
+    }
+
+    /** @return array<int, int> */
+    public static function sightIds(): array
+    {
+        return self::with('parent')->get()->filter(fn (self $s) => $s->isSight())->pluck('id')->values()->all();
     }
 
     /** This category and its sub-categories, so a main category's page also lists places in its sub-categories. */

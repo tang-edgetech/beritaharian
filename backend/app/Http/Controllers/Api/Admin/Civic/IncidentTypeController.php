@@ -78,6 +78,8 @@ class IncidentTypeController extends Controller
             'icon' => ['required', 'string', 'max:40'],
             'color' => ['required', Rule::in(IncidentType::COLORS)],
             'default_severity' => ['required', Rule::in(Incident::SEVERITIES)],
+            // alerts of this type end by themselves after this long unless someone nearby confirms them; empty: they stay up
+            'expires_after_hours' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:720'],
             'is_active' => ['sometimes', 'boolean'],
             ...Translations::rules(['name' => 80, 'description' => 300]),
         ]);
@@ -99,7 +101,7 @@ class IncidentTypeController extends Controller
 
     private function fields(array $data): array
     {
-        return [
+        return array_intersect_key($data, ['expires_after_hours' => true]) + [
             'name' => ['en' => $data['name']],
             'description' => ['en' => $data['description'] ?? ''],
             'icon' => $data['icon'],

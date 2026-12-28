@@ -50,6 +50,15 @@
 .map-pin.is-gula { --pin: var(--color-gula-600); }
 .map-pin.is-satay { --pin: var(--color-satay-500); }
 .map-pin.is-santan { --pin: var(--color-santan-700); }
+.map-pin.is-event { --pin: #7c3aed; }
+.map-pin.is-alert { --pin: #b91c1c; }
+
+.map-pin-glyph {
+  width: 16px;
+  height: 16px;
+  color: #fff;
+  transform: rotate(45deg);
+}
 
 .map-pin.is-selected {
   transform: rotate(-45deg) scale(1.25);

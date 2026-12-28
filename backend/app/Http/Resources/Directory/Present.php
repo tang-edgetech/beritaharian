@@ -35,6 +35,8 @@ class Present
             'is_active' => $s->is_active,
             'position' => $s->position,
             'places_count' => $s->businesses_count ?? null,
+            // sights are listed under Map on the website, everything else under Businesses
+            'is_sight' => $s->isSight(),
         ];
     }
 
@@ -47,6 +49,7 @@ class Present
             'icon' => $s->icon,
             // for a sub-category, its main category (for breadcrumbs: Food & drink › Bakery)
             'parent' => $s->parent_id && $s->parent ? ['slug' => $s->parent->slug, 'name' => $s->parent->getTranslation('name', app()->getLocale())] : null,
+            'is_sight' => $s->isSight(),
         ] : null;
     }
 

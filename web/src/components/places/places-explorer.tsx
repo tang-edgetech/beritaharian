@@ -31,12 +31,16 @@ import {
   type ReactNode,
 } from "react";
 import {
+  businessHref,
   pageAddress,
   placeQuery,
   SORTS,
+  type ListSection,
   type PlaceFilters,
   type PlaceSort,
 } from "@/lib/place-links";
+import { IconRow } from "../design/icon-row";
+import { BusinessFolders } from "./business-folders";
 import { PlaceCardItem, SectorIcon } from "./place-bits";
 import { PlaceSearch, QuickPicks } from "./place-search";
 import { toneFor } from "../news/category-tone";
@@ -46,8 +50,10 @@ const API = (
 ).replace(/\/$/, "");
 
 interface ExplorerProps {
+  /** which list this is: it decides the addresses, the category buttons and whether the map is beside the list */
+  section: ListSection;
   sectors: Sector[];
-  /** the quick-pick buttons under the search box (on /places with no search) */
+  /** the quick-pick buttons under the search box (archived Places only) */
   quickPicks: Sector[];
   areas: AreaGroup[];
   sector: Sector | null;
@@ -59,10 +65,11 @@ interface ExplorerProps {
 }
 
 /**
- * Peta Melaka: the list and the map side by side on a computer, the map on top and the list
- * below on a phone. Filters live in the address (shareable); "Near me" stays in this browser only.
+ * One list design for every list of businesses and sights. Under Map the list and the map sit side by side
+ * (map on top on a phone); under Businesses there is only the list, because readers came for the business. Filters live in the address (shareable); "Near me" stays in this browser only.
  */
 export function PlacesExplorer({
+  section,
   sectors,
   quickPicks,
   areas,
@@ -141,15 +148,17 @@ export function PlacesExplorer({
     setNearPageNo(1);
     startTransition(() => {
       setOptimisticFilters(merged);
-      router.replace(pageAddress(merged), { scroll: false });
+      router.replace(pageAddress(section, merged), { scroll: false });
     });
   }
 
-  // main categories as the chips; a main category (or one of its sub-categories) also shows its sub-categories
-  const mains = sectors.filter((s) => !s.parent);
-  const mainSlug = sector ? (sector.parent ?? sector.slug) : null;
+  const withMap = section !== "business";
+  // main categories as the chips; a main category (or one of its sub-categories) also shows its sub-categories.
+  // Businesses leave out sights, and Sights shows only its own kinds (museums, parks).
+  const mains = sectors.filter((s) => (section === "sights" ? s.is_sight && s.parent : !s.parent && !(section === "business" && s.is_sight)));
+  const mainSlug = sector ? (section === "sights" ? sector.slug : (sector.parent ?? sector.slug)) : null;
   const mainName = mains.find((s) => s.slug === mainSlug)?.name ?? "";
-  const subs = mainSlug ? sectors.filter((s) => s.parent === mainSlug) : [];
+  const subs = mainSlug && section !== "sights" ? sectors.filter((s) => s.parent === mainSlug && !(section === "business" && s.is_sight)) : [];
 
   function nearMe() {
     if (me) {
@@ -212,10 +221,11 @@ export function PlacesExplorer({
             pending={pending}
           />
         </div>
-        {!sector && !filters.q ? <QuickPicks picks={quickPicks} /> : null}
+        {section === "places" && !sector && !filters.q ? <QuickPicks picks={quickPicks} /> : null}
       </div>
-      <div className="places-columns flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-6">
+      <div className={`places-columns flex flex-col gap-4 ${withMap ? "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-6" : ""}`}>
         {/* map first on phones, beside the list on bigger screens */}
+        {withMap ? (
         <div className="places-map-column order-first lg:sticky lg:top-4 lg:order-last">
           <MapView
             loadingLabel={t("Loading map…")}
@@ -244,48 +254,62 @@ export function PlacesExplorer({
             )}
           </p>
         </div>
+        ) : null}
 
         <div className="places-list-column flex min-w-0 flex-col gap-4">
-          <nav
-            className="sector-chips -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
-            aria-label={t("Kinds of places")}
-          >
-            <SectorLink
-              href={pageAddress({
-                q: filters.q,
-                area: filters.area,
-                open_now: filters.open_now,
-              })}
-              active={!sector}
-              label={tc(t("All"))}
-              icon="store"
+          {section === "business" ? (
+            <IconRow
+              label={t("Categories")}
+              items={[{ slug: undefined, name: tc(t("All")), icon: "store" }, ...mains].map((s) => ({
+                key: s.slug ?? "all",
+                href: pageAddress(section, { sector: s.slug, q: filters.q, area: filters.area, open_now: filters.open_now }),
+                label: s.name,
+                icon: <SectorIcon icon={s.icon} />,
+                active: (s.slug ?? null) === mainSlug,
+              }))}
             />
-            {mains.map((s) => (
+          ) : (
+            <nav
+              className="sector-chips no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+              aria-label={t("Categories")}
+            >
               <SectorLink
-                key={s.slug}
-                href={pageAddress({
-                  sector: s.slug,
+                href={pageAddress(section, {
                   q: filters.q,
                   area: filters.area,
                   open_now: filters.open_now,
                 })}
-                active={mainSlug === s.slug}
-                label={s.name}
-                icon={s.icon}
-                tone={s.color}
+                active={!sector}
+                label={tc(t("All"))}
+                icon="store"
               />
-            ))}
-          </nav>
+              {mains.map((s) => (
+                <SectorLink
+                  key={s.slug}
+                  href={pageAddress(section, {
+                    sector: s.slug,
+                    q: filters.q,
+                    area: filters.area,
+                    open_now: filters.open_now,
+                  })}
+                  active={mainSlug === s.slug}
+                  label={s.name}
+                  icon={s.icon}
+                  tone={s.color}
+                />
+              ))}
+            </nav>
+          )}
 
           {subs.length ? (
             <nav
-              className="sub-category-chips -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+              className="sub-category-chips no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
               aria-label={t("More specific")}
             >
               {subs.map((s) => (
                 <Link
                   key={s.slug}
-                  href={pageAddress({
+                  href={pageAddress(section, {
                     sector:
                       sector?.slug === s.slug
                         ? (mainSlug ?? undefined)
@@ -461,14 +485,14 @@ export function PlacesExplorer({
                     ? plural(
                         t,
                         list.meta.total,
-                        "{count} place, nearest first",
-                        "{count} places, nearest first",
+                        "{count} result, nearest first",
+                        "{count} results, nearest first",
                       )
                     : plural(
                         t,
                         list.meta.total,
-                        "{count} place",
-                        "{count} places",
+                        "{count} result",
+                        "{count} results",
                       )
                   : ""}
             </p>
@@ -499,24 +523,26 @@ export function PlacesExplorer({
           >
             {!list && !listLoading ? (
               <p className="places-list-error rounded-card bg-marigold-50 p-5 text-sm dark:bg-gula-900">
-                {t("We couldn't load places. Please try again in a minute.")}
+                {t("We couldn't load this list. Please try again in a minute.")}
               </p>
             ) : list && list.data.length === 0 ? (
               <div className="places-list-empty flex flex-col items-start gap-3 rounded-card bg-santan-100 p-6 text-santan-600 dark:bg-santan-900 dark:text-santan-300">
-                <p>{t("No places match these filters yet.")}</p>
+                <p>{section === "sights" && !activeCount && !filters.q ? t("No sights here yet.") : t("Nothing matches these filters yet.")}</p>
                 <Link
-                  href="/places/add"
+                  href="/business/add"
                   className="font-bold text-pandan-700 underline underline-offset-4 dark:text-pandan-300"
                 >
-                  {t("Know one? Add it to the map")}
+                  {t("Know one? Add it for free")}
                 </Link>
               </div>
+            ) : section === "business" ? (
+              <BusinessFolders as="h2" cards={list?.data ?? []} mixColours={Boolean(sector)} />
             ) : (
               list?.data.map((card) => (
                 <div
                   key={card.id}
                   onMouseEnter={() => setSelectedId(card.id)}
-                  className="places-list-item"
+                  className="places-list-item min-w-0"
                 >
                   <PlaceCardItem
                     card={card}
@@ -530,7 +556,7 @@ export function PlacesExplorer({
           {lastPage > 1 ? (
             <nav
               className="places-pager flex items-center justify-between gap-4 border-t border-santan-200 pt-4 dark:border-santan-800"
-              aria-label={t("More places")}
+              aria-label={t("More results")}
             >
               <button
                 type="button"
@@ -560,11 +586,11 @@ export function PlacesExplorer({
           ) : null}
 
           <Link
-            href="/places/add"
+            href="/business/add"
             className="places-add-link inline-flex items-center gap-1.5 self-start text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300"
           >
             <Plus className="size-4" aria-hidden />
-            {tc(t("Add a place to the map"))}
+            {tc(t("Add a business or sight"))}
           </Link>
         </div>
 
@@ -584,10 +610,10 @@ export function PlacesExplorer({
                     {selectedPin.name}
                   </p>
                   <Link
-                    href={`/places/${selectedPin.sector ?? "all"}/${selectedPin.slug}`}
+                    href={businessHref(selectedPin.slug)}
                     className="text-sm font-bold text-pandan-700 underline dark:text-pandan-300"
                   >
-                    {tc(t("Open this place"))}
+                    {tc(t("See details"))}
                   </Link>
                 </div>
               )}

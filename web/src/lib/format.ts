@@ -30,5 +30,11 @@ export const formatDate = (value: string | null | undefined, lang: Lang = DEFAUL
 export const formatDateTime = (value: string | null | undefined, lang: Lang = DEFAULT_LANG) =>
   value ? formatter(lang, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(value)) : "";
 
+/** "Wed" / "Rab" / "周三", for the day row on Alerts. */
+export const formatWeekday = (value: Date, lang: Lang = DEFAULT_LANG) => formatter(lang, { weekday: "short" }).format(value);
+
 /** "Wednesday, 25 November" / "Rabu, 25 November" / "11月25日星期三" for the masthead, in the page language. */
 export const formatDay = (value: Date, lang: Lang = DEFAULT_LANG) => formatter(lang, { weekday: "long", day: "numeric", month: "long" }).format(value);
+
+/** Noon in Melaka on an API day ("2026-12-28"), so the weekday is right wherever the reader is. */
+export const melakaDay = (date: string) => new Date(`${date}T12:00:00+08:00`);

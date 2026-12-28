@@ -355,6 +355,8 @@ curl -H "Authorization: Bearer $KEY" "$BASE/alerts?state=active&severity[]=high&
       "occurred_at": "2026-12-14T07:40:00+08:00",
       "published_at": "2026-12-14T08:05:00+08:00",
       "resolved_at": null,
+      "expired": false,
+      "expires_at": "2026-12-15T08:05:00+08:00",
       "updated_at": "2026-12-14T08:05:00+08:00",
       "url": "https://cendolsatay.my/alerts/INC-2026-000123"
     }
@@ -364,6 +366,8 @@ curl -H "Authorization: Bearer $KEY" "$BASE/alerts?state=active&severity[]=high&
 ```
 
 In lists, `summary` is cut to about 180 characters.
+
+`expires_at` is when an active alert ends by itself unless someone nearby confirms it again (`null`: it stays up until our team resolves it). When it does end that way, `state` becomes `resolved` and `expired` is `true`: nobody confirmed it any more, but our team has not checked that it is over.
 
 ### GET /alerts/{ref}
 

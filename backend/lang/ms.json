@@ -291,6 +291,9 @@
     "Your answer was removed.": "Jawapan anda telah dibuang.",
     "Thanks for confirming this alert.": "Terima kasih kerana mengesahkan amaran ini.",
     "Removed your agree mark.": "Tanda setuju anda telah ditarik balik.",
-    "This alert is already resolved, so it no longer takes updates.": "Amaran ini sudah selesai, jadi tidak lagi menerima kemas kini.",
+    "This alert has already ended, so it no longer takes updates.": "Amaran ini telah tamat, jadi tidak lagi menerima kemas kini.",
+    "Thanks. You’re nearby, so this alert stays up longer.": "Terima kasih. Anda berada berdekatan, jadi amaran ini kekal lebih lama.",
+    "The alert from your report has ended": "Amaran daripada laporan anda telah tamat",
+    "The alert ended by itself: nobody nearby confirmed it any more.": "Amaran tamat dengan sendirinya: tiada sesiapa berdekatan mengesahkannya lagi.",
     "Reactions are turned off for now.": "Reaksi ditutup buat masa ini."
 }

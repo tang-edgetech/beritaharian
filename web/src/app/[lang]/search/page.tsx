@@ -4,6 +4,7 @@ import {
 } from "@/components/news/news-browser";
 import { PlaceCardItem } from "@/components/places/place-bits";
 import Link from "@/components/site/link";
+import { pageAddress } from "@/lib/place-links";
 import { getPlaces } from "@/lib/places";
 import { localePath } from "@/i18n/config";
 import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
@@ -129,13 +130,13 @@ async function PlaceMatches({ q }: { q: string }) {
     >
       <div className="flex items-end justify-between gap-3">
         <h2 id="search-places-title" className="text-xl font-black">
-          {t("Places")}
+          {tc(t("Businesses and sights"))}
         </h2>
         <Link
-          href={`/places?q=${encodeURIComponent(q)}`}
+          href={pageAddress("business", { q })}
           className="inline-flex items-center gap-0.5 text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300"
         >
-          {tc(t("See all matching places"))}
+          {tc(t("See all that match"))}
           <ChevronRight className="size-4" aria-hidden />
         </Link>
       </div>

@@ -18,6 +18,8 @@ export function appRouteFor(path: string): string | null {
     return "/";
   }
   if (first === "business" && !second) return "/news/section/business";
+  // a business's page on the website is this app's place screen; the lists and forms open on the website
+  if (first === "business" && second && !["add", "category", "directory"].includes(second)) return `/places/${enc(second)}`;
   if (first === "topics" && second) return `/news/topic/${enc(second)}`;
   if (first === "places") return third ? `/places/${enc(third)}` : "/map";
   if (first === "map") return "/map";

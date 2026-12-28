@@ -1,4 +1,5 @@
 import { EventHero, EventPostCard, EventRow } from "@/components/events/event-cards";
+import { EventDays } from "@/components/events/event-days";
 import Link from "@/components/site/link";
 import { alternatesFor, localePath } from "@/i18n/config";
 import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
@@ -32,7 +33,7 @@ export default async function EventsPage() {
             <CalendarClock className="size-4" aria-hidden />
             {t("Events")}
           </p>
-          <h1 className="max-w-3xl font-display text-4xl leading-none font-black text-balance sm:text-6xl">{tc(t("What's on in Melaka"))}</h1>
+          <h1 className="max-w-3xl headline text-4xl sm:text-6xl">{tc(t("What's on in Melaka"))}</h1>
           <p className="max-w-2xl text-lg text-coconut/85">{t("Festivals, night markets, music, classes and good causes. Pick one, then join, book or get tickets straight from the organiser.")}</p>
           <form action={localePath(lang, "/events/all")} role="search" className="flex max-w-xl gap-2">
             <label className="relative flex-1">
@@ -81,9 +82,15 @@ async function Front() {
         </nav>
       ) : null}
 
+      {front.upcoming_total ? (
+        <section className="events-days -mt-4 rounded-card border border-santan-200 bg-white p-3 sm:p-4 dark:border-santan-800 dark:bg-santan-900" aria-label={t("The next seven days")}>
+          <EventDays days={front.days ?? []} />
+        </section>
+      ) : null}
+
       {!front.upcoming_total ? (
         <div className="flex flex-col items-center gap-3 rounded-3xl bg-santan-100 p-10 text-center dark:bg-santan-900">
-          <p className="font-display text-2xl font-black">{tc(t("Nothing on the calendar yet"))}</p>
+          <p className="headline text-2xl">{tc(t("Nothing on the calendar yet"))}</p>
           <p className="max-w-md text-santan-600 dark:text-santan-300">{t("New events are added every week. Look again soon, or see what happened before.")}</p>
           <Link href={eventsAddress({ when: "past" })} className="font-bold text-pandan-700 hover:underline dark:text-pandan-300">
             {tc(t("Past events"))}
@@ -128,7 +135,7 @@ async function Front() {
           <div className="flex flex-col gap-8">
             {months.map(([month, list]) => (
               <div key={month} className="grid gap-3 md:grid-cols-[10rem_minmax(0,1fr)]">
-                <h3 className="font-display text-2xl font-black text-gula-700 md:sticky md:top-20 md:self-start dark:text-marigold-400">{month}</h3>
+                <h3 className="headline text-2xl text-gula-700 md:sticky md:top-20 md:self-start dark:text-marigold-400">{month}</h3>
                 <ul className="flex flex-col divide-y divide-santan-200 rounded-card border border-santan-200 bg-santan-50 dark:divide-santan-800 dark:border-santan-800 dark:bg-santan-950">
                   {list.map((e) => (
                     <li key={e.id}>
@@ -148,7 +155,7 @@ async function Front() {
             <Megaphone className="size-6" aria-hidden />
           </span>
           <div>
-            <h2 className="font-display text-2xl font-black">{tc(t("Running an event?"))}</h2>
+            <h2 className="headline text-2xl">{tc(t("Running an event?"))}</h2>
             <p className="text-santan-700 dark:text-santan-300">{t("Businesses on Cendol Satay can send in their events for free. We check them and put them in front of Melaka.")}</p>
           </div>
         </div>
@@ -188,7 +195,7 @@ function Section({ id, kicker, title, more, tone, children }: { id: string; kick
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-black tracking-widest text-gula-600 uppercase dark:text-marigold-400">{kicker}</p>
-          <h2 id={`events-${id}`} className="font-display text-3xl font-black">
+          <h2 id={`events-${id}`} className="headline text-3xl">
             {title}
           </h2>
         </div>

@@ -103,9 +103,9 @@ class PartnerApiController extends Controller
         $this->lang($request);
         $query = Incident::alerts()->with(['type', 'area', 'publicPhotos'])
             ->when($request->query('state') ?: 'active', fn (Builder $q, $state) => match ($state) {
-                'resolved' => $q->where('status', Incident::CLOSED),
+                'resolved' => $q->endedAlerts(),
                 'all' => $q,
-                default => $q->where('status', Incident::VERIFIED),
+                default => $q->activeAlerts(),
             })
             ->when($request->query('type'), fn (Builder $q, $slug) => $q->whereHas('type', fn (Builder $t) => $t->whereIn('slug', (array) $slug)))
             ->when($request->query('severity'), fn (Builder $q, $s) => $q->whereIn('severity', (array) $s))

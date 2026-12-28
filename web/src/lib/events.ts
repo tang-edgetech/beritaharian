@@ -1,4 +1,4 @@
-import type { EventCard, EventDetail, EventFront, EventKind, SimplePage } from "@cendol/api-client";
+import type { EventCard, EventDetail, EventFront, EventKind, EventPin, SimplePage } from "@cendol/api-client";
 import { cacheLife, cacheTag } from "next/cache";
 import { getLang } from "@/i18n/server";
 import { eventsQuery, type EventFilters } from "./event-links";
@@ -45,6 +45,15 @@ export async function getEvents(filters: EventFilters & { perPage?: number; busi
   const result = await getJson<SimplePage<EventCard>>(`public/events?${query}`);
   lifetime(result.ok);
   return result.ok ? result.data : null;
+}
+
+/** Events with a spot on the map that aren't over. */
+export async function getEventPins(): Promise<EventPin[]> {
+  "use cache";
+  cacheTag("events");
+  const result = await getJson<{ data: EventPin[] }>("public/events/pins");
+  lifetime(result.ok);
+  return result.ok ? result.data.data : [];
 }
 
 export async function getEvent(slug: string): Promise<EventDetail | "not-found" | null> {

@@ -6,7 +6,7 @@ import { refreshPlaceStatus } from "@/lib/place-status";
 import type { PlaceDetail } from "@cendol/api-client";
 import { useT, useTitleCase } from "@/i18n/client";
 import { msg } from "@/i18n/translate";
-import { distanceText } from "@/lib/place-links";
+import { businessHref, distanceText } from "@/lib/place-links";
 import { Camera, Check, Loader2, LocateFixed, Receipt, X } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { useState, type FormEvent } from "react";
@@ -105,7 +105,7 @@ export function WriteReviewForm({ place, base }: { place: PlaceDetail; base: str
       const result = await readerApi.upload<{ message: string }>(`me/places/${encodeURIComponent(place.slug)}/reviews`, fields);
       refreshPlaceStatus(place.slug);
       setFlash(result.message);
-      router.push(`${base}#reviews`);
+      router.push(businessHref(place.slug, "reviews"));
     } catch (error) {
       setErrors(fieldErrors(error));
       setMessage(errorMessage(error));

@@ -4,17 +4,11 @@ import { errorMessage } from "@/components/account/auth-ui";
 import { readerApi, rememberReturn, useReader } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
 import { useLang, useT, useTitleCase } from "@/i18n/client";
-import { msg } from "@/i18n/translate";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import type { AlertReactionStatus, AlertReactions as Reactions } from "@cendol/api-client";
-import { CircleCheckBig, Loader2, ThumbsUp, TrendingUp, TriangleAlert } from "lucide-react";
+import { Hourglass, Loader2, ThumbsUp } from "lucide-react";
 import { useEffect, useState } from "react";
-
-const STATUS: Record<AlertReactionStatus, { label: string; icon: typeof ThumbsUp; on: string }> = {
-  still_there: { label: msg("Still There"), icon: TriangleAlert, on: "is-on border-marigold-500 bg-marigold-50 text-gula-900 dark:bg-gula-900 dark:text-marigold-100" },
-  getting_worse: { label: msg("Getting Worse"), icon: TrendingUp, on: "is-on border-satay-500 bg-satay-50 text-satay-900 dark:bg-satay-950 dark:text-satay-100" },
-  cleared: { label: msg("No Longer There"), icon: CircleCheckBig, on: "is-on border-pandan-600 bg-pandan-50 text-pandan-900 dark:bg-pandan-950 dark:text-pandan-100" },
-};
+import { ANSWERS, answerAlert } from "./alert-answers";
 
 /**
  * "What do you see there now?" buttons and an Agree button under a public alert.
@@ -68,7 +62,7 @@ export function AlertReactions({ alertRef }: { alertRef: string }) {
 
   const mine = data.mine;
   const setStatus = (key: AlertReactionStatus) =>
-    act(key, () => readerApi.put(`me/alerts/${ref}/reactions/status`, { status: mine?.status === key ? null : key }));
+    act(key, () => answerAlert(alertRef, mine?.status === key ? null : key));
   const agree = () => act("agree", () => readerApi.post(`me/alerts/${ref}/reactions/agree`));
 
   return (
@@ -85,7 +79,7 @@ export function AlertReactions({ alertRef }: { alertRef: string }) {
           </div>
           <div className="alert-reaction-buttons grid gap-2 sm:grid-cols-3" role="group" aria-label={t("What you see there now")}>
             {data.statuses.map((s) => {
-              const meta = STATUS[s.key];
+              const meta = ANSWERS[s.key];
               const on = mine?.status === s.key;
               return (
                 <button
@@ -107,6 +101,14 @@ export function AlertReactions({ alertRef }: { alertRef: string }) {
             })}
           </div>
           <LatestLine statuses={data.statuses} lang={lang} />
+          {data.expires_at ? (
+            <p className="alert-ends flex items-start gap-2 rounded-xl bg-marigold-50 px-3 py-2 text-sm dark:bg-gula-900">
+              <Hourglass className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>
+                {t("Ends {date} unless someone nearby says it's still there.", { date: formatDateTime(data.expires_at, lang) })} {t("We check your location to see that you're nearby. It isn't saved.")}
+              </span>
+            </p>
+          ) : null}
         </>
       ) : (
         <h2 id="alert-reactions-title" className="text-sm font-bold text-gula-900 dark:text-coconut">
@@ -145,7 +147,7 @@ function LatestLine({ statuses, lang }: { statuses: Reactions["statuses"]; lang:
   if (!latest?.last_at) return <p className="text-xs text-santan-500">{t("No one has answered yet. Be the first.")}</p>;
   return (
     <p className="text-xs text-santan-500">
-      {t("Latest answer: {answer}, {time}", { answer: t(STATUS[latest.key].label), time: formatDateTime(latest.last_at, lang) })}
+      {t("Latest answer: {answer}, {time}", { answer: t(ANSWERS[latest.key].label), time: formatDateTime(latest.last_at, lang) })}
     </p>
   );
 }

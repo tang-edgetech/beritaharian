@@ -16,7 +16,7 @@ export function SuggestForm({ sectors, areas }: { sectors: Sector[]; areas: Area
   const router = useRouter();
   const t = useT();
   const tc = useTitleCase();
-  const ready = useRequireReader("/places/add");
+  const ready = useRequireReader("/business/add");
   const [sector, setSector] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -83,7 +83,7 @@ export function SuggestForm({ sectors, areas }: { sectors: Sector[]; areas: Area
         ...captcha.fields,
       });
       setFlash(result.message);
-      router.push(isOwner ? "/my-business" : "/places");
+      router.push(isOwner ? "/my-business" : "/business");
     } catch (error) {
       setErrors(fieldErrors(error));
       setMessage(errorMessage(error));
@@ -95,7 +95,7 @@ export function SuggestForm({ sectors, areas }: { sectors: Sector[]; areas: Area
   if (!ready) return <div className="site-container h-96 animate-pulse py-6" aria-busy />;
 
   return (
-    <FormPage back="/places" backLabel={tc(t("All places"))} title={tc(t("Add a place to the map"))} lead={t("Know a good stall, shop or service that isn't listed? Tell us. A moderator checks every new place before it shows.")}>
+    <FormPage back="/business" backLabel={tc(t("Business in Melaka"))} title={tc(t("Add a business or sight"))} lead={t("Know a good stall, shop or service that isn't listed? Tell us. A moderator checks every new place before it shows.")}>
       <form className="suggest-form flex flex-col gap-5" onSubmit={submit} noValidate>
         {message ? <FormMessage>{message}</FormMessage> : null}
         <SelectField id="suggest-sector" label={tc(t("What kind of place?"))} value={sector} onChange={(e) => setSector(e.target.value)} error={errors.sector}>

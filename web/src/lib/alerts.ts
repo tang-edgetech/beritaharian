@@ -1,4 +1,4 @@
-import type { AlertCard, AlertDetail, AlertPin, IncidentType, SimplePage } from "@cendol/api-client";
+import type { AlertCard, AlertDetail, AlertPin, AlertSummary, IncidentType, SimplePage } from "@cendol/api-client";
 import { cacheLife, cacheTag } from "next/cache";
 import { alertQuery, type AlertFilters } from "./alert-links";
 import { getLang } from "@/i18n/server";
@@ -37,12 +37,22 @@ export async function getAlertTypes(): Promise<IncidentType[]> {
   return result.ok ? result.data.data : [];
 }
 
-export async function getAlerts(filters: AlertFilters, perPage = 20): Promise<SimplePage<AlertCard> | null> {
+/** Newest first, or the most serious first (the live board). */
+export async function getAlerts(filters: AlertFilters, perPage = 20, sort?: "severity"): Promise<SimplePage<AlertCard> | null> {
   "use cache";
   cacheTag("alerts");
-  const result = await getJson<SimplePage<AlertCard>>(`public/alerts?${alertQuery(filters, { per_page: perPage })}`);
+  const result = await getJson<SimplePage<AlertCard>>(`public/alerts?${alertQuery(filters, { per_page: perPage, sort })}`);
   lifetime(result.ok);
   return result.ok ? result.data : null;
+}
+
+/** The figures on the live board; null when the API can't be reached. */
+export async function getAlertSummary(area?: string): Promise<AlertSummary | null> {
+  "use cache";
+  cacheTag("alerts");
+  const result = await getJson<{ data: AlertSummary }>(`public/alerts/summary${area ? `?area=${encodeURIComponent(area)}` : ""}`);
+  lifetime(result.ok);
+  return result.ok ? result.data.data : null;
 }
 
 export async function getAlertPins(filters: AlertFilters): Promise<AlertPin[]> {

@@ -8,6 +8,8 @@ use App\Models\Events\Event;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
 /** What's on: the events list, the front of the Events page, and one event. */
@@ -15,11 +17,12 @@ class EventController extends Controller
 {
     private const WITH = ['cover', 'area', 'business.logo'];
 
-    /** GET /public/events?when=upcoming|weekend|month|past&kind=&area=&q=&page= */
+    /** GET /public/events?when=upcoming|weekend|month|past&date=2026-12-31&kind=&area=&q=&page=   (date: on that day, whatever `when` says) */
     public function index(Request $request): JsonResponse
     {
         $data = $request->validate([
             'when' => ['nullable', Rule::in(['upcoming', 'weekend', 'month', 'past'])],
+            'date' => ['nullable', 'date_format:Y-m-d'],
             'kind' => ['nullable', Rule::in(Event::KINDS)],
             'area' => ['nullable', 'string', 'max:80'],
             'q' => ['nullable', 'string', 'max:80'],
@@ -37,7 +40,12 @@ class EventController extends Controller
                 $q->whereIn('area_id', $area ? $area->selfAndChildIds() : [0]);
             });
 
+        if ($date = $data['date'] ?? null) {
+            $when = 'date';
+            $query->onDay(Carbon::parse($date));
+        }
         match ($when) {
+            'date' => null,
             'weekend' => $query->between(...$this->weekend()),
             'month' => $query->between(now(), now()->endOfMonth()),
             'past' => $query->past(),
@@ -71,7 +79,30 @@ class EventController extends Controller
             'closing_soon' => $closing->map(fn (Event $e) => $e->toCard($locale))->values(),
             'kinds' => collect(Event::KINDS)->map(fn ($k) => ['kind' => $k, 'count' => (int) ($kinds[$k] ?? 0)])->filter(fn ($k) => $k['count'] > 0)->values(),
             'upcoming_total' => Event::visible()->upcoming()->count(),
+            'days' => $this->days(),
         ]]);
+    }
+
+    /** GET /public/events/pins: events that aren't over and have a spot on the map. */
+    public function pins(): JsonResponse
+    {
+        $locale = app()->getLocale();
+        $events = Event::visible()->upcoming()->whereNotNull('latitude')->whereNotNull('longitude')->with(self::WITH)->soonest()->limit(300)->get();
+
+        return response()->json(['data' => $events->map(fn (Event $e) => $e->toCard($locale) + ['latitude' => $e->latitude, 'longitude' => $e->longitude])]);
+    }
+
+    /** The next seven days, today first, with how many events are on each. */
+    private function days(): Collection
+    {
+        $from = today();
+        $events = Event::visible()->between($from->copy(), $from->copy()->addDays(6)->endOfDay())->get(['starts_at', 'ends_at']);
+
+        return collect(range(0, 6))->map(function (int $n) use ($from, $events) {
+            $day = $from->copy()->addDays($n);
+
+            return ['date' => $day->toDateString(), 'count' => $events->filter(fn (Event $e) => $e->isOn($day))->count()];
+        });
     }
 
     /** GET /public/events/{slug} */

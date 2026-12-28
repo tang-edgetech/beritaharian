@@ -1,4 +1,4 @@
-import { BusinessCardItem } from "@/components/places/business-card";
+import { BusinessFolders } from "@/components/places/business-folders";
 import Link from "@/components/site/link";
 import { Pager } from "@/components/site/pager";
 import { alternatesFor, localePath } from "@/i18n/config";
@@ -34,6 +34,7 @@ function filtersOf(search: Record<string, string | string[] | undefined>): Busin
     sector: one(search.sector) || undefined,
     area: one(search.area) || undefined,
     q: one(search.q).slice(0, 80) || undefined,
+    open_now: one(search.open) === "1" || undefined,
     sort: SORTS.some((s) => s.value === sort) ? sort : "recommended",
     page: Math.max(1, Number(one(search.page)) || 1),
   };
@@ -44,6 +45,7 @@ function address(f: BusinessFilters, page?: number): string {
   if (f.q) q.set("q", f.q);
   if (f.sector) q.set("sector", f.sector);
   if (f.area) q.set("area", f.area);
+  if (f.open_now) q.set("open", "1");
   if (f.sort && f.sort !== "recommended") q.set("sort", f.sort);
   if (page && page > 1) q.set("page", String(page));
   return q.size ? `/business/directory?${q}` : "/business/directory";
@@ -59,7 +61,7 @@ export default async function BusinessDirectoryPage({ searchParams }: { searchPa
         {tc(t("Business in Melaka"))}
       </Link>
       <header className="flex flex-col gap-1">
-        <h1 className="page-heading">{tc(t("Business directory"))}</h1>
+        <h1 className="headline text-4xl text-gula-900 sm:text-5xl dark:text-coconut">{tc(t("Business directory"))}</h1>
         <p className="page-lead">{t("Who's who in Melaka business. Each business has its own page with its story, branches, reviews and news.")}</p>
       </header>
       <Suspense fallback={<DirectorySkeleton />}>
@@ -74,12 +76,12 @@ async function Directory({ searchParams }: { searchParams: SearchParams }) {
   const filters = filtersOf(search);
   const [result, sectors, areas] = await Promise.all([getBusinesses(filters), getSectors(), getAreas()]);
   const mains = sectors.filter((s) => !s.parent);
-  const filtered = Boolean(filters.q || filters.sector || filters.area);
+  const filtered = Boolean(filters.q || filters.sector || filters.area || filters.open_now);
   const select = "h-11 w-full rounded-full border border-santan-300 bg-white px-4 text-sm font-semibold dark:border-santan-700 dark:bg-santan-900";
 
   return (
     <>
-      <form action={localePath(lang, "/business/directory")} className="directory-filters grid gap-2 rounded-card border border-santan-200 bg-santan-100/60 p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto] dark:border-santan-800 dark:bg-santan-900/60" role="search">
+      <form action={localePath(lang, "/business/directory")} className="directory-filters grid gap-2 rounded-card border border-santan-200 bg-santan-100/60 p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto_auto] dark:border-santan-800 dark:bg-santan-900/60" role="search">
         <label className="relative sm:col-span-2 lg:col-span-1">
           <span className="sr-only">{t("Search businesses")}</span>
           <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-santan-500" aria-hidden />
@@ -129,6 +131,10 @@ async function Directory({ searchParams }: { searchParams: SearchParams }) {
             ))}
           </select>
         </label>
+        <label className="directory-open-now inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-santan-300 bg-white px-4 text-sm font-bold whitespace-nowrap dark:border-santan-700 dark:bg-santan-900">
+          <input type="checkbox" name="open" value="1" defaultChecked={filters.open_now} className="size-4 accent-pandan-600" />
+          {tc(t("Open now"))}
+        </label>
         <button type="submit" className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gula-900 px-5 text-sm font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900">
           <SlidersHorizontal className="size-4" aria-hidden />
           {tc(t("Show"))}
@@ -149,16 +155,10 @@ async function Directory({ searchParams }: { searchParams: SearchParams }) {
             ) : null}
           </div>
           {result.data.length ? (
-            <ul className="directory-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {result.data.map((card) => (
-                <li key={card.id}>
-                  <BusinessCardItem card={card} />
-                </li>
-              ))}
-            </ul>
+            <BusinessFolders as="h2" cards={result.data} mixColours={Boolean(filters.sector)} />
           ) : (
             <div className="flex flex-col items-center gap-3 rounded-card bg-santan-100 p-8 text-center dark:bg-santan-900">
-              <p className="font-display text-xl font-black">{tc(t("No businesses found"))}</p>
+              <p className="headline text-2xl">{tc(t("No businesses found"))}</p>
               <p className="text-santan-600 dark:text-santan-300">{t("Try another category or area, or fewer words.")}</p>
             </div>
           )}
@@ -171,7 +171,7 @@ async function Directory({ searchParams }: { searchParams: SearchParams }) {
 
 function DirectorySkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy>
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy>
       {Array.from({ length: 8 }).map((_, i) => (
         <div key={i} className="h-72 animate-pulse rounded-card bg-santan-100 dark:bg-santan-900" />
       ))}

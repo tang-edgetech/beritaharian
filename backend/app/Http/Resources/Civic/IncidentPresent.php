@@ -57,6 +57,7 @@ class IncidentPresent
         if ($admin) {
             $data += [
                 'default_severity' => $t->default_severity,
+                'expires_after_hours' => $t->expires_after_hours,
                 'is_active' => $t->is_active,
                 'position' => $t->position,
                 'incidents_count' => $t->incidents_count ?? null,
@@ -101,7 +102,7 @@ class IncidentPresent
             'summary' => Str::limit((string) self::alertText($i, 'public_summary'), 180),
             'type' => self::typeRef($i->type),
             'severity' => $i->severity,
-            'state' => $i->status === Incident::CLOSED ? 'resolved' : 'active',
+            'state' => $i->isActiveAlert() ? 'active' : 'resolved',
             'area' => self::area($i),
             'place' => $i->public_address,
             'latitude' => $i->latitude,
@@ -110,7 +111,11 @@ class IncidentPresent
             'cover' => $cover?->toPublic(),
             'occurred_at' => $i->occurred_at?->toIso8601String(),
             'published_at' => $i->alert_published_at?->toIso8601String(),
-            'resolved_at' => $i->resolved_at?->toIso8601String(),
+            'resolved_at' => ($i->resolved_at ?? ($i->hasExpired() ? $i->expires_at : null))?->toIso8601String(),
+            // ended by itself because nobody nearby confirmed it any more, rather than resolved by staff
+            'expired' => $i->hasExpired(),
+            // active: when it will end unless someone nearby says it's still there; null stays up until staff resolve it
+            'expires_at' => $i->isActiveAlert() ? $i->expires_at?->toIso8601String() : null,
             'updated_at' => $i->updated_at?->toIso8601String(),
         ];
     }
@@ -124,7 +129,7 @@ class IncidentPresent
             'color' => $i->type?->color,
             'icon' => $i->type?->icon,
             'severity' => $i->severity,
-            'state' => $i->status === Incident::CLOSED ? 'resolved' : 'active',
+            'state' => $i->isActiveAlert() ? 'active' : 'resolved',
             'latitude' => $i->latitude,
             'longitude' => $i->longitude,
         ];
@@ -246,6 +251,8 @@ class IncidentPresent
                 'place' => $i->public_address,
                 'published_at' => $i->alert_published_at?->toIso8601String(),
                 'resolved_at' => $i->resolved_at?->toIso8601String(),
+                'expires_at' => $i->status === Incident::VERIFIED ? $i->expires_at?->toIso8601String() : null,
+                'expired' => $i->hasExpired(),
                 'photos' => $i->publicPhotos->map(fn (Media $m) => $m->toPublic())->all(),
                 // what readers say they see there now, and how many agree
                 'reactions' => $i->alert_published_at ? app(AlertReactions::class)->summary($i) : null,

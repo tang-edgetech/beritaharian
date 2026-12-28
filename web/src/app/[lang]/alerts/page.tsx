@@ -1,9 +1,10 @@
 import { AlertsExplorer } from "@/components/civic/alerts-explorer";
+import { PillLink } from "@/components/design/buttons";
 import { alertFiltersFromSearch } from "@/lib/alert-links";
-import { getAlertPins, getAlerts, getAlertTypes } from "@/lib/alerts";
+import { getAlertPins, getAlerts, getAlertSummary, getAlertTypes } from "@/lib/alerts";
 import { getAreas } from "@/lib/news";
 import type { SearchParams } from "@/types/routes";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "@/components/site/link";
 import { Suspense } from "react";
@@ -27,9 +28,15 @@ export default async function AlertsPage({ searchParams }: { searchParams: Searc
         <ArrowLeft className="size-4" aria-hidden />
         {tc(t("Today's news"))}
       </Link>
-      <header className="alerts-header flex flex-col gap-1">
-        <h1 className="page-heading">{tc(t("Alerts in Melaka"))}</h1>
-        <p className="page-lead">{t("Reports from readers that our team has checked. Only our own summary and blurred photos are shown.")}</p>
+      <header className="alerts-header flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="headline text-4xl text-gula-900 sm:text-5xl dark:text-coconut">{tc(t("Alerts in Melaka"))}</h1>
+          <p className="page-lead">{t("Reports from readers that our team has checked. Only our own summary and blurred photos are shown.")}</p>
+        </div>
+        <PillLink href="/report">
+          <Plus className="size-4" aria-hidden />
+          {tc(t("Report something"))}
+        </PillLink>
       </header>
       <Suspense fallback={<AlertsSkeleton />}>
         <Body searchParams={searchParams} />
@@ -40,19 +47,19 @@ export default async function AlertsPage({ searchParams }: { searchParams: Searc
 
 async function Body({ searchParams }: { searchParams: SearchParams }) {
   const filters = alertFiltersFromSearch(await searchParams);
-  const [types, areas, page, pins] = await Promise.all([getAlertTypes(), getAreas(), getAlerts(filters), getAlertPins(filters)]);
-  return <AlertsExplorer types={types} areas={areas} filters={filters} page={page} pins={pins} />;
+  const bySeverity = filters.state !== "resolved" || filters.date ? "severity" : undefined;
+  const [types, areas, page, pins, summary] = await Promise.all([getAlertTypes(), getAreas(), getAlerts(filters, 20, bySeverity), getAlertPins(filters), getAlertSummary(filters.area)]);
+  return <AlertsExplorer types={types} areas={areas} filters={filters} page={page} pins={pins} summary={summary} />;
 }
 
 function AlertsSkeleton() {
   return (
-    <div className="alerts-skeleton grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]" aria-busy>
-      <div className="flex flex-col gap-3">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="h-32 animate-pulse rounded-card bg-santan-100 dark:bg-santan-900" />
-        ))}
+    <div className="alerts-skeleton flex flex-col gap-4" aria-busy>
+      <div className="h-24 animate-pulse rounded-card bg-santan-100 dark:bg-santan-900" />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="h-72 animate-pulse rounded-card bg-santan-100 dark:bg-santan-900" />
+        <div className="h-96 animate-pulse rounded-card bg-santan-100 dark:bg-santan-900" />
       </div>
-      <div className="order-first h-[50dvh] animate-pulse rounded-card bg-santan-100 lg:order-last lg:h-[70vh] dark:bg-santan-900" />
     </div>
   );
 }

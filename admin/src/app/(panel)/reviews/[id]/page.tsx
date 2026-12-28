@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
 import { openForPrint } from "@/lib/billing";
-import { FLAG_LABEL, PROOF_LABEL, publicPlaceUrl, SUB_RATING_LABEL } from "@/lib/directory";
+import { FLAG_LABEL, PROOF_LABEL, publicBusinessUrl, SUB_RATING_LABEL } from "@/lib/directory";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { notify } from "@/lib/notify";
 import type { AdminReview, SubRatingKey } from "@cendol/api-client";
@@ -288,7 +288,7 @@ export default function ReviewDetailPage() {
             ) : null}
             {r.status === "visible" && r.place ? (
               <Button variant="ghost" asChild>
-                <a href={publicPlaceUrl(r.place.sector, r.place.slug)} target="_blank" rel="noopener">
+                <a href={publicBusinessUrl(r.place.slug)} target="_blank" rel="noopener">
                   <ExternalLink />
                   View the Place Page
                 </a>

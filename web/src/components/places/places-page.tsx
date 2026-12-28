@@ -1,52 +1,96 @@
 import { getAreas } from "@/lib/news";
-import { filtersFromSearch } from "@/lib/place-links";
+import { categoryHref, filtersFromSearch, pageAddress, type ListSection, type PlaceFilters } from "@/lib/place-links";
 import { getPins, getPlaces, getQuickPicks, getSectors } from "@/lib/places";
 import Link from "@/components/site/link";
-import { ChevronRight } from "lucide-react";
-import type { SearchParams } from "@/types/routes";
-import { getServerT, getServerTitleCase } from "@/i18n/server";
-import { notFound } from "next/navigation";
+import { ArrowLeft, ChevronRight, MapPinned } from "lucide-react";
+import { one, type SearchParams } from "@/types/routes";
+import { localePath } from "@/i18n/config";
+import { msg } from "@/i18n/translate";
+import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
+import { notFound, redirect } from "next/navigation";
+import { MapTabs } from "./map-tabs";
 import { PlacesExplorer } from "./places-explorer";
 import { FlashMessage } from "../site/flash-message";
 import { SponsoredSlotBlock } from "../sponsored/sponsored-bits";
 import { FeaturedStrip } from "./featured-strip";
 import { Suspense } from "react";
 
-/** The Peta Melaka list page, shared by /places and /places/[sector]. The first page is rendered here for search engines. */
-export async function PlacesPageBody({ sectorSlug, searchParams }: { sectorSlug: string | null; searchParams: SearchParams }) {
-  const [sectors, quickPicks, areas, search, t, tc] = await Promise.all([getSectors(), getQuickPicks(), getAreas(), searchParams, getServerT(), getServerTitleCase()]);
-  const sector = sectorSlug ? (sectors.find((s) => s.slug === sectorSlug) ?? null) : null;
-  if (sectorSlug && !sector) notFound();
+const BACK: Record<ListSection, { href: string; label: string }> = {
+  business: { href: "/business", label: msg("Business in Melaka") },
+  map: { href: "/map", label: msg("Map of Melaka") },
+  sights: { href: "/map", label: msg("Map of Melaka") },
+  places: { href: "/", label: msg("Home") },
+};
 
-  const main = sector?.parent ? (sectors.find((s) => s.slug === sector.parent) ?? null) : null;
-  const filters = filtersFromSearch(search, sector);
-  const [page, pins] = await Promise.all([getPlaces(filters), getPins(filters)]);
+/**
+ * The body of every list: a business category, the map's list view, sights, and the archived Places pages.
+ * The first page is rendered here for search engines. Business categories come from the address (/business/category/plumber);
+ * the map's lists take theirs from ?sector=.
+ */
+export async function PlacesPageBody({ section, sectorSlug = null, searchParams }: { section: ListSection; sectorSlug?: string | null; searchParams: SearchParams }) {
+  const [sectors, quickPicks, areas, search, t, tc, lang] = await Promise.all([getSectors(), getQuickPicks(), getAreas(), searchParams, getServerT(), getServerTitleCase(), getLang()]);
+  const onMap = section === "map" || section === "sights";
+  const wanted = onMap ? one(search.sector) : sectorSlug;
+  const sector = wanted ? (sectors.find((s) => s.slug === wanted && (section !== "sights" || s.is_sight)) ?? null) : null;
+  // the categories may be out of reach for a moment (an empty list): only a real list can say "no such category"
+  if (sectorSlug && !sector && sectors.length) notFound();
+  if (section === "business" && sector?.is_sight) redirect(localePath(lang, categoryHref(sector)));
+
+  const main = section !== "sights" && sector?.parent ? (sectors.find((s) => s.slug === sector.parent && !(section === "business" && s.is_sight)) ?? null) : null;
+  const filters: PlaceFilters = { ...filtersFromSearch(search, sector), sights: section === "sights" || undefined, one_each: section === "business" || undefined };
+  const [page, pins] = await Promise.all([getPlaces(filters), section === "business" ? [] : getPins(filters)]);
+  const back = BACK[section];
+  const title = {
+    business: sector?.name ?? tc(t("Business directory")),
+    map: sector?.name ?? tc(t("Businesses and sights in Melaka")),
+    sights: sector?.name ?? tc(t("Sights in Melaka")),
+    places: sector?.name ?? tc(t("Places in Melaka")),
+  }[section];
 
   return (
-    <div className="places-page site-container flex flex-col gap-5 pt-6">
+    <div className={`places-page places-page-${section} site-container flex flex-col gap-5 pt-6`}>
       <FlashMessage />
-      <header className="places-header flex flex-col gap-1">
-        {sector ? (
-          <nav className="places-breadcrumb flex flex-wrap items-center gap-1 text-sm text-santan-500" aria-label={t("Breadcrumb")}>
-            <Link href="/places" className="hover:underline">
-              {tc(t("Places"))}
+      <header className="places-header flex flex-col gap-3">
+        <nav className="places-breadcrumb flex flex-wrap items-center gap-1 text-sm font-semibold text-santan-600 dark:text-santan-300" aria-label={t("Breadcrumb")}>
+          <Link href={back.href} className="back-link inline-flex items-center gap-1 hover:underline">
+            <ArrowLeft className="size-4" aria-hidden />
+            {tc(t(back.label))}
+          </Link>
+          {main ? (
+            <>
+              <ChevronRight className="size-3.5" aria-hidden />
+              <Link href={pageAddress(section, { sector: main.slug })} className="hover:underline">
+                {main.name}
+              </Link>
+            </>
+          ) : null}
+        </nav>
+        {onMap ? <MapTabs current={section === "sights" ? "sights" : "list"} /> : null}
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <h1 className="headline text-4xl text-gula-900 sm:text-5xl dark:text-coconut">{title}</h1>
+            <p className="page-lead">
+              {sector?.description ??
+                (section === "sights"
+                  ? t("Museums, parks and landmarks around Melaka, with opening hours and how to get there.")
+                  : section === "business"
+                    ? t("Opening hours, directions and reviews from people who really visited.")
+                    : t("Hawker stalls, cafés, stays and services across Melaka. Reviews come only from people who really visited."))}
+            </p>
+          </div>
+          {section === "business" ? (
+            <Link
+              href={pageAddress("map", { ...filters, page: undefined })}
+              className="see-on-map inline-flex h-10 items-center gap-1.5 rounded-full border border-santan-300 px-4 text-sm font-bold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800"
+            >
+              <MapPinned className="size-4" aria-hidden />
+              {tc(t("See these on the map"))}
             </Link>
-            {main ? (
-              <>
-                <ChevronRight className="size-3.5" aria-hidden />
-                <Link href={`/places/${main.slug}`} className="hover:underline">
-                  {main.name}
-                </Link>
-              </>
-            ) : null}
-          </nav>
-        ) : null}
-        <h1 className="page-heading">{sector ? sector.name : tc(t("Places in Melaka"))}</h1>
-        <p className="page-lead">
-          {sector?.description ?? t("Hawker stalls, cafés, stays and services across Melaka. Reviews come only from people who really visited.")}
-        </p>
+          ) : null}
+        </div>
       </header>
       <PlacesExplorer
+        section={section}
         sectors={sectors}
         quickPicks={quickPicks}
         areas={areas}

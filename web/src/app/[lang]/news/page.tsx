@@ -2,6 +2,7 @@ import {
   NewsBrowser,
   NewsBrowserSkeleton,
 } from "@/components/news/news-browser";
+import { NewsHeader } from "@/components/news/news-header";
 import { alternatesFor } from "@/i18n/config";
 import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import type { SearchParams } from "@/types/routes";
@@ -25,14 +26,7 @@ export default async function LatestPage({
   const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
   return (
     <div className="latest-page site-container flex flex-col gap-4 py-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="page-heading">{tc(t("Latest"))}</h1>
-        <p className="page-lead">
-          {t(
-            "Every story from around Melaka. Narrow it down by section, area or time.",
-          )}
-        </p>
-      </header>
+      <NewsHeader active="latest" title={tc(t("Latest"))} lead={t("Every story from around Melaka. Narrow it down by section, area or time.")} />
       <Suspense fallback={<NewsBrowserSkeleton />}>
         <NewsBrowser
           basePath="/news"

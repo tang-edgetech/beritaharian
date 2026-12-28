@@ -54,7 +54,8 @@ import Link from "@/components/site/link";
 import { toneFor } from "../news/category-tone";
 import { ImagePlaceholder, MediaImage } from "../news/media-image";
 import { useT, useTitleCase } from "@/i18n/client";
-import { distanceText, placeHref } from "@/lib/place-links";
+import { plural } from "@/i18n/translate";
+import { businessHref, distanceText } from "@/lib/place-links";
 
 /* Small pieces shared by place lists, the map card and the place page. Client components (for the reader's language), rendered on the server too. */
 
@@ -211,7 +212,7 @@ export function PlaceCardItem({ card, selected = false, compact = false }: { car
           {card.is_supporter ? <SupporterBadge /> : null}
         </div>
         <h3 className="place-card-title font-display text-lg leading-snug font-black text-gula-900 dark:text-coconut">
-          <Link href={placeHref(card.sector?.slug, card.slug)} className="place-card-link after:absolute after:inset-0 hover:underline">
+          <Link href={businessHref(card.slug)} className="place-card-link after:absolute after:inset-0 hover:underline">
             {card.name}
           </Link>
         </h3>
@@ -230,6 +231,7 @@ export function PlaceCardItem({ card, selected = false, compact = false }: { car
         <p className="place-card-where flex items-center gap-1 truncate text-sm text-santan-600 dark:text-santan-300">
           <MapPin className="size-3.5 shrink-0" aria-hidden />
           <span className="truncate">{[card.branch_label, card.area?.name ?? card.address].filter(Boolean).join(" · ")}</span>
+          {(card.branch_count ?? 0) > 1 ? <span className="shrink-0 font-semibold">· {plural(t, card.branch_count ?? 0, "{count} branch", "{count} branches")}</span> : null}
           {distance ? <span className="shrink-0 font-semibold text-gula-900 dark:text-coconut">· {distance}</span> : null}
         </p>
       </div>

@@ -91,7 +91,7 @@ final class PartnerPresent
         $data = [
             'id' => $b->ulid,
             'slug' => $b->slug,
-            'url' => self::webUrl($locale, '/places/'.($b->sector?->slug ?? 'place').'/'.$b->slug),
+            'url' => self::webUrl($locale, '/business/'.$b->slug),
             'name' => $b->displayName(),
             'category' => Present::sectorRef($b->sector),
             'area' => $primary?->area ? ['slug' => $primary->area->slug, 'name' => $primary->area->getTranslation('name', $locale)] : null,

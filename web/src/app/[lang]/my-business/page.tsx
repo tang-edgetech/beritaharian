@@ -83,10 +83,10 @@ export default function BusinessHomePage() {
             </div>
           )}
           <div className="flex flex-wrap gap-2">
-            <Link href="/places" className="inline-flex h-10 items-center rounded-full border border-santan-300 px-4 text-sm font-bold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
+            <Link href="/business/directory" className="inline-flex h-10 items-center rounded-full border border-santan-300 px-4 text-sm font-bold hover:bg-santan-100 dark:border-santan-700 dark:hover:bg-santan-800">
               {tc(t("Find my business"))}
             </Link>
-            <Link href="/places/add" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-gula-900 px-4 text-sm font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900">
+            <Link href="/business/add" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-gula-900 px-4 text-sm font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900">
               <Plus className="size-4" aria-hidden />
               {tc(t("Add my business"))}
             </Link>

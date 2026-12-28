@@ -20,6 +20,9 @@ use Illuminate\Support\Str;
 /** Creating and changing listings, from the admin, from owners and from public suggestions. */
 class BusinessService
 {
+    /** Pages of the website itself under /business/…, so no business can take these addresses. */
+    public const RESERVED_SLUGS = ['add', 'category', 'directory'];
+
     public function __construct(private MediaService $media) {}
 
     /**
@@ -279,7 +282,7 @@ class BusinessService
         $base = Str::slug(Str::limit($source, 90, '')) ?: 'place';
         $slug = $base;
         $n = 2;
-        while (Business::withTrashed()->where('slug', $slug)->whereKeyNot($business->id)->exists()) {
+        while (in_array($slug, self::RESERVED_SLUGS, true) || Business::withTrashed()->where('slug', $slug)->whereKeyNot($business->id)->exists()) {
             $slug = "{$base}-{$n}";
             $n++;
         }

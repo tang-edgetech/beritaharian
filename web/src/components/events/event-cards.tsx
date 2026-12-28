@@ -20,7 +20,7 @@ export function DateBlock({ iso, kind, className = "" }: { iso: string | null; k
   return (
     <span className={`event-date-block flex w-14 shrink-0 flex-col overflow-hidden rounded-xl bg-white text-center shadow-lg ring-1 ring-black/5 dark:bg-santan-900 ${className}`}>
       <span className={`${KIND_TONE[kind].block} py-0.5 text-[0.65rem] font-black tracking-widest text-white uppercase`}>{block.month}</span>
-      <span className="font-display text-2xl leading-tight font-black text-gula-900 dark:text-coconut">{block.day}</span>
+      <span className="headline text-2xl text-gula-900 dark:text-coconut">{block.day}</span>
       <span className="pb-1 text-[0.65rem] font-bold text-santan-500 uppercase">{block.weekday}</span>
     </span>
   );
@@ -85,7 +85,7 @@ export function EventHero({ event }: { event: EventCard }) {
           <DateBlock iso={event.starts_at} kind={event.kind} />
         </div>
         <div className="flex max-w-2xl flex-col gap-3">
-          <h2 className="font-display text-3xl leading-tight font-black text-balance drop-shadow-lg sm:text-5xl">
+          <h2 className="headline text-3xl drop-shadow-lg sm:text-5xl">
             <Link href={eventHref(event.slug)} className="after:absolute after:inset-0 hover:underline">
               {event.title}
             </Link>
@@ -133,7 +133,7 @@ export function EventPostCard({ event }: { event: EventCard }) {
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <KindChip kind={event.kind} className="self-start" />
-        <h3 className="font-display text-xl leading-snug font-black text-gula-900 dark:text-coconut">
+        <h3 className="headline text-xl text-gula-900 dark:text-coconut">
           <Link href={eventHref(event.slug)} className="after:absolute after:inset-0 group-hover:underline">
             {event.title}
           </Link>
@@ -170,7 +170,7 @@ export function EventRow({ event }: { event: EventCard }) {
           <KindChip kind={event.kind} />
           <span className="text-xs font-bold text-santan-500">{priceText(t, event.price_type, event.price_text)}</span>
         </div>
-        <h3 className="font-display text-lg leading-snug font-black text-gula-900 sm:text-xl dark:text-coconut">
+        <h3 className="headline text-lg text-gula-900 sm:text-xl dark:text-coconut">
           <Link href={eventHref(event.slug)} className="after:absolute after:inset-0 group-hover:underline">
             {event.title}
           </Link>

@@ -6,11 +6,20 @@ import { msg, type Translate } from "@/i18n/translate";
   Filters that belong in a shareable link live in the address; the reader's location never does.
 */
 
-/** A business's own page: who they are, every branch, offers and news. */
-export function businessHref(slug: string): string {
-  return `/business/${slug}`;
+/** The pages a business has under its own address. */
+export type BusinessPage = "reviews" | "branches" | "news" | "write-review" | "claim" | "add-photos";
+
+/** The one page for a business (or a sight): overview, reviews, branches and map, news and events. */
+export function businessHref(slug: string, page?: BusinessPage): string {
+  return page ? `/business/${slug}/${page}` : `/business/${slug}`;
 }
 
+/** Where a category's list lives: under Businesses, or under Map › Sights for museums, parks and landmarks. */
+export function categoryHref(sector: { slug: string; is_sight?: boolean }): string {
+  return pageAddress(sector.is_sight ? "sights" : "business", { sector: sector.slug });
+}
+
+/** Archived place pages only (see the redirects in next.config.ts). Everything else links with businessHref. */
 export function placeHref(sector: string | null | undefined, slug: string): string {
   return `/places/${sector ?? "all"}/${slug}`;
 }
@@ -26,6 +35,10 @@ export const SORTS: { value: PlaceSort; label: string }[] = [
 
 export interface PlaceFilters {
   sector?: string;
+  /** only museums, parks and landmarks */
+  sights?: boolean;
+  /** one row per business instead of one per branch */
+  one_each?: boolean;
   area?: string;
   q?: string;
   open_now?: boolean;
@@ -39,6 +52,8 @@ export interface PlaceFilters {
 export function placeQuery(filters: PlaceFilters, extra: Record<string, string | number | undefined> = {}): string {
   const params = new URLSearchParams();
   if (filters.sector) params.set("sector", filters.sector);
+  if (filters.sights) params.set("sights", "1");
+  if (filters.one_each) params.set("one_each", "1");
   if (filters.area) params.set("area", filters.area);
   if (filters.q) params.set("q", filters.q);
   if (filters.open_now) params.set("open_now", "1");
@@ -72,10 +87,27 @@ export function filtersFromSearch(search: Record<string, string | string[] | und
   };
 }
 
+/** The lists that share one design: businesses by category, everything on the map, sights, and the archived Places. */
+export type ListSection = "business" | "map" | "sights" | "places";
+
+function listBase(section: ListSection, sector?: string): string {
+  switch (section) {
+    case "business":
+      return sector ? `/business/category/${sector}` : "/business/directory";
+    case "map":
+      return "/map/list";
+    case "sights":
+      return "/map/sights";
+    case "places":
+      return sector ? `/places/${sector}` : "/places";
+  }
+}
+
 /** The page address for a set of filters (what goes in the browser's address bar). */
-export function pageAddress(filters: PlaceFilters): string {
-  const base = filters.sector ? `/places/${filters.sector}` : "/places";
+export function pageAddress(section: ListSection, filters: PlaceFilters): string {
+  const base = listBase(section, filters.sector);
   const params = new URLSearchParams();
+  if (filters.sector && (section === "map" || section === "sights")) params.set("sector", filters.sector);
   if (filters.q) params.set("q", filters.q);
   if (filters.area) params.set("area", filters.area);
   if (filters.open_now) params.set("open", "1");

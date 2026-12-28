@@ -1,4 +1,4 @@
-import { toneFor } from "@/components/news/category-tone";
+import { NewsHeader } from "@/components/news/news-header";
 import {
   NewsBrowser,
   NewsBrowserSkeleton,
@@ -43,11 +43,11 @@ export default function CategoryPage({ params, searchParams }: Props) {
       <Suspense fallback={null}>
         <CategoryBoard params={params} />
       </Suspense>
-      <Suspense fallback={null}>
-        <CategoryPlaces params={params} />
-      </Suspense>
       <Suspense fallback={<NewsBrowserSkeleton />}>
         <CategoryStories params={params} searchParams={searchParams} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <CategoryPlaces params={params} />
       </Suspense>
     </div>
   );
@@ -59,22 +59,8 @@ async function CategoryHeader({ params }: { params: Props["params"] }) {
   if (category === "business") permanentRedirect(localePath(await getLang(), "/business"));
   const found = (await getCategories()).find((c) => c.slug === category);
   if (!found) notFound();
-  const tone = toneFor(found.color);
-  const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
-  return (
-    <header className="flex flex-col gap-2">
-      <span
-        className={`inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-xs font-bold tracking-wide uppercase ${tone.chip}`}
-      >
-        <span className={`size-2 rounded-full ${tone.dot}`} aria-hidden />
-        {t("Section")}
-      </span>
-      <h1 className="page-heading">{tc(found.name)}</h1>
-      {found.description ? (
-        <p className="page-lead">{found.description}</p>
-      ) : null}
-    </header>
-  );
+  const tc = await getServerTitleCase();
+  return <NewsHeader active={found.slug} title={tc(found.name)} lead={found.description} />;
 }
 
 async function CategoryStories({ params, searchParams }: Props) {
@@ -101,7 +87,7 @@ async function CategoryPinned({ params }: { params: Props["params"] }) {
   return <PinnedPromotions banners={await getSectionBanners(category)} />;
 }
 
-/** The lead story, the latest and live alerts at the top of sections that have a board (Traffic & Roads). */
+/** Live alerts at the top of sections that have a board (Traffic & Roads). */
 async function CategoryBoard({ params }: { params: Props["params"] }) {
   const { category } = await params;
   return <SectionTopBoard section={category} />;

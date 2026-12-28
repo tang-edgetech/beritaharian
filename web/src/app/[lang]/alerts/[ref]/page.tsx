@@ -8,7 +8,7 @@ import { formatDateTime } from "@/lib/format";
 import { directionsUrl } from "@/lib/place-links";
 import type { RouteParams } from "@/types/routes";
 import { MapView } from "@cendol/map";
-import { ArrowLeft, CheckCircle2, Clock, MapPin, Navigation, Plus, UserRound } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, Hourglass, MapPin, Navigation, Plus, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "@/components/site/link";
 import { notFound } from "next/navigation";
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [alert, t, lang, tc] = await Promise.all([getAlert(decodeURIComponent(ref)), getServerT(), getLang(), getServerTitleCase()]);
   if (!alert || alert === "not-found") return { title: tc(t("Alert not found")), robots: { index: false } };
   const where = [alert.place, alert.area?.name].filter(Boolean).join(", ") || "Melaka";
-  const title = alert.state === "resolved" ? t("Resolved: {title}", { title: alert.title }) : alert.title;
+  const title = alert.state === "resolved" ? (alert.expired ? t("Ended: {title}", { title: alert.title }) : t("Resolved: {title}", { title: alert.title })) : alert.title;
   const description = `${alert.summary} (${where})`.slice(0, 160);
   const image = alert.photos[0]?.large ?? alert.cover?.large;
   return {
@@ -68,16 +68,21 @@ async function AlertContent({ params }: Props) {
 
       <header className="alert-header flex flex-col gap-3">
         <div className="alert-header-badges flex flex-wrap items-center gap-2">
-          <AlertStateBadge state={alert.state} />
+          <AlertStateBadge alert={alert} />
           <IncidentTypeChip type={alert.type} />
           <SeverityBadge severity={alert.severity} />
         </div>
-        <h1 className="page-heading">{alert.title}</h1>
+        <h1 className="headline text-3xl text-gula-900 sm:text-5xl dark:text-coconut">{alert.title}</h1>
         <p className="alert-where flex items-center gap-1.5 font-semibold text-santan-700 dark:text-santan-200">
           <MapPin className="size-4 shrink-0" aria-hidden />
           {where}
         </p>
-        {resolved && alert.resolved_at ? (
+        {resolved && alert.resolved_at && alert.expired ? (
+          <p className="alert-ended-note flex items-start gap-2 rounded-xl bg-santan-100 px-4 py-3 text-sm font-semibold text-santan-800 dark:bg-santan-900 dark:text-santan-100">
+            <Clock className="mt-0.5 size-5 shrink-0" aria-hidden />
+            {t("Ended by itself on {date}, because nobody nearby confirmed it any more. Take care: we haven't checked that it's over.", { date: formatDateTime(alert.resolved_at, lang) })}
+          </p>
+        ) : resolved && alert.resolved_at ? (
           <p className="alert-resolved-note flex items-center gap-2 rounded-xl bg-pandan-50 px-4 py-3 text-sm font-semibold text-pandan-900 dark:bg-pandan-950 dark:text-pandan-100">
             <CheckCircle2 className="size-5 shrink-0" aria-hidden />
             {t("Resolved on {date}. Kept here for the record.", { date: formatDateTime(alert.resolved_at, lang) })}
@@ -91,7 +96,7 @@ async function AlertContent({ params }: Props) {
 
           {alert.photos.length ? (
             <section className="alert-photos flex flex-col gap-2" aria-label={t("Photos")}>
-              <h2 className="font-display text-lg font-black text-gula-900 dark:text-coconut">
+              <h2 className="headline text-xl text-gula-900 dark:text-coconut">
                 {tc(t("Photos"))}
               </h2>
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -119,6 +124,11 @@ async function AlertContent({ params }: Props) {
                 {formatDateTime(alert.updated_at, lang)}
               </Fact>
             ) : null}
+            {alert.expires_at ? (
+              <Fact icon={<Hourglass className="size-4" aria-hidden />} label={tc(t("Ends by itself"))}>
+                {formatDateTime(alert.expires_at, lang)}
+              </Fact>
+            ) : null}
             <Fact icon={<UserRound className="size-4" aria-hidden />} label={tc(t("Reported by"))}>
               {alert.reported_by}
             </Fact>
@@ -127,7 +137,7 @@ async function AlertContent({ params }: Props) {
           <AlertReactions alertRef={alert.ref} />
 
           <div className="alert-share flex flex-col gap-2">
-            <h2 className="text-sm font-bold text-gula-900 dark:text-coconut">{tc(t("Share this alert"))}</h2>
+            <h2 className="headline text-xl text-gula-900 dark:text-coconut">{tc(t("Share this alert"))}</h2>
             <ShareButtons title={alert.title} path={alertHref(alert.ref)} />
           </div>
         </div>

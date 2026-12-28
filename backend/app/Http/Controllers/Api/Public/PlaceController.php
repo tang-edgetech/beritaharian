@@ -93,14 +93,21 @@ class PlaceController extends Controller
     }
 
     /**
-     * GET /public/places?sector=&area=&q=&open_now=1&lat=&lng=&radius_km=&sort=recommended|rating|distance|newest|name&details[halal]=1&per_page=
-     * One row per branch, so a chain shows each of its shops on the map.
+     * GET /public/places?sector=&sights=1&area=&q=&open_now=1&lat=&lng=&radius_km=&sort=recommended|rating|distance|newest|name&details[halal]=1&per_page=
+     * One row per branch, so a chain shows each of its shops on the map; one_each=1 gives one row per business.
      */
     public function index(Request $request): JsonResponse
     {
         [$query, $lat, $lng] = $this->query($request);
         $perPage = min(max((int) $request->query('per_page', 20), 1), 50);
-        $page = $query->with(['business.sector.parent', 'business.logo', 'business.photos', 'area', 'hours'])
+        // one_each=1: a chain takes one row (its first branch that fits the filters), with its number of branches.
+        // Near me keeps every branch, because the closest one is the point.
+        $oneEach = $request->boolean('one_each') && $lat === null;
+        if ($oneEach) {
+            $firsts = (clone $query)->reorder()->toBase()->selectRaw('min(business_locations.id)')->groupBy('business_locations.business_id');
+            $query->whereIn('business_locations.id', $firsts);
+        }
+        $page = $query->with(['business' => fn ($b) => $oneEach ? $b->withCount('locations') : $b, 'business.sector.parent', 'business.logo', 'business.photos', 'area', 'hours'])
             ->paginate($perPage)->withQueryString();
 
         return response()->json([
@@ -178,6 +185,9 @@ class PlaceController extends Controller
                 if ($request->query('sector')) {
                     // a main category also lists the places in its sub-categories
                     $b->whereIn('sector_id', $sector?->selfAndChildIds() ?? [0]);
+                }
+                if ($request->boolean('sights')) {
+                    $b->whereIn('sector_id', Sector::sightIds() ?: [0]);
                 }
                 if ($sector && is_array($request->query('details'))) {
                     DetailSchema::filter($b, $sector, $request->query('details'));

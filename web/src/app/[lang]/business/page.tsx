@@ -1,5 +1,6 @@
 import { NewsBrowser, NewsBrowserSkeleton } from "@/components/news/news-browser";
 import { BusinessHub } from "@/components/places/business-hub";
+import { FlashMessage } from "@/components/site/flash-message";
 import { alternatesFor } from "@/i18n/config";
 import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
 import type { SearchParams } from "@/types/routes";
@@ -20,8 +21,9 @@ export default async function BusinessPage({ searchParams }: { searchParams: Sea
   const [t, tc] = await Promise.all([getServerT(), getServerTitleCase()]);
   return (
     <div className="business-page site-container flex flex-col gap-6 py-6">
+      <FlashMessage />
       <header className="flex flex-col gap-1">
-        <h1 className="page-heading">{tc(t("Business in Melaka"))}</h1>
+        <h1 className="headline text-4xl text-gula-900 sm:text-5xl dark:text-coconut">{tc(t("Business in Melaka"))}</h1>
         <p className="page-lead">{t("Shops, services and the local economy.")}</p>
       </header>
       <Suspense fallback={<NewsBrowserSkeleton />}>

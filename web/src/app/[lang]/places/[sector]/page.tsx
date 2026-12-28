@@ -30,5 +30,5 @@ export default function SectorPlacesPage({ params, searchParams }: Props) {
 
 async function SectorBody({ params, searchParams }: Props) {
   const { sector } = await params;
-  return <PlacesPageBody sectorSlug={sector} searchParams={searchParams} />;
+  return <PlacesPageBody section="places" sectorSlug={sector} searchParams={searchParams} />;
 }

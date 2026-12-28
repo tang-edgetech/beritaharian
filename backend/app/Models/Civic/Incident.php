@@ -65,7 +65,7 @@ class Incident extends Model
         'reference_no', 'reporter_id', 'incident_type_id', 'area_id', 'latitude', 'longitude', 'address', 'occurred_at',
         'title', 'description', 'is_anonymous_public', 'status', 'severity', 'assigned_to', 'duplicate_of_id', 'checklist',
         'decision_note', 'decided_by', 'decided_at', 'public_title', 'public_summary', 'public_address',
-        'alert_published_at', 'resolved_at', 'submitted_ip', 'consented_at', 'reporter_replied_at',
+        'alert_published_at', 'expires_at', 'expired_at', 'resolved_at', 'submitted_ip', 'consented_at', 'reporter_replied_at',
     ];
 
     protected function casts(): array
@@ -79,6 +79,8 @@ class Incident extends Model
             'decided_at' => 'datetime',
             'alert_published_at' => 'datetime',
             'alert_announced_at' => 'datetime',
+            'expires_at' => 'datetime',
+            'expired_at' => 'datetime',
             'resolved_at' => 'datetime',
             'consented_at' => 'datetime',
             'reporter_replied_at' => 'datetime',
@@ -150,6 +152,30 @@ class Incident extends Model
     public function scopeAlerts(Builder $query): Builder
     {
         return $query->whereNotNull('alert_published_at')->whereIn('status', [self::VERIFIED, self::CLOSED]);
+    }
+
+    /** On the site and still going on. Past its time counts as ended at once, even before the scheduler has closed it. */
+    public function scopeActiveAlerts(Builder $query): Builder
+    {
+        return $query->alerts()->where('status', self::VERIFIED)
+            ->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
+    }
+
+    /** Resolved by staff, or ended by itself. */
+    public function scopeEndedAlerts(Builder $query): Builder
+    {
+        return $query->alerts()->where(fn (Builder $q) => $q->where('status', self::CLOSED)->orWhere('expires_at', '<=', now()));
+    }
+
+    public function isActiveAlert(): bool
+    {
+        return $this->isAlert() && $this->status === self::VERIFIED && ! $this->expires_at?->isPast();
+    }
+
+    /** Ended by itself because nobody nearby confirmed it any more. */
+    public function hasExpired(): bool
+    {
+        return $this->expired_at !== null || ($this->isAlert() && $this->status === self::VERIFIED && (bool) $this->expires_at?->isPast());
     }
 
     public function isAlert(): bool

@@ -21,7 +21,7 @@ export async function FeaturedStrip({ sector, limit = 8, compact = false, classN
   return (
     <section className={`featured-strip flex flex-col gap-3 rounded-3xl border border-marigold-300 bg-marigold-50 p-4 sm:p-5 dark:border-gula-700 dark:bg-gula-950 ${className ?? ""}`} aria-labelledby="featured-strip-title">
       <div className="featured-strip-header flex flex-wrap items-center justify-between gap-2">
-        <h2 id="featured-strip-title" className="inline-flex items-center gap-2 font-display text-xl font-black text-gula-900 dark:text-coconut">
+        <h2 id="featured-strip-title" className="inline-flex items-center gap-2 headline text-2xl text-gula-900 dark:text-coconut">
           <Sparkles className="size-5 text-marigold-600 dark:text-marigold-300" aria-hidden />
           {tc(t("Featured"))}
         </h2>

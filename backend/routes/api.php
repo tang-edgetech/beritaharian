@@ -114,6 +114,7 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     // Events: what's on
     Route::get('events', [PublicEventController::class, 'index']);
     Route::get('events/front', [PublicEventController::class, 'front']);
+    Route::get('events/pins', [PublicEventController::class, 'pins']);
     Route::get('events/{slug}', [PublicEventController::class, 'show']);
     Route::post('events/{event}/{what}', [PublicEventController::class, 'track'])->whereIn('what', ['view', 'click'])->middleware('throttle:60,1');
 
@@ -131,6 +132,8 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     Route::get('alert-types', [AlertController::class, 'types']);
     Route::get('alerts', [AlertController::class, 'index']);
     Route::get('alerts/pins', [AlertController::class, 'pins']);
+    Route::get('alerts/summary', [AlertController::class, 'summary']);
+    Route::get('alerts/nearby', [AlertController::class, 'nearby']);
     Route::get('alerts/{ref}', [AlertController::class, 'show']);
     Route::get('alerts/{ref}/reactions', [AlertReactionController::class, 'summary']);
 

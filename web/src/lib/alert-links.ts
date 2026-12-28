@@ -1,4 +1,4 @@
-import type { AlertState, IncidentSeverity, IncidentStatus } from "@cendol/api-client";
+import type { AlertCard, AlertState, IncidentSeverity, IncidentStatus } from "@cendol/api-client";
 import { msg } from "@/i18n/translate";
 
 /* Filters, addresses and plain-word labels for civic alerts and reports. Safe on the server and in the browser. Labels are English: show them with t(label). */
@@ -10,13 +10,16 @@ export interface AlertFilters {
   area?: string;
   state?: AlertStateFilter;
   q?: string;
+  /** one day, e.g. 2026-12-28: everything that went up that day, resolved or not */
+  date?: string;
   page?: number;
 }
 
 /** The API's query string for these filters. The reader's location is added separately and never goes in the page address. */
 export function alertQuery(filters: AlertFilters, extra: Record<string, string | number | undefined> = {}): string {
   const params = new URLSearchParams();
-  params.set("state", filters.state ?? "active");
+  params.set("state", filters.date ? "all" : (filters.state ?? "active"));
+  if (filters.date) params.set("date", filters.date);
   if (filters.type) params.set("type", filters.type);
   if (filters.area) params.set("area", filters.area);
   if (filters.q) params.set("q", filters.q);
@@ -29,7 +32,9 @@ export function alertQuery(filters: AlertFilters, extra: Record<string, string |
 
 export function alertFiltersFromSearch(search: Record<string, string | string[] | undefined>): AlertFilters {
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() ?? "";
+  const date = one(search.date);
   return {
+    date: /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date)) ? date : undefined,
     type: one(search.type) || undefined,
     area: one(search.area) || undefined,
     state: one(search.state) === "resolved" ? "resolved" : "active",
@@ -43,7 +48,8 @@ export function alertsAddress(filters: AlertFilters): string {
   const params = new URLSearchParams();
   if (filters.type) params.set("type", filters.type);
   if (filters.area) params.set("area", filters.area);
-  if (filters.state === "resolved") params.set("state", "resolved");
+  if (filters.date) params.set("date", filters.date);
+  else if (filters.state === "resolved") params.set("state", "resolved");
   if (filters.q) params.set("q", filters.q);
   if (filters.page && filters.page > 1) params.set("page", String(filters.page));
   const search = params.toString();
@@ -64,6 +70,11 @@ export const ALERT_STATE: Record<AlertState, { label: string; tone: string }> = 
   active: { label: msg("Active"), tone: "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200" },
   resolved: { label: msg("Resolved"), tone: "bg-pandan-100 text-pandan-800 dark:bg-pandan-900 dark:text-pandan-100" },
 };
+
+/** Ended by itself: nobody nearby confirmed it any more. Not the same as someone checking that it's over. */
+export const ALERT_ENDED = { label: msg("Ended"), tone: "bg-santan-200 text-santan-800 dark:bg-santan-800 dark:text-santan-100" };
+
+export const alertStateLook = (alert: Pick<AlertCard, "state" | "expired">) => (alert.state === "resolved" && alert.expired ? ALERT_ENDED : ALERT_STATE[alert.state]);
 
 /** Colour for the reader's own report status (the words themselves come from the API). */
 export function reportStatusTone(status: IncidentStatus): string {

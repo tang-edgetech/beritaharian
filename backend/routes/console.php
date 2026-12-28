@@ -30,6 +30,9 @@ Schedule::call(fn () => app(ReviewService::class)->purgeReceipts())->dailyAt('03
 // Files from rejected and withdrawn civic reports are deleted after the retention period in Settings › Reports.
 Schedule::call(fn () => app(IncidentService::class)->purgeExpiredEvidence())->dailyAt('03:45')->name('purge-incident-evidence');
 
+// Alerts about things that pass (floods, crashes) end by themselves unless someone nearby confirmed them.
+Schedule::call(fn () => app(IncidentService::class)->endExpiredAlerts())->everyFiveMinutes()->name('end-expired-alerts')->withoutOverlapping();
+
 // Plans: renewal invoices, ended periods and stale orders; then reminders for overdue invoices.
 Schedule::call(fn () => app(SubscriptionService::class)->daily(User::role('super-admin')->orderBy('id')->first()))->dailyAt('06:00')->name('subscriptions-daily');
 Schedule::call(fn () => app(InvoiceReminders::class)->send())->dailyAt('09:00')->name('invoice-reminders');

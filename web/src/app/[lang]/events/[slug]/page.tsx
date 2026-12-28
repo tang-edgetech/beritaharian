@@ -100,7 +100,7 @@ async function EventContent({ params }: Props) {
                 <SoonBadge event={event} />
               )}
             </div>
-            <h1 className="font-display text-4xl leading-[1.05] font-black text-balance drop-shadow-lg sm:text-6xl">{event.title}</h1>
+            <h1 className="headline text-4xl drop-shadow-lg sm:text-6xl">{event.title}</h1>
             {event.excerpt ? <p className="text-lg text-coconut/90 sm:text-xl">{event.excerpt}</p> : null}
             <div className="flex flex-wrap items-center gap-4">
               <DateBlock iso={event.starts_at} kind={event.kind} />
@@ -133,7 +133,7 @@ async function EventContent({ params }: Props) {
 
           {event.latitude !== null && event.longitude !== null ? (
             <section className="event-where flex flex-col gap-3" aria-labelledby="event-where-title">
-              <h2 id="event-where-title" className="border-b-2 border-gula-900 pb-1 font-display text-2xl font-black dark:border-santan-200">
+              <h2 id="event-where-title" className="border-b-2 border-gula-900 pb-1 headline text-2xl dark:border-santan-200">
                 {tc(t("Getting there"))}
               </h2>
               <MapView
@@ -202,7 +202,7 @@ async function EventContent({ params }: Props) {
       {event.related.length ? (
         <section className="event-related site-container flex flex-col gap-5" aria-labelledby="event-related-title">
           <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-gula-900 pb-1 dark:border-santan-200">
-            <h2 id="event-related-title" className="font-display text-2xl font-black">
+            <h2 id="event-related-title" className="headline text-2xl">
               {tc(t("You might also like"))}
             </h2>
             <Link href={eventsAddress({})} className="text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300">
@@ -254,11 +254,11 @@ function OrganiserByline({ event, t, tc }: { event: EventDetail; t: Translate; t
       {o.logo ? (
         <MediaImage media={o.logo} sizes="48px" className="size-12 shrink-0 rounded-full border-2 border-white object-cover shadow" />
       ) : (
-        <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-marigold-400 font-display text-xl font-black text-gula-900">{o.name.slice(0, 1).toUpperCase()}</span>
+        <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-marigold-400 headline text-xl text-gula-900">{o.name.slice(0, 1).toUpperCase()}</span>
       )}
       <span className="flex min-w-0 flex-col">
         <span className="text-xs font-black tracking-widest text-santan-500 uppercase">{t("Organised by")}</span>
-        <span className="inline-flex items-center gap-1 truncate font-display text-lg font-black">
+        <span className="inline-flex items-center gap-1 truncate headline text-lg">
           {o.name}
           {o.is_claimed ? <BadgeCheck className="size-4 shrink-0 text-pandan-600" aria-label={t("Run by the owner")} /> : null}
         </span>

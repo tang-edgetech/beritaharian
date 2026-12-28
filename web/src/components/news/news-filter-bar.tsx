@@ -36,8 +36,8 @@ interface NewsFilterBarProps {
 }
 
 /**
- * The filter bar above every list of stories: search within the list, when, how sure we are, area, section,
- * sort and cards-or-list. Everything lives in the page address, so a filtered list can be shared or bookmarked.
+ * The filter bar above every list of stories: search, sort and cards-or-list in one row; when, how sure we are,
+ * area and section behind the Filters button (sort and cards-or-list too on a phone). Everything lives in the page address, so a filtered list can be shared or bookmarked.
  */
 export function NewsFilterBar({
   basePath,
@@ -54,7 +54,7 @@ export function NewsFilterBar({
   const [pending, startTransition] = useTransition();
   const [filters, setOptimistic] = useOptimistic(serverFilters);
   const [q, setQ] = useState(serverFilters.q ?? "");
-  // on a phone the extra filters fold away behind one button
+  // one row until the reader asks for more, so stories start near the top
   const [open, setOpen] = useState(false);
 
   function go(next: Partial<NewsFilters>) {
@@ -78,6 +78,51 @@ export function NewsFilterBar({
     filters.category,
   ].filter(Boolean).length;
 
+  const sortSwitch = (
+    <div
+      className="news-sort inline-flex rounded-full bg-santan-200 p-1 dark:bg-santan-800"
+      role="group"
+      aria-label={t("Sort stories")}
+    >
+      {NEWS_SORTS.map((s) => {
+        const active = (filters.sort ?? "newest") === s.value;
+        return (
+          <button
+            key={s.value}
+            type="button"
+            onClick={() => go({ sort: s.value })}
+            aria-pressed={active}
+            className={`news-sort-option inline-flex h-8 items-center rounded-full px-3 text-sm font-bold whitespace-nowrap ${active ? "is-active bg-white text-gula-900 shadow dark:bg-santan-950 dark:text-coconut" : "text-santan-600 dark:text-santan-300"}`}
+          >
+            {tc(t(s.label))}
+          </button>
+        );
+      })}
+    </div>
+  );
+  const viewSwitch = (
+    <div
+      className="news-view inline-flex rounded-full bg-santan-200 p-1 dark:bg-santan-800"
+      role="group"
+      aria-label={t("Show stories as")}
+    >
+      <ViewButton
+        active={filters.view !== "list"}
+        label={t("Cards")}
+        onClick={() => go({ view: undefined, page: filters.page })}
+      >
+        <LayoutGrid className="size-4" aria-hidden />
+      </ViewButton>
+      <ViewButton
+        active={filters.view === "list"}
+        label={t("List")}
+        onClick={() => go({ view: "list", page: filters.page })}
+      >
+        <List className="size-4" aria-hidden />
+      </ViewButton>
+    </div>
+  );
+
   return (
     <div
       className="news-filter-bar sticky top-[6.75rem] z-30 -mx-4 flex flex-col gap-3 border-b border-santan-200 bg-santan-50/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 dark:border-santan-800 dark:bg-santan-950/95"
@@ -88,7 +133,7 @@ export function NewsFilterBar({
           <form
             onSubmit={search}
             role="search"
-            className="news-filter-search relative min-w-0 flex-1 basis-56"
+            className="news-filter-search relative min-w-0 flex-1 basis-40"
           >
             <label htmlFor="news-filter-q" className="sr-only">
               {t("Search these stories")}
@@ -108,46 +153,9 @@ export function NewsFilterBar({
           </form>
         )}
 
-        <div
-          className="news-sort inline-flex rounded-full bg-santan-200 p-1 dark:bg-santan-800"
-          role="group"
-          aria-label={t("Sort stories")}
-        >
-          {NEWS_SORTS.map((s) => {
-            const active = (filters.sort ?? "newest") === s.value;
-            return (
-              <button
-                key={s.value}
-                type="button"
-                onClick={() => go({ sort: s.value })}
-                aria-pressed={active}
-                className={`news-sort-option inline-flex h-8 items-center rounded-full px-3 text-sm font-bold whitespace-nowrap ${active ? "is-active bg-white text-gula-900 shadow dark:bg-santan-950 dark:text-coconut" : "text-santan-600 dark:text-santan-300"}`}
-              >
-                {tc(t(s.label))}
-              </button>
-            );
-          })}
-        </div>
-
-        <div
-          className="news-view inline-flex rounded-full bg-santan-200 p-1 dark:bg-santan-800"
-          role="group"
-          aria-label={t("Show stories as")}
-        >
-          <ViewButton
-            active={filters.view !== "list"}
-            label={t("Cards")}
-            onClick={() => go({ view: undefined, page: filters.page })}
-          >
-            <LayoutGrid className="size-4" aria-hidden />
-          </ViewButton>
-          <ViewButton
-            active={filters.view === "list"}
-            label={t("List")}
-            onClick={() => go({ view: "list", page: filters.page })}
-          >
-            <List className="size-4" aria-hidden />
-          </ViewButton>
+        <div className="hidden items-center gap-2 sm:flex">
+          {sortSwitch}
+          {viewSwitch}
         </div>
 
         <button
@@ -155,13 +163,34 @@ export function NewsFilterBar({
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls="news-filter-more"
-          className={`news-filter-toggle inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-sm font-bold md:hidden ${extraCount ? "border-pandan-600 bg-pandan-600 text-white" : "border-santan-300 dark:border-santan-700"}`}
+          className={`news-filter-toggle inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-sm font-bold ${extraCount ? "border-pandan-600 bg-pandan-600 text-white" : "border-santan-300 dark:border-santan-700"}`}
         >
           <SlidersHorizontal className="size-4" aria-hidden />
           {extraCount
             ? tc(t("Filters ({count})", { count: extraCount }))
             : tc(t("Filters"))}
         </button>
+
+        {narrowed ? (
+          <button
+            type="button"
+            onClick={() => {
+              setQ("");
+              go({
+                q: undefined,
+                category: undefined,
+                area: undefined,
+                when: undefined,
+                label: undefined,
+              });
+            }}
+            title={tc(t("Clear filters"))}
+            aria-label={tc(t("Clear filters"))}
+            className="news-filter-clear inline-flex size-10 items-center justify-center rounded-full text-santan-600 hover:bg-santan-200 dark:text-santan-300 dark:hover:bg-santan-800"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        ) : null}
 
         {pending ? (
           <Loader2
@@ -173,8 +202,13 @@ export function NewsFilterBar({
 
       <div
         id="news-filter-more"
-        className={`news-filter-more flex-wrap items-center gap-2 ${open ? "flex" : "hidden md:flex"}`}
+        className={`news-filter-more flex-wrap items-center gap-2 ${open ? "flex" : "hidden"}`}
       >
+        <div className="flex w-full flex-wrap items-center gap-2 sm:hidden">
+          {sortSwitch}
+          {viewSwitch}
+        </div>
+
         <ChipGroup label={t("When")}>
           {NEWS_WHEN.map((w) => (
             <Chip
@@ -246,26 +280,6 @@ export function NewsFilterBar({
             </select>
           </label>
         )}
-
-        {narrowed ? (
-          <button
-            type="button"
-            onClick={() => {
-              setQ("");
-              go({
-                q: undefined,
-                category: undefined,
-                area: undefined,
-                when: undefined,
-                label: undefined,
-              });
-            }}
-            className="news-filter-clear inline-flex h-9 items-center gap-1 rounded-full px-2 text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300"
-          >
-            <X className="size-4" aria-hidden />
-            {tc(t("Clear filters"))}
-          </button>
-        ) : null}
       </div>
     </div>
   );

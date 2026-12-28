@@ -1,10 +1,23 @@
 @import "tailwindcss";
 @import "@cendol/ui/tokens.css";
+@import "@cendol/ui/headline.css";
 @import "@cendol/ui/scrollbar.css";
 @import "@cendol/ui/popup.css";
 @import "@cendol/map/map-view.css";
 /* the shared map component uses Tailwind classes too (e.g. "isolate", which keeps Leaflet under the sticky header) */
 @source "../../../packages/map/src";
+
+/*
+  The site is dark for everyone (decided 28 December 2026): <html> carries the class "dark" (app/[lang]/layout.tsx).
+  The light styles are kept, and paper uses them, so a printed invoice stays black on white.
+*/
+@custom-variant dark {
+  @media not print {
+    &:where(.dark, .dark *) {
+      @slot;
+    }
+  }
+}
 
 /*
   Public site base styles. Colours, fonts and radii come from packages/ui/src/tokens.css.
@@ -28,8 +41,9 @@
   --page-text: var(--color-santan-900);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+@media not print {
+  .dark {
+    color-scheme: dark; /* form fields, pickers and other browser parts */
     --page-background: var(--color-santan-950);
     --page-text: var(--color-santan-100);
   }
@@ -89,6 +103,30 @@
   }
   .page-heading {
     @apply font-display text-3xl leading-tight font-black text-gula-900 sm:text-4xl dark:text-coconut;
+  }
+  /* a tile of the live alerts board */
+  .alert-tile {
+    @apply rounded-card border border-santan-200 bg-white p-3 sm:p-4 dark:border-santan-800 dark:bg-santan-900;
+  }
+  /* the slanted side of the top story on Home: at the bottom on phones, on the right on wide screens; a photo sits at the top on phones */
+  .home-hero-slant {
+    @apply inset-0;
+    clip-path: polygon(0 78%, 100% 62%, 100% 100%, 0 100%);
+  }
+  .home-hero.has-photo .home-hero-slant {
+    @apply bottom-auto h-56;
+    clip-path: polygon(0 0, 100% 0, 100% 82%, 0 100%);
+  }
+  @variant lg {
+    .home-hero .home-hero-slant,
+    .home-hero.has-photo .home-hero-slant {
+      @apply bottom-0 left-1/2 h-auto;
+      clip-path: polygon(30% 0, 100% 0, 100% 100%, 6% 100%);
+    }
+  }
+  /* the full-screen map: what is left between the top bars and, on phones, the bar at the bottom */
+  .map-fill {
+    @apply h-[calc(100dvh-10.75rem)] min-h-96 md:h-[calc(100dvh-9rem)];
   }
   .page-lead {
     @apply text-santan-600 dark:text-santan-300;

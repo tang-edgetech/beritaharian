@@ -4,7 +4,7 @@ import { ContactLink } from "@/components/places/place-tracker";
 import { ReviewItem } from "@/components/places/review-item";
 import Link from "@/components/site/link";
 import { plural, type Translate } from "@/i18n/translate";
-import { DAY_NAMES, directionsUrl, placeHref, ratingText, telUrl, webUrl, whatsappUrl } from "@/lib/place-links";
+import { DAY_NAMES, businessHref, directionsUrl, ratingText, telUrl, webUrl, whatsappUrl } from "@/lib/place-links";
 import type { MediaItem, PlaceDetail, PublicSite, PublicSiteSection, SiteButton } from "@cendol/api-client";
 import { MapView } from "@cendol/map";
 import { AtSign, Clock, Globe, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
@@ -401,7 +401,7 @@ function Reviews({ heading, ctx }: { heading: string | null; ctx: SectionContext
           <ReviewItem key={review.id} review={review} slug={place.slug} />
         ))}
       </div>
-      <Link href={`${placeHref(place.sector?.slug, place.slug)}/reviews`} className={`self-start font-bold hover:underline ${ctx.theme.accent}`}>
+      <Link href={businessHref(place.slug, "reviews")} className={`self-start font-bold hover:underline ${ctx.theme.accent}`}>
         {tc(t("All reviews on Cendol Satay"))} →
       </Link>
     </Block>

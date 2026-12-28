@@ -19,11 +19,11 @@ class IncidentType extends Model
 
     public array $translatable = ['name', 'description'];
 
-    protected $fillable = ['name', 'description', 'slug', 'icon', 'color', 'default_severity', 'is_active', 'position'];
+    protected $fillable = ['name', 'description', 'slug', 'icon', 'color', 'default_severity', 'expires_after_hours', 'is_active', 'position'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'expires_after_hours' => 'integer'];
     }
 
     public function getRouteKeyName(): string
@@ -51,7 +51,7 @@ class IncidentType extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->useLogName('civic')
-            ->logOnly(['name', 'slug', 'icon', 'color', 'default_severity', 'is_active'])->logOnlyDirty()->dontSubmitEmptyLogs()
+            ->logOnly(['name', 'slug', 'icon', 'color', 'default_severity', 'expires_after_hours', 'is_active'])->logOnlyDirty()->dontSubmitEmptyLogs()
             ->setDescriptionForEvent(fn (string $event) => "Incident type {$event}");
     }
 }

@@ -1,0 +1,22 @@
+/*
+  The condensed headline style of the public site: weight 600 (decided 28 December 2026), Oswald for English and
+  Bahasa Melayu, Noto Sans SC for Chinese. Use the class "headline" and set only the size: "headline text-4xl".
+  The Chinese font is a separate file (headline-zh.css) because its stylesheet is large; the website loads it
+  only on Chinese pages (components/design/chinese-headline-font.tsx).
+*/
+@import "@fontsource-variable/oswald";
+
+@theme {
+  --font-headline: "Oswald Variable", "Noto Sans SC Variable", "Bahnschrift", "Arial Narrow", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+@layer components {
+  .headline {
+    @apply font-headline leading-[1.18] font-semibold tracking-normal break-words uppercase;
+    text-wrap: balance;
+  }
+  /* Chinese characters fill their whole box, so they need more air between lines */
+  .headline:lang(zh) {
+    @apply leading-[1.35];
+  }
+}

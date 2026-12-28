@@ -12,19 +12,11 @@
   --scrollbar-track: var(--color-santan-200);
 }
 
-/* dark mode: the admin's theme switch adds .dark; the public site follows the device unless a page sets .light */
+/* dark mode: the class .dark on <html>, always there on the public site and switched by the admin's theme button */
 .dark {
   --scrollbar-thumb: var(--color-santan-300); /* on santan-900: about 10:1 */
   --scrollbar-thumb-hover: var(--color-marigold-400);
   --scrollbar-track: var(--color-santan-900);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    --scrollbar-thumb: var(--color-santan-300);
-    --scrollbar-thumb-hover: var(--color-marigold-400);
-    --scrollbar-track: var(--color-santan-900);
-  }
 }
 
 /* set on every element (not just html) so a scoped variable change, e.g. inside a dark panel, applies there */

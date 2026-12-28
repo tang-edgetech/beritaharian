@@ -136,7 +136,7 @@ async function ArticleContent({ params }: Props) {
             {t("This story is only available in English for now.")}
           </p>
         ) : null}
-        <h1 lang={storyLang} className="article-title font-display text-3xl leading-[1.12] font-black text-balance text-gula-900 sm:text-5xl dark:text-coconut">{article.title}</h1>
+        <h1 lang={article.lang} className="article-title headline text-3xl text-gula-900 sm:text-5xl dark:text-coconut">{article.title}</h1>
         {article.excerpt ? <p lang={storyLang} className="article-excerpt text-lg text-santan-600 sm:text-xl dark:text-santan-300">{article.excerpt}</p> : null}
         <div className="article-meta flex flex-wrap items-center justify-between gap-4 border-y border-santan-200 py-3 dark:border-santan-800">
           <div className="flex flex-col text-sm">
@@ -193,7 +193,7 @@ async function ArticleContent({ params }: Props) {
 
         {article.corrections?.length ? (
           <section className="article-corrections flex flex-col gap-3 rounded-card bg-santan-100 p-5 dark:bg-santan-900" aria-labelledby="corrections-title">
-            <h2 id="corrections-title" className="flex items-center gap-2 font-display text-lg font-extrabold text-gula-900 dark:text-coconut">
+            <h2 id="corrections-title" className="headline flex items-center gap-2 text-xl text-gula-900 dark:text-coconut">
               <PencilLine className="size-5" aria-hidden />
               {tc(t("Corrections"))}
             </h2>
@@ -209,7 +209,7 @@ async function ArticleContent({ params }: Props) {
 
         {article.sources?.length ? (
           <section className="article-sources flex flex-col gap-3" aria-labelledby="sources-title">
-            <h2 id="sources-title" className="font-display text-lg font-extrabold text-gula-900 dark:text-coconut">
+            <h2 id="sources-title" className="headline text-xl text-gula-900 dark:text-coconut">
               {tc(t("Sources"))}
             </h2>
             <ul className="flex flex-col gap-2 text-sm">
@@ -253,13 +253,13 @@ async function ArticleContent({ params }: Props) {
         <aside className="article-aside flex flex-col gap-5 lg:sticky lg:top-32" aria-label={t("More from Cendol Satay")}>
           {related.length ? (
             <section className="related-stories flex flex-col gap-1 rounded-card border border-santan-200 p-4 dark:border-santan-800" aria-labelledby="related-title">
-              <h2 id="related-title" className="font-display text-lg font-black text-gula-900 dark:text-coconut">
+              <h2 id="related-title" className="headline text-xl text-gula-900 dark:text-coconut">
                 {tc(t("More like this"))}
               </h2>
               <ul className="flex flex-col">
                 {related.map((r) => (
                   <li key={r.slug} className="related-story flex flex-col gap-1 border-b border-santan-200 py-3 last:border-0 dark:border-santan-800">
-                    <Link href={articleHref(r)} className="font-display leading-snug font-extrabold text-gula-900 hover:underline dark:text-coconut">
+                    <Link href={articleHref(r)} lang={r.lang} className="headline text-lg text-gula-900 hover:underline dark:text-coconut">
                       {r.title}
                     </Link>
                     <span className="text-xs text-santan-500">{[r.category?.name, r.published_at ? formatLongDate(r.published_at, lang) : null].filter(Boolean).join(" · ")}</span>
@@ -269,7 +269,7 @@ async function ArticleContent({ params }: Props) {
             </section>
           ) : null}
           <section className="article-aside-actions flex flex-col gap-3 rounded-card bg-santan-100 p-4 dark:bg-santan-900" aria-labelledby="aside-actions-title">
-            <h2 id="aside-actions-title" className="font-display text-lg font-black text-gula-900 dark:text-coconut">
+            <h2 id="aside-actions-title" className="headline text-xl text-gula-900 dark:text-coconut">
               {tc(t("Something happening near you?"))}
             </h2>
             <p className="text-sm text-santan-600 dark:text-santan-300">{t("See live alerts for floods, road hazards and more, or tell us what you saw.")}</p>

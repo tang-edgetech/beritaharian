@@ -72,7 +72,7 @@ export interface TurnstileProps {
   className?: string;
 }
 
-export function Turnstile({ siteKey, action, theme = "auto", onToken, resetSignal = 0, label, className }: TurnstileProps) {
+export function Turnstile({ siteKey, action, theme = "dark", onToken, resetSignal = 0, label, className }: TurnstileProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<string | null>(null);
   const onTokenRef = useRef(onToken);

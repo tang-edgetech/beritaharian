@@ -5,7 +5,7 @@ import { IconAction } from "@/components/icon-action";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { groupSectors, publicPlaceUrl, ratingText, useDirectoryAreas, useSectors } from "@/lib/directory";
+import { groupSectors, publicBusinessUrl, ratingText, useDirectoryAreas, useSectors } from "@/lib/directory";
 import { formatRelative } from "@/lib/format";
 import type { BusinessListItem, MessageResponse } from "@cendol/api-client";
 import { BadgeCheck, CircleCheck, ExternalLink, EyeOff, Globe, MapPin, Pencil, Star, Trash2 } from "lucide-react";
@@ -177,7 +177,7 @@ export function BusinessListing() {
         <>
           <IconAction icon={Pencil} label="Open and Edit" href={`/directory/businesses/${b.id}/details`} />
           {b.status === "active" && !b.deleted_at ? (
-            <IconAction icon={ExternalLink} label="View on the Site" onClick={() => window.open(publicPlaceUrl(b.sector?.slug, b.slug), "_blank", "noopener")} />
+            <IconAction icon={ExternalLink} label="View on the Site" onClick={() => window.open(publicBusinessUrl(b.slug), "_blank", "noopener")} />
           ) : null}
         </>
       )}

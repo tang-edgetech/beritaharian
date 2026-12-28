@@ -134,6 +134,24 @@ class Event extends Model
             ->where(fn (Builder $q) => $q->where('ends_at', '>=', $from)->orWhere(fn (Builder $w) => $w->whereNull('ends_at')->where('starts_at', '>=', $from)));
     }
 
+    /** Over by this hour the next morning still counts as the evening before, so a party until 1 am isn't listed on the next day. */
+    private const NIGHT_ENDS_AT = 6;
+
+    /** On a calendar day. The same rule as isOn(). */
+    public function scopeOnDay(Builder $query, Carbon $day): Builder
+    {
+        return $query->where('starts_at', '<=', $day->copy()->endOfDay())
+            ->where(fn (Builder $q) => $q->where('starts_at', '>=', $day->copy()->startOfDay())->orWhere('ends_at', '>', $day->copy()->startOfDay()->addHours(self::NIGHT_ENDS_AT)));
+    }
+
+    public function isOn(Carbon $day): bool
+    {
+        $start = $day->copy()->startOfDay();
+
+        return $this->starts_at !== null && $this->starts_at->lte($day->copy()->endOfDay())
+            && ($this->starts_at->gte($start) || (bool) $this->ends_at?->gt($start->copy()->addHours(self::NIGHT_ENDS_AT)));
+    }
+
     /** Soonest first; ones with no date go last. */
     public function scopeSoonest(Builder $query): Builder
     {
@@ -151,7 +169,7 @@ class Event extends Model
     {
         $base = Str::limit(Str::slug($title), 120, '') ?: 'event';
         // these are pages of their own on the website and in the API
-        if (in_array($base, ['all', 'front'], true)) {
+        if (in_array($base, ['all', 'front', 'pins'], true)) {
             $base .= '-event';
         }
         $slug = $base;

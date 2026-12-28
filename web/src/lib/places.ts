@@ -93,7 +93,7 @@ export async function getBusiness(slug: string): Promise<BusinessProfile | "not-
 }
 
 export type BusinessSort = "recommended" | "rating" | "reviews" | "newest" | "name";
-export type BusinessFilters = { sector?: string; area?: string; q?: string; sort?: BusinessSort; page?: number; perPage?: number };
+export type BusinessFilters = { sector?: string; area?: string; q?: string; open_now?: boolean; sort?: BusinessSort; page?: number; perPage?: number };
 
 /** The business directory: one entry per business. */
 export async function getBusinesses(f: BusinessFilters): Promise<SimplePage<BusinessCard> | null> {
@@ -103,6 +103,7 @@ export async function getBusinesses(f: BusinessFilters): Promise<SimplePage<Busi
   if (f.sector) query.set("sector", f.sector);
   if (f.area) query.set("area", f.area);
   if (f.q) query.set("q", f.q);
+  if (f.open_now) query.set("open_now", "1");
   if (f.sort && f.sort !== "recommended") query.set("sort", f.sort);
   if (f.page && f.page > 1) query.set("page", String(f.page));
   query.set("per_page", String(f.perPage ?? 24));

@@ -5,7 +5,7 @@ import { Loader2, Search } from "lucide-react";
 import Link from "@/components/site/link";
 import { useLang, useT } from "@/i18n/client";
 import { useRouter } from "@/i18n/navigation";
-import { placeHref } from "@/lib/place-links";
+import { businessHref, categoryHref } from "@/lib/place-links";
 import {
   useEffect,
   useId,
@@ -31,7 +31,7 @@ type Option = {
 };
 
 /**
- * "What are you looking for?": the Places search box. As someone types, matching categories (Plumber,
+ * "What are you looking for?": the search box for businesses and sights. As someone types, matching categories (Plumber,
  * Bakery, in any language) and places drop down under it; Enter without choosing searches names and descriptions.
  */
 export function PlaceSearch({
@@ -39,11 +39,14 @@ export function PlaceSearch({
   onChange,
   onSearch,
   pending,
+  onColor = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   onSearch: (q: string) => void;
   pending?: boolean;
+  /** on a coloured panel: a white box with dark words and a yellow button, in the dark theme too */
+  onColor?: boolean;
 }) {
   const t = useT();
   const lang = useLang();
@@ -98,7 +101,7 @@ export function PlaceSearch({
     ? [
         ...current.categories.map((c) => ({
           key: `c-${c.slug}`,
-          href: `/places/${c.slug}`,
+          href: categoryHref(c),
           label: c.name,
           hint: c.parent ? c.parent.name : t("Category"),
           icon: c.icon,
@@ -106,7 +109,7 @@ export function PlaceSearch({
         })),
         ...current.places.map((p) => ({
           key: `p-${p.slug}`,
-          href: placeHref(p.sector?.slug, p.slug),
+          href: businessHref(p.slug),
           label: p.name,
           hint: [p.sector?.name, p.area].filter(Boolean).join(" · ") || null,
           icon: p.sector?.icon ?? "store",
@@ -154,7 +157,7 @@ export function PlaceSearch({
       </label>
       <div ref={boxRef} className="places-search-box relative flex-1">
         <Search
-          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-santan-400"
+          className={`pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 ${onColor ? "text-santan-600" : "text-santan-400"}`}
           aria-hidden
         />
         <input
@@ -177,10 +180,10 @@ export function PlaceSearch({
           onFocus={() => setOpen(true)}
           onKeyDown={keys}
           placeholder={t("Plumber, bakery, cafe, a name…")}
-          className="h-11 w-full rounded-full border border-santan-300 bg-white pr-4 pl-10 outline-none focus:border-pandan-500 focus:ring-2 focus:ring-pandan-200 dark:border-santan-700 dark:bg-santan-950"
+          className={`w-full rounded-full border pr-4 pl-10 outline-none focus:ring-2 ${onColor ? "h-12 border-white bg-white text-gula-900 placeholder:text-santan-600 focus:border-marigold-400 focus:ring-marigold-400" : "h-11 border-santan-300 bg-white focus:border-pandan-500 focus:ring-pandan-200 dark:border-santan-700 dark:bg-santan-950"}`}
         />
         {showList ? (
-          <div className="places-suggestions absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-2xl border border-santan-200 bg-white shadow-lg dark:border-santan-700 dark:bg-santan-950">
+          <div className="places-suggestions absolute text-gula-900 dark:text-coconut inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-2xl border border-santan-200 bg-white shadow-lg dark:border-santan-700 dark:bg-santan-950">
             {loading && !options.length ? (
               <p className="flex items-center gap-2 px-4 py-3 text-sm text-santan-500">
                 <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -189,7 +192,7 @@ export function PlaceSearch({
             ) : !options.length ? (
               <p className="px-4 py-3 text-sm text-santan-500">
                 {t(
-                  "No category or place by that name. Press Enter to search every description.",
+                  "No category or business by that name. Press Enter to search every description.",
                 )}
               </p>
             ) : (
@@ -208,7 +211,7 @@ export function PlaceSearch({
                     ) : null}
                     {i === categoryCount && current?.places.length ? (
                       <p className="px-4 pt-2 pb-1 text-xs font-bold tracking-wide text-santan-500 uppercase">
-                        {t("Places")}
+                        {t("Businesses and sights")}
                       </p>
                     ) : null}
                     <Link
@@ -247,7 +250,7 @@ export function PlaceSearch({
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-11 items-center rounded-full bg-gula-900 px-5 font-bold text-coconut hover:bg-gula-800 disabled:opacity-70 dark:bg-marigold-400 dark:text-gula-900"
+        className={`inline-flex items-center rounded-full px-5 font-bold disabled:opacity-70 ${onColor ? "h-12 bg-marigold-400 text-gula-900 hover:bg-marigold-300" : "h-11 bg-gula-900 text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900"}`}
       >
         {t("Search")}
       </button>
@@ -273,7 +276,7 @@ export function QuickPicks({ picks }: { picks: Sector[] }) {
         {picks.map((s) => (
           <li key={s.slug}>
             <Link
-              href={`/places/${s.slug}`}
+              href={categoryHref(s)}
               className="quick-pick flex h-full items-center gap-2.5 rounded-2xl border border-santan-200 bg-white p-2.5 font-bold hover:border-pandan-500 hover:bg-santan-50 dark:border-santan-800 dark:bg-santan-950 dark:hover:bg-santan-900"
             >
               <span

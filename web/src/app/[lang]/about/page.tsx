@@ -57,7 +57,7 @@ function AboutEn() {
       <h2>Tell Us Something</h2>
       <p>
         Spotted a mistake? Email us with the link and what&apos;s wrong. Something happening near you? <Link href="/report">Send a report</Link>. Own a
-        business? Find it on <Link href="/places">Peta Melaka</Link> and claim it.
+        business? Find it in the <Link href="/business/directory">business directory</Link> and claim it.
       </p>
     </>
   );
@@ -92,7 +92,7 @@ function AboutMs() {
       <h2>Beritahu Kami</h2>
       <p>
         Nampak kesilapan? E-mel kami bersama pautan dan apa yang salah. Ada sesuatu berlaku berhampiran anda? <Link href="/report">Hantar laporan</Link>.
-        Ada perniagaan sendiri? Cari di <Link href="/places">Peta Melaka</Link> dan tuntut tempat anda.
+        Ada perniagaan sendiri? Cari di <Link href="/business/directory">direktori perniagaan</Link> dan tuntut tempat anda.
       </p>
     </>
   );
@@ -122,7 +122,7 @@ function AboutZh() {
       <h2>告诉我们</h2>
       <p>
         发现错误？请电邮给我们，附上链接并说明哪里出错。附近发生了什么事？<Link href="/report">提交报告</Link>。您是商家业者？在
-        <Link href="/places">Peta Melaka</Link>上找到您的商家并认领它。
+        <Link href="/business/directory">商家名录</Link>中找到您的商家并认领它。
       </p>
     </>
   );

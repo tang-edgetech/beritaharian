@@ -79,10 +79,10 @@ export const FIELD_TYPES: { value: SectorFieldType; label: string; hint: string 
 /** Common lucide icon names for sectors; any lucide name works. */
 export const SECTOR_ICON_SUGGESTIONS = ["utensils", "coffee", "chef-hat", "croissant", "bed-double", "landmark", "shopping-bag", "wrench", "zap", "car", "stethoscope", "pill", "scissors", "graduation-cap", "book-open", "store", "door-open", "cctv", "key-round", "bug", "paint-roller", "car-front", "sofa", "tent", "watch", "gift"];
 
-/** The public site's address for a place. */
-export function publicPlaceUrl(sector: string | null | undefined, slug: string): string {
+/** The public site's address for a business: its own page, with branches, hours and reviews. */
+export function publicBusinessUrl(slug: string): string {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-  return `${base.replace(/\/$/, "")}/places/${sector ?? "all"}/${slug}`;
+  return `${base.replace(/\/$/, "")}/business/${slug}`;
 }
 
 export function useSectors() {

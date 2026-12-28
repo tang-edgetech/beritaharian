@@ -291,6 +291,9 @@
     "Your answer was removed.": "你的回报已取消。",
     "Thanks for confirming this alert.": "感谢你确认这则警报。",
     "Removed your agree mark.": "已取消你的同意。",
-    "This alert is already resolved, so it no longer takes updates.": "这则警报已解决，不再接受回报。",
+    "This alert has already ended, so it no longer takes updates.": "这则警报已结束，不再接受回报。",
+    "Thanks. You’re nearby, so this alert stays up longer.": "谢谢。您就在附近，这则警报会保留更久。",
+    "The alert from your report has ended": "您的报告所发出的警报已结束",
+    "The alert ended by itself: nobody nearby confirmed it any more.": "警报已自动结束：附近没有人再确认。",
     "Reactions are turned off for now.": "回报功能暂时关闭。"
 }

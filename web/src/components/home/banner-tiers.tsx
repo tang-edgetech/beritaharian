@@ -76,7 +76,7 @@ export function BasicBanners({ banners }: { banners: PublicBanner[] }) {
   if (!banners.length) return null;
   return (
     <section ref={seen} className="banner-tiles site-container flex flex-col gap-4" aria-labelledby="banner-tiles-title">
-      <h2 id="banner-tiles-title" className="inline-flex items-center gap-2 font-display text-2xl font-black text-gula-900 dark:text-coconut">
+      <h2 id="banner-tiles-title" className="headline inline-flex items-center gap-2 text-3xl text-gula-900 sm:text-4xl dark:text-coconut">
         <Megaphone className="size-6 text-satay-600" aria-hidden />
         {tc(t("Promotions"))}
       </h2>

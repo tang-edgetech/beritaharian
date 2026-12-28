@@ -4,7 +4,7 @@ import { errorMessage, FormMessage } from "@/components/account/auth-ui";
 import { Stars } from "@/components/places/place-bits";
 import { readerApi, requireReader } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
-import { placeHref, REVIEW_STATUS_LABEL } from "@/lib/place-links";
+import { businessHref, REVIEW_STATUS_LABEL } from "@/lib/place-links";
 import type { MyReview, SimplePage } from "@cendol/api-client";
 import { ArrowLeft, Loader2, Trash2 } from "lucide-react";
 import Link from "@/components/site/link";
@@ -78,7 +78,7 @@ export default function MyReviewsPage() {
       ) : result && result.data.length === 0 ? (
         <div className="flex flex-col items-start gap-3 rounded-card bg-santan-100 p-6 text-santan-600 dark:bg-santan-900 dark:text-santan-300">
           <p>{t("You haven't reviewed anywhere yet.")}</p>
-          <Link href="/places" className="font-bold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
+          <Link href="/business/directory" className="font-bold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
             {tc(t("Find a place you've been to"))}
           </Link>
         </div>
@@ -89,7 +89,7 @@ export default function MyReviewsPage() {
             return (
               <li key={review.id} className="my-review flex flex-col gap-2 rounded-card border border-santan-200 bg-white p-4 dark:border-santan-800 dark:bg-santan-900">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Link href={placeHref(review.place.sector, review.place.slug)} className="font-display text-lg font-black text-gula-900 hover:underline dark:text-coconut">
+                  <Link href={businessHref(review.place.slug)} className="font-display text-lg font-black text-gula-900 hover:underline dark:text-coconut">
                     {review.place.name}
                   </Link>
                   <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${status?.tone ?? ""}`}>{status ? tc(t(status.label)) : review.status}</span>
@@ -108,7 +108,7 @@ export default function MyReviewsPage() {
                   </p>
                 ) : null}
                 {review.status === "returned" ? (
-                  <Link href={`${placeHref(review.place.sector, review.place.slug)}/write-review`} className="self-start text-sm font-bold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
+                  <Link href={businessHref(review.place.slug, "write-review")} className="self-start text-sm font-bold text-pandan-700 underline underline-offset-4 dark:text-pandan-300">
                     {tc(t("Write it again with new proof"))}
                   </Link>
                 ) : null}

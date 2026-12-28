@@ -26,15 +26,28 @@ class AlertReactionController extends Controller
         return response()->json(['data' => $this->reactions->forReader($this->reactions->find($ref), $request->user())]);
     }
 
-    /** PUT /me/alerts/{ref}/reactions/status { status: still_there|getting_worse|cleared|null } */
+    /**
+     * PUT /me/alerts/{ref}/reactions/status { status: still_there|getting_worse|cleared|null, lat?, lng? }
+     * With the reader's position, an answer from close by keeps the alert up longer. The position is not stored.
+     */
     public function status(Request $request, string $ref): JsonResponse
     {
-        $data = $request->validate(['status' => ['present', 'nullable', Rule::in(IncidentReaction::STATUSES)]]);
+        $data = $request->validate([
+            'status' => ['present', 'nullable', Rule::in(IncidentReaction::STATUSES)],
+            'lat' => ['nullable', 'required_with:lng', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'required_with:lat', 'numeric', 'between:-180,180'],
+        ]);
         $incident = $this->reactions->find($ref);
-        $this->reactions->setStatus($incident, $request->user(), $data['status']);
+        $at = isset($data['lat'], $data['lng']) ? [(float) $data['lat'], (float) $data['lng']] : null;
+        $nearby = $this->reactions->setStatus($incident, $request->user(), $data['status'], $at);
+        $kept = $nearby && $incident->expires_at && $data['status'] !== IncidentReaction::CLEARED;
 
         return response()->json([
-            'message' => $data['status'] ? __('Thanks. Others can see what you saw.') : __('Your answer was removed.'),
+            'message' => match (true) {
+                $kept => __('Thanks. You’re nearby, so this alert stays up longer.'),
+                $data['status'] !== null => __('Thanks. Others can see what you saw.'),
+                default => __('Your answer was removed.'),
+            },
             'data' => $this->reactions->forReader($incident, $request->user()),
         ]);
     }

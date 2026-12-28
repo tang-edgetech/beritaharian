@@ -1,3 +1,5 @@
+import { AlertCheckIn } from "@/components/civic/alert-check-in";
+import { ChineseHeadlineFont } from "@/components/design/chinese-headline-font";
 import { BottomTabBar } from "@/components/site/site-client";
 import { SiteFooter, SiteHeader, SiteMarquee, SitePopup } from "@/components/site/site-chrome";
 import { TrackingScripts } from "@/components/site/tracking-scripts";
@@ -76,10 +78,7 @@ const organization = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf8f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#171411" },
-  ],
+  themeColor: "#171411",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -87,9 +86,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const t = await getServerT();
   const enabled = await getEnabledLanguages();
   return (
-    <html lang={HTML_LANG[lang]}>
+    <html lang={HTML_LANG[lang]} className="dark">
       <body className="site-body flex min-h-dvh flex-col">
         <LangProvider lang={lang} enabled={enabled}>
+          {lang === "zh" ? <ChineseHeadlineFont /> : null}
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(organization) }} />
           <a
             href="#main"
@@ -113,6 +113,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </Suspense>
           <Suspense fallback={null}>
             <SitePopup />
+          </Suspense>
+          <Suspense fallback={null}>
+            <AlertCheckIn />
           </Suspense>
         </LangProvider>
       </body>

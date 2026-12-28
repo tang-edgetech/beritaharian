@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function PlacesPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense fallback={<PlacesSkeleton />}>
-      <PlacesPageBody sectorSlug={null} searchParams={searchParams} />
+      <PlacesPageBody section="places" searchParams={searchParams} />
     </Suspense>
   );
 }

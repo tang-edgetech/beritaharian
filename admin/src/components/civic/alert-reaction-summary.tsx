@@ -39,7 +39,7 @@ export function AlertReactionSummary({ reactions }: { reactions: AlertReactions 
                 {meta.label}
               </span>
               <span className="text-2xl font-semibold tabular-nums">{s.count}</span>
-              <span className="text-xs text-muted-foreground">{s.last_at ? `Latest ${formatDateTime(s.last_at)}` : "No answers yet"}</span>
+              <span className="text-xs text-muted-foreground">{s.last_at ? `${s.nearby} from nearby. Latest ${formatDateTime(s.last_at)}` : "No answers yet"}</span>
             </li>
           );
         })}

@@ -22,6 +22,9 @@ class IncidentTypeSeeder extends Seeder
         'other' => ['Something else', 'Anything else the community should know about.', 'circle-help', 'santan', 'medium'],
     ];
 
+    /** These pass by themselves: their alerts end after a day unless someone nearby says it's still there. */
+    private const PASSING = ['flood', 'accident', 'fire', 'safety', 'animals', 'other'];
+
     public function run(): void
     {
         $position = 0;
@@ -32,6 +35,7 @@ class IncidentTypeSeeder extends Seeder
                 'icon' => $icon,
                 'color' => $color,
                 'default_severity' => $severity,
+                'expires_after_hours' => in_array($slug, self::PASSING, true) ? 24 : null,
                 'position' => $position++,
             ]);
         }

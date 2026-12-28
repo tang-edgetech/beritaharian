@@ -2,7 +2,7 @@
 export const business: Record<string, string> = {
   // owner home
   "Keep your hours and photos up to date, and answer reviews. It's free.": "随时更新营业时间和照片，并回复评价。完全免费。",
-  "On the map": "已在地图上",
+  "On the map": "在地图上",
   "Waiting for approval": "等待批准",
   "Taken off the map": "已从地图撤下",
   "{plan} plan": "{plan}配套",

@@ -2,7 +2,7 @@
 
 import { REVIEW_STATUS_LABEL } from "@/lib/place-links";
 import { usePlaceStatus } from "@/lib/place-status";
-import { BadgeCheck, ImagePlus, PenLine, Store } from "lucide-react";
+import { ImagePlus, PenLine, Store } from "lucide-react";
 import Link from "@/components/site/link";
 import { useT, useTitleCase } from "@/i18n/client";
 
@@ -60,9 +60,12 @@ export function PlaceActions({ slug, placeId, base, isClaimed }: { slug: string;
       {status?.is_manager ? null : claim?.status === "pending" ? (
         <p className="place-claim-status rounded-xl bg-marigold-50 px-4 py-3 text-sm dark:bg-gula-900">{t("We're checking your claim for this place. We'll email you when it's done.")}</p>
       ) : !isClaimed || (signedIn && claim?.status === "rejected") ? (
-        <Link href={`${base}/claim`} className="place-claim-link inline-flex items-center gap-1.5 text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300">
-          <BadgeCheck className="size-4" aria-hidden />
-          {tc(t("Own this place? Claim it"))}
+        <Link href={`${base}/claim`} className="place-claim-link flex items-center gap-3 rounded-card bg-marigold-100 p-4 hover:bg-marigold-200 dark:bg-gula-900 dark:hover:bg-gula-800">
+          <Store className="size-6 shrink-0 text-gula-900 dark:text-marigold-400" aria-hidden />
+          <span className="flex flex-col">
+            <span className="font-display font-black text-gula-900 dark:text-coconut">{tc(t("Is this your business?"))}</span>
+            <span className="text-sm text-santan-700 dark:text-santan-300">{t("Claim it free to update details, reply to reviews and post offers.")}</span>
+          </span>
         </Link>
       ) : null}
     </div>

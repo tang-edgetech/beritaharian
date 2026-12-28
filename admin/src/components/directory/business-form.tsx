@@ -294,7 +294,7 @@ export function BusinessForm({ business, onSaved }: BusinessFormProps) {
             </SelectContent>
           </Select>
         </FormField>
-        <FormField id="business-slug" label="Web Address" error={errors.slug} hint={`/places/${values.sector || "…"}/${values.slug || "…"}`}>
+        <FormField id="business-slug" label="Web Address" error={errors.slug} hint={`/business/${values.slug || "…"}`}>
           <Input
             id="business-slug"
             value={values.slug}

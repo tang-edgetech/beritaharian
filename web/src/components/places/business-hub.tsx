@@ -1,7 +1,6 @@
 import type { Sector } from "@cendol/api-client";
 import {
   ArrowRight,
-  ChevronRight,
   Clock,
   MapPinned,
   Plus,
@@ -9,20 +8,24 @@ import {
   Star,
 } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
+import { FOLDER_SHAPE } from "@/components/design/folder-card";
+import { SectionTitle } from "@/components/design/section-title";
+import { BOLD_TONE, type BoldTone } from "@/components/design/tones";
+import { PillLink } from "@/components/design/buttons";
 import Link from "@/components/site/link";
 import { getServerT, getServerTitleCase } from "@/i18n/server";
 import { plural, type Translate } from "@/i18n/translate";
+import { categoryHref } from "@/lib/place-links";
 import { getBusinesses, getSectors } from "@/lib/places";
-import { BusinessCardItem } from "./business-card";
-import { toneFor } from "../news/category-tone";
-import { SectionPlaces } from "../news/section-places";
+import { BusinessFolders } from "./business-folders";
+import { NeedsPanel } from "./needs-panel";
 import { SectorIcon } from "./place-bits";
-import { NeedSearch } from "./need-search";
 import { FeaturedStrip } from "./featured-strip";
 
 /*
   The Business section is a finder first: readers start from what they need today (a plumber, a car
-  accessories shop, somewhere to eat) and land on the right list of places. Business news sits below.
+  accessories shop, somewhere to eat), land on the right list and open the business itself. Nothing here leads to the map
+  first; museums and parks are under Map › Sights. Business news sits below.
   Each group lists sub-categories by web address; ones that don't exist (or were renamed) are skipped.
 */
 const NEEDS: {
@@ -30,6 +33,7 @@ const NEEDS: {
   title: (t: Translate) => string;
   hint: (t: Translate) => string;
   main: string;
+  tone: BoldTone;
   slugs: string[];
 }[] = [
   {
@@ -37,6 +41,7 @@ const NEEDS: {
     title: (t) => t("Fix & improve my home"),
     hint: (t) => t("Leaks, wiring, gates, CCTV and more"),
     main: "services",
+    tone: "pandan",
     slugs: [
       "plumber",
       "electrician",
@@ -55,6 +60,7 @@ const NEEDS: {
     title: (t) => t("Eat & drink"),
     hint: (t) => t("From hawker stalls to cafes"),
     main: "food-drink",
+    tone: "marigold",
     slugs: [
       "restaurant",
       "hawker-food",
@@ -69,6 +75,7 @@ const NEEDS: {
     title: (t) => t("Accessories & shopping"),
     hint: (t) => t("Vehicle, home, hobby, tech and fashion"),
     main: "shops",
+    tone: "satay",
     slugs: [
       "vehicle-accessories",
       "home-living",
@@ -86,6 +93,7 @@ const NEEDS: {
     title: (t) => t("Everyday errands"),
     hint: (t) => t("Car, laundry, hair, printing, tuition"),
     main: "services",
+    tone: "gula",
     slugs: ["car-workshop", "laundry", "hair-beauty", "printing", "tuition"],
   },
   {
@@ -93,14 +101,16 @@ const NEEDS: {
     title: (t) => t("Health & care"),
     hint: (t) => t("Clinics, pharmacies, dentists and vets"),
     main: "health",
+    tone: "cream",
     slugs: ["clinic", "pharmacy", "dentist", "vet"],
   },
   {
     key: "stay",
-    title: (t) => t("Stay & things to do"),
-    hint: (t) => t("Hotels, homestays, parks and museums"),
+    title: (t) => t("Stay & keep fit"),
+    hint: (t) => t("Hotels, homestays and gyms"),
     main: "stays",
-    slugs: ["hotel", "homestay", "museum", "park", "gym-sports"],
+    tone: "pandan",
+    slugs: ["hotel", "homestay", "gym-sports"],
   },
 ];
 
@@ -116,94 +126,46 @@ export async function BusinessHub({ stories }: { stories: ReactNode }) {
 
   return (
     <div className="business-hub flex flex-col gap-12">
-      <section
-        className="business-finder flex flex-col gap-5 rounded-3xl bg-pandan-900 p-5 text-white sm:p-8 dark:bg-pandan-950"
-        aria-labelledby="business-finder-title"
-      >
-        <div className="flex flex-col gap-2">
-          <h2
-            id="business-finder-title"
-            className="font-display text-3xl font-black text-white sm:text-4xl"
-          >
-            {tc(t("What do you need today?"))}
-          </h2>
-          <p className="text-pandan-100">
-            {t(
-              "Shops and services around Melaka with opening hours, reviews from real customers and directions. Type what you need, or pick below.",
-            )}
-          </p>
-        </div>
-        <div className="business-finder-search text-gula-900">
-          <NeedSearch />
-        </div>
-        <nav
-          className="business-shortcuts flex flex-wrap gap-2"
-          aria-label={t("Shortcuts")}
-        >
-          <Shortcut
-            href="/places?open=1"
-            icon={<Clock className="size-4" aria-hidden />}
-            label={tc(t("Open now"))}
-          />
-          <Shortcut
-            href="/places?sort=rating"
-            icon={<Star className="size-4" aria-hidden />}
-            label={tc(t("Top rated"))}
-          />
-          <Shortcut
-            href="/map"
-            icon={<MapPinned className="size-4" aria-hidden />}
-            label={tc(t("On the map"))}
-          />
-          <Shortcut
-            href="/places?sort=newest"
-            icon={<Sparkles className="size-4" aria-hidden />}
-            label={tc(t("Newly added"))}
-          />
+      <NeedsPanel lead={t("Shops and services around Melaka with opening hours, reviews from real customers and directions. Type what you need, or pick below.")}>
+        <nav className="business-shortcuts flex flex-wrap gap-2" aria-label={t("Shortcuts")}>
+          <Shortcut href="/business/directory?open=1" icon={<Clock className="size-4" aria-hidden />} label={tc(t("Open now"))} />
+          <Shortcut href="/business/directory?sort=rating" icon={<Star className="size-4" aria-hidden />} label={tc(t("Top rated"))} />
+          <Shortcut href="/business/directory?sort=newest" icon={<Sparkles className="size-4" aria-hidden />} label={tc(t("Newly added"))} />
+          <Shortcut href="/map" icon={<MapPinned className="size-4" aria-hidden />} label={tc(t("On the map"))} />
         </nav>
-      </section>
+      </NeedsPanel>
 
       <FeaturedStrip />
 
-      <section
-        className="business-needs flex flex-col gap-5"
-        aria-labelledby="business-needs-title"
-      >
-        <h2 id="business-needs-title" className="text-2xl font-black">
-          {tc(t("Browse by what you need"))}
-        </h2>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <Suspense fallback={null}>
+        <LocalBusinesses />
+      </Suspense>
+
+      <section className="business-needs flex flex-col gap-3" aria-labelledby="business-needs-title">
+        <SectionTitle id="business-needs-title">{tc(t("Browse by what you need"))}</SectionTitle>
+        <div className="grid grid-cols-1 gap-x-4 gap-y-2 md:grid-cols-2 xl:grid-cols-3">
           {groups.map((group) => (
-            <article
-              key={group.key}
-              className={`need-group need-group-${group.key} flex flex-col gap-4 rounded-card border border-santan-200 bg-white p-5 dark:border-santan-800 dark:bg-santan-900`}
-            >
+            <article key={group.key} className={`need-group need-group-${group.key} flex min-w-0 flex-col gap-4 p-5 ${FOLDER_SHAPE} ${BOLD_TONE[group.tone]}`}>
               <header className="flex items-start justify-between gap-3">
-                <div className="flex flex-col gap-0.5">
-                  <h3 className="font-display text-lg font-extrabold text-gula-900 dark:text-coconut">
-                    {tc(group.title(t))}
-                  </h3>
-                  <p className="text-sm text-santan-600 dark:text-santan-300">
-                    {group.hint(t)}
-                  </p>
+                <div className="flex min-w-0 flex-col gap-1">
+                  <h3 className="headline text-2xl">{tc(group.title(t))}</h3>
+                  <p className="text-sm">{group.hint(t)}</p>
                 </div>
                 {bySlug.has(group.main) ? (
                   <Link
-                    href={`/places/${group.main}`}
-                    className="need-group-all inline-flex size-9 shrink-0 items-center justify-center rounded-full hover:bg-santan-100 dark:hover:bg-santan-800"
-                    aria-label={t("See all in {group}", {
-                      group: group.title(t),
-                    })}
+                    href={`/business/category/${group.main}`}
+                    className="need-group-all inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-gula-900 text-coconut transition-transform hover:translate-x-1 motion-reduce:transition-none"
+                    aria-label={t("See all in {group}", { group: group.title(t) })}
                     title={t("See all")}
                   >
-                    <ArrowRight className="size-4" aria-hidden />
+                    <ArrowRight className="size-5" aria-hidden />
                   </Link>
                 ) : null}
               </header>
-              <ul className="grid grid-cols-2 gap-2">
+              <ul className="flex flex-wrap gap-2">
                 {group.items.map((sector) => (
                   <li key={sector.slug}>
-                    <NeedTile sector={sector} t={t} />
+                    <NeedLink sector={sector} t={t} />
                   </li>
                 ))}
               </ul>
@@ -212,15 +174,9 @@ export async function BusinessHub({ stories }: { stories: ReactNode }) {
         </div>
       </section>
 
-      <SectionPlaces category="business" />
-
-      <Suspense fallback={null}>
-        <LocalBusinesses />
-      </Suspense>
-
       <section className="business-owner-cta flex flex-col items-start gap-3 rounded-3xl bg-marigold-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 dark:bg-gula-900">
         <div className="flex flex-col gap-1">
-          <h2 className="font-display text-xl font-black text-gula-900 dark:text-coconut">
+          <h2 className="headline text-2xl text-gula-900 sm:text-3xl dark:text-coconut">
             {tc(t("Run a business in Melaka?"))}
           </h2>
           <p className="text-sm text-gula-800 dark:text-santan-200">
@@ -229,22 +185,17 @@ export async function BusinessHub({ stories }: { stories: ReactNode }) {
             )}
           </p>
         </div>
-        <Link
-          href="/places/add"
-          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-gula-900 px-5 font-bold text-coconut hover:bg-gula-800 dark:bg-marigold-400 dark:text-gula-900"
-        >
+        <PillLink href="/business/add" tone="dark" className="shrink-0">
           <Plus className="size-4" aria-hidden />
           {tc(t("Add a business"))}
-        </Link>
+        </PillLink>
       </section>
 
       <section
         className="business-news flex flex-col gap-4"
         aria-labelledby="business-news-title"
       >
-        <h2 id="business-news-title" className="text-2xl font-black">
-          {tc(t("Business news"))}
-        </h2>
+        <SectionTitle id="business-news-title">{tc(t("Business news"))}</SectionTitle>
         {stories}
       </section>
     </div>
@@ -263,7 +214,7 @@ function Shortcut({
   return (
     <Link
       href={href}
-      className="business-shortcut inline-flex h-9 items-center gap-1.5 rounded-full bg-white/10 px-3 text-sm font-bold text-white ring-1 ring-white/25 hover:bg-white/20"
+      className="business-shortcut inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/10 px-4 text-sm font-bold text-white ring-1 ring-white/25 hover:bg-white/20"
     >
       {icon}
       {label}
@@ -271,61 +222,32 @@ function Shortcut({
   );
 }
 
-function NeedTile({ sector, t }: { sector: Sector; t: Translate }) {
+/** One category inside a group. The number shows only when there is something to find. */
+function NeedLink({ sector, t }: { sector: Sector; t: Translate }) {
   const count = sector.places_count ?? 0;
   return (
     <Link
-      href={`/places/${sector.slug}`}
-      className={`need-tile group flex h-full items-center gap-2.5 rounded-xl p-2 hover:bg-santan-100 dark:hover:bg-santan-800 ${count ? "" : "is-empty"}`}
+      href={categoryHref(sector)}
+      className="need-link inline-flex min-h-11 items-center gap-2 rounded-full border border-current/40 px-4 py-1.5 text-sm font-semibold hover:bg-current/10"
+      title={count ? plural(t, count, "{count} business", "{count} businesses") : t("Be the first")}
     >
-      <span
-        className={`inline-flex size-9 shrink-0 items-center justify-center rounded-lg ${toneFor(sector.color).chip}`}
-      >
-        <SectorIcon icon={sector.icon} className="size-4" />
-      </span>
-      <span className="flex min-w-0 flex-col">
-        <span className="text-sm leading-tight font-semibold text-gula-900 group-hover:underline dark:text-coconut">
-          {sector.name}
-        </span>
-        <span className="text-xs text-santan-500">
-          {count
-            ? plural(t, count, "{count} place", "{count} places")
-            : t("Be the first")}
-        </span>
-      </span>
-      <ChevronRight
-        className="ml-auto size-4 shrink-0 text-santan-400"
-        aria-hidden
-      />
+      <SectorIcon icon={sector.icon} className="size-4 shrink-0" />
+      {sector.name}
+      {count ? <span className="font-extrabold tabular-nums">{count}</span> : null}
     </Link>
   );
 }
 
 /** Businesses as businesses: a few to know, each opening its own page, then the whole directory. */
 async function LocalBusinesses() {
-  const [result, t, tc] = await Promise.all([getBusinesses({ sort: "recommended", perPage: 8 }), getServerT(), getServerTitleCase()]);
+  const [result, t, tc] = await Promise.all([getBusinesses({ sort: "recommended", perPage: 6 }), getServerT(), getServerTitleCase()]);
   if (!result?.data.length) return null;
   return (
-    <section className="business-local flex flex-col gap-4" aria-labelledby="business-local-title">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-gula-900 pb-1 dark:border-santan-200">
-        <div>
-          <h2 id="business-local-title" className="text-2xl font-black">
-            {tc(t("Local businesses"))}
-          </h2>
-          <p className="text-sm text-santan-600 dark:text-santan-300">{t("Their story, every branch, reviews and news on one page.")}</p>
-        </div>
-        <Link href="/business/directory" className="inline-flex items-center gap-1 text-sm font-bold text-pandan-700 hover:underline dark:text-pandan-300">
-          {tc(t("Business directory"))}
-          <ArrowRight className="size-4" aria-hidden />
-        </Link>
-      </div>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {result.data.map((card) => (
-          <li key={card.id}>
-            <BusinessCardItem card={card} />
-          </li>
-        ))}
-      </ul>
+    <section className="business-local flex flex-col gap-3" aria-labelledby="business-local-title">
+      <SectionTitle id="business-local-title" lead={t("Their story, every branch, reviews and news on one page.")} href="/business/directory" more={tc(t("Business directory"))}>
+        {tc(t("Local businesses"))}
+      </SectionTitle>
+      <BusinessFolders cards={result.data} />
     </section>
   );
 }

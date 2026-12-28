@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { publicPlaceUrl } from "@/lib/directory";
+import { publicBusinessUrl } from "@/lib/directory";
 import { formatDateTime } from "@/lib/format";
 import { notify } from "@/lib/notify";
 import type { BusinessFull, MessageResponse } from "@cendol/api-client";
@@ -201,7 +201,7 @@ export function BusinessStatusPanel({ business }: { business: BusinessFull }) {
           ) : null}
           {business.status === "active" ? (
             <Button variant="ghost" asChild>
-              <a href={publicPlaceUrl(business.sector?.slug, business.slug)} target="_blank" rel="noopener">
+              <a href={publicBusinessUrl(business.slug)} target="_blank" rel="noopener">
                 <ExternalLink />
                 View on the Site
               </a>

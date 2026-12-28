@@ -3,7 +3,8 @@ import type { Translate } from "@/i18n/translate";
 import { businessHref } from "./place-links";
 
 export type EventWhen = "upcoming" | "weekend" | "month" | "past";
-export type EventFilters = { when?: EventWhen; kind?: EventKind; area?: string; q?: string; page?: number };
+/** date: one day ("2026-12-31"); it takes the place of `when` */
+export type EventFilters = { date?: string; when?: EventWhen; kind?: EventKind; area?: string; q?: string; page?: number };
 
 export const EVENT_KINDS: EventKind[] = ["festival", "market", "music", "food", "sports", "workshop", "exhibition", "community", "charity", "business", "other"];
 export const EVENT_WHENS: EventWhen[] = ["upcoming", "weekend", "month", "past"];
@@ -15,7 +16,8 @@ export const eventHref = (slug: string) => `/events/${slug}`;
 
 export function eventsQuery(f: EventFilters): URLSearchParams {
   const q = new URLSearchParams();
-  if (f.when && f.when !== "upcoming") q.set("when", f.when);
+  if (f.date) q.set("date", f.date);
+  else if (f.when && f.when !== "upcoming") q.set("when", f.when);
   if (f.kind) q.set("kind", f.kind);
   if (f.area) q.set("area", f.area);
   if (f.q) q.set("q", f.q);

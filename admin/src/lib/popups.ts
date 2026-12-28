@@ -98,7 +98,7 @@ export const POPUP_PAGES: { value: PopupPage; label: string }[] = [
   { value: "news", label: "News and Topics" },
   { value: "events", label: "Events" },
   { value: "business", label: "Business" },
-  { value: "places", label: "Places and Areas" },
+  { value: "places", label: "Area Pages" },
   { value: "map", label: "Map" },
   { value: "alerts", label: "Alerts and Reports" },
   { value: "search", label: "Search" },

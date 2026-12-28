@@ -56,7 +56,34 @@ const securityHeaders = [
   ...(!httpsOnly ? [] : [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }]),
 ];
 
+/*
+  Addresses that moved. /places is archived, not deleted: its pages are still in app/[lang]/places, and every /places link
+  is forwarded to the business, its category or the map. These forwards are temporary (307) on purpose. To bring Places
+  back, delete archivedPlaces, put Places back in the menus (site-menu.tsx, site-client.tsx) and in sitemap.ts.
+*/
+const archivedPlaces = [
+  ["/places", "/map/list"],
+  ["/places/add", "/business/add"],
+  ["/places/:sector", "/business/category/:sector"],
+  ["/places/:sector/:slug", "/business/:slug"],
+  ["/places/:sector/:slug/:page(reviews|write-review|claim|add-photos)", "/business/:slug/:page"],
+  ["/business/category", "/business"],
+];
+/** Owner tools used to live at /business/{26-character id}/…; old emails and bookmarks still land in the right place. */
+const OWNER_ID = ":id([0-9a-hjkmnp-tv-z]{26})";
+const movedForGood = [[`/business/${OWNER_ID}/:rest*`, "/my-business/:id/:rest*"]];
+
+/** Each rule for the English address and for its /ms and /zh copies. */
+const everyLanguage = (rules: string[][], permanent: boolean) =>
+  rules.flatMap(([source, destination]) => [
+    { source, destination, permanent },
+    { source: `/:lang(ms|zh)${source}`, destination: `/:lang${destination}`, permanent },
+  ]);
+
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [...everyLanguage(movedForGood, true), ...everyLanguage(archivedPlaces, false)];
+  },
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

@@ -68,6 +68,14 @@ export interface EventFront {
   closing_soon: EventCard[];
   kinds: { kind: EventKind; count: number }[];
   upcoming_total: number;
+  /** the next seven days, today first */
+  days: { date: string; count: number }[];
+}
+
+/** GET /public/events/pins: events that aren't over and have a spot on the map */
+export interface EventPin extends EventCard {
+  latitude: number;
+  longitude: number;
 }
 
 /** The admin's view of an event. Full fields come from GET /admin/events/{id}. */

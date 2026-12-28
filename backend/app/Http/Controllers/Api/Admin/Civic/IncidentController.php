@@ -41,7 +41,7 @@ class IncidentController extends Controller
             'waiting' => (int) ($counts[Incident::NEEDS_INFO] ?? 0),
             'checking' => (int) ($counts[Incident::INVESTIGATING] ?? 0),
             'mine' => Incident::whereIn('status', Incident::OPEN)->where('assigned_to', $request->user()->id)->count(),
-            'live_alerts' => Incident::alerts()->where('status', Incident::VERIFIED)->count(),
+            'live_alerts' => Incident::activeAlerts()->count(),
             // the signed-in person's number id, to match reporter and assignee ids
             'me' => $request->user()->id,
             'default_agency' => app(SettingService::class)->get('reports', 'default_agency') ?: 'PDRM IPD Melaka Tengah',
@@ -109,13 +109,13 @@ class IncidentController extends Controller
 
     /**
      * POST /admin/incidents/{ref}/action
-     * { action: assign|unassign|request_info|investigate|verify|unconfirm|reject|close|reopen, ... }
+     * { action: assign|unassign|request_info|investigate|verify|unconfirm|reject|close|reopen|extend, ... }
      */
     public function action(Request $request, Incident $incident): JsonResponse
     {
         $action = $request->input('action');
         $data = $request->validate([
-            'action' => ['required', Rule::in(['assign', 'unassign', 'request_info', 'investigate', 'verify', 'unconfirm', 'reject', 'close', 'reopen'])],
+            'action' => ['required', Rule::in(['assign', 'unassign', 'request_info', 'investigate', 'verify', 'unconfirm', 'reject', 'close', 'reopen', 'extend'])],
             'user' => ['nullable', 'integer', 'exists:users,id'],
             'message' => [Rule::requiredIf(in_array($action, ['request_info', 'unconfirm', 'reject', 'reopen'], true)), 'nullable', 'string', 'max:2000'],
             'note' => ['nullable', 'string', 'max:2000'],
@@ -141,6 +141,7 @@ class IncidentController extends Controller
             'unconfirm' => tap('Marked as unconfirmed. The reporter has been told why.', fn () => $this->incidents->unconfirm($incident, $actor, $data['message'], $data['checklist'] ?? [])),
             'reject' => tap('Report closed. The reporter has been told why.', fn () => $this->incidents->reject($incident, $actor, $data['message'], $data['duplicate_of'] ?? null)),
             'close' => tap('Report closed.', fn () => $this->incidents->close($incident, $actor, $data['note'] ?? null)),
+            'extend' => tap('The alert stays up longer.', fn () => $this->incidents->extend($incident, $actor)),
             'reopen' => tap('Report reopened for checking.', fn () => $this->incidents->reopen($incident, $actor, $data['message'])),
         };
 

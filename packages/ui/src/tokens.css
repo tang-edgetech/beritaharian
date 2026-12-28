@@ -48,7 +48,12 @@
 
   --color-satay-400: #d8742c;
   --color-satay-500: #c8601f;
+  --color-satay-600: #b84c0d; /* dark enough for small cream text */
   --color-satay-700: #7d3210;
+
+  /* active alerts */
+  --color-alert-600: #ad2415;
+  --color-alert-800: #7a170c;
 
   --color-coconut: #fffaf0;
 
