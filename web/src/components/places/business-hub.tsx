@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 import { FOLDER_SHAPE } from "@/components/design/folder-card";
+import { ScrollEffect } from "@/components/motion/scroll-effect";
 import { SectionTitle } from "@/components/design/section-title";
 import { BOLD_TONE, type BoldTone } from "@/components/design/tones";
 import { PillLink } from "@/components/design/buttons";
@@ -143,9 +144,9 @@ export async function BusinessHub({ stories }: { stories: ReactNode }) {
 
       <section className="business-needs flex flex-col gap-3" aria-labelledby="business-needs-title">
         <SectionTitle id="business-needs-title">{tc(t("Browse by what you need"))}</SectionTitle>
-        <div className="grid grid-cols-1 gap-x-4 gap-y-2 md:grid-cols-2 xl:grid-cols-3">
+        <ScrollEffect effect="rise" className="business-need-groups grid grid-cols-1 gap-x-4 gap-y-2 md:grid-cols-2 xl:grid-cols-3">
           {groups.map((group) => (
-            <article key={group.key} className={`need-group need-group-${group.key} flex min-w-0 flex-col gap-4 p-5 ${FOLDER_SHAPE} ${BOLD_TONE[group.tone]}`}>
+            <article key={group.key} data-rise className={`need-group need-group-${group.key} flex min-w-0 flex-col gap-4 p-5 ${FOLDER_SHAPE} ${BOLD_TONE[group.tone]}`}>
               <header className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 flex-col gap-1">
                   <h3 className="headline text-2xl">{tc(group.title(t))}</h3>
@@ -171,7 +172,7 @@ export async function BusinessHub({ stories }: { stories: ReactNode }) {
               </ul>
             </article>
           ))}
-        </div>
+        </ScrollEffect>
       </section>
 
       <section className="business-owner-cta flex flex-col items-start gap-3 rounded-3xl bg-marigold-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 dark:bg-gula-900">
@@ -247,7 +248,9 @@ async function LocalBusinesses() {
       <SectionTitle id="business-local-title" lead={t("Their story, every branch, reviews and news on one page.")} href="/business/directory" more={tc(t("Business directory"))}>
         {tc(t("Local businesses"))}
       </SectionTitle>
-      <BusinessFolders cards={result.data} />
+      <ScrollEffect effect="rise">
+        <BusinessFolders cards={result.data} />
+      </ScrollEffect>
     </section>
   );
 }

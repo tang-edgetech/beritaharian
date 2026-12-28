@@ -8,6 +8,8 @@ import { getAreas, getBanners, getHome } from "@/lib/news";
 import { BannerSlider } from "@/components/home/banner-slider";
 import { BasicBanners, StandardBanners } from "@/components/home/banner-tiers";
 import { HomeHero } from "@/components/home/home-hero";
+import { HomeClosing, HomePromise } from "@/components/home/home-moments";
+import { HomeOpening, TOP_STORY_ID } from "@/components/home/opening/home-opening";
 import { HomeBusinesses, MoreStories, TodayStories } from "@/components/home/home-rows";
 import type { Metadata } from "next";
 import { Map as MapIcon, Store, Zap } from "lucide-react";
@@ -23,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * The home page: the top story across the screen, then one clear row each for alerts, the stories people read today,
  * businesses, events and the rest of the news. Banners keep their sold places: premium at the very top, standard
- * under the top stories, basic lower down.
+ * under the top stories, basic lower down. A visit starts with the opening scene.
  */
 export default async function HomePage() {
   const [home, areas, banners] = await Promise.all([getHome(), getAreas(), getBanners()]);
@@ -75,7 +77,10 @@ export default async function HomePage() {
       {/* premium banners are sold as the very top of the page, so the top story follows them */}
       <BannerSlider banners={premium} />
 
-      <div className="home-top flex flex-col">
+      {/* breaking news is never kept waiting */}
+      {home.breaking.length ? null : <HomeOpening story={home.today[0] ?? home.lead} />}
+
+      <div id={TOP_STORY_ID} tabIndex={-1} className="home-top outline-none flex scroll-mt-16 flex-col md:scroll-mt-27">
         <Suspense fallback={null}>
           <HomeHero article={home.lead} />
         </Suspense>
@@ -123,13 +128,15 @@ export default async function HomePage() {
       </div>
       <StandardBanners banners={standard} />
 
+      <HomePromise />
+
       <Suspense fallback={null}>
         <HomeBusinesses />
       </Suspense>
 
       <Suspense fallback={null}>
         <div className="site-container empty:hidden">
-          <WhatsOnStrip />
+          <WhatsOnStrip big />
         </div>
       </Suspense>
 
@@ -173,6 +180,8 @@ export default async function HomePage() {
           </div>
         </section>
       ) : null}
+
+      <HomeClosing />
     </div>
   );
 }

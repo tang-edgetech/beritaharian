@@ -5,7 +5,7 @@ import { readerApi, requireReader } from "@/lib/auth";
 import { myReportHref, reportStatusTone } from "@/lib/alert-links";
 import { formatDate } from "@/lib/format";
 import type { MyReportsPage } from "@cendol/api-client";
-import { ArrowLeft, ChevronRight, MessageCircleWarning, Plus } from "lucide-react";
+import { ChevronRight, MessageCircleWarning, Plus } from "lucide-react";
 import Link from "@/components/site/link";
 import { useRouter } from "@/i18n/navigation";
 import { useLang, useT, useTitleCase } from "@/i18n/client";
@@ -53,11 +53,7 @@ export function MyReportsList({ state }: { state: MyReportsFilter }) {
   const data = result?.key === key ? result.data : null;
 
   return (
-    <div className="my-reports-page site-container flex flex-col gap-5 py-6">
-      <Link href="/account" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
-        <ArrowLeft className="size-4" aria-hidden />
-        {tc(t("Your account"))}
-      </Link>
+    <div className="my-reports-page flex flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h1 className="page-heading">{tc(t("Your reports"))}</h1>

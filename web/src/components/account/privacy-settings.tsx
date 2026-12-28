@@ -6,24 +6,20 @@ import { setFlash } from "@/components/site/flash-message";
 import { readerApi, session, useRequireReader } from "@/lib/auth";
 import { downloadAsReader } from "@/lib/downloads";
 import type { CloseAccountInput, MessageResponse } from "@cendol/api-client";
-import { ArrowLeft, Download, Loader2, UserX } from "lucide-react";
+import { Download, Loader2, UserX } from "lucide-react";
 import Link from "@/components/site/link";
 import { useRouter } from "@/i18n/navigation";
 import { useT, useTitleCase } from "@/i18n/client";
 import { useState } from "react";
 
 /** Account › Privacy: a copy of your data, and closing your account (PDPA). */
-export default function AccountPrivacyPage() {
+export function PrivacySettings() {
   const ready = useRequireReader("/account/privacy");
   const t = useT();
   const tc = useTitleCase();
 
   return (
-    <div className="account-privacy-page site-container flex flex-col gap-5 py-6">
-      <Link href="/account" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
-        <ArrowLeft className="size-4" aria-hidden />
-        {tc(t("Your account"))}
-      </Link>
+    <div className="account-privacy-page flex flex-col gap-5">
       <header className="flex flex-col gap-1">
         <h1 className="page-heading">{tc(t("Privacy and your data"))}</h1>
         <p className="page-lead">

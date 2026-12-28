@@ -6,8 +6,8 @@ import { FlashMessage } from "@/components/site/flash-message";
 import { readerApi, requireReader } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { CLAIM_STATUS_LABEL, businessHref } from "@/lib/place-links";
-import type { MyBusinesses } from "@cendol/api-client";
-import { ArrowLeft, ChevronRight, Plus } from "lucide-react";
+import type { MyBusinesses as MyBusinessesData } from "@cendol/api-client";
+import { ChevronRight, Plus } from "lucide-react";
 import Link from "@/components/site/link";
 import { useLang, useT, useTitleCase } from "@/i18n/client";
 import { useRouter } from "@/i18n/navigation";
@@ -21,28 +21,24 @@ const STATUS: Record<string, { label: string; tone: string }> = {
 };
 
 /** Owner home: the places I manage and the claims I've sent. */
-export default function BusinessHomePage() {
+export function MyBusinesses() {
   const router = useRouter();
   const t = useT();
   const tc = useTitleCase();
   const lang = useLang();
-  const [data, setData] = useState<MyBusinesses | null>(null);
+  const [data, setData] = useState<MyBusinessesData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (requireReader(router, "/my-business")) return;
     readerApi
-      .get<{ data: MyBusinesses }>("me/businesses")
+      .get<{ data: MyBusinessesData }>("me/businesses")
       .then((r) => setData(r.data))
       .catch((e) => setError(errorMessage(e)));
   }, [router]);
 
   return (
-    <div className="business-home site-container flex flex-col gap-6 py-6">
-      <Link href="/account" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
-        <ArrowLeft className="size-4" aria-hidden />
-        {tc(t("Your account"))}
-      </Link>
+    <div className="business-home flex flex-col gap-6">
       <FlashMessage />
       <header className="flex flex-col gap-1">
         <h1 className="page-heading">{tc(t("Places you manage"))}</h1>

@@ -8,7 +8,7 @@ import { HTML_LANG, LOCALES, type Lang } from "@/i18n/config";
 import { LangProvider } from "@/i18n/client";
 import { getLang, getServerT } from "@/i18n/server";
 import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import "../globals.css";
 
 /** Both languages are built ahead of time; /ms/... is Bahasa Melayu, the plain address is English (src/proxy.ts). */
@@ -101,9 +101,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Suspense fallback={null}>
             <SiteMarquee />
           </Suspense>
-          <main id="main" className="site-main flex flex-1 flex-col">
-            {children}
-          </main>
+          <ViewTransition default={{ page: "page-arrives", default: "none" }}>
+            <main id="main" className="site-main flex flex-1 flex-col">
+              {children}
+            </main>
+          </ViewTransition>
           <SiteFooter />
           <Suspense fallback={null}>
             <BottomTabBar />

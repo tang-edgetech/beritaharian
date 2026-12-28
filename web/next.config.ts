@@ -80,9 +80,12 @@ const everyLanguage = (rules: string[][], permanent: boolean) =>
     { source: `/:lang(ms|zh)${source}`, destination: `/:lang${destination}`, permanent },
   ]);
 
+/** The other name people try for their account. */
+const otherNames = [["/profile", "/account"]];
+
 const nextConfig: NextConfig = {
   async redirects() {
-    return [...everyLanguage(movedForGood, true), ...everyLanguage(archivedPlaces, false)];
+    return [...everyLanguage(movedForGood, true), ...everyLanguage(archivedPlaces, false), ...everyLanguage(otherNames, false)];
   },
   poweredByHeader: false,
   async headers() {

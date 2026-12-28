@@ -1,5 +1,6 @@
 import { EventHero, EventPostCard, EventRow } from "@/components/events/event-cards";
 import { EventDays } from "@/components/events/event-days";
+import { ScrollEffect } from "@/components/motion/scroll-effect";
 import Link from "@/components/site/link";
 import { alternatesFor, localePath } from "@/i18n/config";
 import { getLang, getServerT, getServerTitleCase } from "@/i18n/server";
@@ -217,13 +218,15 @@ function MoreLink({ href, label }: { href: string; label: string }) {
 
 function CardGrid({ events }: { events: EventCard[] }) {
   return (
-    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {events.map((e) => (
-        <li key={e.id}>
-          <EventPostCard event={e} />
-        </li>
-      ))}
-    </ul>
+    <ScrollEffect effect="rise">
+      <ul className="rise-list grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {events.map((e) => (
+          <li key={e.id}>
+            <EventPostCard event={e} />
+          </li>
+        ))}
+      </ul>
+    </ScrollEffect>
   );
 }
 

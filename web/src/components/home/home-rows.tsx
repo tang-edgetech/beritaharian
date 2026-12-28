@@ -1,4 +1,5 @@
 import { SectionTitle } from "@/components/design/section-title";
+import { ScrollEffect } from "@/components/motion/scroll-effect";
 import { StoryFolders } from "@/components/news/story-folders";
 import { BusinessFolders } from "@/components/places/business-folders";
 import { NeedsPanel } from "@/components/places/needs-panel";
@@ -15,7 +16,9 @@ export async function TodayStories({ articles }: { articles: PublicArticle[] }) 
       <SectionTitle id="home-today-title" lead={tc(t("Most read today"))} href="/news" more={tc(t("All news"))}>
         <span lang="ms">Hari ini</span>
       </SectionTitle>
-      <StoryFolders articles={articles} withLead={false} mixColours={false} as="h3" />
+      <ScrollEffect effect="rise">
+        <StoryFolders articles={articles} withLead={false} mixColours={false} as="h3" />
+      </ScrollEffect>
     </section>
   );
 }
@@ -42,7 +45,9 @@ export async function MoreStories({ sections, shown }: { sections: HomeSection[]
       <SectionTitle id="home-more-stories-title" lead={t("The latest from every section.")} href="/news" more={tc(t("All news"))}>
         {tc(t("Around Melaka"))}
       </SectionTitle>
-      <StoryFolders articles={stories} withLead={false} mixColours={false} as="h3" />
+      <ScrollEffect effect="rise">
+        <StoryFolders articles={stories} withLead={false} mixColours={false} as="h3" />
+      </ScrollEffect>
     </section>
   );
 }
@@ -55,13 +60,15 @@ export async function HomeBusinesses() {
   const cards = top ? best : (recommended?.data ?? []);
   return (
     <div className="home-businesses site-container flex flex-col gap-8">
-      <NeedsPanel lead={t("Local shops and services with opening hours, directions and reviews from real customers.")} />
+      <NeedsPanel rows lead={t("Local shops and services with opening hours, directions and reviews from real customers.")} />
       {cards.length ? (
         <section className="flex flex-col gap-3" aria-labelledby="home-businesses-title">
           <SectionTitle id="home-businesses-title" href={top ? "/business/directory?sort=rating" : "/business/directory"} more={tc(t("More businesses"))}>
             {top ? tc(t("Top rated in Melaka")) : tc(t("Local businesses"))}
           </SectionTitle>
-          <BusinessFolders cards={cards} />
+          <ScrollEffect effect="rise">
+            <BusinessFolders cards={cards} />
+          </ScrollEffect>
         </section>
       ) : null}
     </div>

@@ -51,7 +51,7 @@ export async function StoryFolders({ articles, withLead, mixColours, as = "h2" }
   const sizes = folderSizes(articles.length, withLead);
   const tones = shareTones(articles.map((a) => CATEGORY_BOLD[a.category?.color ?? "pandan"]), mixColours);
   return (
-    <ul className="story-folders grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="story-folders rise-list grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
       {articles.map((article, index) => {
         const size = sizes[index];
         const lead = size === "lead";

@@ -4,6 +4,7 @@
 @import "@cendol/ui/scrollbar.css";
 @import "@cendol/ui/popup.css";
 @import "@cendol/map/map-view.css";
+@import "./page-transition.css";
 /* the shared map component uses Tailwind classes too (e.g. "isolate", which keeps Leaflet under the sticky header) */
 @source "../../../packages/map/src";
 

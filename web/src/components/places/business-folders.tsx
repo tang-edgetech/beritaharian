@@ -70,7 +70,7 @@ function BusinessFolder({ card, tone, alt, as }: { card: Card; tone: BoldTone; a
 export function BusinessFolders({ cards, mixColours = false, as }: { cards: Card[]; mixColours?: boolean; as?: "h2" | "h3" }) {
   const tones = shareTones(cards.map((c) => CATEGORY_BOLD[c.sector?.color ?? "marigold"]), mixColours);
   return (
-    <ul className="business-folders grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="business-folders rise-list grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
       {cards.map((card, index) => (
         <li key={card.id} className="flex min-w-0">
           <BusinessFolder card={card} as={as} {...tones[index]} />

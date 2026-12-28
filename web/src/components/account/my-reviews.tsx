@@ -6,14 +6,14 @@ import { readerApi, requireReader } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { businessHref, REVIEW_STATUS_LABEL } from "@/lib/place-links";
 import type { MyReview, SimplePage } from "@cendol/api-client";
-import { ArrowLeft, Loader2, Trash2 } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
 import Link from "@/components/site/link";
 import { useRouter } from "@/i18n/navigation";
 import { useLang, useT, useTitleCase } from "@/i18n/client";
 import { useCallback, useEffect, useState } from "react";
 
 /** The reader's own reviews, with where each one stands. */
-export default function MyReviewsPage() {
+export function MyReviews() {
   const router = useRouter();
   const t = useT();
   const tc = useTitleCase();
@@ -57,11 +57,7 @@ export default function MyReviewsPage() {
   }
 
   return (
-    <div className="my-reviews-page site-container flex flex-col gap-5 py-6">
-      <Link href="/account" className="back-link inline-flex items-center gap-1 self-start text-sm font-semibold text-santan-600 hover:underline dark:text-santan-300">
-        <ArrowLeft className="size-4" aria-hidden />
-        {tc(t("Your account"))}
-      </Link>
+    <div className="my-reviews-page flex flex-col gap-5">
       <header className="flex flex-col gap-1">
         <h1 className="page-heading">{tc(t("Your reviews"))}</h1>
         <p className="page-lead">{t("Reviews with a receipt photo go up once our team has checked it, usually within a day.")}</p>

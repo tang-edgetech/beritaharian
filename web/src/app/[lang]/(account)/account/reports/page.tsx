@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function MyReportsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <Suspense fallback={<div className="site-container h-96 animate-pulse py-6" aria-busy />}>
+    <Suspense fallback={<div className="h-96 animate-pulse rounded-card bg-santan-100 dark:bg-santan-900" aria-busy />}>
       <Body searchParams={searchParams} />
     </Suspense>
   );
